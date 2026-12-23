@@ -22,6 +22,22 @@ pub const PACKER_LABELS: &[&str] = &["Polnil", "Pridelal in polnil"];
 pub const DEFAULT_NOTE: &str = "Med kristalizira – utekočinimo ga pri največ 40 °C.";
 pub const DEFAULT_NOTE_EN: &str = "Honey crystallises – liquefy at max. 40 °C.";
 
+/// Angleško ime države; neznana ostane, kot je vpisana.
+fn english_country(country: &str) -> String {
+    const NAMES: &[(&str, &str)] = &[
+        ("slovenija", "Slovenia"),
+        ("hrvaška", "Croatia"),
+        ("avstrija", "Austria"),
+        ("italija", "Italy"),
+        ("madžarska", "Hungary"),
+        ("srbija", "Serbia"),
+        ("bosna in hercegovina", "Bosnia and Herzegovina"),
+        ("nemčija", "Germany"),
+    ];
+    let k = country.to_lowercase();
+    NAMES.iter().find(|n| n.0 == k).map_or_else(|| country.to_string(), |n| n.1.to_string())
+}
+
 /// Skupina izdelkov z enakimi podatki na nalepki.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
 #[serde(rename_all = "snake_case")]
@@ -463,6 +479,7 @@ impl Fields {
         put("lot_stevilka", bare_lot(&self.lot).to_string());
         put("drzava", self.country.trim().to_string());
         put("DRZAVA", self.country.trim().to_uppercase());
+        put("drzava_en", english_country(self.country.trim()));
         put("poreklo", if self.is_home() { self.region.trim().to_string() } else { String::new() });
         put("alkohol", alcohol_text(&self.alcohol));
         for (key, text) in ["hladilnik_1", "hladilnik_2"].iter().zip(COLD_NOTE) {
@@ -560,7 +577,7 @@ pub fn template_missing(t: &Template) -> Vec<&'static str> {
     if !has(&["vrsta", "VRSTA"]) {
         m.push("vrsta medu");
     }
-    if !has(&["kolicina"]) {
+    if !has(&["kolicina"]) && !t.quantity_by_hand() {
         m.push("neto količina");
     }
     if !has(&["rok", "rok_kratko"]) {

@@ -6,6 +6,7 @@ pub mod config;
 pub mod data;
 pub mod fonts;
 pub mod import;
+mod ornaments;
 pub mod model;
 pub mod output;
 pub mod print;

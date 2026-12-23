@@ -1,0 +1,136 @@
+name = "Okrogla oranžna 60 mm"
+description = "Kot klasična, v temnejših oranžnih barvah"
+
+[shape]
+kind = "round"
+diameter = 60.0
+bleed = 3.0
+inner_r = 21.6
+open_deg = 128.0
+low_r = 25.2
+
+[[element]]
+type = "background"
+color = "#8A3B0C"
+
+[[element]]
+type = "field"
+r_base = 27.0
+r_tip = 25.7
+teeth = 64
+stops = [
+  { offset = 0.0, color = "#FFB257" },
+  { offset = 0.6, color = "#FB9A2C" },
+  { offset = 1.0, color = "#F07F12" },
+]
+
+[[element]]
+type = "dots"
+color = "#FFD27A"
+dot_r = 0.32
+r = 28.45
+count = 72
+
+[[element]]
+type = "honeycomb"
+mode = "radial"
+cell = 1.9
+color = "#C4600A"
+stroke_width = 0.2
+
+[[element]]
+type = "inner_line"
+color = "#9E1B0C"
+width = 0.3
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "arc_top"
+r = 22.5
+max_deg = 250.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow", weight = 600, size = 2.5, color = "#1D1D1B" },
+  { text = "{polnilec}", font = "barlow", weight = 700, size = 2.5, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "bee_outline"
+color = "#A04C16"
+scale = 1.25
+y = -13.6
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = -7.6
+max_width = 30.0
+runs = [{ text = "{lot}", font = "jetbrains-mono", weight = 500, size = 2.3, tracking = 0.14, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.6
+fit_y = -4.4
+fit_r = 20.8
+stroke = "#1D1D1B"
+stroke_width = 0.42
+runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 6.3, tracking = 0.01, color = "#FFF4D6" }]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 4.6
+max_width = 36.0
+runs = [{ text = "{podnaslov}", font = "rokkitt", weight = 800, size = 2.3, tracking = 0.12, color = "#8A1C0A" }]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 10.4
+fit_y = 7.6
+fit_r = 20.8
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.5, color = "#1D1D1B" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 5.8, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 14.0
+fit_y = 14.0
+fit_r = 23.6
+runs = [{ text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 16.6
+fit_y = 16.8
+fit_r = 23.6
+runs = [{ text = "Država porekla: {drzava}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "navodilo1"
+place = "line"
+y = 19.4
+fit_y = 19.6
+fit_r = 23.6
+runs = [{ text = "{navodilo_1}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "navodilo2"
+place = "line"
+y = 21.9
+fit_y = 22.0
+fit_r = 23.6
+runs = [{ text = "{navodilo_2}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#1D1D1B" }]

@@ -1,12 +1,12 @@
 //! Seznam plasti (vrhnja prva), meni "Dodaj" in ukazi za izbrane plasti.
-use super::add::{self, NewLayer};
+use super::add::{self, Decor, NewLayer};
 use super::icons::{self, Icon};
 use super::ops::{self, ZMove};
 use super::{Editing, Rename, Tool};
 use crate::app::session::Session;
 use crate::app::theme;
 use crate::render::{image_aspect, Values, PROFILE_LOGO};
-use crate::template::{Element, Layer};
+use crate::template::{Element, Layer, OrnamentKind};
 use eframe::egui::{self, pos2, vec2, Color32, Key, Rect, RichText, Sense, Stroke};
 
 const ROW: f32 = 32.0;
@@ -52,7 +52,11 @@ pub fn add_menu(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing) {
                 item(ui, name, NewLayer::Barcode(*symbology));
             }
         });
-        ui.menu_button("Okras", |ui| {
+        ui.menu_button("Okraski", |ui| {
+            for (kind, name, ..) in OrnamentKind::ALL {
+                item(ui, name, NewLayer::Decor(Decor::Ornament(kind)));
+            }
+            ui.separator();
             for (d, name) in add::decorations(&t.shape) {
                 item(ui, name, NewLayer::Decor(d));
             }

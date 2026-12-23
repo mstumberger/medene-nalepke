@@ -209,6 +209,7 @@ pub fn colors(el: &mut Element) -> Vec<(&'static str, ColorRef<'_>)> {
     use ColorRef::{Always, Optional};
     match el {
         Element::Background { color, stops } if stops.is_empty() => vec![("Barva", Always(color))],
+        Element::Ornament { color, color2, .. } => vec![("Barva", Always(color)), ("Druga barva", Always(color2))],
         Element::Dots { color, .. } => vec![("Barva pik", Always(color))],
         Element::Honeycomb { color, mode, fill, .. } => {
             let mut v = vec![("Barva črt", Always(color))];
@@ -326,6 +327,7 @@ pub fn params<'a>(el: &'a mut Element, shape: &Shape) -> Vec<Param<'a>> {
                 ]
             }
         }
+        Element::Ornament { .. } => Vec::new(),
         Element::Dots { dot_r, r, count: n, inset, pitch, .. } => {
             let mut v = vec![p("Polmer pike", dot_r, 0.05, 10.0, 0.02)];
             if around {

@@ -140,6 +140,9 @@ pub struct Style {
     /// lik: luknje po pravilu sodo-liho (tako jih zapišejo nekateri uvoženi SVG)
     #[serde(skip_serializing_if = "is_false")]
     pub even_odd: bool,
+    /// prostor, kamor se količina vpiše s pisalom: pravila na to samo opozorijo
+    #[serde(skip_serializing_if = "is_false")]
+    pub handwritten: bool,
     /// slika: odrezani deleži [levo, zgoraj, desno, spodaj]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub crop: Option<[f64; 4]>,
@@ -283,6 +286,7 @@ impl Layer {
             Element::Background { .. } => "Ozadje",
             Element::Field { .. } => "Zobčasto polje",
             Element::Dots { .. } => "Pike",
+            Element::Ornament { kind, .. } => kind.name(),
             Element::Honeycomb { .. } => "Satovje",
             Element::InnerLine { .. } => "Notranja črta",
             Element::CutOutline { .. } => "Črta reza",
@@ -552,9 +556,45 @@ impl TextEl {
     }
 }
 
+/// Vrsta medenega okraska.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum OrnamentKind {
+    Honeycomb,
+    Meadow,
+    Garland,
+    Sunburst,
+    Linden,
+    Frame,
+    Drips,
+}
+
+impl OrnamentKind {
+    /// Vrsta, ime v meniju in privzeti barvi.
+    pub const ALL: [(OrnamentKind, &'static str, &'static str, &'static str); 7] = [
+        (OrnamentKind::Honeycomb, "Satovje, ki zbledi", "#C98A20", "#F6C14A"),
+        (OrnamentKind::Meadow, "Travnik s cvetjem", "#5E7F2E", "#E2962B"),
+        (OrnamentKind::Garland, "Venec s cvetjem in čebelami", "#5E7F2E", "#F0A81C"),
+        (OrnamentKind::Sunburst, "Sončni žarki", "#F5C33B", "#FFE9A6"),
+        (OrnamentKind::Linden, "Lipovi listi", "#6F8F35", "#E9C349"),
+        (OrnamentKind::Frame, "Dvojni okvir z vogali", "#7A4E12", "#F0A81C"),
+        (OrnamentKind::Drips, "Kaplje medu", "#E99B12", "#FFD97A"),
+    ];
+
+    pub fn name(self) -> &'static str {
+        Self::ALL.iter().find(|k| k.0 == self).map_or("Okras", |k| k.1)
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Element {
+    /// Medeni okrasek čez vso nalepko, ki sledi njenemu obrisu.
+    Ornament {
+        kind: OrnamentKind,
+        color: String,
+        color2: String,
+    },
     /// Ozadje do konca preliva (rjav rob). `stops` = radialni preliv namesto barve.
     Background {
         color: String,
@@ -784,6 +824,10 @@ impl Element {
                 [dot_r, r, inset, pitch].into_iter().for_each(len);
                 *count = (*count).min(2000);
             }
+            Element::Ornament { color, color2, .. } => {
+                col(color);
+                col(color2);
+            }
             Element::Honeycomb { cell, color, stroke_width, fill, clip, .. } => {
                 *cell = num(*cell, 0.3, 500.0, 2.0);
                 col(color);
@@ -945,6 +989,11 @@ impl Template {
         }
     }
     /// Vsa vidna besedila predloge skupaj; skrita plast se ne natisne, zato ne šteje (za preverjanje, ali so obvezni podatki sploh na nalepki).
+    /// Ali ima dizajn prazen prostor, kamor se količina vpiše s pisalom.
+    pub fn quantity_by_hand(&self) -> bool {
+        self.elements.iter().any(|l| l.visible && l.style.handwritten)
+    }
+
     pub fn all_text(&self) -> String {
         let mut s = String::new();
         for l in self.elements.iter().filter(|l| l.visible && l.opacity > 0.0) {
@@ -978,6 +1027,11 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("klasicna-amfora", include_str!("../templates/klasicna-amfora.toml")),
     ("klasicna-pravokotna", include_str!("../templates/klasicna-pravokotna.toml")),
     ("klasicna-ovalna", include_str!("../templates/klasicna-ovalna.toml")),
+    ("klasicna-okrogla-rumena", include_str!("../templates/klasicna-okrogla-rumena.toml")),
+    ("klasicna-okrogla-oranzna", include_str!("../templates/klasicna-okrogla-oranzna.toml")),
+    ("darilo-okrogla", include_str!("../templates/darilo-okrogla.toml")),
+    ("dvojezicna-okrogla", include_str!("../templates/dvojezicna-okrogla.toml")),
+    ("rocna-kolicina", include_str!("../templates/rocna-kolicina.toml")),
 ];
 
 /// Besedilo za kupljene predtiskane pole: (id, TOML). Lege so iz spletnega orodja, ne izmerjene.
@@ -1180,7 +1234,7 @@ pub fn convert(t: &Template, to: &Shape) -> (Template, Vec<String>) {
                     (*top, *bottom, *side) = (r(*top * k), r(*bottom * k), r(*side * k));
                 }
             }
-            Element::CutOutline { .. } => {}
+            Element::CutOutline { .. } | Element::Ornament { .. } => {}
             Element::Bees { gap, y, scale, .. } => {
                 (*gap, *y, *scale) = (r(*gap * k), py(*y), r(*scale * k));
             }

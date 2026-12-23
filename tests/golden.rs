@@ -221,3 +221,15 @@ fn round_text_stays_3_5_mm_inside_the_cut() {
         assert!(max > 10.0 && max <= 30.0 - 3.5, "{id}: besedilo sega do r = {max:.2} mm");
     }
 }
+
+#[test]
+fn gift_and_colour_designs_match_golden() {
+    for id in ["klasicna-okrogla-rumena", "klasicna-okrogla-oranzna", "darilo-okrogla", "dvojezicna-okrogla", "rocna-kolicina"] {
+        let t = template::builtin(id).unwrap();
+        let f = Fields::reference();
+        let r = render::render(&t, &f.values_for(&t), &render::Options::default());
+        assert!(r.warnings.is_empty() && r.problems.is_empty(), "{id}: {:?} {:?}", r.warnings, r.problems);
+        let d = diff(&r.svg(false), &format!("{id}.png"), 150.0);
+        assert!(same(d), "{id}: {d:?}");
+    }
+}

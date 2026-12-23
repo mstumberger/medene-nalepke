@@ -1,10 +1,11 @@
 //! Nove plasti s smiselnimi privzetimi vrednostmi za obliko nalepke.
 use super::ops::{default_radius, parse_hex, safe_width_at, Frame, DEFAULT_MAX_DEG};
-use crate::template::{normalize_nodes, Element, HoneyMode, Layer, Node, Place, RunDef, Shape, Stop, Symbology, Template, TextEl};
+use crate::template::{normalize_nodes, Element, HoneyMode, Layer, Node, OrnamentKind, Place, RunDef, Shape, Stop, Symbology, Template, TextEl};
 use std::f64::consts::PI;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Decor {
+    Ornament(crate::template::OrnamentKind),
     Background,
     Field,
     Dots,
@@ -260,7 +261,7 @@ pub fn add_layer(t: &mut Template, new: &NewLayer) -> usize {
     let whole = |l: &Layer| {
         matches!(
             l.el,
-            Element::Background { .. } | Element::Field { .. } | Element::Dots { .. } | Element::Honeycomb { .. } | Element::InnerLine { .. } | Element::CutOutline { .. } | Element::Traces { .. }
+            Element::Background { .. } | Element::Ornament { .. } | Element::Field { .. } | Element::Dots { .. } | Element::Honeycomb { .. } | Element::InnerLine { .. } | Element::CutOutline { .. } | Element::Traces { .. }
         )
     };
     let after = |f: &dyn Fn(&Layer) -> bool| t.elements.iter().rposition(f).map_or(0, |i| i + 1);
@@ -323,6 +324,10 @@ fn decor(t: &mut Template, shape: &Shape, d: Decor, ink: String) -> Element {
     let stop = |offset: f64, color: &str| Stop { offset, color: color.into() };
     let honey = || vec![stop(0.0, "#FFC83A"), stop(0.75, "#F8B42C"), stop(1.0, "#F0A21E")];
     match d {
+        Decor::Ornament(kind) => {
+            let (color, color2) = OrnamentKind::ALL.iter().find(|k| k.0 == kind).map_or(("#7A4E12", "#F0A81C"), |k| (k.2, k.3));
+            Element::Ornament { kind, color: color.into(), color2: color2.into() }
+        }
         Decor::Background => Element::Background { color: "#FFE7A8".into(), stops: Vec::new() },
         Decor::Field if round => {
             Element::Field { stops: honey(), r_base: r2(r * 0.9), r_tip: r2(r * 0.857), teeth: 64, inset: 0.0, pitch: 0.0, tooth: 0.0 }
