@@ -574,6 +574,8 @@ impl AppState {
     /// različne nalepke od prej: takrat pola ostane in odloči uporabnik (`replace_leftover`).
     #[must_use]
     pub fn simple_step(&mut self) -> bool {
+        // izbiranje mest je samo v naprednem načinu
+        self.select_none();
         if self.is_mixed() {
             return true;
         }

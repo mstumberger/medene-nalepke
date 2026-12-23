@@ -305,7 +305,7 @@ impl App {
                 painter.circle_filled(badge, 11.0, theme::RED);
                 painter.text(badge, egui::Align2::CENTER_CENTER, "!", theme::bold(16.0), Color32::WHITE);
             }
-            if self.state.selected.contains(&(base + i)) {
+            if !self.simple() && self.state.selected.contains(&(base + i)) {
                 let width = if self.state.primary == Some(base + i) { 4.0_f32 } else { 2.5 };
                 let grow = if blocked[i].is_empty() { 1.0 } else { 4.0 };
                 painter.add(egui::Shape::closed_line(outline(sheet.label, *r, grow), Stroke::new(width, theme::ACCENT)));

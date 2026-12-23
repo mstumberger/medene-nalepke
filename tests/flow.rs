@@ -3,7 +3,7 @@ mod common;
 
 use common::Temp;
 use eframe::egui::{self, pos2, vec2, Event, Pos2, Rect, Shape};
-use medene_nalepke::app::{App, Session};
+use medene_nalepke::app::{theme, App, Session};
 use medene_nalepke::config::Config;
 use medene_nalepke::data::safety;
 use medene_nalepke::model::Fields;
@@ -317,6 +317,32 @@ fn advanced_print_bar_is_never_cut_off() {
             }
         }
     }
+}
+
+#[test]
+fn selection_rings_are_only_in_advanced_mode() {
+    let rings = |ui: &Ui| {
+        let mut list = Vec::new();
+        ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));
+        let ring = |s: &&&Shape| matches!(s, Shape::Path(p) if p.closed && p.points.len() == 90 && p.stroke.width >= 2.5 && p.stroke.color == egui::epaint::ColorMode::Solid(theme::ACCENT));
+        list.iter().filter(ring).count()
+    };
+    let mut ui = Ui::new("tisk", |c| {
+        c.advanced = true;
+        mixed(c);
+    });
+    ui.click("Izberi vse");
+    assert_eq!(rings(&ui), 12);
+    // že med vprašanjem in po obeh odgovorih
+    ui.click("Napredno");
+    assert!(ui.sees(QUESTION));
+    assert_eq!(rings(&ui), 0);
+    ui.click(KEEP);
+    assert_eq!(rings(&ui), 0);
+    ui.click("Izberi vse");
+    ui.click("Napredno");
+    ui.click(REPLACE);
+    assert_eq!(rings(&ui), 0);
 }
 
 #[test]
