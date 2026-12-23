@@ -1,8 +1,10 @@
 //! Pravila označevanja medu: vsako pravilo z ustreznim in neustreznim primerom.
-use medene_nalepke::model::{Date, Fields};
+use medene_nalepke::config::TemplateEntry;
+use medene_nalepke::enlarge::{designs_with_room, enlarge_quantity, quantity_overlaps};
+use medene_nalepke::model::{Date, Fields, Group, Product};
 use medene_nalepke::render::{render, Options, Rendered};
 use medene_nalepke::rules::*;
-use medene_nalepke::template::{builtin, Element, RunDef, Shape, Template, TextEl, BUILTIN};
+use medene_nalepke::template::{all_builtin, builtin, Element, RunDef, Shape, Template, TextEl, BUILTIN};
 
 const TODAY: Date = Date { day: 23, month: 12, year: 2026 };
 
@@ -301,7 +303,7 @@ fn small_quantity_digits_can_be_enlarged() {
         }
         runs(&mut t).filter(|r| r.text.contains("{kolicina}")).for_each(|r| r.size = 4.0);
         assert!(!label(&t, &f).is_empty());
-        assert!(enlarge_quantity(&mut t, &f), "{id}");
+        assert!(enlarge_quantity(&mut t, &f, None), "{id}");
         assert_eq!(label(&t, &f), [], "{id}");
     }
     // premalo prostora: dizajn ostane, kakršen je
@@ -313,6 +315,88 @@ fn small_quantity_digits_can_be_enlarged() {
         }
     }
     let before = t.clone();
-    assert!(!enlarge_quantity(&mut t, &f));
+    assert!(!enlarge_quantity(&mut t, &f, None));
     assert_eq!(t, before);
+}
+
+/// Po »Povečaj številke« je količina dovolj velika in se ničesar ne dotika, ali pa dizajn ostane, kakršen je.
+fn check_enlarged(id: &str) {
+    let original = builtin(id).unwrap();
+    let (product, more): (Product, &[&str]) = match original.group() {
+        Group::Honey => (Product::Honey, &["1500 g", "2 kg", "12,5 kg"]),
+        Group::Spirits => (Product::Liqueur, &["1,5 l"]),
+        Group::Pollen => (Product::Pollen, &["1500 g"]),
+    };
+    for quantity in product.quantities().iter().chain(more).copied() {
+        let f = fields(|f| (f.product, f.kind, f.quantity) = (product, product.kinds()[0].into(), quantity.into()));
+        let mut t = original.clone();
+        let offered = !more.contains(&quantity);
+        if offered {
+            // ponujene količine so na vgrajenih dizajnih že dovolj velike, zato jih najprej pomanjšamo
+            runs(&mut t).filter(|r| r.text.contains("{kolicina}")).for_each(|r| r.size = 2.0);
+        }
+        let before = t.clone();
+        let done = enlarge_quantity(&mut t, &f, None);
+        // za prostornino in za več kot 1 kg med že natisnjenimi besedami povečanja ni
+        if offered || original.overprint.is_some() {
+            assert_eq!(done, offered && original.group() != Group::Spirits, "{id} {quantity}");
+        }
+        if done {
+            assert!(!quantity_overlaps(&t, &f, None), "{id} {quantity}");
+            assert!(label(&t, &f).iter().all(|x| x.level != Level::Block), "{id} {quantity}: {:?}", label(&t, &f));
+        } else {
+            assert_eq!(t, before, "{id} {quantity}");
+        }
+    }
+}
+
+#[test]
+fn enlarged_quantity_never_touches_its_neighbours() {
+    std::thread::scope(|s| {
+        for (id, _) in all_builtin().filter(|(id, _)| !builtin(id).unwrap().quantity_by_hand()) {
+            s.spawn(|| check_enlarged(id));
+        }
+    });
+}
+
+#[test]
+fn heavy_jar_has_room_on_the_classic_round_label() {
+    let f = fields(|f| f.quantity = "1500 g".into());
+    let mut t = builtin("klasicna-okrogla-60").unwrap();
+    // samo večje številke bi segle v angleško ime
+    runs(&mut t).filter(|r| r.text.contains("{kolicina}")).for_each(|r| r.size = 8.6);
+    assert!(quantity_overlaps(&t, &f, None));
+    let mut t = builtin("klasicna-okrogla-60").unwrap();
+    assert!(enlarge_quantity(&mut t, &f, None) && !quantity_overlaps(&t, &f, None));
+}
+
+#[test]
+fn design_without_room_stays_and_others_are_offered() {
+    // vrstice nad količino in pod njo, ki se nimajo kam odmakniti
+    let heavy = fields(|f| f.quantity = "1500 g".into());
+    let mut full = rect();
+    let row = |t: &Template, key: &str| t.elements.iter().position(|l| matches!(&l.el, Element::Text(te) if te.runs.iter().any(|r| r.text.contains(key)))).unwrap();
+    let extra = full.elements[row(&full, "{podnaslov}")].clone();
+    let Element::Text(quantity) = &full.elements[row(&full, "{kolicina}")].el else { panic!() };
+    let base = quantity.y;
+    for dy in [-9.0, -7.0, -5.0, 2.8, 4.8, 6.8] {
+        let mut extra = extra.clone();
+        if let Element::Text(te) = &mut extra.el {
+            (te.id, te.y) = (String::new(), base + dy);
+        }
+        full.elements.push(extra);
+    }
+    let before = full.clone();
+    assert!(!enlarge_quantity(&mut full, &heavy, None));
+    assert_eq!(full, before);
+
+    let mut designs: Vec<TemplateEntry> = all_builtin().map(|(id, _)| TemplateEntry { id: id.to_string(), name: id.to_string(), builtin: true, template: builtin(id).unwrap() }).collect();
+    designs.push(TemplateEntry { id: "polna".into(), name: "Polna".into(), builtin: false, template: full });
+    let offered = designs_with_room(&designs, "polna", &heavy, None);
+    assert!(!offered.is_empty() && offered.len() <= 3);
+    assert_eq!(offered[0], "klasicna-pravokotna", "najprej enaka oblika");
+    for id in &offered {
+        let mut t = builtin(id).unwrap();
+        assert!(t.overprint.is_none() && enlarge_quantity(&mut t, &heavy, None), "{id}");
+    }
 }

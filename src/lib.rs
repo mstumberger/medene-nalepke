@@ -4,6 +4,7 @@ pub mod barcode;
 pub mod batch;
 pub mod config;
 pub mod data;
+pub mod enlarge;
 pub mod fonts;
 pub mod import;
 mod ornaments;

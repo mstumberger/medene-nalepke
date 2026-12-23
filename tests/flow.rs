@@ -286,3 +286,28 @@ fn restored_backup_with_a_mixed_sheet_asks_again() {
     ui.click(REPLACE);
     ui.assert_only(ROUND);
 }
+
+#[test]
+fn label_without_room_for_larger_digits_offers_another() {
+    let heavy = |c: &mut Config| c.fields.quantity = "1500 g".into();
+    // dovolj prostora: številke so večje, okna ni
+    let mut ui = Ui::new(&format!("podatki:{ROUND}"), heavy);
+    ui.click("Povečaj številke");
+    assert!(!ui.sees("Povečaj številke") && !ui.sees("Na tej nalepki ni dovolj prostora"));
+    assert!(ui.app.session().current.as_ref().unwrap().dirty);
+
+    // med natisnjenimi besedami ga ni
+    let mut ui = Ui::new(&format!("podatki:{PREPRINTED}"), |c| {
+        c.template_id = PREPRINTED.into();
+        heavy(c);
+    });
+    ui.click("Povečaj številke");
+    assert!(ui.sees("Na tej nalepki ni dovolj prostora"));
+    assert!(!ui.app.session().current.as_ref().unwrap().dirty);
+    let name = ui.app.session().design(RECT).unwrap().name.clone();
+    ui.click(&name);
+    let now = ui.app.session().current.as_ref().unwrap();
+    assert_eq!((now.id.as_str(), now.dirty), (RECT, false));
+    assert_eq!(ui.cfg().fields.quantity, "1500 g");
+    assert!(!ui.sees("Na tej nalepki ni dovolj prostora") && ui.sees("Kaj naj piše na nalepki?"));
+}

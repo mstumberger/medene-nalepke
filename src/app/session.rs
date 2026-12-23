@@ -24,6 +24,8 @@ pub struct OpenDesign {
 pub enum Nav {
     Start,
     Edit(String),
+    /// izbrana nalepka, kot s klikom v galeriji
+    Open(String),
     /// vpis podatkov v preprostem načinu
     Fill,
     Print,

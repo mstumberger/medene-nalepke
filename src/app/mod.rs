@@ -246,6 +246,7 @@ impl App {
         match nav {
             Nav::Start => self.view = View::Start,
             Nav::Edit(id) => self.request(Request::Edit(id)),
+            Nav::Open(id) => self.request(Request::Open(id)),
             Nav::Fill if self.session.current.is_some() => self.view = View::Fill,
             // nazadnje uporabljena nalepka
             Nav::Fill => self.request(Request::Open(self.session.cfg.template_id.clone())),
