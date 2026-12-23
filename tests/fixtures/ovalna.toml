@@ -1,0 +1,85 @@
+# Preizkusni dizajn: ovalna nalepka.
+name = "Preizkus ovalna"
+
+[shape]
+kind = "ellipse"
+width = 60.0
+height = 42.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#5C9027"
+stops = [
+  { offset = 0.0, color = "#F4F8E8" },
+  { offset = 0.8, color = "#CFE3A8" },
+  { offset = 1.0, color = "#5C9027" },
+]
+
+[[element]]
+type = "honeycomb"
+mode = "radial"
+cell = 2.0
+color = "#5C9027"
+stroke_width = 0.15
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 27.0
+ry = 18.0
+stroke = "#2E4A12"
+stroke_width = 0.35
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 3.5
+w = 36.0
+h = 7.0
+corner_r = 1.5
+rotation = -4.0
+fill = "#2E4A12"
+layer_opacity = 0.85
+
+[[element]]
+type = "text"
+place = "line"
+rotation = -4.0
+x = 0.0
+y = 5.4
+max_width = 34.0
+runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.5, color = "#FFFFFF" }]
+
+[[element]]
+type = "text"
+place = "arc_top"
+cx = 6.0
+cy = 0.0
+r = 11.0
+center_deg = 25.0
+runs = [{ text = "{podnaslov}", font = "barlow", weight = 800, size = 2.5, color = "#2E4A12" }]
+
+[[element]]
+type = "image"
+file = "slika.png"
+x = -12.0
+y = -7.0
+w = 12.0
+h = 12.0
+
+[[element]]
+type = "line_shape"
+x1 = -12.0
+y1 = 10.0
+x2 = 12.0
+y2 = 10.0
+stroke = "#2E4A12"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+place = "line"
+y = 13.5
+runs = [{ text = "{kolicina}  ·  {lot}", font = "barlow", weight = 700, size = 2.8, color = "#2E4A12" }]

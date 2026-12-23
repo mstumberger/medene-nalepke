@@ -1,0 +1,16 @@
+target/
+plans/
+dist/
+private/
+reference/
+PROMPT.md
+*.zip
+
+# urejevalniki
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

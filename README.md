@@ -1,0 +1,153 @@
+<div align="center">
+
+<img src="assets/ikone/icon-256.png" alt="Medene nalepke icon" width="128" height="128">
+
+# Medene nalepke
+
+**Design and print honey jar labels on ordinary label sheets. One file, no installer, no internet.**
+
+[![Latest release](https://img.shields.io/github/v/release/mstumberger/medene-nalepke)](https://github.com/mstumberger/medene-nalepke/releases/latest)
+[![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
+
+[Download](https://github.com/mstumberger/medene-nalepke/releases/latest) -
+[User guide (Slovenian)](docs/NAVODILA.md) -
+[Slovensko](#slovensko)
+
+</div>
+
+A desktop program for beekeepers, written in Rust. The user interface is in **Slovenian**.
+
+## Screenshots
+
+| Gallery | First start |
+|---|---|
+| <img src="docs/img/zacetek.png" alt="Gallery of label designs" width="420"> | <img src="docs/img/carovnik.png" alt="First start wizard asking for the beekeeper's data" width="420"> |
+| **Editor** | **Print sheet** |
+| <img src="docs/img/oblikovanje.png" alt="Editor with a round label" width="420"> | <img src="docs/img/tisk.png" alt="Print screen with a filled sheet" width="420"> |
+| **Calibration** | **Label rules** |
+| <img src="docs/img/kalibracija.png" alt="Calibration wizard" width="420"> | <img src="docs/img/pravila.png" alt="Screen explaining what must be on a label" width="420"> |
+
+## Features
+
+**Design**
+- Round, rectangular, oval and amphora labels, with a generic starting design for each
+- Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
+- Your own logo (SVG, PNG, JPG) and your own fonts (TTF, OTF)
+- EAN-13, EAN-8 and QR codes
+- Groups, alignment, smart guides, undo and redo, keyboard shortcuts
+- Simple mode by default: pick a design, type the data, print. The "Napredno" (advanced) switch
+  adds the editor shortcuts, mixed sheets, series and CSV import
+- A long honey name is made narrower and keeps its letter height
+
+**Data and rules**
+- Beekeeper profiles ("Čebelarji"): enter name and address once, use them on every label
+- First start wizard for the beekeeper, printer and sheet
+- Content library (honey type, quantity, best before, lot, origin), automatic lot numbers
+- Series and CSV import (one row, one label)
+- Check of mandatory data before printing and a plain language rules screen
+- Daily automatic backups (the last 10 are kept), crash recovery, export and import of designs
+
+**Print**
+- Real size (100 %), text converted to curves, so the printer cannot swap the font
+- Direct printing on Windows (GDI) and through CUPS on Linux
+- Multi page jobs, PDF, PNG (300 or 600 dpi) and SVG export, print log with CSV export
+
+**Sheets and calibration**
+- 91 built-in A4 layouts (30 round, 49 rectangular, 12 oval), custom sheets, plain paper with cut lines
+- Default sheet: Avery Zweckform L7104REV / L3416 (60 mm round, 12 per sheet)
+- Calibration per printer and per sheet: print a test page on plain paper, measure, and the
+  wizard computes the left margin, top margin and both pitches
+
+## Download
+
+Get the latest version from the [Releases page](https://github.com/mstumberger/medene-nalepke/releases/latest).
+
+- **Windows:** `medene-nalepke.exe` is a single file. There is no installer: copy it anywhere
+  and double click it. The file is not code signed, so Windows SmartScreen may show
+  "Windows protected your PC". Click **More info**, then **Run anyway**. Do this only for a
+  file downloaded from this repository; you can compare its checksum with `SHA256SUMS.txt`.
+- **Linux:** `medene-nalepke-linux-x86_64`. Run `chmod +x medene-nalepke-linux-x86_64`, then start it.
+  Printing needs CUPS.
+
+## Quick start
+
+1. Start the program and answer the first start wizard: your data, your printer, your sheet.
+2. Pick a design in the gallery.
+3. Type the honey type, quantity, best before date and lot.
+4. Print the test page on plain paper, hold it with the label sheet against a window, then print.
+
+## Build from source
+
+You need stable [Rust](https://rustup.rs).
+
+```
+cargo build --release
+```
+
+The result is one executable: `target/release/medene-nalepke` (`medene-nalepke.exe` on Windows).
+Fonts, designs, the sheet list and the icon are embedded. On Debian or Ubuntu you may first need:
+
+```
+sudo apt install pkg-config libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev
+```
+
+Cross build for Windows from Linux (needs `mingw-w64`):
+
+```
+rustup target add x86_64-pc-windows-gnu
+cargo build --release --target x86_64-pc-windows-gnu
+```
+
+Tests: `cargo test`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Label rules, and who is responsible
+
+The program's rules follow what EU and Slovenian sources said on 23 December 2026 about honey
+labels: the name of the food, net quantity, best before date, lot (required when the best
+before date has no day), name and address of the producer or packer, and country of origin (for blends, every country with its percentage).
+It checks for missing data and explains the rules on the screen "Kaj mora biti na nalepki".
+
+**This is a help, not legal advice.** The program does not check everything, and rules change.
+The producer is responsible for every label. Check the current rules with the competent
+authority or your beekeepers' association before you sell.
+
+## Status: what is not yet verified
+
+Automated tests run against generated files and stand-ins for the printer. Not yet verified:
+
+- Printing on real paper, including alignment on real label sheets
+- Running on Windows: during development the program was only cross compiled and checked by the compiler
+- macOS (not built or tried)
+- The release workflow has not run yet
+- Reading printed EAN and QR codes with a scanner
+- Paper sizes other than A4
+- File open and save dialogs
+- Fonts from other makers than the built-in ones
+- Sheet dimensions: most come from a reseller's data about compatible sheets (tolerance
+  +/- 1 mm), not from the manufacturer. Always print a test page first.
+
+## Publishing (maintainer)
+
+- Release: **Actions - Release - Run workflow**, enter a version such as `v1.0.0`.
+  Nothing is built on push or pull request.
+- Website: **Settings - Pages - Deploy from a branch - `main` / `/docs`**.
+
+## Licence
+
+The program is licensed under [GPL-3.0-or-later](LICENSE).
+
+The built-in fonts Barlow, Barlow Condensed, Nunito, Rokkitt and JetBrains Mono are under the
+SIL Open Font License, each with its own `LICENSE` file in [`fonts/`](fonts). Releases carry
+these files as `licence-pisav.zip`; keep them with the program when you pass it on.
+
+## Slovensko
+
+**Medene nalepke** so program za oblikovanje in tiskanje nalepk za kozarce medu. Izbereš
+dizajn, vpišeš vrsto medu, količino, rok in lot ter natisneš na pole nalepk. Program je ena
+sama datoteka, ne potrebuje namestitve in ne interneta.
+
+- [Prenesi zadnjo različico](https://github.com/mstumberger/medene-nalepke/releases/latest)
+- [Navodila za uporabo](docs/NAVODILA.md)
+
+Program pomaga pri obveznih podatkih na nalepki, za pravilnost nalepke pa odgovarja
+pridelovalec oziroma polnilec.

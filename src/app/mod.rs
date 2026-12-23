@@ -1,0 +1,680 @@
+//! Uporabniški vmesnik (egui): okno s tremi zasloni - izbira, oblikovanje in tisk.
+pub mod editor;
+mod fill;
+mod help;
+mod print_screen;
+pub mod profiles;
+mod session;
+mod setup_screen;
+mod start;
+pub mod theme;
+mod thumbs;
+
+pub use editor::EditorScreen;
+pub use print_screen::{labels_phrase, safe_file_name, AppState, PrintScreen, RenderKey, Series, SeriesField};
+pub use session::{Nav, OpenDesign, Session, Undo, Window};
+pub use start::{filter_sheets, gallery_order, shape_text, ShapeFilter};
+pub use thumbs::Thumbs;
+
+use crate::config::Store;
+use crate::data::safety;
+use crate::setup::Setup;
+use eframe::egui::{self, RichText};
+use fill::FillScreen;
+use help::BackupsWindow;
+use setup_screen::SetupScreen;
+use profiles::ProfilesWindow;
+use start::{Request, StartScreen};
+use std::time::{Duration, Instant};
+
+const TITLE: &str = "Medene nalepke";
+const SAVE_DELAY: Duration = Duration::from_secs(1);
+const SAVE_RETRY: Duration = Duration::from_secs(30);
+const TOAST_TIME: Duration = Duration::from_secs(4);
+/// obvestilo z gumbom »Razveljavi« ostane dlje
+const UNDO_TIME: Duration = Duration::from_secs(15);
+/// Kako pogosto se zapiše osnutek dizajna z neshranjenimi spremembami.
+const DRAFT_DELAY: Duration = Duration::from_secs(2);
+const MIN_WINDOW: [f32; 2] = [1100.0, 720.0];
+
+#[derive(Clone, Copy, PartialEq)]
+enum View {
+    Start,
+    Fill,
+    Edit,
+    Print,
+}
+
+/// Kar čaka, da uporabnik odloči o neshranjenih spremembah odprtega dizajna.
+enum Pending {
+    Open(Request),
+    Print,
+    Close,
+}
+
+/// Kam uporabnik odhaja od odprtega dizajna.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Leave<'a> {
+    /// odpre dizajn s to oznako v urejevalniku
+    Open(&'a str),
+    /// na zaslon za tisk (tudi z istim dizajnom: tiska se samo shranjeno)
+    Print,
+    /// zapre okno
+    Close,
+}
+
+/// Ali je treba pred odhodom vprašati o neshranjenih spremembah. `open` = (oznaka, neshranjen).
+pub fn asks_unsaved(open: Option<(&str, bool)>, leave: Leave) -> bool {
+    let Some((id, true)) = open else { return false };
+    match leave {
+        Leave::Open(other) => other != id,
+        Leave::Print | Leave::Close => true,
+    }
+}
+
+/// Uporabnikov odgovor v oknu o neshranjenih spremembah.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Answer {
+    Save,
+    Discard,
+    Cancel,
+}
+
+/// Kaj program naredi po odgovoru.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Outcome {
+    /// shrani na isto mesto in nadaljuje
+    Save,
+    /// odpre "Shrani kot..." in nadaljuje šele, ko je shranjeno
+    SaveAs,
+    /// vrne shranjeni dizajn in nadaljuje
+    Discard,
+    /// ostane, kjer je
+    Stay,
+}
+
+pub fn unsaved_outcome(answer: Answer, builtin: bool) -> Outcome {
+    match answer {
+        Answer::Save if builtin => Outcome::SaveAs,
+        Answer::Save => Outcome::Save,
+        Answer::Discard => Outcome::Discard,
+        Answer::Cancel => Outcome::Stay,
+    }
+}
+
+/// Zavrže neshranjene spremembe: odprt dizajn je spet tak, kot je shranjen (tak gre tudi na tisk).
+pub fn discard_changes(session: &mut Session) {
+    let Some(id) = session.current.as_ref().map(|c| c.id.clone()) else { return };
+    if let Err(e) = session.open_design(&id) {
+        session.current = None;
+        session.error = Some(e);
+    }
+}
+
+/// »na 1 nalepki«, »na 5 nalepkah«
+fn labels_count(n: usize) -> String {
+    format!("{n} {}", if n == 1 { "nalepki" } else { "nalepkah" })
+}
+
+/// Odprto okno, ki je skupno vsem zaslonom.
+enum Open {
+    Profiles(Box<ProfilesWindow>),
+    Help,
+    Rules,
+    Backups(BackupsWindow),
+    /// čez celo okno
+    Setup(Box<SetupScreen>),
+    /// sporočilo (naslov, besedilo)
+    Notice(&'static str, String),
+}
+
+struct App {
+    session: Session,
+    open: Option<Open>,
+    view: View,
+    start: StartScreen,
+    fill: FillScreen,
+    editor: EditorScreen,
+    print: PrintScreen,
+    pending: Option<Pending>,
+    /// kar sledi, ko je v oknu "Shrani kot..." dizajn shranjen
+    after_save: Option<Pending>,
+    /// ko se okno sme zapreti brez vprašanja
+    closing: bool,
+    last_seen: crate::config::Config,
+    changed_at: Option<Instant>,
+    save_failed: bool,
+    toast: Option<(String, Instant)>,
+    /// zadnji zapis osnutka
+    draft_at: Instant,
+    draft_failed: bool,
+    /// napaka, ki je že v dnevniku
+    logged: Option<String>,
+}
+
+impl App {
+    /// `screen`: `nov`, `tisk`, `uredi:<oznaka dizajna>`, `podatki:<oznaka dizajna>` ali ime okna (za preverjanje videza).
+    fn new(ctx: &egui::Context, session: Session, screen: Option<&str>) -> App {
+        theme::setup(ctx);
+        let mut app = App {
+            last_seen: session.cfg.clone(),
+            changed_at: session.has_unsaved().then(Instant::now),
+            session,
+            open: None,
+            view: View::Start,
+            start: StartScreen::default(),
+            fill: FillScreen::default(),
+            editor: EditorScreen::new(),
+            print: PrintScreen::new(),
+            pending: None,
+            after_save: None,
+            closing: false,
+            save_failed: false,
+            toast: None,
+            draft_at: Instant::now(),
+            draft_failed: false,
+            logged: None,
+        };
+        app.start_up(ctx, screen.is_none());
+        match screen {
+            Some("nov") => app.start.new_design(),
+            Some("tisk") => app.go(Nav::Print),
+            Some("vodnik") => app.session.window = Some(Window::Setup),
+            Some("cebelarji") => app.session.window = Some(Window::Profiles),
+            Some("pomoc") => app.session.window = Some(Window::Help),
+            Some("pravila") => app.session.window = Some(Window::Rules),
+            Some("kopije") => app.session.window = Some(Window::Backups),
+            Some(other) => match other.strip_prefix("uredi:") {
+                Some(id) => app.go(Nav::Edit(id.to_string())),
+                None => match other.strip_prefix("podatki:") {
+                    Some(id) => {
+                        app.open(Request::Edit(id.to_string()));
+                        app.view = View::Fill;
+                    }
+                    None => app.session.error = Some(format!("Neznan zaslon: {other}")),
+                },
+            },
+            None => {}
+        }
+        app
+    }
+
+    /// Ob zagonu: obnovi osnutek po nenadnem koncu, ponudi kopijo ali začetni vodnik in naredi dnevno kopijo.
+    fn start_up(&mut self, ctx: &egui::Context, windows: bool) {
+        let recovered = self.session.recover_draft();
+        if recovered {
+            self.view = View::Edit;
+        }
+        if self.session.config_lost && !safety::backups(&self.session.store).is_empty() {
+            self.open = Some(Open::Backups(BackupsWindow::new(&self.session)));
+        } else if recovered {
+            let name = self.session.current.as_ref().map(|c| c.template.name.clone()).unwrap_or_default();
+            let text = format!("Program se zadnjič ni pravilno zaprl. Spremembe na dizajnu »{name}« so obnovljene, niso pa še shranjene. Klikni »Shrani«, če jih želiš obdržati.");
+            self.open = Some(Open::Notice("Tvoje delo je obnovljeno", text));
+        } else if windows && Setup::needed(&self.session.cfg) {
+            self.open = Some(Open::Setup(Box::new(SetupScreen::new(ctx, &self.session))));
+        }
+        // prazne nastavitve po okvari ne smejo izriniti dobrih kopij
+        if !self.session.config_lost && self.session.store.dir().exists() {
+            let (store, cfg) = (self.session.store.clone(), self.session.cfg.clone());
+            std::thread::spawn(move || {
+                if let Err(e) = safety::daily_backup(&store, &cfg) {
+                    safety::log_error(store.dir(), &format!("Samodejna kopija: {e}"));
+                }
+            });
+        }
+    }
+
+    fn asks(&self, leave: Leave) -> bool {
+        asks_unsaved(self.session.current.as_ref().map(|c| (c.id.as_str(), c.dirty)), leave)
+    }
+
+    fn is_open(&self, id: &str) -> bool {
+        self.session.current.as_ref().is_some_and(|c| c.id == id)
+    }
+
+    fn go(&mut self, nav: Nav) {
+        // med tiskom ali shranjevanjem PDF ostanemo, da se rezultat obdela
+        if self.print.busy() {
+            return;
+        }
+        match nav {
+            Nav::Start => self.view = View::Start,
+            Nav::Edit(id) => self.request(Request::Edit(id)),
+            Nav::Fill if self.session.current.is_some() => self.view = View::Fill,
+            // nazadnje uporabljena nalepka
+            Nav::Fill => self.request(Request::Open(self.session.cfg.template_id.clone())),
+            Nav::Print => {
+                if self.asks(Leave::Print) {
+                    self.pending = Some(Pending::Print);
+                } else {
+                    self.show_print();
+                }
+            }
+        }
+    }
+
+    fn show_print(&mut self) {
+        if let Some(c) = &self.session.current {
+            self.session.cfg.template_id = c.id.clone();
+        }
+        self.view = View::Print;
+    }
+
+    fn proceed(&mut self, ctx: &egui::Context, pending: Pending) {
+        match pending {
+            Pending::Open(request) => self.open(request),
+            Pending::Print => self.show_print(),
+            Pending::Close => {
+                self.closing = true;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+        }
+    }
+
+    /// Odpre dizajn; če bi s tem izgubili spremembe drugega, najprej vpraša.
+    fn request(&mut self, request: Request) {
+        let leave = match &request {
+            Request::Open(id) | Request::Edit(id) => Leave::Open(id),
+            Request::Print(_) => Leave::Print,
+        };
+        if self.asks(leave) {
+            self.pending = Some(Pending::Open(request));
+        } else {
+            self.open(request);
+        }
+    }
+
+    fn open(&mut self, request: Request) {
+        let (id, view) = match request {
+            Request::Open(id) if !self.session.cfg.advanced => (id, View::Fill),
+            Request::Open(id) | Request::Edit(id) => (id, View::Edit),
+            Request::Print(id) => (id, View::Print),
+        };
+        if !self.is_open(&id) {
+            if let Err(e) = self.session.open_design(&id) {
+                self.session.error = Some(e);
+                return;
+            }
+            self.editor = EditorScreen::new();
+        } else {
+            self.session.cfg.touch_recent(&id);
+            self.session.cfg.select_design(&id);
+        }
+        self.view = view;
+    }
+
+    fn top_bar(&mut self, ctx: &egui::Context) {
+        let mut nav = None;
+        let has_design = self.session.current.is_some();
+        let free = !self.print.busy();
+        egui::TopBottomPanel::top("vrh").frame(egui::Frame::new().fill(theme::CARD_BG).inner_margin(10.0)).show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(TITLE).font(theme::bold(22.0)).color(theme::ACCENT));
+                ui.add_space(30.0);
+                let steps = if self.session.cfg.advanced {
+                    [
+                        ("1 Izberi", View::Start, Nav::Start, free),
+                        ("2 Oblikuj", View::Edit, Nav::Edit(String::new()), free && has_design),
+                        ("3 Natisni", View::Print, Nav::Print, free),
+                    ]
+                } else {
+                    [
+                        ("1 Izberi", View::Start, Nav::Start, free),
+                        ("2 Vpiši podatke", View::Fill, Nav::Fill, free && has_design),
+                        ("3 Natisni", View::Print, Nav::Print, free && has_design),
+                    ]
+                };
+                for (i, (text, view, target, enabled)) in steps.into_iter().enumerate() {
+                    if i > 0 {
+                        ui.label(theme::muted("-"));
+                    }
+                    // oblikovanje je v preprostem načinu del 2. koraka
+                    let here = self.view == view || (self.view == View::Edit && view == View::Fill);
+                    let button = if here { theme::primary_button(text) } else { theme::button(text) };
+                    let response = ui.add_enabled(enabled, button).on_disabled_hover_text("Najprej izberi nalepko.");
+                    if response.clicked() {
+                        nav = Some(target);
+                    }
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    self.menu(ui);
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        if let Some(c) = &self.session.current {
+                            ui.add_space(12.0);
+                            let mark = if c.dirty { " (ni shranjeno)" } else { "" };
+                            ui.add(egui::Label::new(theme::muted(format!("{}{mark}", c.template.name))).truncate());
+                        }
+                    });
+                });
+            });
+            if let Some(e) = self.session.error.clone() {
+                ui.add_space(6.0);
+                ui.horizontal_top(|ui| {
+                    if ui.button("Zapri").clicked() {
+                        self.session.error = None;
+                    }
+                    if ui.button("Odpri mapo z dnevnikom").on_hover_text("V datoteki dnevnik-napak.txt so podrobnosti za tistega, ki ti pomaga.").clicked() {
+                        help::open_data_folder(&mut self.session);
+                    }
+                    egui::ScrollArea::vertical().id_salt("napaka").max_height(80.0).show(ui, |ui| {
+                        ui.add(egui::Label::new(RichText::new(e).color(theme::RED)).wrap());
+                    });
+                });
+            }
+        });
+        match nav {
+            // korak "Oblikuj" se vrne k odprtemu dizajnu
+            Some(Nav::Edit(_)) => self.view = View::Edit,
+            Some(other) => self.go(other),
+            None => {}
+        }
+    }
+
+    /// Gumbi na desni strani vrha (od desne proti levi).
+    fn menu(&mut self, ui: &mut egui::Ui) {
+        if ui.add(theme::button("Pomoč").min_size(egui::vec2(80.0, 40.0))).on_hover_text("Navodila po korakih in rešitve težav.").clicked() {
+            self.session.window = Some(Window::Help);
+        }
+        ui.menu_button("Več", |ui| {
+            for (text, window) in [
+                ("Čebelarji...", Window::Profiles),
+                ("Kaj mora biti na nalepki...", Window::Rules),
+                ("Varnostne kopije...", Window::Backups),
+                ("Začetni vodnik...", Window::Setup),
+            ] {
+                if ui.button(text).clicked() {
+                    self.session.window = Some(window);
+                    ui.close_menu();
+                }
+            }
+            ui.separator();
+            if ui.button("Odpri mapo z dnevnikom").on_hover_text("V njej je datoteka dnevnik-napak.txt s podrobnostmi o napakah.").clicked() {
+                help::open_data_folder(&mut self.session);
+                ui.close_menu();
+            }
+        })
+        .response
+        .on_hover_text("Čebelarji, pravila, varnostne kopije in začetni vodnik.");
+        let advanced = ui.add_enabled(!self.print.busy(), egui::Checkbox::new(&mut self.session.cfg.advanced, "Napredno"));
+        if advanced.on_hover_text("Vsa orodja: urejanje oblike, mešane pole, serije in uvoz seznamov. Brez kljukice je program preprost.").changed()
+            && self.session.cfg.advanced
+            && self.view == View::Fill
+        {
+            self.view = View::Edit;
+        }
+    }
+
+    fn show_toast(&mut self, ctx: &egui::Context) {
+        if let Some(text) = self.session.toast.take() {
+            self.toast = Some((text, Instant::now()));
+        }
+        let Some((text, since)) = &self.toast else { return };
+        let undo = self.session.undo.is_some();
+        let Some(left) = (if undo { UNDO_TIME } else { TOAST_TIME }).checked_sub(since.elapsed()) else {
+            self.toast = None;
+            self.session.undo = None;
+            return;
+        };
+        let mut clicked = false;
+        egui::Area::new(egui::Id::new("obvestilo")).anchor(egui::Align2::CENTER_BOTTOM, [0.0, -24.0]).show(ctx, |ui| {
+            theme::card_frame(true).show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(text);
+                    clicked = undo && ui.button("Razveljavi").on_hover_text("Vrne, kar je bilo pravkar izbrisano.").clicked();
+                });
+            });
+        });
+        if clicked {
+            if let Err(e) = self.session.undo_delete() {
+                self.session.error = Some(e);
+            }
+        }
+        ctx.request_repaint_after(left);
+    }
+
+    /// Okna, ki jih odpre kateri koli zaslon.
+    fn shared_windows(&mut self, ctx: &egui::Context) {
+        if let Some(window) = self.session.window.take() {
+            self.open = Some(match window {
+                Window::Profiles => Open::Profiles(Box::default()),
+                Window::NewProfile => Open::Profiles(Box::new(ProfilesWindow::new_profile())),
+                Window::Help => Open::Help,
+                Window::Rules => Open::Rules,
+                Window::Backups => Open::Backups(BackupsWindow::new(&self.session)),
+                Window::Setup => Open::Setup(Box::new(SetupScreen::new(ctx, &self.session))),
+            });
+        }
+        let stays = match &mut self.open {
+            None => return,
+            Some(Open::Profiles(w)) => w.ui(ctx, &mut self.session),
+            Some(Open::Help) => help::help(ctx, &mut self.session),
+            Some(Open::Rules) => help::rules(ctx),
+            Some(Open::Backups(w)) => w.ui(ctx, &mut self.session),
+            // nariše se namesto zaslona (`update`)
+            Some(Open::Setup(_)) => true,
+            Some(Open::Notice(title, text)) => {
+                let mut ok = false;
+                let closed = theme::modal(ctx, "obvestilo-okno", title, 520.0, |ui| {
+                    ui.add(egui::Label::new(text.as_str()).wrap());
+                    ui.add_space(10.0);
+                    ok = ui.add(theme::primary_button("V redu")).clicked();
+                });
+                !(ok || closed)
+            }
+        };
+        if !stays {
+            self.open = None;
+        }
+    }
+
+    /// Okno o neshranjenih spremembah.
+    fn unsaved_dialog(&mut self, ctx: &egui::Context) {
+        let Some(pending) = self.pending.take() else { return };
+        let name = self.session.current.as_ref().map(|c| c.template.name.clone()).unwrap_or_default();
+        let builtin = self.session.current.as_ref().is_some_and(|c| c.builtin);
+        let mut answer = None;
+        let closed = theme::modal(ctx, "neshranjeno", "Neshranjene spremembe", 480.0, |ui| {
+            ui.add(egui::Label::new(format!("Dizajn »{name}« ima spremembe, ki niso shranjene.")).wrap());
+            if matches!(pending, Pending::Print) {
+                ui.add(egui::Label::new("Na tisk gre shranjeni dizajn. Če spremembe zavržeš, se natisne brez njih.").wrap());
+            }
+            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                let save = if builtin { "Shrani kot..." } else { "Shrani" };
+                if ui.add(theme::primary_button(save)).clicked() {
+                    answer = Some(Answer::Save);
+                }
+                if ui.add(theme::button("Zavrzi")).on_hover_text("Spremembe se izgubijo, ostane prej shranjeni dizajn.").clicked() {
+                    answer = Some(Answer::Discard);
+                }
+                if ui.add(theme::button("Prekliči")).clicked() {
+                    answer = Some(Answer::Cancel);
+                }
+            });
+        });
+        let Some(answer) = answer.or(closed.then_some(Answer::Cancel)) else {
+            self.pending = Some(pending);
+            return;
+        };
+        match unsaved_outcome(answer, builtin) {
+            Outcome::Save => match self.session.save_current() {
+                Ok(()) => self.proceed(ctx, pending),
+                Err(e) => self.session.error = Some(e),
+            },
+            Outcome::SaveAs => {
+                self.editor.open_save_as(&self.session);
+                self.after_save = Some(pending);
+            }
+            Outcome::Discard => {
+                discard_changes(&mut self.session);
+                // zgodovina urejevalnika bi sicer znala vrniti zavržene spremembe
+                self.editor = EditorScreen::new();
+                self.proceed(ctx, pending);
+            }
+            Outcome::Stay => {}
+        }
+    }
+
+    /// Okno "Shrani kot..." (iz urejevalnika ali iz okna o neshranjenih spremembah).
+    fn save_as_dialog(&mut self, ctx: &egui::Context) {
+        let Some(saved) = self.editor.save_dialog(ctx, &mut self.session) else { return };
+        if let Some(pending) = self.after_save.take().filter(|_| saved) {
+            self.proceed(ctx, pending);
+        }
+    }
+
+    /// Zapiše osnutek in nove napake.
+    fn safeguard(&mut self, ctx: &egui::Context) {
+        if self.session.error != self.logged {
+            self.logged.clone_from(&self.session.error);
+            if let Some(e) = &self.logged {
+                safety::log_error(self.session.store.dir(), e);
+            }
+        }
+        let dirty = self.session.current.as_ref().is_some_and(|c| c.dirty);
+        if dirty && self.draft_at.elapsed() < DRAFT_DELAY {
+            ctx.request_repaint_after(DRAFT_DELAY);
+            return;
+        }
+        self.draft_at = Instant::now();
+        match self.session.save_draft() {
+            Ok(()) => self.draft_failed = false,
+            Err(e) if !self.draft_failed => {
+                self.draft_failed = true;
+                self.session.error = Some(e);
+            }
+            Err(_) => {}
+        }
+    }
+
+    /// Shrani nastavitve kmalu po zadnji spremembi.
+    fn autosave(&mut self, ctx: &egui::Context) {
+        if self.session.cfg_dirty || self.session.cfg != self.last_seen {
+            self.session.cfg_dirty = false;
+            self.last_seen = self.session.cfg.clone();
+            self.changed_at = Some(Instant::now());
+        }
+        let Some(changed) = self.changed_at else { return };
+        let delay = if self.save_failed { SAVE_RETRY } else { SAVE_DELAY };
+        let waited = changed.elapsed();
+        if waited < delay {
+            ctx.request_repaint_after(delay - waited);
+            return;
+        }
+        if !self.session.has_unsaved() {
+            self.changed_at = None;
+            return;
+        }
+        match self.session.save_config() {
+            Ok(()) => {
+                self.changed_at = None;
+                self.save_failed = false;
+            }
+            Err(e) => {
+                // sporočilo samo enkrat, poskusi pa še naprej
+                if !self.save_failed {
+                    self.session.error = Some(e);
+                }
+                self.save_failed = true;
+                self.changed_at = Some(Instant::now());
+                ctx.request_repaint_after(SAVE_RETRY);
+            }
+        }
+    }
+}
+
+impl eframe::App for App {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if ctx.input(|i| i.viewport().close_requested()) {
+            if self.print.busy() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            } else if self.asks(Leave::Close) && !self.closing {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                // odprto okno "Shrani kot..." da prednost vprašanju
+                self.editor = EditorScreen::new();
+                self.after_save = None;
+                self.pending = Some(Pending::Close);
+                // vodnik je čez celo okno in bi skril vprašanje
+                self.open = None;
+            }
+        }
+        if let Some(Open::Setup(screen)) = &mut self.open {
+            if !screen.ui(ctx, &mut self.session) {
+                self.open = None;
+                self.view = View::Start;
+            }
+            self.safeguard(ctx);
+            self.autosave(ctx);
+            return;
+        }
+        self.top_bar(ctx);
+        let nav = match self.view {
+            View::Fill => self.fill.ui(ctx, &mut self.session),
+            View::Start => {
+                if let Some(request) = self.start.ui(ctx, &mut self.session) {
+                    self.request(request);
+                }
+                None
+            }
+            View::Edit => self.editor.ui(ctx, &mut self.session),
+            View::Print => self.print.ui(ctx, &mut self.session),
+        };
+        if let Some(nav) = nav {
+            self.go(nav);
+        }
+        self.save_as_dialog(ctx);
+        self.unsaved_dialog(ctx);
+        self.shared_windows(ctx);
+        self.show_toast(ctx);
+        self.safeguard(ctx);
+        self.autosave(ctx);
+    }
+
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        // neshranjen dizajn ostane v osnutku; po »Shrani« ali »Zavrzi« se osnutek počisti
+        if let Err(e) = self.session.save_draft() {
+            safety::log_error(self.session.store.dir(), &e);
+        }
+        if self.session.has_unsaved() {
+            if let Err(e) = self.session.save_config() {
+                // okno se zapira, sporočila v njem ni več mogoče pokazati
+                rfd::MessageDialog::new().set_title(TITLE).set_description(e).show();
+            }
+        }
+    }
+}
+
+/// Ikona okna; je v programu, da ta ostane ena sama datoteka.
+pub fn window_icon() -> egui::IconData {
+    eframe::icon_data::from_png_bytes(include_bytes!("../../assets/ikone/icon-256.png")).unwrap_or_default()
+}
+
+/// Odpre okno na danem zaslonu (`None` = začetni).
+pub fn run_at(store: Store, screen: Option<String>) -> Result<(), String> {
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title(TITLE)
+            // ime okna za Wayland in X11, da ga namizje poveže z datoteko .desktop
+            .with_app_id("medene-nalepke")
+            .with_icon(window_icon())
+            .with_inner_size([1360.0, 860.0])
+            .with_min_inner_size(MIN_WINDOW),
+        ..Default::default()
+    };
+    let session = Session::new(store);
+    eframe::run_native(
+        "medene-nalepke",
+        options,
+        Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, session, screen.as_deref())))),
+    )
+    .map_err(|e| format!("Okna programa ni mogoče odpreti: {e}"))
+}
+
+pub fn run_with(store: Store) -> Result<(), String> {
+    run_at(store, None)
+}
+
+pub fn run() -> Result<(), String> {
+    run_with(Store::open_default())
+}

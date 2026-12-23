@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Medene nalepke - honey jar labels</title>
+  <meta name="description" content="Design and print honey jar labels. One file, no installer, no internet.">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#vsebina">Skip to content</a>
+  <header class="top">
+    <nav aria-label="Main menu"><ul><li><a href="#posnetki">Screenshots</a></li><li><a href="#zmoznosti">Features</a></li><li><a href="#kako">How it works</a></li><li><a href="#pravila">Rules</a></li><li><a href="#vprasanja">FAQ</a></li></ul></nav>
+    <p class="lang" aria-label="Language"><a href="index.html" lang="sl" hreflang="sl">Slovensko</a></p>
+  </header>
+  <main id="vsebina">
+  <section class="hero">
+    <img src="icon.svg" alt="Program icon: honeycomb with a label and a drop of honey" width="160" height="160">
+    <h1>Medene nalepke</h1>
+    <p class="pitch">Design and print labels for your honey. One file, no installer, no internet. The program speaks Slovenian.</p>
+    <p><a class="button" href="https://github.com/mstumberger/medene-nalepke/releases/latest">Download</a></p>
+    <p class="note">Windows and Linux. Free and open source.</p>
+  </section>
+  <section id="posnetki">
+    <h2>Screenshots</h2>
+    <div class="gallery">
+      <figure><img src="img/zacetek.png" alt="Gallery of label designs" width="1360" height="860"><figcaption>Design gallery</figcaption></figure>
+      <figure><img src="img/carovnik.png" alt="First start wizard with sample beekeeper data" width="1360" height="860"><figcaption>First start wizard</figcaption></figure>
+      <figure><img src="img/oblikovanje.png" alt="Editor with a round label" width="1360" height="860" loading="lazy"><figcaption>Label editor</figcaption></figure>
+      <figure><img src="img/tisk.png" alt="Print screen with a filled sheet" width="1360" height="860" loading="lazy"><figcaption>Print sheet</figcaption></figure>
+      <figure><img src="img/kalibracija.png" alt="Printer calibration wizard" width="1360" height="860" loading="lazy"><figcaption>Calibration wizard</figcaption></figure>
+      <figure><img src="img/pravila.png" alt="Screen with the label rules" width="1360" height="860" loading="lazy"><figcaption>Label rules</figcaption></figure>
+    </div>
+  </section>
+  <section id="zmoznosti">
+    <h2>Features</h2>
+    <div class="cards">
+      <article><h3>Design</h3><ul><li>Round, rectangular, oval and amphora labels</li><li>Circular text, shapes, gradients, decorations</li><li>Your own logo and fonts, EAN and QR codes</li></ul></article>
+      <article><h3>Data and rules</h3><ul><li>Beekeeper profiles ("Čebelarji"), entered once</li><li>Check of mandatory data</li><li>A screen explaining what must be on a label</li><li>Automatic backups</li></ul></article>
+      <article><h3>Print</h3><ul><li>Real size, text converted to curves</li><li>PDF, PNG and SVG export</li><li>Series, CSV import, print log</li></ul></article>
+      <article><h3>Sheets and calibration</h3><ul><li>91 built-in A4 layouts</li><li>Custom sheets and plain paper</li><li>Calibration per printer and sheet</li></ul></article>
+    </div>
+  </section>
+  <section id="kako">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><h3>Pick</h3><p>On first start you enter your details. Then pick a design from the gallery.</p></li>
+      <li><h3>Type</h3><p>Type honey type, quantity, best before date and lot. A long honey name gets narrower and keeps its letter height.</p></li>
+      <li><h3>Print</h3><p>Check the sheet and print. The first time, print a test page on plain paper.</p></li>
+    </ol>
+    <p>The program opens in a simple mode. The "Napredno" (advanced) switch adds design editing, mixed sheets, series and CSV import.</p>
+  </section>
+  <section id="pravila">
+    <h2>Label rules</h2>
+    <p>The program follows what EU and Slovenian sources said on 23 December 2026 about honey labels: name of the food, net quantity, best before date, lot (required when the date has no day), name and address of the producer or packer, and country of origin (for blends, every country with its percentage). It warns about missing data and explains the rules in plain words.</p>
+    <p class="warn"><strong>This is a help, not legal advice. The program does not check everything and rules change. The producer is responsible for every label.</strong></p>
+  </section>
+  <section id="vprasanja">
+    <h2>Questions</h2>
+    <details><summary>Do I need the internet?</summary><p>No. The program works offline.</p></details>
+    <details><summary>Do I have to install it?</summary><p>No. It is a single file that you run.</p></details>
+    <details><summary>Windows warns me when I start it. What now?</summary><p>The program is not code signed. If you downloaded it from this repository, click "More info" and then "Run anyway".</p></details>
+    <details><summary>Which label sheets can I use?</summary><p>91 A4 layouts are built in and you can add your own. Print a test page before using a new one.</p></details>
+    <details><summary>The labels print shifted.</summary><p>Run the calibration wizard and switch off page scaling in the printer settings.</p></details>
+    <details><summary>Is everything tested?</summary><p>No. Printing on real paper and running on Windows are not verified yet. Always print a test page first.</p></details>
+  </section>
+  </main>
+  <footer>
+    <p>Licensed under GPL-3.0-or-later. The built-in fonts are under the SIL Open Font License.</p>
+    <p><a href="https://github.com/mstumberger/medene-nalepke">Source code on GitHub</a></p>
+  </footer>
+</body>
+</html>

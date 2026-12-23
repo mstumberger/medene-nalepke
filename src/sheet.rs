@@ -1,0 +1,776 @@
+//! Pola: mesta nalepk, sestava strani in testna stran za poravnavo.
+//!
+//! Mere pol lahko pridejo iz uporabnikove datoteke, zato so nezaupljive: vsaka funkcija tu
+//! prenese tudi nesmiselne vrednosti (NaN, 0, ogromna mreža) brez panike.
+use crate::model::Fields;
+use crate::render::{ellipse_path, rect_path, Amph, Rendered};
+use crate::template::{num, Shape, Template, MAX_LABEL_MM};
+use crate::text::{self, Outline, Run};
+use serde::{Deserialize, Serialize};
+use std::fmt::Write;
+
+pub const A4_W: f64 = 210.0;
+pub const A4_H: f64 = 297.0;
+/// Največ mest na eni poli in največja stranica pole (mm).
+pub const MAX_SLOTS: usize = 500;
+pub const MAX_PAGE_MM: f64 = 2000.0;
+/// Največ strani v enem tisku.
+pub const MAX_PAGES: usize = 50;
+/// Največja razlika mer, pri kateri nalepka še velja za isto velikost (mm).
+const FIT_MM: f64 = 0.6;
+
+/// Štiri številke, ki določajo, kam tiskalnik dejansko postavi nalepke.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+pub struct Calibration {
+    /// levi rob papirja do roba prve nalepke
+    pub left: f64,
+    /// zgornji rob papirja do roba prve nalepke
+    pub top: f64,
+    pub pitch_x: f64,
+    pub pitch_y: f64,
+}
+
+impl Calibration {
+    /// Vse nalepke zamaknjene za (dx, dy) mm; korak ostane enak.
+    pub fn offset(&self, dx: f64, dy: f64) -> Calibration {
+        Calibration { left: self.left + dx, top: self.top + dy, ..*self }
+    }
+    fn finite(&self) -> Calibration {
+        let f = |v: f64| num(v, -MAX_PAGE_MM, MAX_PAGE_MM, 0.0);
+        Calibration { left: f(self.left), top: f(self.top), pitch_x: f(self.pitch_x), pitch_y: f(self.pitch_y) }
+    }
+}
+
+/// Oblika in velikost ene nalepke na poli.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum LabelShape {
+    Round {
+        diameter: f64,
+    },
+    Rect {
+        width: f64,
+        height: f64,
+        #[serde(default)]
+        corner_r: f64,
+    },
+    Ellipse {
+        width: f64,
+        height: f64,
+    },
+    /// samo na navideznih polah (`SheetDef::auto_for`), izrez po črti
+    Amphora {
+        width: f64,
+    },
+}
+
+impl LabelShape {
+    /// Širina in višina reza v mm.
+    pub fn size(&self) -> (f64, f64) {
+        let s = |v: f64| num(v, 0.1, MAX_LABEL_MM, 1.0);
+        match *self {
+            LabelShape::Round { diameter } => (s(diameter), s(diameter)),
+            LabelShape::Rect { width, height, .. } | LabelShape::Ellipse { width, height } => (s(width), s(height)),
+            LabelShape::Amphora { width } => {
+                let g = Amph::new(width, 0.0);
+                (g.page_w, g.page_h)
+            }
+        }
+    }
+    /// Oblika reza za dano obliko dizajna.
+    pub fn of(shape: &Shape) -> LabelShape {
+        match shape.sanitized() {
+            Shape::Round { diameter, .. } => LabelShape::Round { diameter },
+            Shape::Rect { width, height, corner_r, .. } => LabelShape::Rect { width, height, corner_r },
+            Shape::Ellipse { width, height, .. } => LabelShape::Ellipse { width, height },
+            Shape::Amphora { width, .. } => LabelShape::Amphora { width },
+        }
+    }
+    /// Obris reza (SVG pot) z levim zgornjim kotom v (0, 0).
+    pub fn outline(&self) -> String {
+        let (w, h) = self.size();
+        let (hw, hh) = (w / 2.0, h / 2.0);
+        match *self {
+            LabelShape::Rect { corner_r, .. } => rect_path(hw, hh, hw, hh, num(corner_r, 0.0, hw.min(hh), 0.0)),
+            LabelShape::Round { .. } | LabelShape::Ellipse { .. } => ellipse_path(hw, hh, hw, hh),
+            LabelShape::Amphora { width } => Amph::new(width, 0.0).cut(),
+        }
+    }
+}
+
+fn a4_w() -> f64 { A4_W }
+fn a4_h() -> f64 { A4_H }
+fn d_true() -> bool { true }
+fn is_true(v: &bool) -> bool { *v }
+
+/// Pola z enakimi nalepkami v mreži.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(try_from = "SheetRaw")]
+pub struct SheetDef {
+    pub id: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub vendor: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub code: String,
+    pub name: String,
+    pub page_w: f64,
+    pub page_h: f64,
+    pub cols: u32,
+    pub rows: u32,
+    pub label: LabelShape,
+    /// nalepke so že izrezane; `false` = navaden list, ob nalepki se natisne črta za rezanje
+    #[serde(skip_serializing_if = "is_true")]
+    pub die_cut: bool,
+    /// mere po podatkih dobavitelja
+    pub nominal: Calibration,
+    /// izmerjena privzeta kalibracija (če je znana)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub calibrated: Option<Calibration>,
+}
+
+/// Zapis v datoteki; starejše datoteke imajo namesto `label` samo `diameter`.
+#[derive(Deserialize)]
+struct SheetRaw {
+    id: String,
+    #[serde(default)]
+    vendor: String,
+    #[serde(default)]
+    code: String,
+    name: String,
+    #[serde(default = "a4_w")]
+    page_w: f64,
+    #[serde(default = "a4_h")]
+    page_h: f64,
+    cols: u32,
+    rows: u32,
+    label: Option<LabelShape>,
+    diameter: Option<f64>,
+    #[serde(default = "d_true")]
+    die_cut: bool,
+    nominal: Calibration,
+    calibrated: Option<Calibration>,
+}
+
+impl TryFrom<SheetRaw> for SheetDef {
+    type Error = String;
+    fn try_from(r: SheetRaw) -> Result<Self, String> {
+        let label = r
+            .label
+            .or(r.diameter.map(|diameter| LabelShape::Round { diameter }))
+            .ok_or_else(|| format!("pola {} nima oblike nalepke", r.id))?;
+        Ok(SheetDef {
+            id: r.id,
+            vendor: r.vendor,
+            code: r.code,
+            name: r.name,
+            page_w: r.page_w,
+            page_h: r.page_h,
+            cols: r.cols,
+            rows: r.rows,
+            label,
+            die_cut: r.die_cut,
+            nominal: r.nominal,
+            calibrated: r.calibrated,
+        })
+    }
+}
+
+#[derive(Deserialize)]
+struct SheetFile {
+    sheet: Vec<SheetDef>,
+}
+
+pub const BUILTIN_SHEETS: &str = include_str!("../templates/pole.toml");
+
+pub fn parse_sheets(s: &str) -> Result<Vec<SheetDef>, String> {
+    toml::from_str::<SheetFile>(s).map(|f| f.sheet).map_err(|e| format!("Napaka v seznamu pol: {e}"))
+}
+
+pub fn builtin_sheets() -> Vec<SheetDef> {
+    parse_sheets(BUILTIN_SHEETS).expect("vgrajene pole so veljavne")
+}
+
+impl SheetDef {
+    pub fn default_calibration(&self) -> Calibration {
+        self.calibrated.unwrap_or(self.nominal)
+    }
+    pub fn capacity(&self) -> usize {
+        (self.cols as u64 * self.rows as u64).min(MAX_SLOTS as u64) as usize
+    }
+    /// Ali dizajn te oblike sodi na polo: enaka vrsta oblike in mere do 0,6 mm narazen.
+    pub fn fits(&self, shape: &Shape) -> bool {
+        let other = LabelShape::of(shape);
+        let ((w, h), (ow, oh)) = (self.label.size(), other.size());
+        std::mem::discriminant(&self.label) == std::mem::discriminant(&other)
+            && (w - ow).abs() <= FIT_MM + 1e-9
+            && (h - oh).abs() <= FIT_MM + 1e-9
+    }
+    /// Levi zgornji koti rezov po vrsticah (levo zgoraj je prvi).
+    pub fn slot_origins(&self, c: &Calibration) -> Vec<(f64, f64)> {
+        let c = c.finite();
+        (0..self.rows)
+            .flat_map(|j| (0..self.cols).map(move |i| (i, j)))
+            .take(self.capacity())
+            .map(|(i, j)| (c.left + i as f64 * c.pitch_x, c.top + j as f64 * c.pitch_y))
+            .collect()
+    }
+    /// Središča nalepk po vrsticah (levo zgoraj je prva).
+    pub fn centres(&self, c: &Calibration) -> Vec<(f64, f64)> {
+        let (w, h) = self.label.size();
+        self.slot_origins(c).into_iter().map(|(x, y)| (x + w / 2.0, y + h / 2.0)).collect()
+    }
+    /// Navidezna pola na navadnem listu A4 za obliko, ki se izreže po črti: amfore v ugnezdenih
+    /// vrsticah, druge oblike v mreži s 3 mm razmika.
+    pub fn auto_for(shape: &Shape) -> SheetDef {
+        let label = LabelShape::of(shape);
+        let (cols, rows, nominal) = if let Shape::Amphora { width, margin } = shape.sanitized() {
+            let g = Amph::new(width, margin);
+            let (cols, rows, mut c) = amphora_grid(&g);
+            c.left += margin;
+            c.top += margin;
+            (cols, rows, c)
+        } else {
+            const GAP: f64 = 3.0;
+            const EDGE: f64 = 5.0;
+            let (w, h) = label.size();
+            let n = |page: f64, size: f64| (((page - 2.0 * EDGE + GAP) / (size + GAP)).floor() as usize).max(1);
+            let cols = n(A4_W, w).min(MAX_SLOTS);
+            let rows = n(A4_H, h).min(MAX_SLOTS / cols).max(1);
+            let first = |page: f64, size: f64, n: usize| (page - (n as f64 * (size + GAP) - GAP)) / 2.0;
+            let c = Calibration { left: first(A4_W, w, cols), top: first(A4_H, h, rows), pitch_x: w + GAP, pitch_y: h + GAP };
+            (cols, rows, c)
+        };
+        SheetDef {
+            id: "auto".into(),
+            vendor: String::new(),
+            code: String::new(),
+            name: "Navaden list A4 (izrez po črti)".into(),
+            page_w: A4_W,
+            page_h: A4_H,
+            cols: cols as u32,
+            rows: rows as u32,
+            label,
+            die_cut: false,
+            nominal,
+            calibrated: None,
+        }
+    }
+    /// Velikost strani v razumnih mejah.
+    pub fn page(&self) -> (f64, f64) {
+        (num(self.page_w, 10.0, MAX_PAGE_MM, A4_W), num(self.page_h, 10.0, MAX_PAGE_MM, A4_H))
+    }
+}
+
+/// Mreža amfor na A4: stolpci drug ob drugem, vrstice ugnezdene (spodnji lok ene se prilega
+/// zgornjemu loku naslednje). `left`/`top` sta kot strani prve nalepke (z robom).
+fn amphora_grid(g: &Amph) -> (usize, usize, Calibration) {
+    let margin = 4.0;
+    let cols = (((A4_W - 2.0 * margin) / g.page_w).floor() as usize).clamp(1, MAX_SLOTS);
+    let pitch_y = g.depth() + 2.5;
+    let rows = (((A4_H - 2.0 * margin - g.page_h) / pitch_y).floor() as usize + 1).min(MAX_SLOTS / cols).max(1);
+    let left = (A4_W - cols as f64 * g.page_w) / 2.0;
+    let top = (A4_H - ((rows - 1) as f64 * pitch_y + g.page_h)) / 2.0;
+    (cols, rows, Calibration { left, top, pitch_x: g.page_w, pitch_y })
+}
+
+/// Levi zgornji kot strani vsake amfore na A4.
+pub fn amphora_slots(g: &Amph) -> Vec<(f64, f64)> {
+    let (cols, rows, c) = amphora_grid(g);
+    (0..rows)
+        .flat_map(|j| (0..cols).map(move |i| (i, j)))
+        .map(|(i, j)| (c.left + i as f64 * c.pitch_x, c.top + j as f64 * c.pitch_y))
+        .collect()
+}
+
+/// Pola, na kateri se dizajn dejansko natisne: izbrana, če ima nalepke iste vrste, sicer navidezna.
+fn effective(t: &Template, sheet: &SheetDef, cal: &Calibration) -> (SheetDef, Calibration) {
+    if std::mem::discriminant(&sheet.label) == std::mem::discriminant(&LabelShape::of(&t.shape)) {
+        (sheet.clone(), *cal)
+    } else {
+        let auto = SheetDef::auto_for(&t.shape);
+        let cal = auto.nominal;
+        (auto, cal)
+    }
+}
+
+/// Koliko nalepk gre na en list.
+pub fn capacity(t: &Template, sheet: &SheetDef) -> usize {
+    effective(t, sheet, &sheet.nominal).0.capacity()
+}
+
+/// Levi zgornji koti (v mm na strani), kamor pride posamezna nalepka; `start` šteje od 0.
+pub fn positions(t: &Template, r: &Rendered, sheet: &SheetDef, cal: &Calibration, start: usize, count: usize) -> Vec<(f64, f64)> {
+    let (sheet, cal) = effective(t, sheet, cal);
+    let all = sheet.centres(&cal).into_iter().map(|(x, y)| (x - r.w / 2.0, y - r.h / 2.0));
+    all.skip(start).take(count).collect()
+}
+
+/// Kaj je na enem mestu pole.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct SlotContent {
+    pub design_id: String,
+    pub fields: Fields,
+    pub brightness: f64,
+}
+
+/// Tisk: pola in vsebina vsakega mesta (`None` = prazno mesto).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(from = "JobFile", into = "JobFile")]
+pub struct Job {
+    pub sheet_id: String,
+    /// vsa mesta vseh strani po vrsti; dolžina = število strani * `per_page`
+    pub slots: Vec<Option<SlotContent>>,
+    /// mest na eni strani; 0 = še ni določeno (ena stran, tudi starejše datoteke)
+    pub per_page: usize,
+}
+
+/// Zapis tiska v TOML, ki praznih vrednosti v seznamu ne pozna: različne vsebine so naštete
+/// enkrat, `slots` pa za vsako mesto hrani zaporedno številko vsebine (-1 = prazno).
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
+struct JobFile {
+    sheet_id: String,
+    slots: Vec<i64>,
+    #[serde(skip_serializing_if = "is_zero_usize")]
+    per_page: usize,
+    contents: Vec<SlotContent>,
+}
+
+fn is_zero_usize(n: &usize) -> bool {
+    *n == 0
+}
+
+impl From<Job> for JobFile {
+    fn from(j: Job) -> JobFile {
+        let mut contents: Vec<SlotContent> = Vec::new();
+        let slots = j
+            .slots
+            .into_iter()
+            .map(|s| {
+                let Some(s) = s else { return -1 };
+                let i = contents.iter().position(|c| *c == s).unwrap_or_else(|| {
+                    contents.push(s);
+                    contents.len() - 1
+                });
+                i as i64
+            })
+            .collect();
+        JobFile { sheet_id: j.sheet_id, slots, per_page: j.per_page, contents }
+    }
+}
+
+impl From<JobFile> for Job {
+    fn from(f: JobFile) -> Job {
+        let get = |i: i64| usize::try_from(i).ok().and_then(|i| f.contents.get(i)).cloned();
+        // nezaupljive vrednosti: največ `MAX_PAGES` strani po `MAX_SLOTS` mest
+        let per_page = if f.per_page <= MAX_SLOTS { f.per_page } else { 0 };
+        let limit = if per_page == 0 { MAX_SLOTS } else { per_page * MAX_PAGES };
+        Job { slots: f.slots.iter().take(limit).map(|i| get(*i)).collect(), sheet_id: f.sheet_id, per_page }
+    }
+}
+
+impl Job {
+    /// Prazen tisk za dano polo.
+    pub fn new(sheet: &SheetDef) -> Job {
+        Job { sheet_id: sheet.id.clone(), slots: vec![None; sheet.capacity()], per_page: sheet.capacity() }
+    }
+}
+
+/// Izrisana vsebina enega mesta. Mesta z enakim `key` si delijo isti izris.
+#[derive(Clone, Copy)]
+pub struct RenderedSlot<'a> {
+    pub key: usize,
+    pub rendered: &'a Rendered,
+}
+
+fn page_open((w, h): (f64, f64)) -> String {
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{w}mm\" height=\"{h}mm\" viewBox=\"0 0 {w} {h}\">\n"
+    )
+}
+
+/// Izrez, da preliv ne seže v sosednjo nalepko: največ polovica koraka v vsako smer.
+/// Pri eni sami vrstici ali stolpcu korak ne pomeni ničesar, zato takrat ne omejuje.
+fn slot_clip(r: &Rendered, sheet: &SheetDef, cal: &Calibration) -> String {
+    let limit = |n: u32, pitch: f64| if n > 1 && pitch > 0.0 { pitch } else { f64::INFINITY };
+    let (px, py) = (limit(sheet.cols, cal.pitch_x), limit(sheet.rows, cal.pitch_y));
+    match sheet.label {
+        LabelShape::Round { .. } => {
+            let rr = (r.w.max(r.h) / 2.0).min(px.min(py) / 2.0);
+            format!(r#"<circle cx="{:.3}" cy="{:.3}" r="{rr:.3}"/>"#, r.w / 2.0, r.h / 2.0)
+        }
+        // vrstice amfor so ugnezdene, zato pravokotnik s polovico koraka ne velja
+        LabelShape::Amphora { .. } => format!(r#"<rect width="{:.3}" height="{:.3}"/>"#, r.w, r.h),
+        LabelShape::Rect { .. } | LabelShape::Ellipse { .. } => {
+            let (w, h) = (r.w.min(px), r.h.min(py));
+            format!(r#"<rect x="{:.3}" y="{:.3}" width="{w:.3}" height="{h:.3}"/>"#, (r.w - w) / 2.0, (r.h - h) / 2.0)
+        }
+    }
+}
+
+/// Dodatki na strani. Črte veljajo samo za pole, ki niso izrezane.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(default)]
+pub struct PageStyle {
+    /// tanka črta za rezanje okrog nalepke
+    pub cut_lines: bool,
+    /// obrezne oznake ob vogalih nalepke
+    pub crop_marks: bool,
+    /// zrcalna slika (za folije in prenosni papir); predogled z robovi ni zrcaljen
+    pub mirror: bool,
+}
+
+impl Default for PageStyle {
+    fn default() -> Self {
+        PageStyle { cut_lines: true, crop_marks: false, mirror: false }
+    }
+}
+
+const MARK_OFFSET_MM: f64 = 0.4;
+const MARK_MM: f64 = 2.5;
+
+/// Obrezne oznake okrog pravokotnika nalepke (x, y, w, h) na mestu (col, row) mreže. Oznaka se
+/// skrajša, da ne seže v sosednjo nalepko; pri ugnezdenih amforah mreže ni, zato jih ni.
+fn crop_marks(out: &mut String, sheet: &SheetDef, cal: &Calibration, (col, row): (u32, u32), (x, y, w, h): (f64, f64, f64, f64)) {
+    if matches!(sheet.label, LabelShape::Amphora { .. }) {
+        return;
+    }
+    let length = |neighbour: bool, gap: f64| {
+        let room = if neighbour { gap - MARK_OFFSET_MM } else { MARK_MM };
+        room.min(MARK_MM)
+    };
+    let (gap_x, gap_y) = (cal.pitch_x - w, cal.pitch_y - h);
+    let sides = [
+        (-1.0, x, length(col > 0, gap_x)),
+        (1.0, x + w, length(col + 1 < sheet.cols, gap_x)),
+    ];
+    let ends = [
+        (-1.0, y, length(row > 0, gap_y)),
+        (1.0, y + h, length(row + 1 < sheet.rows, gap_y)),
+    ];
+    let mut d = String::new();
+    for (dx, cx, lx) in sides {
+        for (dy, cy, ly) in ends {
+            if lx > 0.0 {
+                let _ = write!(d, "M{:.3},{cy:.3} h{:.3} ", cx + dx * MARK_OFFSET_MM, dx * lx);
+            }
+            if ly > 0.0 {
+                let _ = write!(d, "M{cx:.3},{:.3} v{:.3} ", cy + dy * MARK_OFFSET_MM, dy * ly);
+            }
+        }
+    }
+    if !d.is_empty() {
+        let _ = writeln!(out, r##"<path class="obrez" d="{}" fill="none" stroke="#000000" stroke-width="0.1"/>"##, d.trim_end());
+    }
+}
+
+/// Stran z različnimi nalepkami: `job_slots[i]` je vsebina mesta `i`, `None` = prazno.
+/// Vsak različen izris mora imeti svoj `key` in biti narejen s svojo `Options::id_prefix`.
+/// `guides`: bela stran in robovi vseh mest (samo za predogled na zaslonu, ne za tisk).
+pub fn compose_svg(job_slots: &[Option<RenderedSlot>], sheet: &SheetDef, cal: &Calibration, guides: bool) -> String {
+    compose_styled(job_slots, sheet, cal, guides, &PageStyle::default())
+}
+
+/// Kot `compose_svg`, z izbranimi dodatki.
+pub fn compose_styled(
+    job_slots: &[Option<RenderedSlot>],
+    sheet: &SheetDef,
+    cal: &Calibration,
+    guides: bool,
+    style: &PageStyle,
+) -> String {
+    let cal = cal.finite();
+    let page = sheet.page();
+    let mut s = page_open(page);
+    let mirrored = style.mirror && !guides;
+    let mut marks = String::new();
+    let mut defined: Vec<usize> = Vec::new();
+    for slot in job_slots.iter().take(sheet.capacity()).flatten() {
+        if defined.contains(&slot.key) {
+            continue;
+        }
+        defined.push(slot.key);
+        let (k, r) = (slot.key, slot.rendered);
+        let _ = writeln!(
+            s,
+            r#"<defs><clipPath id="pola-rez-{k}">{}</clipPath><g id="pola-nalepka-{k}" clip-path="url(#pola-rez-{k})">{}</g></defs>"#,
+            slot_clip(r, sheet, &cal), r.body
+        );
+    }
+    if guides {
+        let _ = writeln!(s, r##"<rect width="{}" height="{}" fill="#FFFFFF"/>"##, page.0, page.1);
+        let d = sheet.label.outline();
+        for (x, y) in sheet.slot_origins(&cal) {
+            let _ = writeln!(s, r##"<path transform="translate({x:.3},{y:.3})" d="{d}" fill="#F3F3F3" stroke="#BBBBBB" stroke-width="0.25"/>"##);
+        }
+    }
+    if mirrored {
+        let _ = writeln!(s, r#"<g transform="matrix(-1 0 0 1 {} 0)">"#, page.0);
+    }
+    let cols = sheet.cols.max(1);
+    let (w, h) = sheet.label.size();
+    for (i, ((cx, cy), slot)) in sheet.centres(&cal).into_iter().zip(job_slots).enumerate() {
+        let Some(RenderedSlot { key, rendered: r }) = slot else { continue };
+        let (x, y) = (cx - r.w / 2.0, cy - r.h / 2.0);
+        let _ = writeln!(s, r##"<use xlink:href="#pola-nalepka-{key}" x="{x:.3}" y="{y:.3}"/>"##);
+        if !sheet.die_cut && style.crop_marks {
+            let place = (i as u32 % cols, i as u32 / cols);
+            crop_marks(&mut marks, sheet, &cal, place, (cx - w / 2.0, cy - h / 2.0, w, h));
+        }
+        if !sheet.die_cut && style.cut_lines {
+            // tanka črta za rezanje
+            let _ = writeln!(s, r##"<path transform="translate({x:.3},{y:.3})" d="{}" fill="none" stroke="#777777" stroke-width="0.1"/>"##, r.cut);
+        }
+    }
+    // oznake pridejo čez vse nalepke, da jih preliv ne prekrije
+    s.push_str(&marks);
+    if mirrored {
+        s.push_str("</g>\n");
+    }
+    s.push_str("</svg>\n");
+    s
+}
+
+/// Stran z isto nalepko na zaporednih mestih.
+pub fn sheet_svg(t: &Template, r: &Rendered, sheet: &SheetDef, cal: &Calibration, start: usize, count: usize, guides: bool) -> String {
+    let (sheet, cal) = effective(t, sheet, cal);
+    let end = start.saturating_add(count);
+    let slots: Vec<Option<RenderedSlot>> =
+        (0..sheet.capacity()).map(|i| (i >= start && i < end).then_some(RenderedSlot { key: 0, rendered: r })).collect();
+    compose_svg(&slots, &sheet, &cal, guides)
+}
+
+fn label(txt: &str, x: f64, y: f64, size: f64, anchor_middle: bool) -> String {
+    let run = [Run { text: txt.into(), family: "barlow".into(), weight: 500, italic: false, size, tracking: 0.0, color: "#000000".into(), xscale: 1.0 }];
+    let w = text::width(&run);
+    let cx = if anchor_middle { x } else { x + w / 2.0 };
+    // bela obroba: napis ostane berljiv tudi čez obris nalepke
+    let halo = Outline { color: "#FFFFFF", width: 0.6 };
+    text::place(&run, w, |d| (cx + d, y, 0.0), Some(&halo))
+}
+
+/// Napis na sredini, po potrebi pomanjšan na `max` mm.
+fn fitted(txt: &str, x: f64, y: f64, size: f64, max: f64) -> String {
+    let run = [Run { text: txt.into(), family: "barlow".into(), weight: 500, italic: false, size, tracking: 0.0, color: "#000000".into(), xscale: 1.0 }];
+    let w = text::width(&run);
+    label(txt, x, y, if w > max { size * max / w } else { size }, true)
+}
+
+const FOOTER_MM: f64 = 2.2;
+
+/// Noga testne strani: v eni vrstici bi bila širša od lista.
+fn footer_lines(sheet: &SheetDef, cal: &Calibration) -> [String; 2] {
+    let f = |v: f64| format!("{v:.2}").replace('.', ",");
+    [
+        format!("{}: levo {} / zgoraj {} / korak {} × {} mm.", sheet.name, f(cal.left), f(cal.top), f(cal.pitch_x), f(cal.pitch_y)),
+        "Natisni 100 %, položi na polo in poglej proti svetlobi: rob nalepke mora biti pri »0« na rdeči (zgoraj) in modri (levo) lestvici.".into(),
+    ]
+}
+
+/// Testna stran za poravnavo: rob vsake nalepke,
+/// križec v središču, rdeča lestvica v mm na zgornjem robu, modra na levem, črta 100 mm za merilo.
+/// Pri majhnih nalepkah sta lestvici samo v robnih vrsticah in stolpcih, da se ne prekrivata.
+pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
+    let cal = &cal.finite();
+    let (pw, ph) = sheet.page();
+    let mut s = page_open((pw, ph));
+    let _ = writeln!(s, r#"<rect width="{pw}" height="{ph}" fill="white"/>"#);
+    let (w, h) = sheet.label.size();
+    let outline = sheet.label.outline();
+    let small = w.min(h);
+    // pol dolžine lestvice v mm
+    let n = ((small / 3.0).floor() as i32).clamp(1, 5);
+    let everywhere = small >= 30.0;
+    let cross = 3f64.min(small / 4.0);
+    for (i, (left, top)) in sheet.slot_origins(cal).into_iter().enumerate() {
+        let (x, y) = (left + w / 2.0, top + h / 2.0);
+        let (col, row) = (i as u32 % sheet.cols, i as u32 / sheet.cols);
+        let red = everywhere || row == 0 || row + 1 == sheet.rows;
+        let blue = everywhere || col == 0 || col + 1 == sheet.cols;
+        let _ = writeln!(s, r##"<path transform="translate({left:.3},{top:.3})" d="{outline}" fill="none" stroke="#000" stroke-width="0.2"/>"##);
+        let _ = writeln!(s, r##"<path d="M{:.2},{y:.2} H{:.2} M{x:.2},{:.2} V{:.2}" stroke="#000" stroke-width="0.2"/>"##, x - cross, x + cross, y - cross, y + cross);
+        for k in -n..=n {
+            let half = if k % n == 0 { 2.2 } else { 1.2 };
+            let kk = k as f64;
+            if red {
+                // vodoravne črtice okrog zgornjega roba nalepke
+                let _ = writeln!(s, r##"<path d="M{:.2},{:.2} H{:.2}" stroke="#c00" stroke-width="0.15"/>"##, x - half, top + kk, x + half);
+            }
+            if blue {
+                // navpične črtice okrog levega roba nalepke
+                let _ = writeln!(s, r##"<path d="M{:.2},{:.2} V{:.2}" stroke="#00c" stroke-width="0.15"/>"##, left + kk, y - half, y + half);
+            }
+        }
+        for (k, t) in [(-n, format!("-{n}")), (0, "0".into()), (n, format!("+{n}"))] {
+            if red {
+                s.push_str(&label(&t, x + 3.2, top + k as f64 + 0.6, 1.9, false));
+            }
+            if blue {
+                s.push_str(&label(&t, left + k as f64, y + 4.2, 1.9, true));
+            }
+        }
+    }
+    // merilna črta: 100 mm, na ožjih listih krajša
+    let len = if pw >= 120.0 { 100.0 } else if pw >= 60.0 { 50.0 } else { 5.0 };
+    let (mid, a, b) = (pw / 2.0, pw / 2.0 - len / 2.0, pw / 2.0 + len / 2.0);
+    let _ = writeln!(s, r##"<path d="M{a},8 H{b} M{a},6 V10 M{b},6 V10 M{mid},7 V9" stroke="#000" stroke-width="0.3"/>"##);
+    s.push_str(&fitted(&format!("ta črta mora meriti točno {len} mm (sicer tiskalnik pomanjšuje)"), mid, 5.0, 2.8, pw - 10.0_f64.min(pw / 2.0)));
+    for (line, y) in footer_lines(sheet, cal).iter().zip([ph - 8.5, ph - 5.0]) {
+        s.push_str(&fitted(line, mid, y, FOOTER_MM, pw - 10.0_f64.min(pw / 2.0)));
+    }
+    s.push_str("</svg>\n");
+    s
+}
+
+// ---------- čarovnik za kalibracijo ----------
+
+/// Največje odstopanje merila, ki ga še verjamemo (tiskalnik sicer ne tiska v 100 %).
+const MAX_SCALE_ERROR: f64 = 0.05;
+
+/// Ena os: za zahtevana položaja `p` je tiskalnik natisnil `a`, želimo pa `t`. Tiskalnik je
+/// linearen (`a = k * p + o`). Vrne `(prvi položaj, merilo)` za nov zahtevek.
+fn solve_axis(p: [f64; 2], a: [f64; 2], t: [f64; 2]) -> Result<[f64; 2], String> {
+    const BAD: &str = "Meritve niso smiselne. Preveri, ali si meril v milimetrih in ali je tisk v velikosti 100 %.";
+    if a.iter().any(|v| !v.is_finite()) {
+        return Err(BAD.into());
+    }
+    let k = if (p[1] - p[0]).abs() < 1e-6 { 1.0 } else { (a[1] - a[0]) / (p[1] - p[0]) };
+    // ena sama nalepka v tej smeri: odmik iz povprečja obeh meritev
+    let o = if (p[1] - p[0]).abs() < 1e-6 { (a[0] + a[1]) / 2.0 - p[0] } else { a[0] - k * p[0] };
+    if !k.is_finite() || (k - 1.0).abs() > MAX_SCALE_ERROR || o.abs() > 30.0 {
+        return Err(BAD.into());
+    }
+    Ok([(t[0] - o) / k, (t[1] - o) / k])
+}
+
+/// Središči prve (levo zgoraj) in zadnje (desno spodaj) nalepke pri dani kalibraciji.
+fn corner_centres(sheet: &SheetDef, c: &Calibration) -> [(f64, f64); 2] {
+    let (w, h) = sheet.label.size();
+    let first = (c.left + w / 2.0, c.top + h / 2.0);
+    let last = (first.0 + f64::from(sheet.cols.max(1) - 1) * c.pitch_x, first.1 + f64::from(sheet.rows.max(1) - 1) * c.pitch_y);
+    [first, last]
+}
+
+fn solve(sheet: &SheetDef, printed: &Calibration, measured: [(f64, f64); 2]) -> Result<Calibration, String> {
+    let p = corner_centres(sheet, printed);
+    let t = corner_centres(sheet, &sheet.nominal);
+    let x = solve_axis([p[0].0, p[1].0], [measured[0].0, measured[1].0], [t[0].0, t[1].0])?;
+    let y = solve_axis([p[0].1, p[1].1], [measured[0].1, measured[1].1], [t[0].1, t[1].1])?;
+    let (w, h) = sheet.label.size();
+    let round = |v: f64| (v * 100.0).round() / 100.0;
+    let pitch = |n: u32, v: [f64; 2], old: f64| if n > 1 { round((v[1] - v[0]) / f64::from(n - 1)) } else { old };
+    Ok(Calibration {
+        left: round(x[0] - w / 2.0),
+        top: round(y[0] - h / 2.0),
+        pitch_x: pitch(sheet.cols, x, printed.pitch_x),
+        pitch_y: pitch(sheet.rows, y, printed.pitch_y),
+    })
+}
+
+/// Nova kalibracija iz izmerjenih središč prve in zadnje nalepke (mm od levega in zgornjega roba
+/// papirja) na testni strani, natisnjeni s kalibracijo `printed`.
+pub fn wizard_from_centres(
+    sheet: &SheetDef,
+    printed: &Calibration,
+    first: (f64, f64),
+    last: (f64, f64),
+) -> Result<Calibration, String> {
+    solve(sheet, printed, [first, last])
+}
+
+/// Nova kalibracija iz napak v štirih vogalih (levo zgoraj, desno zgoraj, levo spodaj, desno
+/// spodaj): za koliko mm je natis preveč desno (x) in prenizko (y) glede na nalepko.
+pub fn wizard_from_errors(sheet: &SheetDef, printed: &Calibration, e: [(f64, f64); 4]) -> Result<Calibration, String> {
+    let t = corner_centres(sheet, &sheet.nominal);
+    let mean = |a: f64, b: f64| (a + b) / 2.0;
+    let first = (t[0].0 + mean(e[0].0, e[2].0), t[0].1 + mean(e[0].1, e[1].1));
+    let last = (t[1].0 + mean(e[1].0, e[3].0), t[1].1 + mean(e[2].1, e[3].1));
+    solve(sheet, printed, [first, last])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn l7104() -> SheetDef {
+        builtin_sheets().into_iter().find(|s| s.id == "L7104REV").unwrap()
+    }
+
+    #[test]
+    fn nominal_centres() {
+        let s = l7104();
+        let c = s.centres(&s.nominal);
+        assert_eq!(c.len(), 12);
+        for j in 0..4 {
+            for i in 0..3 {
+                let (x, y) = c[j * 3 + i];
+                assert!((x - (8.0 + 30.0 + i as f64 * 67.0)).abs() < 1e-9);
+                assert!((y - (18.0 + 30.0 + j as f64 * 67.0)).abs() < 1e-9);
+            }
+        }
+    }
+
+    #[test]
+    fn calibrated_centres_match_measured_sheet() {
+        // levi zgornji kot nalepke s 3 mm preliva = središče - 33
+        let s = l7104();
+        let cal = s.default_calibration();
+        assert_eq!(cal, Calibration { left: 8.38, top: 18.24, pitch_x: 66.90, pitch_y: 66.69 });
+        let c = s.centres(&cal);
+        let expect = [(5.38, 15.24), (72.28, 15.24), (139.18, 15.24), (5.38, 81.93), (139.18, 215.31)];
+        for (idx, (ex, ey)) in [0usize, 1, 2, 3, 11].into_iter().zip(expect) {
+            assert!((c[idx].0 - 33.0 - ex).abs() < 0.006, "x {idx}");
+            assert!((c[idx].1 - 33.0 - ey).abs() < 0.006, "y {idx}");
+        }
+    }
+
+    #[test]
+    fn builtin_sheets_fit_on_their_page_and_ids_are_unique() {
+        let all = builtin_sheets();
+        assert_eq!(all.len(), 91);
+        assert_eq!(all[0].id, "L7104REV", "privzeta pola ostane prva");
+        let ids: std::collections::BTreeSet<_> = all.iter().map(|s| s.id.to_lowercase()).collect();
+        assert_eq!(ids.len(), all.len());
+        for s in &all {
+            let (w, h) = s.label.size();
+            assert_eq!((s.page_w, s.page_h), (A4_W, A4_H), "{}", s.id);
+            for cal in [s.nominal, s.default_calibration()] {
+                let slots = s.slot_origins(&cal);
+                assert_eq!(slots.len(), (s.cols * s.rows) as usize, "{}", s.id);
+                for (x, y) in slots {
+                    assert!(x >= 0.0 && x + w <= s.page_w + 1e-9 && y >= 0.0 && y + h <= s.page_h + 1e-9, "{}: {x} {y}", s.id);
+                }
+                // nalepke se ne prekrivajo
+                assert!(s.cols == 1 || cal.pitch_x >= w - 1e-9, "{}", s.id);
+                assert!(s.rows == 1 || cal.pitch_y >= h - 1e-9, "{}", s.id);
+            }
+        }
+    }
+
+    #[test]
+    fn test_page_footer_fits_on_page() {
+        for s in builtin_sheets() {
+            for line in footer_lines(&s, &s.default_calibration()) {
+                let run = [Run { text: line.clone(), family: "barlow".into(), weight: 500, italic: false, size: FOOTER_MM, tracking: 0.0, color: "#000000".into(), xscale: 1.0 }];
+                assert!(text::width(&run) <= A4_W - 10.0, "predolga vrstica: {line}");
+            }
+        }
+    }
+
+    #[test]
+    fn amphora_slots_fit_and_do_not_collide() {
+        let g = Amph::new(78.0, 1.0);
+        let slots = amphora_slots(&g);
+        assert_eq!(slots.len(), 12);
+        for (x, y) in &slots {
+            assert!(*x >= 3.0 && x + g.page_w <= A4_W - 3.0);
+            assert!(*y >= 3.0 && y + g.page_h <= A4_H - 3.0);
+        }
+        // navpični korak mora pustiti vsaj 1 mm med spodnjim vogalom ene in zgornjim lokom naslednje
+        let pitch = slots[2].1 - slots[0].1;
+        let xc = g.r_in * g.half.sin();
+        let worst = (g.r_out * g.r_out - xc * xc).sqrt() - (g.r_in * g.r_in - xc * xc).sqrt();
+        assert!(pitch - worst >= 1.0, "razmik {}", pitch - worst);
+    }
+}

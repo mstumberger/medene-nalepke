@@ -1,0 +1,194 @@
+//! Preprosti način, 2. korak: podatki na nalepki in velik predogled z ugotovitvami.
+use super::print_screen::{date_row, field_with_choices, number_combo_ids, set_kind, text_field};
+use super::profiles::{self, Pick};
+use super::session::{Nav, Session, Window};
+use super::theme;
+use super::thumbs::Thumbs;
+use crate::model::{Date, HONEY_TYPES, QUANTITIES};
+use crate::rules::{self, Finding, Level, Topic};
+use eframe::egui::{self, RichText};
+
+const FORM_W: f32 = 500.0;
+/// Daljša stranica predogleda v pikah.
+const PREVIEW_PX: f64 = 1200.0;
+
+pub struct FillScreen {
+    preview: Thumbs,
+    /// ključ vsebine in ugotovitve zanjo
+    checked: Option<(String, Vec<Finding>)>,
+}
+
+impl Default for FillScreen {
+    fn default() -> Self {
+        FillScreen { preview: Thumbs::with_size(3, PREVIEW_PX), checked: None }
+    }
+}
+
+fn label(ui: &mut egui::Ui, text: &str) {
+    ui.add_space(8.0);
+    ui.label(RichText::new(text).font(theme::bold(18.0)));
+}
+
+impl FillScreen {
+    pub fn ui(&mut self, ctx: &egui::Context, s: &mut Session) -> Option<Nav> {
+        let Some(id) = s.current.as_ref().map(|c| c.id.clone()) else { return Some(Nav::Start) };
+        self.check(s);
+        let mut nav = None;
+        self.buttons(ctx, s, &id, &mut nav);
+        egui::SidePanel::left("podatki").exact_width(FORM_W).resizable(false).show(ctx, |ui| {
+            ui.add_space(6.0);
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                ui.set_max_width(ui.available_width() - 14.0);
+                form(ui, s, &id);
+                ui.add_space(14.0);
+            });
+        });
+        egui::CentralPanel::default().show(ctx, |ui| self.preview(ui, s));
+        nav
+    }
+
+    /// Ugotovitve se izračunajo na novo samo ob spremembi.
+    fn check(&mut self, s: &Session) {
+        let Some(c) = &s.current else { return };
+        let key = Thumbs::key(&c.template, &s.cfg.fields);
+        if self.checked.as_ref().is_some_and(|(k, _)| *k == key) {
+            return;
+        }
+        let r = s.render_design(&c.template, &s.cfg.fields, "");
+        let mut found = rules::check(&c.template, &s.cfg.fields, &r);
+        found.extend(r.problems.iter().map(|p| Finding { level: Level::Block, topic: Topic::Other, text: p.clone() }));
+        self.checked = Some((key, found));
+    }
+
+    fn findings(&self, level: Level) -> impl Iterator<Item = &Finding> {
+        self.checked.iter().flat_map(|(_, f)| f).filter(move |f| f.level == level)
+    }
+
+    fn buttons(&mut self, ctx: &egui::Context, s: &mut Session, id: &str, nav: &mut Option<Nav>) {
+        let blocked = self.findings(Level::Block).next().is_some();
+        egui::TopBottomPanel::bottom("podatki-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG).inner_margin(12.0)).show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                if ui.add(theme::button("Nazaj")).on_hover_text("Izberi drugo nalepko. Vpisani podatki ostanejo.").clicked() {
+                    *nav = Some(Nav::Start);
+                }
+                let edit = ui.add(theme::button("Uredi oblikovanje"));
+                if edit.on_hover_text("Spremeni barve, pisave, slike in postavitev nalepke.").clicked() {
+                    *nav = Some(Nav::Edit(id.to_string()));
+                }
+                if ui.add(theme::button("Kaj mora biti na nalepki")).on_hover_text("Pravila v preprostih besedah.").clicked() {
+                    s.window = Some(Window::Rules);
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let next = ui.add_enabled(!blocked, theme::primary_button("Naprej na tisk").min_size(egui::vec2(180.0, 46.0)));
+                    if next.on_disabled_hover_text("Najprej popravi, kar je napisano z rdečo.").clicked() {
+                        *nav = Some(Nav::Print);
+                    }
+                    if blocked {
+                        ui.label(RichText::new("Najprej popravi rdeče označeno.").color(theme::RED));
+                    }
+                });
+            });
+        });
+    }
+
+    fn preview(&mut self, ui: &mut egui::Ui, s: &mut Session) {
+        let blocks: Vec<Finding> = self.findings(Level::Block).cloned().collect();
+        let hints: Vec<String> = self.findings(Level::Warn).map(|f| f.text.clone()).collect();
+        let mut enlarge = false;
+        if !blocks.is_empty() || !hints.is_empty() {
+            egui::TopBottomPanel::bottom("ugotovitve").frame(egui::Frame::new().inner_margin(8.0)).show_inside(ui, |ui| {
+                egui::ScrollArea::vertical().max_height(230.0).min_scrolled_height(130.0).auto_shrink([false, true]).show(ui, |ui| {
+                    if !blocks.is_empty() {
+                        ui.label(RichText::new("To je treba popraviti").font(theme::bold(18.0)).color(theme::RED));
+                    }
+                    for f in &blocks {
+                        ui.add(egui::Label::new(RichText::new(format!("•  {}", f.text)).color(theme::RED)).wrap());
+                        if f.topic == Topic::Size {
+                            enlarge |= ui.add(theme::button("Povečaj številke")).on_hover_text("Program sam poveča številke neto količine.").clicked();
+                        }
+                    }
+                    if !hints.is_empty() {
+                        ui.label(RichText::new("Preveri še").font(theme::bold(18.0)).color(theme::ORANGE));
+                    }
+                    for text in &hints {
+                        ui.add(egui::Label::new(RichText::new(format!("•  {text}")).color(theme::ORANGE)).wrap());
+                    }
+                });
+            });
+        }
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG).inner_margin(20.0)).show_inside(ui, |ui| {
+            let (Some(c), Some((key, _))) = (&s.current, &self.checked) else { return };
+            let texture = self.preview.get(ui.ctx(), key, || s.render_design(&c.template, &s.cfg.fields, ""));
+            let (space, size) = (ui.available_size(), texture.size_vec2());
+            let k = (space.x / size.x).min(space.y / size.y).max(0.01);
+            ui.centered_and_justified(|ui| ui.add(egui::Image::new(egui::load::SizedTexture::new(texture.id(), size * k))));
+        });
+        if enlarge {
+            let fields = s.cfg.fields.clone();
+            let done = s.current.as_mut().is_some_and(|c| {
+                let ok = rules::enlarge_quantity(&mut c.template, &fields);
+                c.dirty |= ok;
+                ok
+            });
+            if done {
+                s.toast = Some("Številke so povečane. Preglej, ali je nalepka še lepa.".into());
+            } else {
+                s.error = Some("Na tej nalepki za večje številke ni prostora. Klikni »Uredi oblikovanje« ali izberi drugo nalepko.".into());
+            }
+        }
+    }
+}
+
+fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
+    ui.label(RichText::new("Kaj naj piše na nalepki?").font(theme::bold(24.0)));
+    label(ui, "Čebelar");
+    match profiles::picker(ui, "cebelar-podatki", &s.cfg, &s.cfg.fields.profile) {
+        Some(Pick::Use(id)) => s.cfg.assign_profile(design, &id),
+        Some(Pick::Open(window)) => s.window = Some(window),
+        None => {}
+    }
+
+    let year = s.cfg.lot_year;
+    let f = &mut s.cfg.fields;
+    label(ui, "Vrsta medu");
+    let mut kind = f.kind.clone();
+    let kinds: Vec<&str> = HONEY_TYPES.iter().map(|(sl, _)| *sl).collect();
+    field_with_choices(ui, "med-podatki", &mut kind, &kinds).on_hover_text("Vpiši ime ali ga izberi s puščico na desni.");
+    if kind != f.kind {
+        set_kind(f, &kind);
+    }
+
+    label(ui, "Neto količina");
+    ui.horizontal_wrapped(|ui| {
+        for q in QUANTITIES {
+            ui.selectable_value(&mut f.quantity, q.to_string(), RichText::new(*q).size(18.0));
+        }
+    });
+    if text_field(ui, &mut f.quantity, "npr. 720 g").on_hover_text("Druga količina: število in g ali kg.").lost_focus() {
+        // »450gr« postane »450 g«, brez spraševanja
+        if let Some(right) = rules::normal_quantity(&f.quantity) {
+            f.quantity = right;
+        }
+    }
+
+    label(ui, "Uporabno najmanj do");
+    date_row(ui, &number_combo_ids("podatki"), &mut f.best_before);
+    if ui.button("31. 12. čez dve leti").on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
+        f.best_before = Date { day: 31, month: 12, year: Date::today().year + 2 };
+    }
+
+    label(ui, "Lot (številka serije)");
+    text_field(ui, &mut f.lot, &format!("npr. L/1/{year}")).on_hover_text("Po lotu prepoznaš, iz katerega točenja je med.");
+    ui.label(theme::muted("Po tisku program sam nastavi naslednjo številko."));
+
+    label(ui, "Država porekla");
+    text_field(ui, &mut f.country, "npr. Slovenija").on_hover_text("Več držav: Slovenija 70 %, Hrvaška 30 %.");
+
+    ui.add_space(12.0);
+    egui::CollapsingHeader::new("Dodatno: angleško ime in navodilo").show(ui, |ui| {
+        ui.checkbox(&mut f.subtitle_on, "Izpiši angleško ime");
+        ui.add_enabled_ui(f.subtitle_on, |ui| text_field(ui, &mut f.subtitle, "npr. FOREST HONEY"));
+        ui.label("Navodilo o kristalizaciji (ni obvezno)");
+        ui.add(egui::TextEdit::multiline(&mut f.note).desired_rows(2).desired_width(f32::INFINITY));
+    });
+}

@@ -1,0 +1,253 @@
+name = "Klasična pravokotna"
+description = "Oranžna z rjavim zobčastim robom, satovjem v vogalih in zelenim naslovom"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 57.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#9D7649"
+
+[[element]]
+type = "field"
+inset = 2.6
+pitch = 1.7
+tooth = 1.25
+stops = [
+  { offset = 0.0, color = "#FBBC50" },
+  { offset = 0.6, color = "#F9B23A" },
+  { offset = 1.0, color = "#F5A623" },
+]
+
+[[element]]
+type = "dots"
+color = "#FDC20C"
+dot_r = 0.3
+inset = 1.25
+pitch = 1.7
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.9
+type = "path"
+x = -39.40
+y = -18.40
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+fill = "#F7C75E"
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.8
+type = "path"
+x = -34.20
+y = -18.40
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.8
+type = "path"
+x = -36.80
+y = -13.90
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.45
+type = "path"
+x = -29.01
+y = -18.40
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.5
+type = "path"
+x = -31.61
+y = -13.90
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+fill = "#F7C75E"
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.9
+type = "path"
+x = 39.40
+y = -18.40
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+fill = "#F7C75E"
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.8
+type = "path"
+x = 34.20
+y = -18.40
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.8
+type = "path"
+x = 36.80
+y = -13.90
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.45
+type = "path"
+x = 29.01
+y = -18.40
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+layer_name = "Celica satovja"
+layer_group = 1
+layer_opacity = 0.5
+type = "path"
+x = 31.61
+y = -13.90
+w = 5.20
+h = 6.00
+stroke = "#C27A14"
+stroke_width = 0.3
+fill = "#F7C75E"
+points = [{ x = 0, y = -0.5 }, { x = 0.5, y = -0.25 }, { x = 0.5, y = 0.25 }, { x = 0, y = 0.5 }, { x = -0.5, y = 0.25 }, { x = -0.5, y = -0.25 }]
+
+[[element]]
+type = "inner_line"
+color = "#CC1C1B"
+width = 0.3
+top = 5.4
+bottom = 5.4
+side = 5.4
+
+[[element]]
+type = "bee_outline"
+color = "#A04C16"
+scale = 1.35
+y = -15.6
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -1.6
+max_width = 82.0
+stroke = "#1D1D1B"
+stroke_width = 0.5
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 10.4, tracking = 0.01, color = "#5C9027" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 3.2
+max_width = 60.0
+runs = [
+  { text = "{podnaslov}", font = "rokkitt", weight = 800, size = 3.0, tracking = 0.12, color = "#8A1C0A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.6
+max_width = 78.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.2, color = "#1D1D1B" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 5.8, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 13.2
+max_width = 82.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 16.3
+max_width = 82.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 19.2
+max_width = 84.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow", weight = 500, size = 2.4, color = "#1D1D1B" },
+  { text = "{polnilec}", font = "barlow", weight = 700, size = 2.4, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 22.0
+max_width = 84.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#1D1D1B" },
+]

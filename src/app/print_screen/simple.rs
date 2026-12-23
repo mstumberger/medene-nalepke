@@ -1,0 +1,189 @@
+//! Preprosti način, 3. korak: koliko nalepk, katera pola in tiskalnik; pola se zapolni sama.
+use super::dialogs::Dialog;
+use super::{labels_phrase, shorten, theme, App, Nav};
+use crate::output::Format;
+use eframe::egui::{self, RichText};
+
+const WIDTH: f32 = 400.0;
+
+fn label(ui: &mut egui::Ui, text: &str) {
+    ui.add_space(10.0);
+    ui.label(RichText::new(text).font(theme::bold(18.0)));
+}
+
+impl App {
+    pub(super) fn simple(&self) -> bool {
+        !self.state.cfg.advanced
+    }
+
+    /// Enkrat na sliko: polo zapolni z izbrano nalepko, razen če je na njej mešan tisk, ki ga je
+    /// uporabnik sestavil v naprednem načinu.
+    pub(super) fn simple_job(&mut self) {
+        if !self.state.is_mixed() {
+            self.state.fill_simple();
+        }
+    }
+
+    pub(super) fn simple_panels(&mut self, ctx: &egui::Context) {
+        self.simple_buttons(ctx);
+        egui::SidePanel::left("preprosti-tisk").exact_width(WIDTH).resizable(false).show(ctx, |ui| {
+            ui.add_space(6.0);
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                ui.set_max_width(ui.available_width() - 14.0);
+                self.simple_form(ui);
+            });
+        });
+        egui::CentralPanel::default().show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                let pages = self.state.pages();
+                if pages > 1 {
+                    if ui.add_enabled(self.state.page > 0, egui::Button::new("Prejšnja stran")).on_hover_text("Pokaže prejšnjo stran.").clicked() {
+                        self.state.set_page(self.state.page - 1);
+                    }
+                    ui.label(format!("Stran {} od {pages}", self.state.page + 1));
+                    if ui.add_enabled(self.state.page + 1 < pages, egui::Button::new("Naslednja stran")).on_hover_text("Pokaže naslednjo stran.").clicked() {
+                        self.state.set_page(self.state.page + 1);
+                    }
+                } else {
+                    ui.label("Tako bo videti natisnjena pola.");
+                }
+            });
+            self.page_area(ui);
+        });
+    }
+
+    fn simple_form(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new("Tiskanje").font(theme::bold(24.0)));
+        if self.state.is_mixed() {
+            theme::card_frame(true).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.add(egui::Label::new("Na poli so različne nalepke, sestavljene v naprednem načinu. Lahko jih natisneš takšne.").wrap());
+                if ui.add(theme::button("Zapolni z izbrano nalepko")).on_hover_text("Na vseh mestih bo nalepka, ki si jo izbral v 1. koraku.").clicked() {
+                    self.state.commit();
+                    self.state.fill_simple();
+                }
+            });
+        } else {
+            label(ui, "Koliko nalepk?");
+            let capacity = self.state.capacity();
+            let whole = capacity - self.state.cfg.start_slot.min(capacity - 1);
+            let mut count = self.state.cfg.count;
+            if ui.radio(count == 0, RichText::new(format!("Vsa prazna mesta na poli ({whole})")).size(18.0)).clicked() {
+                count = 0;
+            }
+            ui.horizontal(|ui| {
+                if ui.radio(count > 0, RichText::new("Število:").size(18.0)).clicked() && count == 0 {
+                    count = whole;
+                }
+                if ui.add_enabled(count > 1, theme::button("-").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Ena manj").clicked() {
+                    count -= 1;
+                }
+                let mut shown = if count == 0 { whole } else { count };
+                let field = egui::DragValue::new(&mut shown).range(1..=self.state.max_labels()).speed(0.2);
+                if ui.add_sized([70.0, 40.0], field).on_hover_text("Klikni in vpiši število.").changed() {
+                    count = shown;
+                }
+                if ui.add(theme::button("+").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Ena več").clicked() {
+                    count = (shown + 1).min(self.state.max_labels());
+                }
+            });
+            self.state.cfg.count = count;
+
+            label(ui, "Je pola že načeta?");
+            let start = self.state.cfg.start_slot.min(capacity - 1);
+            ui.add(egui::Label::new(format!("Prva nalepka gre na mesto {}. Če so prva mesta že porabljena, klikni na sliki prvo prazno.", start + 1)).wrap());
+            if start > 0 && ui.button("Začni na prvem mestu").on_hover_text("Za novo, celo polo.").clicked() {
+                self.state.cfg.start_slot = 0;
+            }
+        }
+
+        label(ui, "Pola z nalepkami");
+        let name = self.state.sheet().name;
+        if ui.add(theme::button(&name)).on_hover_text("Klikni za izbiro druge pole.").clicked() {
+            self.dialog = Some(Dialog::Sheets { query: String::new() });
+        }
+
+        label(ui, "Tiskalnik");
+        let selected = match self.state.cfg.printer.as_str() {
+            "" => "ni izbran".to_string(),
+            p => shorten(p, 34),
+        };
+        egui::ComboBox::from_id_salt("tiskalnik-preprosto").width(ui.available_width() - 8.0).selected_text(selected).show_ui(ui, |ui| {
+            for p in &self.printers {
+                ui.selectable_value(&mut self.state.cfg.printer, p.clone(), p);
+            }
+        });
+        ui.horizontal(|ui| {
+            let idle = self.printer_list.is_none();
+            if ui.add_enabled(idle, egui::Button::new("Osveži")).on_hover_text("Še enkrat poišče priključene tiskalnike.").clicked() {
+                self.refresh_printers(ui.ctx());
+            }
+            if crate::print::HAS_DRIVER_DIALOG
+                && ui.add_enabled(self.printer_ready(), egui::Button::new("Nastavitve tiskalnika...")).on_hover_text("Odpre okno tiskalnika (papir, kakovost).").clicked()
+            {
+                self.printer_settings();
+            }
+        });
+        if let Some(e) = &self.printer_error {
+            ui.add(egui::Label::new(RichText::new(e).color(theme::ORANGE)).wrap());
+        }
+
+        label(ui, "Ali se nalepke natisnejo na pravo mesto?");
+        ui.horizontal_wrapped(|ui| {
+            if ui.button("Preizkusna stran...").on_hover_text("Natisne obrise nalepk na navaden papir, da jih primerjaš s polo.").clicked() {
+                self.dialog = Some(Dialog::TestPage);
+            }
+            if ui.button("Nastavi položaj...").on_hover_text("Če je tisk zamaknjen, tukaj popraviš zamik.").clicked() {
+                self.dialog = Some(Dialog::calibration());
+            }
+        });
+        ui.add_space(14.0);
+    }
+
+    fn simple_buttons(&mut self, ctx: &egui::Context) {
+        let mut blockers = self.state.blockers();
+        if !self.state.is_mixed() {
+            // vse nalepke so enake, zato naštevanje mest samo moti
+            for b in &mut blockers {
+                if let Some((_, text)) = b.split_once(": ").filter(|(place, _)| place.starts_with("Mest") || place.starts_with("Stran")) {
+                    *b = text.to_string();
+                }
+            }
+        }
+        let advice = self.state.advice();
+        let paper = self.state.paper_note();
+        egui::TopBottomPanel::bottom("preprosti-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG).inner_margin(12.0)).show(ctx, |ui| {
+            egui::ScrollArea::vertical().max_height(110.0).min_scrolled_height(110.0).auto_shrink([false, true]).show(ui, |ui| {
+                let lines = blockers.iter().map(|b| (b, theme::RED)).chain(advice.iter().chain(&paper).map(|a| (a, theme::ORANGE)));
+                for (text, color) in lines {
+                    ui.add(egui::Label::new(RichText::new(text).color(color)).wrap());
+                }
+            });
+            ui.horizontal(|ui| {
+                if ui.add(theme::button("Nazaj na podatke")).on_hover_text("Popravi, kar piše na nalepki.").clicked() {
+                    self.nav = Some(Nav::Fill);
+                }
+                let idle = self.job.is_none();
+                let ok = blockers.is_empty() && idle;
+                let save = ui.add_enabled(ok, theme::button("Shrani PDF"));
+                if save.on_hover_text("Shrani polo v datoteko, da jo natisneš drugje.").on_disabled_hover_text("Najprej popravi, kar piše z rdečo.").clicked() {
+                    let (name, pages) = (self.state.file_name(Format::Pdf.extension()), self.state.export_pages());
+                    self.save_file(ctx, Format::Pdf, &name, pages, false);
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let ready = self.printer_ready();
+                    let print = ui.add_enabled(ok && ready, theme::primary_button("Natisni").min_size(egui::vec2(180.0, 46.0)));
+                    let why = if ready { "Najprej popravi, kar piše z rdečo." } else { "Izberi tiskalnik ali shrani PDF." };
+                    if print.on_disabled_hover_text(why).clicked() {
+                        self.ask_print();
+                    }
+                    if !ready && blockers.is_empty() {
+                        ui.label(RichText::new("Tiskalnik ni izbran. Shraniš lahko PDF.").color(theme::ORANGE));
+                    } else if blockers.is_empty() {
+                        ui.label(theme::muted(format!("Pripravljeno: {}", labels_phrase(self.state.filled_count()))));
+                    }
+                });
+            });
+        });
+    }
+}

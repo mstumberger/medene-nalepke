@@ -1,0 +1,140 @@
+# Preizkusni dizajn: pravokotna nalepka z vsemi prostimi elementi.
+name = "Preizkus pravokotna"
+
+[shape]
+kind = "rect"
+width = 90.0
+height = 55.0
+corner_r = 4.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+layer_name = "Podlaga"
+locked = true
+color = "#FFF3D6"
+stops = [
+  { offset = 0.0, color = "#FFFBEF" },
+  { offset = 1.0, color = "#F3BE55" },
+]
+
+[[element]]
+type = "honeycomb"
+mode = "radial"
+cell = 2.6
+color = "#C98A20"
+stroke_width = 0.2
+layer_opacity = 0.5
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 84.0
+h = 49.0
+corner_r = 2.5
+stroke = "#8A1C0A"
+stroke_width = 0.4
+
+[[element]]
+type = "ellipse_shape"
+x = -24.0
+y = 0.0
+rx = 16.5
+ry = 16.5
+fill = "#FFFFFF"
+stroke = "#3A1C00"
+stroke_width = 0.3
+
+[[element]]
+type = "image"
+file = "slika.png"
+x = -24.0
+y = 0.0
+w = 18.0
+h = 18.0
+rotation = 10.0
+
+[[element]]
+type = "text"
+id = "krog-zgoraj"
+place = "arc_top"
+cx = -24.0
+cy = 0.0
+r = 12.0
+max_deg = 170.0
+runs = [{ text = "{ime}", font = "barlow", weight = 700, size = 3.0, color = "#3A1C00" }]
+
+[[element]]
+type = "text"
+id = "krog-spodaj"
+place = "arc_bottom"
+cx = -24.0
+cy = 0.0
+r = 14.2
+center_deg = -20.0
+runs = [{ text = "ČEBELARSTVO", font = "barlow", weight = 700, size = 2.6, color = "#8A1C0A" }]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+align = "right"
+x = 39.0
+y = -10.0
+max_width = 44.0
+runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.0, color = "#3A1C00" }]
+
+[[element]]
+type = "line_shape"
+x1 = -4.0
+y1 = -6.0
+x2 = 39.0
+y2 = -6.0
+stroke = "#8A1C0A"
+stroke_width = 0.4
+dash = [1.5, 0.8]
+
+[[element]]
+type = "text"
+place = "line"
+align = "left"
+x = -4.0
+y = 1.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.0 },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 4.5 },
+]
+
+[[element]]
+type = "text"
+place = "line"
+align = "left"
+x = -4.0
+y = 6.0
+runs = [{ text = "Uporabno najmanj do: {rok}  ·  {lot}", font = "barlow-condensed", weight = 600, size = 2.6 }]
+
+[[element]]
+type = "text"
+place = "line"
+align = "left"
+x = -4.0
+y = 10.0
+runs = [{ text = "{polnilec}  ·  {drzava}", font = "barlow-condensed", weight = 500, size = 2.4 }]
+max_width = 43.0
+
+[[element]]
+type = "text"
+place = "line"
+rotation = -90.0
+x = 41.0
+y = 14.0
+runs = [{ text = "ROČNO POLNJENO", font = "barlow", weight = 600, size = 2.0, color = "#8A1C0A" }]
+
+[[element]]
+type = "text"
+layer_name = "Skrita opomba"
+visible = false
+place = "line"
+y = 20.0
+runs = [{ text = "TEGA NI NA NALEPKI", font = "barlow", weight = 900, size = 9.0 }]

@@ -1,0 +1,1129 @@
+//! Predloga nalepke: oblika + seznam elementov (TOML). Vgrajene predloge so v `templates/`,
+//! uporabnikove v mapi z nastavitvami, zato se nova predloga doda brez prevajanja.
+use serde::{Deserialize, Serialize};
+
+fn d_true() -> bool { true }
+fn one() -> f64 { 1.0 }
+fn black() -> String { "#000000".into() }
+fn is_zero(v: &f64) -> bool { *v == 0.0 }
+fn is_true(v: &bool) -> bool { *v }
+fn is_false(v: &bool) -> bool { !*v }
+fn is_no_group(v: &u32) -> bool { *v == 0 }
+fn is_one(v: &f64) -> bool { *v == 1.0 }
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Template {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    pub shape: Shape,
+    #[serde(rename = "element", default)]
+    pub elements: Vec<Layer>,
+}
+
+/// Plast dizajna: element z imenom, vidnostjo, zaklepom in prosojnostjo.
+/// `name` in `opacity` sta v TOML zapisana kot `layer_name` in `layer_opacity`, da se ne pomešata s
+/// ključi elementov (npr. `opacity` notranje črte).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Layer {
+    #[serde(rename = "layer_name", default, skip_serializing_if = "String::is_empty")]
+    pub name: String,
+    #[serde(default = "d_true", skip_serializing_if = "is_true")]
+    pub visible: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub locked: bool,
+    /// plasti z isto številko (razen 0) urejevalnik premika kot eno; izris je ne bere
+    #[serde(rename = "layer_group", default, skip_serializing_if = "is_no_group")]
+    pub group: u32,
+    #[serde(rename = "layer_opacity", default = "one", skip_serializing_if = "is_one")]
+    pub opacity: f64,
+    #[serde(flatten)]
+    pub el: Element,
+    /// preliv, črtkanje in nastavitve slike (stare datoteke tega nimajo)
+    #[serde(default, skip_serializing_if = "Style::is_default")]
+    pub style: Style,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum GradientKind {
+    #[default]
+    Linear,
+    Radial,
+}
+
+/// Preliv 2 do 4 barv. `angle` (stopinje) velja za ravni preliv: 0 = z leve na desno, 90 = od zgoraj navzdol.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct Gradient {
+    #[serde(default)]
+    pub kind: GradientKind,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub angle: f64,
+    pub stops: Vec<Stop>,
+}
+
+pub const MAX_GRADIENT_STOPS: usize = 4;
+
+/// Videz plasti, ki ne sodi v sam element.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Style {
+    /// nadomesti polno barvo ozadja, pravokotnika, elipse ali lika
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gradient: Option<Gradient>,
+    /// [črtica, presledek] v mm za obrobo pravokotnika, elipse ali lika
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dash: Option<[f64; 2]>,
+    /// slika: zrcaljenje
+    #[serde(skip_serializing_if = "is_false")]
+    pub flip_h: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub flip_v: bool,
+    /// slika: raztegni čez ves okvir (razmerje stranic ni ohranjeno)
+    #[serde(skip_serializing_if = "is_false")]
+    pub stretch: bool,
+    /// slika: odrezani deleži [levo, zgoraj, desno, spodaj]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub crop: Option<[f64; 4]>,
+}
+
+impl Style {
+    pub fn is_default(&self) -> bool {
+        *self == Style::default()
+    }
+    pub fn sanitized(&self) -> Style {
+        let mut s = self.clone();
+        if let Some(g) = &mut s.gradient {
+            g.angle = num(g.angle, -360.0, 360.0, 0.0);
+            g.stops.truncate(MAX_GRADIENT_STOPS);
+            for st in &mut g.stops {
+                st.offset = num(st.offset, 0.0, 1.0, 0.0);
+                st.color = safe_color(&st.color);
+            }
+        }
+        if s.gradient.as_ref().is_some_and(|g| g.stops.len() < 2) {
+            s.gradient = None;
+        }
+        if let Some(d) = &mut s.dash {
+            d.iter_mut().for_each(|v| *v = num(*v, 0.05, 500.0, 1.0));
+        }
+        if let Some(c) = &mut s.crop {
+            c.iter_mut().for_each(|v| *v = num(*v, 0.0, 0.95, 0.0));
+            // vsaj 5 % slike mora ostati po obeh oseh
+            for (a, b) in [(0, 2), (1, 3)] {
+                if c[a] + c[b] > 0.95 {
+                    c[b] = 0.95 - c[a];
+                }
+            }
+        }
+        s
+    }
+}
+
+/// Točka lika v merah okvirja: (-0,5; -0,5) levo zgoraj, (0,5; 0,5) desno spodaj.
+/// `hin` in `hout` sta kontrolni točki (v istih merah) pred točko in za njo.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
+pub struct Node {
+    pub x: f64,
+    pub y: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hin: Option<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hout: Option<[f64; 2]>,
+}
+
+impl Node {
+    pub fn new(x: f64, y: f64) -> Node {
+        Node { x, y, hin: None, hout: None }
+    }
+}
+
+pub const MAX_NODES: usize = 500;
+
+/// Okvir točk (x0, y0, x1, y1), tudi vzdolž Bezierjevih lokov.
+fn node_bounds(nodes: &[Node], closed: bool) -> (f64, f64, f64, f64) {
+    let mut b = (f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY);
+    let mut add = |x: f64, y: f64| b = (b.0.min(x), b.1.min(y), b.2.max(x), b.3.max(y));
+    for n in nodes {
+        add(n.x, n.y);
+    }
+    let segments = if closed { nodes.len() } else { nodes.len().saturating_sub(1) };
+    for i in 0..segments {
+        let (a, z) = (nodes[i], nodes[(i + 1) % nodes.len()]);
+        if a.hout.is_none() && z.hin.is_none() {
+            continue;
+        }
+        let (c1, c2) = (a.hout.unwrap_or([a.x, a.y]), z.hin.unwrap_or([z.x, z.y]));
+        for k in 1..32 {
+            let t = k as f64 / 32.0;
+            let u = 1.0 - t;
+            let f = |p0: f64, p1: f64, p2: f64, p3: f64| u * u * u * p0 + 3.0 * u * u * t * p1 + 3.0 * u * t * t * p2 + t * t * t * p3;
+            add(f(a.x, c1[0], c2[0], z.x), f(a.y, c1[1], c2[1], z.y));
+        }
+    }
+    b
+}
+
+/// Točke v poljubnih enotah (npr. mm s platna) pretvori v (sredina, širina, višina, točke v merah okvirja).
+/// `None`, če je točk premalo.
+pub fn normalize_nodes(nodes: &[Node], closed: bool) -> Option<((f64, f64), f64, f64, Vec<Node>)> {
+    if nodes.len() < 2 {
+        return None;
+    }
+    let (x0, y0, x1, y1) = node_bounds(nodes, closed);
+    let (w, h) = ((x1 - x0).max(0.1), (y1 - y0).max(0.1));
+    let (cx, cy) = ((x0 + x1) / 2.0, (y0 + y1) / 2.0);
+    let r = |v: f64| (v * 100_000.0).round() / 100_000.0;
+    let p = |q: [f64; 2]| [r((q[0] - cx) / w), r((q[1] - cy) / h)];
+    let out = nodes
+        .iter()
+        .map(|n| {
+            let [x, y] = p([n.x, n.y]);
+            Node { x, y, hin: n.hin.map(p), hout: n.hout.map(p) }
+        })
+        .collect();
+    Some(((cx, cy), w, h, out))
+}
+
+impl From<Element> for Layer {
+    fn from(el: Element) -> Self {
+        Layer { name: String::new(), visible: true, locked: false, group: 0, opacity: 1.0, el, style: Style::default() }
+    }
+}
+
+impl Layer {
+    /// Ime plasti ali privzeto ime glede na vrsto elementa.
+    pub fn display_name(&self) -> String {
+        if !self.name.trim().is_empty() {
+            return self.name.trim().to_string();
+        }
+        let fixed = match &self.el {
+            Element::Text(t) => {
+                let all: String = t.runs.iter().map(|r| r.text.as_str()).collect();
+                let short: String = all.trim().chars().take(28).collect();
+                return if short.is_empty() { "Besedilo".into() } else { format!("Besedilo: {short}") };
+            }
+            Element::Background { .. } => "Ozadje",
+            Element::Field { .. } => "Zobčasto polje",
+            Element::Dots { .. } => "Pike",
+            Element::Honeycomb { .. } => "Satovje",
+            Element::InnerLine { .. } => "Notranja črta",
+            Element::CutOutline { .. } => "Črta reza",
+            Element::Traces { .. } => "Tiskane sledi",
+            Element::Bees { .. } => "Čebelici",
+            Element::BeeOutline { .. } => "Črtna čebelica",
+            Element::Image { .. } => "Slika",
+            Element::RectShape { .. } => "Pravokotnik",
+            Element::EllipseShape { .. } => "Elipsa",
+            Element::LineShape { .. } => "Črta",
+            Element::Path { .. } => "Lik",
+            Element::Barcode { symbology: Symbology::Qr, .. } => "Koda QR",
+            Element::Barcode { .. } => "Črtna koda",
+        };
+        fixed.to_string()
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Shape {
+    /// Okrogla nalepka. Vse mere elementov so v mm od središča (y navzdol).
+    Round {
+        diameter: f64,
+        bleed: f64,
+        /// polmer notranje (rdeče) črte; 0 = brez notranje črte, satovje sega do reza
+        #[serde(default)]
+        inner_r: f64,
+        /// kot (od vrha), pri katerem se črta spodaj odpre; 0 = sklenjen krog
+        #[serde(default)]
+        open_deg: f64,
+        /// polmer spodnjega, odprtega dela notranjega polja
+        #[serde(default)]
+        low_r: f64,
+    },
+    /// Odsek kolobarja za amforo. Mere elementov: `d` = globina od zgornjega roba.
+    Amphora {
+        /// širina med zgornjima vogaloma
+        width: f64,
+        /// rob okrog linije reza
+        margin: f64,
+    },
+    /// Pravokotna nalepka z zaobljenimi vogali. Mere elementov v mm od središča (y navzdol).
+    Rect {
+        width: f64,
+        height: f64,
+        #[serde(default)]
+        corner_r: f64,
+        #[serde(default)]
+        bleed: f64,
+    },
+    /// Ovalna nalepka. Mere elementov v mm od središča (y navzdol).
+    Ellipse {
+        width: f64,
+        height: f64,
+        #[serde(default)]
+        bleed: f64,
+    },
+}
+
+impl Shape {
+    /// Okrogla, pravokotna in ovalna: mere elementov so od središča nalepke.
+    pub fn is_centred(&self) -> bool {
+        !matches!(self, Shape::Amphora { .. })
+    }
+    /// Oblika z veljavnimi merami (datoteke predlog so nezaupljive).
+    pub fn sanitized(&self) -> Shape {
+        let side = |v: f64| num(v, 1.0, MAX_LABEL_MM, 60.0);
+        let bl = |v: f64| num(v, 0.0, 50.0, 0.0);
+        match *self {
+            Shape::Round { diameter, bleed, inner_r, open_deg, low_r } => {
+                let d = side(diameter);
+                Shape::Round {
+                    diameter: d,
+                    bleed: bl(bleed),
+                    inner_r: num(inner_r, 0.0, d, 0.0),
+                    open_deg: num(open_deg, 0.0, 180.0, 0.0),
+                    low_r: num(low_r, 0.0, d, 0.0),
+                }
+            }
+            Shape::Amphora { width, margin } => Shape::Amphora { width: num(width, 5.0, MAX_LABEL_MM, 78.0), margin: num(margin, 0.0, 50.0, 1.0) },
+            Shape::Rect { width, height, corner_r, bleed } => {
+                let (w, h) = (side(width), side(height));
+                Shape::Rect { width: w, height: h, corner_r: num(corner_r, 0.0, w.min(h) / 2.0, 0.0), bleed: bl(bleed) }
+            }
+            Shape::Ellipse { width, height, bleed } => Shape::Ellipse { width: side(width), height: side(height), bleed: bl(bleed) },
+        }
+    }
+}
+
+/// Največja mera nalepke (mm).
+pub const MAX_LABEL_MM: f64 = 1000.0;
+
+/// Končno število v mejah; NaN in neskončno dobita vrednost `def`.
+pub(crate) fn num(v: f64, lo: f64, hi: f64, def: f64) -> f64 {
+    if v.is_finite() { v.clamp(lo, hi) } else { def }
+}
+
+/// Barva gre neposredno v atribut SVG, zato sme vsebovati le znake zapisa barve
+/// (#RRGGBB, ime ali rgb(...)). Vse drugo, tudi `url(...)`, postane črna.
+fn safe_color(c: &str) -> String {
+    let c = c.trim();
+    let ok = !c.is_empty()
+        && c.len() <= 40
+        && c.chars().all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '#' | '(' | ')' | ',' | '.' | '%' | ' ' | '-'))
+        && !c.to_ascii_lowercase().contains("url");
+    if ok { c.to_string() } else { black() }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Stop {
+    pub offset: f64,
+    pub color: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum HoneyMode {
+    /// okrogla: vse polje, proti robu izrazitejše
+    Radial,
+    /// amfora: dve gruči levo in desno
+    Clusters,
+    /// amfora: samo ob straneh
+    Sides,
+    /// amfora: povsod, na sredini bledo, ob robu nekaj celic zapolnjenih z medom
+    Warm,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Align {
+    /// besedilo se začne v x
+    Left,
+    /// x je sredina besedila
+    #[default]
+    Center,
+    /// besedilo se konča v x
+    Right,
+}
+fn is_center(a: &Align) -> bool { *a == Align::Center }
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Place {
+    /// ravna vrstica (okrogla, pravokotna, ovalna)
+    #[default]
+    Line,
+    /// lok po zgornjem delu kroga (okrogla)
+    ArcTop,
+    /// lok po spodnjem delu kroga (okrogla)
+    ArcBottom,
+    /// lok, vzporeden zgornjemu robu (amfora)
+    Arc,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct RunDef {
+    /// besedilo z vezavami na polja, npr. "{oznaka}: " ali "{VRSTA}"
+    pub text: String,
+    pub font: String,
+    pub weight: u16,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub italic: bool,
+    /// velikost v mm
+    pub size: f64,
+    /// razmik črk v em
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub tracking: f64,
+    #[serde(default = "black")]
+    pub color: String,
+}
+
+/// Velike črke dela besedila.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Caps {
+    #[default]
+    Normal,
+    /// vse z velikimi
+    Upper,
+    /// male črke kot pomanjšane velike
+    Small,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Symbology {
+    #[default]
+    Ean13,
+    Ean8,
+    Qr,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct TextEl {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
+    pub place: Place,
+    /// Line: osnovnica (mm od središča)
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub y: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub x: f64,
+    /// ArcTop/ArcBottom: polmer osnovnice
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub r: f64,
+    /// ArcTop/ArcBottom: največji razpon v stopinjah
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub max_deg: f64,
+    /// Arc: globina osnovnice od zgornjega roba (ali od spodnjega, če `from_bottom`)
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub d: f64,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub from_bottom: bool,
+    /// Arc: odmik od poševnih stranic
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub margin: f64,
+    /// Arc: zamik vzdolž loka
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub offset: f64,
+    /// Line: največja širina = tetiva kroga s polmerom `fit_r` na višini `fit_y`
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub fit_r: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub fit_y: f64,
+    /// Line: največja širina v mm
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub max_width: f64,
+    /// predolgo besedilo se ne zoži, ampak takoj pomanjša (privzeto se najprej zoži in ohrani višino)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub no_condense: bool,
+    /// Line: zasuk okrog sidra (x, y) v stopinjah, + v smeri urinega kazalca
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub rotation: f64,
+    /// Line: na kateri del besedila se nanaša x
+    #[serde(default, skip_serializing_if = "is_center")]
+    pub align: Align,
+    /// ArcTop/ArcBottom: središče kroga (mm od središča nalepke)
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub cx: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub cy: f64,
+    /// ArcTop/ArcBottom: kje na krogu je sredina besedila (stopinje, + v smeri urinega kazalca);
+    /// 0 = zgoraj pri ArcTop, spodaj pri ArcBottom
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub center_deg: f64,
+    /// obroba črk (barva) in njena debelina
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stroke: Option<String>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub stroke_width: f64,
+    /// Line in loki: širina, pri kateri se besedilo samo prelomi (mm); 0 = brez preloma
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub wrap_width: f64,
+    /// razmik med vrsticami kot večkratnik velikosti pisave; 0 = 1,2
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub line_spacing: f64,
+    /// velike črke po delih (isto zaporedje kot `runs`; manjkajoči = brez)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub caps: Vec<Caps>,
+    pub runs: Vec<RunDef>,
+}
+
+impl TextEl {
+    pub fn caps_of(&self, run: usize) -> Caps {
+        self.caps.get(run).copied().unwrap_or_default()
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Element {
+    /// Ozadje do konca preliva (rjav rob). `stops` = radialni preliv namesto barve.
+    Background {
+        color: String,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        stops: Vec<Stop>,
+    },
+    /// Polje z radialnim prelivom in zobčastim robom.
+    /// Okrogla: r_base, r_tip, teeth. Amfora: inset, pitch, tooth.
+    Field {
+        stops: Vec<Stop>,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        r_base: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        r_tip: f64,
+        #[serde(default)]
+        teeth: u32,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        inset: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        pitch: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        tooth: f64,
+    },
+    /// Vrsta pik v robu. Okrogla: r, count. Amfora: inset, pitch.
+    Dots {
+        color: String,
+        dot_r: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        r: f64,
+        #[serde(default)]
+        count: u32,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        inset: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        pitch: f64,
+    },
+    /// Satovje.
+    Honeycomb {
+        mode: HoneyMode,
+        cell: f64,
+        color: String,
+        stroke_width: f64,
+        /// Warm: barva zapolnjenih celic
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fill: Option<String>,
+        /// Amfora: izrez [zgoraj, spodaj, stranice]; brez = cela nalepka
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        clip: Option<[f64; 3]>,
+    },
+    /// Notranja (rdeča) črta. Okrogla: iz oblike (inner_r, open_deg). Amfora: odmiki.
+    InnerLine {
+        color: String,
+        width: f64,
+        #[serde(default = "one", skip_serializing_if = "is_one")]
+        opacity: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        top: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        bottom: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        side: f64,
+    },
+    /// Tanka črta po liniji reza (amfora).
+    CutOutline { color: String, width: f64 },
+    /// Kratki okrasni sledi s krogcem ob vsaki strani (amfora).
+    Traces { colors: [String; 2], pad_fill: String },
+    /// Barvni čebelici levo in desno od besedila `anchor`, s črtkano potjo.
+    Bees {
+        anchor: String,
+        gap: f64,
+        y: f64,
+        scale: f64,
+        #[serde(default = "d_true")]
+        trail: bool,
+    },
+    /// Črtna čebelica. Okrogla: x, y. Amfora: d.
+    BeeOutline {
+        color: String,
+        scale: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        x: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        y: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        d: f64,
+    },
+    Text(TextEl),
+    // Prosti elementi. x, y = SREDIŠČE elementa v mm od središča nalepke;
+    // pri amfori x = mm vzdolž loka od sredine, y = globina od zgornjega roba.
+    /// Slika ali uporabnikov logotip; razmerje stranic se ohrani znotraj w × h.
+    Image {
+        /// ime v mapi s slikami ali absolutna pot (svg, png, jpg)
+        file: String,
+        #[serde(default)]
+        x: f64,
+        #[serde(default)]
+        y: f64,
+        w: f64,
+        h: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        rotation: f64,
+    },
+    RectShape {
+        #[serde(default)]
+        x: f64,
+        #[serde(default)]
+        y: f64,
+        w: f64,
+        h: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        corner_r: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        rotation: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fill: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stroke: Option<String>,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        stroke_width: f64,
+    },
+    EllipseShape {
+        #[serde(default)]
+        x: f64,
+        #[serde(default)]
+        y: f64,
+        rx: f64,
+        ry: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        rotation: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fill: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stroke: Option<String>,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        stroke_width: f64,
+    },
+    LineShape {
+        x1: f64,
+        y1: f64,
+        x2: f64,
+        y2: f64,
+        #[serde(default = "black")]
+        stroke: String,
+        stroke_width: f64,
+        /// [črtica, presledek] v mm
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        dash: Option<[f64; 2]>,
+    },
+    /// Lik ali lomljena črta iz točk v merah okvirja w × h.
+    Path {
+        #[serde(default)]
+        x: f64,
+        #[serde(default)]
+        y: f64,
+        w: f64,
+        h: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        rotation: f64,
+        #[serde(default = "d_true", skip_serializing_if = "is_true")]
+        closed: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fill: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stroke: Option<String>,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        stroke_width: f64,
+        points: Vec<Node>,
+    },
+    /// Črtna koda ali QR; mirni rob je del okvirja w × h.
+    Barcode {
+        #[serde(default)]
+        x: f64,
+        #[serde(default)]
+        y: f64,
+        w: f64,
+        h: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        rotation: f64,
+        symbology: Symbology,
+        /// vsebina z vezavami na polja, kot pri besedilu
+        data: String,
+        #[serde(default = "black")]
+        color: String,
+        /// podlaga pod kodo z mirnim robom; brez = prosojno
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        background: Option<String>,
+        /// EAN: brez izpisanih števk
+        #[serde(default, skip_serializing_if = "is_false")]
+        hide_digits: bool,
+    },
+}
+
+impl Element {
+    /// Element z veljavnimi števili in barvami. Veljavnih vrednosti ne spremeni.
+    pub fn sanitized(&self) -> Element {
+        let mut e = self.clone();
+        let pos = |v: &mut f64| *v = num(*v, -2000.0, 2000.0, 0.0);
+        let len = |v: &mut f64| *v = num(*v, 0.0, 2000.0, 0.0);
+        let size = |v: &mut f64| *v = num(*v, 0.1, 2000.0, 1.0);
+        let scale = |v: &mut f64| *v = num(*v, 0.01, 100.0, 1.0);
+        let deg = |v: &mut f64| *v = num(*v, -36_000.0, 36_000.0, 0.0);
+        let col = |c: &mut String| *c = safe_color(c);
+        let ocol = |c: &mut Option<String>| {
+            if let Some(c) = c {
+                *c = safe_color(c);
+            }
+        };
+        let grad = |v: &mut Vec<Stop>| {
+            v.truncate(64);
+            for s in v {
+                s.offset = num(s.offset, 0.0, 1.0, 0.0);
+                s.color = safe_color(&s.color);
+            }
+        };
+        match &mut e {
+            Element::Background { color, stops } => {
+                col(color);
+                grad(stops);
+            }
+            Element::Field { stops, r_base, r_tip, teeth, inset, pitch, tooth } => {
+                grad(stops);
+                [r_base, r_tip, inset, pitch, tooth].into_iter().for_each(len);
+                *teeth = (*teeth).min(2000);
+            }
+            Element::Dots { color, dot_r, r, count, inset, pitch } => {
+                col(color);
+                [dot_r, r, inset, pitch].into_iter().for_each(len);
+                *count = (*count).min(2000);
+            }
+            Element::Honeycomb { cell, color, stroke_width, fill, clip, .. } => {
+                *cell = num(*cell, 0.3, 500.0, 2.0);
+                col(color);
+                ocol(fill);
+                len(stroke_width);
+                if let Some(c) = clip {
+                    c.iter_mut().for_each(len);
+                }
+            }
+            Element::InnerLine { color, width, opacity, top, bottom, side } => {
+                col(color);
+                [width, top, bottom, side].into_iter().for_each(len);
+                *opacity = num(*opacity, 0.0, 1.0, 1.0);
+            }
+            Element::CutOutline { color, width } => {
+                col(color);
+                len(width);
+            }
+            Element::Traces { colors, pad_fill } => {
+                colors.iter_mut().for_each(col);
+                col(pad_fill);
+            }
+            Element::Bees { gap, y, scale: sc, .. } => {
+                pos(gap);
+                pos(y);
+                scale(sc);
+            }
+            Element::BeeOutline { color, scale: sc, x, y, d } => {
+                col(color);
+                scale(sc);
+                [x, y, d].into_iter().for_each(pos);
+            }
+            Element::Text(t) => {
+                [&mut t.x, &mut t.y, &mut t.d, &mut t.offset, &mut t.fit_y, &mut t.cx, &mut t.cy].into_iter().for_each(pos);
+                [&mut t.r, &mut t.margin, &mut t.fit_r, &mut t.max_width, &mut t.stroke_width].into_iter().for_each(len);
+                t.max_deg = num(t.max_deg, 0.0, 360.0, 0.0);
+                deg(&mut t.rotation);
+                deg(&mut t.center_deg);
+                ocol(&mut t.stroke);
+                for r in &mut t.runs {
+                    r.size = num(r.size, MIN_FONT_MM, MAX_FONT_MM, 2.5);
+                    r.tracking = num(r.tracking, -0.5, 10.0, 0.0);
+                    r.color = safe_color(&r.color);
+                }
+                len(&mut t.wrap_width);
+                t.line_spacing = num(t.line_spacing, 0.0, 5.0, 0.0);
+                t.caps.truncate(t.runs.len());
+            }
+            Element::Image { x, y, w, h, rotation, .. } => {
+                pos(x);
+                pos(y);
+                size(w);
+                size(h);
+                deg(rotation);
+            }
+            Element::RectShape { x, y, w, h, corner_r, rotation, fill, stroke, stroke_width } => {
+                pos(x);
+                pos(y);
+                size(w);
+                size(h);
+                *corner_r = num(*corner_r, 0.0, w.min(*h) / 2.0, 0.0);
+                deg(rotation);
+                ocol(fill);
+                ocol(stroke);
+                len(stroke_width);
+            }
+            Element::EllipseShape { x, y, rx, ry, rotation, fill, stroke, stroke_width } => {
+                pos(x);
+                pos(y);
+                size(rx);
+                size(ry);
+                deg(rotation);
+                ocol(fill);
+                ocol(stroke);
+                len(stroke_width);
+            }
+            Element::LineShape { x1, y1, x2, y2, stroke, stroke_width, dash } => {
+                [x1, y1, x2, y2].into_iter().for_each(pos);
+                col(stroke);
+                len(stroke_width);
+                if let Some(d) = dash {
+                    d.iter_mut().for_each(|v| *v = num(*v, 0.05, 500.0, 1.0));
+                }
+            }
+            Element::Path { x, y, w, h, rotation, fill, stroke, stroke_width, points, .. } => {
+                pos(x);
+                pos(y);
+                size(w);
+                size(h);
+                deg(rotation);
+                ocol(fill);
+                ocol(stroke);
+                len(stroke_width);
+                points.truncate(MAX_NODES);
+                let c = |v: &mut f64| *v = num(*v, -10.0, 10.0, 0.0);
+                for n in points {
+                    c(&mut n.x);
+                    c(&mut n.y);
+                    [&mut n.hin, &mut n.hout].into_iter().flatten().flatten().for_each(c);
+                }
+            }
+            Element::Barcode { x, y, w, h, rotation, data, color, background, .. } => {
+                pos(x);
+                pos(y);
+                size(w);
+                size(h);
+                deg(rotation);
+                col(color);
+                ocol(background);
+                if data.chars().count() > MAX_DATA_CHARS {
+                    *data = data.chars().take(MAX_DATA_CHARS).collect();
+                }
+            }
+        }
+        e
+    }
+}
+
+/// Najdaljša vsebina kode (znakov).
+pub const MAX_DATA_CHARS: usize = 1000;
+
+/// Meji velikosti pisave pri izrisu (mm).
+pub const MIN_FONT_MM: f64 = 0.3;
+pub const MAX_FONT_MM: f64 = 100.0;
+
+impl Template {
+    pub fn from_toml(s: &str) -> Result<Self, String> {
+        // starejši dizajni imajo napačne besede pred rokom uporabe
+        let s = &s.replace("Uporabiti najmanj do", "Uporabno najmanj do");
+        toml::from_str(s).or_else(|e| without_old_logo(s).ok_or_else(|| format!("Napaka v predlogi: {e}")))
+    }
+    pub fn to_toml(&self) -> String {
+        toml::to_string(self).expect("predloga se da zapisati")
+    }
+    pub fn is_round(&self) -> bool {
+        matches!(self.shape, Shape::Round { .. })
+    }
+    /// Predloga, varna za izris: nobenega NaN, negativnih velikosti ali tujega SVG v barvah.
+    pub fn sanitized(&self) -> Template {
+        Template {
+            name: self.name.clone(),
+            description: self.description.clone(),
+            shape: self.shape.sanitized(),
+            elements: self
+                .elements
+                .iter()
+                .map(|l| Layer { opacity: num(l.opacity, 0.0, 1.0, 1.0), el: l.el.sanitized(), style: l.style.sanitized(), ..l.clone() })
+                .collect(),
+        }
+    }
+    /// Vsa vidna besedila predloge skupaj; skrita plast se ne natisne, zato ne šteje (za preverjanje, ali so obvezni podatki sploh na nalepki).
+    pub fn all_text(&self) -> String {
+        let mut s = String::new();
+        for l in self.elements.iter().filter(|l| l.visible && l.opacity > 0.0) {
+            if let Element::Text(t) = &l.el {
+                for r in &t.runs {
+                    s.push_str(&r.text);
+                    s.push('\n');
+                }
+            }
+        }
+        s
+    }
+}
+
+/// Predloge iz starejših različic imajo lahko element `logo` (logotip, narisan v programu), ki ga ni
+/// več: ta plast odpade, ostalo ostane. `None`, če takega elementa ni ali je predloga tudi sicer napačna.
+fn without_old_logo(s: &str) -> Option<Template> {
+    let mut table: toml::Table = toml::from_str(s).ok()?;
+    let elements = table.get_mut("element")?.as_array_mut()?;
+    let before = elements.len();
+    elements.retain(|e| e.get("type").and_then(|t| t.as_str()) != Some("logo"));
+    if elements.len() == before {
+        return None;
+    }
+    table.try_into().ok()
+}
+
+/// Vgrajene predloge: (id, TOML).
+pub const BUILTIN: &[(&str, &str)] = &[
+    ("klasicna-okrogla-60", include_str!("../templates/klasicna-okrogla-60.toml")),
+    ("klasicna-amfora", include_str!("../templates/klasicna-amfora.toml")),
+    ("klasicna-pravokotna", include_str!("../templates/klasicna-pravokotna.toml")),
+    ("klasicna-ovalna", include_str!("../templates/klasicna-ovalna.toml")),
+];
+
+pub fn builtin(id: &str) -> Option<Template> {
+    BUILTIN
+        .iter()
+        .find(|(i, _)| *i == id)
+        .map(|(_, s)| Template::from_toml(s).expect("vgrajena predloga je veljavna"))
+}
+
+/// Prazen dizajn dane oblike: belo ozadje in eno vzorčno besedilo (vrsta medu).
+pub fn blank(shape: Shape, name: &str) -> Template {
+    let shape = shape.sanitized();
+    let run = |size: f64| RunDef {
+        text: "{vrsta}".into(),
+        font: "nunito".into(),
+        weight: 800,
+        italic: false,
+        size,
+        tracking: 0.0,
+        color: "#1A1A1A".into(),
+    };
+    let size = |side: f64| (side * 0.1).clamp(2.5, 9.0);
+    let text = match shape {
+        Shape::Amphora { width, margin } => {
+            let depth = crate::render::Amph::new(width, margin).depth();
+            TextEl { place: Place::Arc, d: depth * 0.5, margin: 4.0, runs: vec![run(size(depth))], ..Default::default() }
+        }
+        Shape::Round { diameter: w, .. } => line(w * 0.8, run(size(w))),
+        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } => {
+            line(width * 0.85, run(size(width.min(height * 1.6))))
+        }
+    };
+    let white = Element::Background { color: "#FFFFFF".into(), stops: Vec::new() };
+    Template {
+        name: name.to_string(),
+        description: String::new(),
+        shape,
+        elements: vec![white.into(), Element::Text(text).into()],
+    }
+}
+
+/// Ravna vrstica na sredini, največ `max_width` mm.
+fn line(max_width: f64, run: RunDef) -> TextEl {
+    // osnovnica malo pod sredino, da so velike črke navpično na sredini
+    TextEl { place: Place::Line, y: run.size * 0.35, max_width, runs: vec![run], ..Default::default() }
+}
+
+// ---------- sprememba oblike in velikosti ----------
+
+/// Ali se element na tej obliki sploh nariše.
+pub fn supported(el: &Element, shape: &Shape) -> bool {
+    let amphora = !shape.is_centred();
+    match el {
+        Element::CutOutline { .. } | Element::Traces { .. } => amphora,
+        _ => true,
+    }
+}
+
+/// Mere nalepke (širina, višina) in, pri amfori, globina.
+fn extent(shape: &Shape) -> (f64, f64) {
+    match *shape {
+        Shape::Round { diameter, .. } => (diameter, diameter),
+        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } => (width, height),
+        Shape::Amphora { width, margin } => (width, crate::render::Amph::new(width, margin).depth()),
+    }
+}
+
+/// Pretvori predlogo v drugo obliko ali velikost: lege se raztegnejo po oseh, velikosti sorazmerno
+/// (po manjšem faktorju), okrasi dobijo mere nove oblike. Vrne novo predlogo in imena plasti,
+/// ki jih nova oblika ne pozna in so izpuščene.
+pub fn convert(t: &Template, to: &Shape) -> (Template, Vec<String>) {
+    let t = t.sanitized();
+    let mut to = to.sanitized();
+    let from = t.shape.clone();
+    let ((ow, oh), (nw, nh)) = (extent(&from), extent(&to));
+    let (sx, sy) = (nw / ow, nh / oh);
+    let k = sx.min(sy);
+    let (a0, a1) = (!from.is_centred(), !to.is_centred());
+    let r = |v: f64| (v * 1000.0).round() / 1000.0;
+    // lega: x od sredine; y od sredine (okrogla ...) oziroma globina (amfora)
+    let px = |x: f64| r(x * sx);
+    let py = |y: f64| {
+        let centred = if a0 { y - oh / 2.0 } else { y };
+        r(centred * sy + if a1 { nh / 2.0 } else { 0.0 })
+    };
+    let half = nw.min(nh) / 2.0;
+    // notranja črta okrogle nalepke je zapisana v obliki
+    let wants_line = t.elements.iter().any(|l| matches!(l.el, Element::InnerLine { .. }));
+    if let Shape::Round { diameter, inner_r, open_deg, low_r, .. } = &mut to {
+        if let Shape::Round { diameter: d0, inner_r: i0, open_deg: o0, low_r: l0, .. } = from {
+            let q = *diameter / d0;
+            if *inner_r <= 0.0 {
+                (*inner_r, *open_deg, *low_r) = (r(i0 * q), o0, r(l0 * q));
+            }
+        }
+        if wants_line && *inner_r <= 0.0 {
+            *inner_r = r(*diameter * 0.42);
+        }
+    }
+    let round_to = matches!(to, Shape::Round { .. });
+    let round_from = matches!(from, Shape::Round { .. });
+    let mut dropped = Vec::new();
+    let mut elements = Vec::new();
+    for l in &t.elements {
+        if !supported(&l.el, &to) {
+            dropped.push(l.display_name());
+            continue;
+        }
+        let mut l = l.clone();
+        if let Some(d) = &mut l.style.dash {
+            d.iter_mut().for_each(|v| *v = r(*v * k));
+        }
+        match &mut l.el {
+            Element::Background { .. } | Element::Traces { .. } => {}
+            Element::Field { r_base, r_tip, teeth, inset, pitch, tooth, .. } => {
+                if round_to {
+                    if round_from {
+                        (*r_base, *r_tip) = (r(*r_base * k), r(*r_tip * k));
+                    } else {
+                        (*r_base, *r_tip, *teeth) = (r(half * 0.9), r(half * 0.857), 64);
+                        (*inset, *pitch, *tooth) = (0.0, 0.0, 0.0);
+                    }
+                } else if round_from {
+                    (*inset, *pitch, *tooth) = (r(half * 0.1), 1.7, 1.25);
+                    (*r_base, *r_tip, *teeth) = (0.0, 0.0, 0);
+                } else {
+                    (*inset, *tooth) = (r(*inset * k), r(*tooth * k));
+                }
+            }
+            Element::Dots { dot_r, r: ring, count, inset, pitch, .. } => {
+                if round_to {
+                    if round_from {
+                        *ring = r(*ring * k);
+                    } else {
+                        (*ring, *count, *inset, *pitch) = (r(half * 0.948), 72, 0.0, 0.0);
+                    }
+                } else if round_from {
+                    (*inset, *pitch) = (r(half * 0.05), 1.7);
+                    (*ring, *count) = (0.0, 0);
+                } else {
+                    *inset = r(*inset * k);
+                }
+                *dot_r = r(*dot_r * k.min(1.5));
+            }
+            Element::Honeycomb { mode, clip, .. } => {
+                if a0 != a1 {
+                    *mode = if a1 { HoneyMode::Sides } else { HoneyMode::Radial };
+                    *clip = None;
+                } else if let Some(c) = clip {
+                    c.iter_mut().for_each(|v| *v = r(*v * k));
+                }
+            }
+            Element::InnerLine { top, bottom, side, .. } => {
+                if round_from && !round_to {
+                    (*top, *bottom, *side) = (r(half * 0.15), r(half * 0.15), r(half * 0.15));
+                } else {
+                    (*top, *bottom, *side) = (r(*top * k), r(*bottom * k), r(*side * k));
+                }
+            }
+            Element::CutOutline { .. } => {}
+            Element::Bees { gap, y, scale, .. } => {
+                (*gap, *y, *scale) = (r(*gap * k), py(*y), r(*scale * k));
+            }
+            Element::BeeOutline { scale, x, y, d, .. } => {
+                let old = if a0 { (0.0, *d) } else { (*x, *y) };
+                if a1 {
+                    (*x, *y, *d) = (0.0, 0.0, py(old.1));
+                } else {
+                    (*x, *y, *d) = (px(old.0), py(old.1), 0.0);
+                }
+                *scale = r(*scale * k);
+            }
+            Element::Text(te) => {
+                for run in &mut te.runs {
+                    run.size = r((run.size * k).clamp(MIN_FONT_MM, MAX_FONT_MM));
+                }
+                te.stroke_width = r(te.stroke_width * k);
+                (te.wrap_width, te.max_width, te.margin) = (r(te.wrap_width * sx), r(te.max_width * sx), r(te.margin * sx));
+                (te.r, te.cx, te.cy) = (r(te.r * k), px(te.cx), py(te.cy));
+                let size = te.runs.iter().map(|x| x.size).fold(0.0, f64::max);
+                match (te.place, a0, a1) {
+                    (Place::Line | Place::Arc, false, false) => {
+                        (te.x, te.y) = (px(te.x), py(te.y));
+                        (te.fit_r, te.fit_y) = (r(te.fit_r * k), r(te.fit_y * sy));
+                    }
+                    (Place::Line | Place::Arc, true, true) => {
+                        (te.d, te.offset) = (r(te.d * sy), px(te.offset));
+                    }
+                    // amfora -> ravna vrstica
+                    (Place::Line | Place::Arc, true, false) => {
+                        let depth = if te.from_bottom { oh - te.d } else { te.d };
+                        te.place = Place::Line;
+                        (te.x, te.y) = (px(te.offset), py(depth));
+                        (te.d, te.offset, te.from_bottom, te.margin) = (0.0, 0.0, false, 0.0);
+                        te.max_width = r(nw * 0.85);
+                    }
+                    // ravna vrstica -> lok na amfori
+                    (Place::Line | Place::Arc, false, true) => {
+                        te.place = Place::Arc;
+                        te.d = py(te.y).clamp(size.min(nh), nh);
+                        te.offset = px(te.x);
+                        (te.x, te.y, te.rotation, te.fit_r, te.fit_y, te.max_width, te.margin) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.0);
+                        te.align = Align::Center;
+                    }
+                    // besedilo v krogu ohrani krog; polmer in središče sta že preračunana
+                    (Place::ArcTop | Place::ArcBottom, _, _) => {}
+                }
+            }
+            Element::Image { x, y, w, h, .. } => {
+                (*x, *y, *w, *h) = (px(*x), py(*y), r(*w * k), r(*h * k));
+            }
+            Element::RectShape { x, y, w, h, corner_r, stroke_width, .. } => {
+                (*x, *y, *w, *h) = (px(*x), py(*y), r(*w * k), r(*h * k));
+                (*corner_r, *stroke_width) = (r(*corner_r * k), r(*stroke_width * k));
+            }
+            Element::EllipseShape { x, y, rx, ry, stroke_width, .. } => {
+                (*x, *y, *rx, *ry, *stroke_width) = (px(*x), py(*y), r(*rx * k), r(*ry * k), r(*stroke_width * k));
+            }
+            Element::LineShape { x1, y1, x2, y2, stroke_width, dash, .. } => {
+                (*x1, *y1, *x2, *y2, *stroke_width) = (px(*x1), py(*y1), px(*x2), py(*y2), r(*stroke_width * k));
+                if let Some(d) = dash {
+                    d.iter_mut().for_each(|v| *v = r(*v * k));
+                }
+            }
+            Element::Path { x, y, w, h, stroke_width, .. } => {
+                (*x, *y, *w, *h, *stroke_width) = (px(*x), py(*y), r(*w * k), r(*h * k), r(*stroke_width * k));
+            }
+            Element::Barcode { x, y, w, h, .. } => {
+                (*x, *y, *w, *h) = (px(*x), py(*y), r(*w * k), r(*h * k));
+            }
+        }
+        l.el = l.el.sanitized();
+        elements.push(l);
+    }
+    (Template { name: t.name.clone(), description: t.description.clone(), shape: to, elements }, dropped)
+}

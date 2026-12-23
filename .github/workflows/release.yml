@@ -1,0 +1,121 @@
+name: Release
+
+# Zažene se samo ročno: Actions - Release - Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version tag, for example v1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the version input
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "The version must look like v1.0.0"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release --locked
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    env:
+      # the C runtime is linked in, so the .exe needs no redistributable package
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked --target x86_64-pc-windows-msvc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: target/x86_64-pc-windows-msvc/release/medene-nalepke.exe
+          if-no-files-found: error
+
+  linux:
+    needs: test
+    # an older image, so the binary also runs on older distributions
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - name: Name the binary
+        run: cp target/release/medene-nalepke medene-nalepke-linux-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: medene-nalepke-linux-x86_64
+          if-no-files-found: error
+
+  release:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: out
+      - name: Font licences and checksums
+        run: |
+          mkdir licence-pisav
+          for dir in fonts/*/; do
+            cp "${dir}LICENSE" "licence-pisav/$(basename "$dir")-LICENSE.txt"
+          done
+          zip -r out/licence-pisav.zip licence-pisav
+          cp LICENSE out/LICENSE.txt
+          cd out
+          sha256sum medene-nalepke.exe medene-nalepke-linux-x86_64 licence-pisav.zip LICENSE.txt > SHA256SUMS.txt
+      - name: Create the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "Medene nalepke $VERSION" \
+            --generate-notes \
+            out/medene-nalepke.exe \
+            out/medene-nalepke-linux-x86_64 \
+            out/licence-pisav.zip \
+            out/LICENSE.txt \
+            out/SHA256SUMS.txt

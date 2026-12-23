@@ -1,0 +1,1276 @@
+# Pole nalepk. Mere v mm.
+# nominal = podatki dobavitelja; calibrated = izmerjeno s testnim natisom (privzeto v programu).
+#
+# Pole s kodami Avery so razporedi združljivih pol Label Planet z odstopanjem do +/- 1 mm,
+# ne podatki proizvajalca Avery. Pred tiskom na polo zato vedno natisni testno stran.
+# Polmer vogalov pri dobavitelju ni naveden, zato je corner_r = 0.
+
+# mere lastnika, pri proizvajalcu nepotrjene
+[[sheet]]
+id = "L7104REV"
+vendor = "Avery"
+code = "L7104REV"
+name = "Avery Zweckform L7104REV / L3416 (Ø60, 12 na list)"
+cols = 3
+rows = 4
+label = { kind = "round", diameter = 60.0 }
+nominal = { left = 8.0, top = 18.0, pitch_x = 67.0, pitch_y = 67.0 }
+calibrated = { left = 8.38, top = 18.24, pitch_x = 66.90, pitch_y = 66.69 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-12-per-sheet-lp12-60r/
+[[sheet]]
+id = "LP12-60R"
+vendor = "Label Planet"
+code = "LP12/60R"
+name = "LP12/60R (Ø60, 12 na list)"
+cols = 3
+rows = 4
+label = { kind = "round", diameter = 60.0 }
+nominal = { left = 11.0, top = 22.5, pitch_x = 64.0, pitch_y = 64.0 }
+
+# mere lastnika, pri proizvajalcu nepotrjene
+[[sheet]]
+id = "EU30065"
+vendor = "OnlineLabels"
+code = "EU30065"
+name = "OnlineLabels EU30065 (Ø60, 12 na list)"
+cols = 3
+rows = 4
+label = { kind = "round", diameter = 60.0 }
+nominal = { left = 13.0, top = 25.5, pitch_x = 62.0, pitch_y = 62.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-2-per-sheet-lp2-115r/
+[[sheet]]
+id = "LP2-115R"
+vendor = "Label Planet"
+code = "LP2/115R"
+name = "Label Planet LP2/115R (114,5 mm, 2 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 2
+label = { kind = "round", diameter = 114.5 }
+nominal = { left = 47.75, top = 16.65, pitch_x = 114.5, pitch_y = 149.2 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-6-per-sheet-lp6-92r/
+[[sheet]]
+id = "LP6-92R"
+vendor = "Label Planet"
+code = "LP6/92R"
+name = "Label Planet LP6/92R (92 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "round", diameter = 92.0 }
+nominal = { left = 10.0, top = 7.5, pitch_x = 98.0, pitch_y = 95.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-6-per-sheet-lp6-88r/
+[[sheet]]
+id = "LP6-88R"
+vendor = "Label Planet"
+code = "LP6/88R"
+name = "Label Planet LP6/88R (88 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "round", diameter = 88.0 }
+nominal = { left = 16.0, top = 14.5, pitch_x = 90.0, pitch_y = 90.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-6-per-sheet-lp6-85r/
+[[sheet]]
+id = "LP6-85R"
+vendor = "Label Planet"
+code = "LP6/85R"
+name = "Label Planet LP6/85R (85 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "round", diameter = 85.0 }
+nominal = { left = 17.5, top = 16.0, pitch_x = 90.0, pitch_y = 90.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-6-per-sheet-lp6-80r/
+[[sheet]]
+id = "LP6-80R"
+vendor = "Label Planet"
+code = "LP6/80R"
+name = "Label Planet LP6/80R (80 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "round", diameter = 80.0 }
+nominal = { left = 22.0, top = 22.5, pitch_x = 86.0, pitch_y = 86.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-6-per-sheet-lp6-76r/
+[[sheet]]
+id = "LP6-76R"
+vendor = "Label Planet"
+code = "LP6/76R"
+name = "Label Planet LP6/76R (76 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "round", diameter = 76.0 }
+nominal = { left = 27.0, top = 31.0, pitch_x = 80.0, pitch_y = 79.5 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-6-per-sheet-lp6-72r/
+# code mapping C2244 = LP6/72R: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+[[sheet]]
+id = "C2244"
+vendor = "Avery"
+code = "C2244"
+name = "Avery C2244 (72 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "round", diameter = 72.0 }
+nominal = { left = 29.7, top = 33.9, pitch_x = 78.6, pitch_y = 78.6 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-8-per-sheet-lp8-69r/
+[[sheet]]
+id = "LP8-69R"
+vendor = "Label Planet"
+code = "LP8/69R"
+name = "Label Planet LP8/69R (69 mm, 8 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 4
+label = { kind = "round", diameter = 69.0 }
+nominal = { left = 34.5, top = 6.0, pitch_x = 72.0, pitch_y = 72.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-8-per-sheet-lp8-66r/
+[[sheet]]
+id = "LP8-66R"
+vendor = "Label Planet"
+code = "LP8/66R"
+name = "Label Planet LP8/66R (66 mm, 8 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 4
+label = { kind = "round", diameter = 66.0 }
+nominal = { left = 36.0, top = 7.5, pitch_x = 72.0, pitch_y = 72.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-12-per-sheet-lp12-64r/
+# code mapping L7670 = LP12/64R: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+[[sheet]]
+id = "L7670"
+vendor = "Avery"
+code = "L7670"
+name = "Avery L7670 (63,5 mm, 12 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 4
+label = { kind = "round", diameter = 63.5 }
+nominal = { left = 5.25, top = 14.75, pitch_x = 68.0, pitch_y = 68.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-12-per-sheet-lp12-57r/
+[[sheet]]
+id = "LP12-57R"
+vendor = "Label Planet"
+code = "LP12/57R"
+name = "Label Planet LP12/57R (57 mm, 12 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 4
+label = { kind = "round", diameter = 57.0 }
+nominal = { left = 15.5, top = 28.5, pitch_x = 61.0, pitch_y = 61.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-15-per-sheet-lp15-54r/
+[[sheet]]
+id = "LP15-54R"
+vendor = "Label Planet"
+code = "LP15/54R"
+name = "Label Planet LP15/54R (54 mm, 15 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 5
+label = { kind = "round", diameter = 54.0 }
+nominal = { left = 20.0, top = 7.5, pitch_x = 58.0, pitch_y = 57.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-15-per-sheet-lp15-51r/
+[[sheet]]
+id = "LP15-51R"
+vendor = "Label Planet"
+code = "LP15/51R"
+name = "Label Planet LP15/51R (51 mm, 15 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 5
+label = { kind = "round", diameter = 51.0 }
+nominal = { left = 26.5, top = 17.0, pitch_x = 53.0, pitch_y = 53.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-20-per-sheet-lp20-48r/
+[[sheet]]
+id = "LP20-48R"
+vendor = "Label Planet"
+code = "LP20/48R"
+name = "Label Planet LP20/48R (48 mm, 20 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 5
+label = { kind = "round", diameter = 48.0 }
+nominal = { left = 6.0, top = 22.5, pitch_x = 50.0, pitch_y = 51.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-24-per-sheet-lp24-45r/
+[[sheet]]
+id = "LP24-45R"
+vendor = "Label Planet"
+code = "LP24/45R"
+name = "Label Planet LP24/45R (45 mm, 24 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 6
+label = { kind = "round", diameter = 45.0 }
+nominal = { left = 9.0, top = 6.0, pitch_x = 49.0, pitch_y = 48.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-24-per-sheet-lp24-42r/
+[[sheet]]
+id = "LP24-42R"
+vendor = "Label Planet"
+code = "LP24/42R"
+name = "Label Planet LP24/42R (42 mm, 24 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 6
+label = { kind = "round", diameter = 42.0 }
+nominal = { left = 15.0, top = 12.5, pitch_x = 46.0, pitch_y = 46.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-24-per-sheet-lp24-40r/
+# code mapping L7780 = LP24/40R: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+[[sheet]]
+id = "L7780"
+vendor = "Avery"
+code = "L7780"
+name = "Avery L7780 (40 mm, 24 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 6
+label = { kind = "round", diameter = 40.0 }
+nominal = { left = 16.0, top = 13.5, pitch_x = 46.0, pitch_y = 46.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-35-per-sheet-lp35-37r/
+[[sheet]]
+id = "LP35-37R"
+vendor = "Label Planet"
+code = "LP35/37R"
+name = "Label Planet LP35/37R (37 mm, 35 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 5
+rows = 7
+label = { kind = "round", diameter = 37.0 }
+nominal = { left = 8.5, top = 13.0, pitch_x = 39.0, pitch_y = 39.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-35-per-sheet-lp35-35r/
+[[sheet]]
+id = "LP35-35R"
+vendor = "Label Planet"
+code = "LP35/35R"
+name = "Label Planet LP35/35R (35 mm, 35 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 5
+rows = 7
+label = { kind = "round", diameter = 35.0 }
+nominal = { left = 9.5, top = 17.0, pitch_x = 39.0, pitch_y = 38.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-40-per-sheet-lp40-32r/
+[[sheet]]
+id = "LP40-32R"
+vendor = "Label Planet"
+code = "LP40/32R"
+name = "Label Planet LP40/32R (32 mm, 40 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 5
+rows = 8
+label = { kind = "round", diameter = 32.0 }
+nominal = { left = 19.0, top = 10.35, pitch_x = 35.0, pitch_y = 34.9 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-54-per-sheet-lp54-29r/
+[[sheet]]
+id = "LP54-29R"
+vendor = "Label Planet"
+code = "LP54/29R"
+name = "Label Planet LP54/29R (29 mm, 54 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 6
+rows = 9
+label = { kind = "round", diameter = 29.0 }
+nominal = { left = 8.0, top = 6.0, pitch_x = 33.0, pitch_y = 32.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-54-per-sheet-lp54-27r/
+[[sheet]]
+id = "LP54-27R"
+vendor = "Label Planet"
+code = "LP54/27R"
+name = "Label Planet LP54/27R (27 mm, 54 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 6
+rows = 9
+label = { kind = "round", diameter = 27.0 }
+nominal = { left = 14.0, top = 15.0, pitch_x = 31.0, pitch_y = 30.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-70-per-sheet-lp70-25r/
+[[sheet]]
+id = "LP70-25R"
+vendor = "Label Planet"
+code = "LP70/25R"
+name = "Label Planet LP70/25R (25 mm, 70 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 7
+rows = 10
+label = { kind = "round", diameter = 25.0 }
+nominal = { left = 11.5, top = 14.5, pitch_x = 27.0, pitch_y = 27.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-88-per-sheet-lp88-22r/
+[[sheet]]
+id = "LP88-22R"
+vendor = "Label Planet"
+code = "LP88/22R"
+name = "Label Planet LP88/22R (22 mm, 88 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 8
+rows = 11
+label = { kind = "round", diameter = 22.0 }
+nominal = { left = 10.0, top = 12.5, pitch_x = 24.0, pitch_y = 25.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-117-per-sheet-lp117-19r/
+[[sheet]]
+id = "LP117-19R"
+vendor = "Label Planet"
+code = "LP117/19R"
+name = "Label Planet LP117/19R (19 mm, 117 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 9
+rows = 13
+label = { kind = "round", diameter = 19.0 }
+nominal = { left = 11.5, top = 13.0, pitch_x = 21.0, pitch_y = 21.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-165-per-sheet-lp165-16r/
+[[sheet]]
+id = "LP165-16R"
+vendor = "Label Planet"
+code = "LP165/16R"
+name = "Label Planet LP165/16R (16 mm, 165 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 11
+rows = 15
+label = { kind = "round", diameter = 16.0 }
+nominal = { left = 7.0, top = 7.5, pitch_x = 18.0, pitch_y = 19.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-round-labels/label-templates-216-per-sheet-lp216-13r/
+[[sheet]]
+id = "LP216-13R"
+vendor = "Label Planet"
+code = "LP216/13R"
+name = "Label Planet LP216/13R (13 mm, 216 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 12
+rows = 18
+label = { kind = "round", diameter = 13.0 }
+nominal = { left = 13.25, top = 10.25, pitch_x = 15.5, pitch_y = 15.5 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-24-per-sheet-lp24-63/
+# code mapping L7159 = LP24/63: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7159"
+vendor = "Avery"
+code = "L7159"
+name = "Avery L7159 (63,5 x 33,9 mm, 24 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 8
+label = { kind = "rect", width = 63.5, height = 33.9, corner_r = 0.0 }
+nominal = { left = 7.25, top = 12.9, pitch_x = 66.0, pitch_y = 33.9 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-21-per-sheet-lp21-63/
+# code mapping L7160 = LP21/63: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7160"
+vendor = "Avery"
+code = "L7160"
+name = "Avery L7160 (63,5 x 38,1 mm, 21 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 7
+label = { kind = "rect", width = 63.5, height = 38.1, corner_r = 0.0 }
+nominal = { left = 7.25, top = 15.15, pitch_x = 66.0, pitch_y = 38.1 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-18-per-sheet-lp18-63/
+# code mapping L7161 = LP18/63: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7161"
+vendor = "Avery"
+code = "L7161"
+name = "Avery L7161 (63,5 x 46,6 mm, 18 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 6
+label = { kind = "rect", width = 63.5, height = 46.6, corner_r = 0.0 }
+nominal = { left = 7.25, top = 8.7, pitch_x = 66.0, pitch_y = 46.6 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-16-per-sheet-lp16-99/
+# code mapping L7162 = LP16/99: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7162"
+vendor = "Avery"
+code = "L7162"
+name = "Avery L7162 (99,1 x 33,9 mm, 16 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 8
+label = { kind = "rect", width = 99.1, height = 33.9, corner_r = 0.0 }
+nominal = { left = 4.65, top = 12.9, pitch_x = 101.6, pitch_y = 33.9 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-14-per-sheet-lp14-99/
+# code mapping L7163 = LP14/99: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7163"
+vendor = "Avery"
+code = "L7163"
+name = "Avery L7163 (99,1 x 38,1 mm, 14 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 7
+label = { kind = "rect", width = 99.1, height = 38.1, corner_r = 0.0 }
+nominal = { left = 4.65, top = 15.15, pitch_x = 101.6, pitch_y = 38.1 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-12-per-sheet-lp12-63/
+# code mapping L7164 = LP12/63: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7164"
+vendor = "Avery"
+code = "L7164"
+name = "Avery L7164 (63,5 x 72 mm, 12 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 4
+label = { kind = "rect", width = 63.5, height = 72.0, corner_r = 0.0 }
+nominal = { left = 7.25, top = 4.5, pitch_x = 66.0, pitch_y = 72.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-8-per-sheet-lp8-99/
+# code mapping L7165 = LP8/99: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7165"
+vendor = "Avery"
+code = "L7165"
+name = "Avery L7165 (99,1 x 67,7 mm, 8 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 4
+label = { kind = "rect", width = 99.1, height = 67.7, corner_r = 0.0 }
+nominal = { left = 4.65, top = 13.1, pitch_x = 101.6, pitch_y = 67.7 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-6-per-sheet-lp6-99/
+# code mapping L7166 = LP6/99: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7166"
+vendor = "Avery"
+code = "L7166"
+name = "Avery L7166 (99,1 x 93,1 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "rect", width = 99.1, height = 93.1, corner_r = 0.0 }
+nominal = { left = 4.65, top = 8.85, pitch_x = 101.6, pitch_y = 93.1 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-1-per-sheet-lp1-199/
+# code mapping L7167 = LP1/199: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7167"
+vendor = "Avery"
+code = "L7167"
+name = "Avery L7167 (199,6 x 289,1 mm, 1 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 1
+label = { kind = "rect", width = 199.6, height = 289.1, corner_r = 0.0 }
+nominal = { left = 5.2, top = 3.95, pitch_x = 199.6, pitch_y = 289.1 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-2-per-sheet-lp2-199/
+# code mapping L7168 = LP2/199: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7168"
+vendor = "Avery"
+code = "L7168"
+name = "Avery L7168 (199,6 x 143,5 mm, 2 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 2
+label = { kind = "rect", width = 199.6, height = 143.5, corner_r = 0.0 }
+nominal = { left = 5.2, top = 5.0, pitch_x = 199.6, pitch_y = 143.5 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-4-per-sheet-lp4-99/
+# code mapping L7169 = LP4/99: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7169"
+vendor = "Avery"
+code = "L7169"
+name = "Avery L7169 (99,1 x 139 mm, 4 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 2
+label = { kind = "rect", width = 99.1, height = 139.0, corner_r = 0.0 }
+nominal = { left = 4.65, top = 9.5, pitch_x = 101.6, pitch_y = 139.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-10-per-sheet-lp10-99/
+# code mapping L7173 = LP10/99: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7173"
+vendor = "Avery"
+code = "L7173"
+name = "Avery L7173 (99,1 x 57 mm, 10 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 5
+label = { kind = "rect", width = 99.1, height = 57.0, corner_r = 0.0 }
+nominal = { left = 4.65, top = 6.0, pitch_x = 101.6, pitch_y = 57.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-65-per-sheet-lp65-38/
+# code mapping L7651 = LP65/38: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7651"
+vendor = "Avery"
+code = "L7651"
+name = "Avery L7651 (38,1 x 21,2 mm, 65 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 5
+rows = 13
+label = { kind = "rect", width = 38.1, height = 21.2, corner_r = 0.0 }
+nominal = { left = 4.75, top = 10.7, pitch_x = 40.6, pitch_y = 21.2 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-48-per-sheet-lp48-45/
+# code mapping L7636 = LP48/45: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7636"
+vendor = "Avery"
+code = "L7636"
+name = "Avery L7636 (45,7 x 21,2 mm, 48 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 12
+label = { kind = "rect", width = 45.7, height = 21.2, corner_r = 0.0 }
+nominal = { left = 9.85, top = 21.3, pitch_x = 48.2, pitch_y = 21.2 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-4-per-sheet-lp4-192/
+# code mapping L4761 = LP4/192: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L4761"
+vendor = "Avery"
+code = "L4761"
+name = "Avery L4761 (192 x 62 mm, 4 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 4
+label = { kind = "rect", width = 192.0, height = 62.0, corner_r = 0.0 }
+nominal = { left = 9.0, top = 24.5, pitch_x = 192.0, pitch_y = 62.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-4-per-sheet-lp4-200/
+# code mapping L7171 = LP4/200: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7171"
+vendor = "Avery"
+code = "L7171"
+name = "Avery L7171 (200 x 60 mm, 4 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 4
+label = { kind = "rect", width = 200.0, height = 60.0, corner_r = 0.0 }
+nominal = { left = 5.0, top = 28.5, pitch_x = 200.0, pitch_y = 60.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-7-per-sheet-lp7-192/
+# code mapping L4760 = LP7/192: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L4760"
+vendor = "Avery"
+code = "L4760"
+name = "Avery L4760 (192 x 39 mm, 7 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 7
+label = { kind = "rect", width = 192.0, height = 39.0, corner_r = 0.0 }
+nominal = { left = 9.0, top = 12.0, pitch_x = 192.0, pitch_y = 39.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-10-per-sheet-lp10-96/
+# code mapping L7783 = LP10/96: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7783"
+vendor = "Avery"
+code = "L7783"
+name = "Avery L7783 (95,8 x 50,7 mm, 10 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 5
+label = { kind = "rect", width = 95.8, height = 50.7, corner_r = 0.0 }
+nominal = { left = 7.85, top = 21.75, pitch_x = 98.5, pitch_y = 50.7 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-12-per-sheet-lp12-99/
+# code mapping L7177 = LP12/99: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7177"
+vendor = "Avery"
+code = "L7177"
+name = "Avery L7177 (99,1 x 42,3 mm, 12 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 6
+label = { kind = "rect", width = 99.1, height = 42.3, corner_r = 0.0 }
+nominal = { left = 4.65, top = 21.6, pitch_x = 101.6, pitch_y = 42.3 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-12-per-sheet-lp12-76/
+# code mapping L7671 = LP12/76: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7671"
+vendor = "Avery"
+code = "L7671"
+name = "Avery L7671 (76,2 x 46,4 mm, 12 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 6
+label = { kind = "rect", width = 76.2, height = 46.4, corner_r = 0.0 }
+nominal = { left = 27.55, top = 9.3, pitch_x = 78.7, pitch_y = 46.4 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-16-per-sheet-lp16-145/
+# code mapping L7674 = LP16/145: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7674"
+vendor = "Avery"
+code = "L7674"
+name = "Avery L7674 (145 x 17 mm, 16 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 16
+label = { kind = "rect", width = 145.0, height = 17.0, corner_r = 0.0 }
+nominal = { left = 32.5, top = 12.5, pitch_x = 145.0, pitch_y = 17.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-18-per-sheet-lp18-100/
+# code mapping L7172 = LP18/100: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7172"
+vendor = "Avery"
+code = "L7172"
+name = "Avery L7172 (100 x 30 mm, 18 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 9
+label = { kind = "rect", width = 100.0, height = 30.0, corner_r = 0.0 }
+nominal = { left = 3.75, top = 13.5, pitch_x = 102.5, pitch_y = 30.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-24-per-sheet-lp24-72/
+# code mapping L7665 = LP24/72: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7665"
+vendor = "Avery"
+code = "L7665"
+name = "Avery L7665 (72 x 21,15 mm, 24 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 12
+label = { kind = "rect", width = 72.0, height = 21.15, corner_r = 0.0 }
+nominal = { left = 22.0, top = 21.6, pitch_x = 94.0, pitch_y = 21.15 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-27-per-sheet-lp27-63/
+# code mapping L6011 = LP27/63: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L6011"
+vendor = "Avery"
+code = "L6011"
+name = "Avery L6011 (63,5 x 29,6 mm, 27 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 9
+label = { kind = "rect", width = 63.5, height = 29.6, corner_r = 0.0 }
+nominal = { left = 7.25, top = 15.3, pitch_x = 66.0, pitch_y = 29.6 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-40-per-sheet-lp40-45/
+# code mapping L7654 = LP40/45: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7654"
+vendor = "Avery"
+code = "L7654"
+name = "Avery L7654 (45,7 x 25,4 mm, 40 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 10
+label = { kind = "rect", width = 45.7, height = 25.4, corner_r = 0.0 }
+nominal = { left = 9.7, top = 21.5, pitch_x = 48.3, pitch_y = 25.4 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-84-per-sheet-lp84-46/
+# code mapping L7656 = LP84/46: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7656"
+vendor = "Avery"
+code = "L7656"
+name = "Avery L7656 (46 x 11,1 mm, 84 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 21
+label = { kind = "rect", width = 46.0, height = 11.1, corner_r = 0.0 }
+nominal = { left = 5.95, top = 15.95, pitch_x = 50.7, pitch_y = 12.7 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-189-per-sheet-lp189-25/
+# code mapping L7658 = LP189/25: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7658"
+vendor = "Avery"
+code = "L7658"
+name = "Avery L7658 (25,4 x 10 mm, 189 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 7
+rows = 27
+label = { kind = "rect", width = 25.4, height = 10.0, corner_r = 0.0 }
+nominal = { left = 8.6, top = 13.5, pitch_x = 27.9, pitch_y = 10.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-rounded-rectangle-labels/label-templates-270-per-sheet-lp270-18/
+# code mapping L7657 = LP270/18: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7657"
+vendor = "Avery"
+code = "L7657"
+name = "Avery L7657 (17,8 x 10 mm, 270 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 10
+rows = 27
+label = { kind = "rect", width = 17.8, height = 10.0, corner_r = 0.0 }
+nominal = { left = 4.75, top = 13.5, pitch_x = 20.3, pitch_y = 10.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-1-per-sheet-lp1-210/
+# code mapping L7784 = LP1/210: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7784"
+vendor = "Avery"
+code = "L7784"
+name = "Avery L7784 (210 x 297 mm, 1 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 1
+label = { kind = "rect", width = 210.0, height = 297.0, corner_r = 0.0 }
+nominal = { left = 0.0, top = 0.0, pitch_x = 210.0, pitch_y = 297.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-2-per-sheet-lp2-210/
+# code mapping 3655 = LP2/210: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3655"
+vendor = "Avery"
+code = "3655"
+name = "Avery 3655 (210 x 148,5 mm, 2 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 2
+label = { kind = "rect", width = 210.0, height = 148.5, corner_r = 0.0 }
+nominal = { left = 0.0, top = 0.0, pitch_x = 210.0, pitch_y = 148.5 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-4-per-sheet-lp4-105/
+# code mapping 3483 = LP4/105: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3483"
+vendor = "Avery"
+code = "3483"
+name = "Avery 3483 (105 x 148,5 mm, 4 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 2
+label = { kind = "rect", width = 105.0, height = 148.5, corner_r = 0.0 }
+nominal = { left = 0.0, top = 0.0, pitch_x = 105.0, pitch_y = 148.5 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-8-per-sheet-lp8-105/
+# code mapping 3427 = LP8/105: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3427"
+vendor = "Avery"
+code = "3427"
+name = "Avery 3427 (105 x 74,25 mm, 8 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 4
+label = { kind = "rect", width = 105.0, height = 74.25, corner_r = 0.0 }
+nominal = { left = 0.0, top = 0.0, pitch_x = 105.0, pitch_y = 74.25 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-14-per-sheet-lp14-105/
+# code mapping 3653 = LP14/105: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3653"
+vendor = "Avery"
+code = "3653"
+name = "Avery 3653 (105 x 42,42 mm, 14 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 7
+label = { kind = "rect", width = 105.0, height = 42.42, corner_r = 0.0 }
+nominal = { left = 0.0, top = 0.0, pitch_x = 105.0, pitch_y = 42.42 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-16-per-sheet-lp16-105/
+# code mapping 3484 = LP16/105: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3484"
+vendor = "Avery"
+code = "3484"
+name = "Avery 3484 (105 x 37,12 mm, 16 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 8
+label = { kind = "rect", width = 105.0, height = 37.12, corner_r = 0.0 }
+nominal = { left = 0.0, top = 0.0, pitch_x = 105.0, pitch_y = 37.12 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-16-per-sheet-lp16-105s/
+# code mapping 3423 = LP16/105S: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3423"
+vendor = "Avery"
+code = "3423"
+name = "Avery 3423 (105 x 34,95 mm, 16 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 8
+label = { kind = "rect", width = 105.0, height = 34.95, corner_r = 0.0 }
+nominal = { left = 0.0, top = 8.7, pitch_x = 105.0, pitch_y = 34.95 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-21-per-sheet-lp21-70/
+# code mapping 3652 = LP21/70: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3652"
+vendor = "Avery"
+code = "3652"
+name = "Avery 3652 (70 x 42,42 mm, 21 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 7
+label = { kind = "rect", width = 70.0, height = 42.42, corner_r = 0.0 }
+nominal = { left = 0.0, top = 0.0, pitch_x = 70.0, pitch_y = 42.42 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-24-per-sheet-lp24-70/
+# code mapping 3474 = LP24/70: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3474"
+vendor = "Avery"
+code = "3474"
+name = "Avery 3474 (70 x 37,12 mm, 24 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 8
+label = { kind = "rect", width = 70.0, height = 37.12, corner_r = 0.0 }
+nominal = { left = 0.0, top = 0.0, pitch_x = 70.0, pitch_y = 37.12 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-24-per-sheet-lp24-70s/
+# code mapping 3422 = LP24/70S: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3422"
+vendor = "Avery"
+code = "3422"
+name = "Avery 3422 (70 x 34,95 mm, 24 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 8
+label = { kind = "rect", width = 70.0, height = 34.95, corner_r = 0.0 }
+nominal = { left = 0.0, top = 8.7, pitch_x = 70.0, pitch_y = 34.95 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-30-per-sheet-lp30-70/
+# code mapping 3489 = LP30/70: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "3489"
+vendor = "Avery"
+code = "3489"
+name = "Avery 3489 (70 x 29,7 mm, 30 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 10
+label = { kind = "rect", width = 70.0, height = 29.7, corner_r = 0.0 }
+nominal = { left = 0.0, top = 0.0, pitch_x = 70.0, pitch_y = 29.7 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-cut-rectangle-labels/label-templates-51-per-sheet-lp51-57/
+# code mapping L7409 = LP51/57: https://www.labelplanet.co.uk/_images/_downloads/guide-label-template-cross-reference.pdf; geometry is Label Planet's compatible sheet (within +/- 1 mm), not Avery's own
+# corner radius not stated
+[[sheet]]
+id = "L7409"
+vendor = "Avery"
+code = "L7409"
+name = "Avery L7409 (57 x 15 mm, 51 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 17
+label = { kind = "rect", width = 57.0, height = 15.0, corner_r = 0.0 }
+nominal = { left = 19.5, top = 21.0, pitch_x = 57.0, pitch_y = 15.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-2-per-sheet-lp2-195ov/
+[[sheet]]
+id = "LP2-195OV"
+vendor = "Label Planet"
+code = "LP2/195OV"
+name = "Label Planet LP2/195OV (195 x 138 mm, 2 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 1
+rows = 2
+label = { kind = "ellipse", width = 195.0, height = 138.0 }
+nominal = { left = 7.5, top = 8.5, pitch_x = 195.0, pitch_y = 142.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-10-per-sheet-lp10-95ov/
+[[sheet]]
+id = "LP10-95OV"
+vendor = "Label Planet"
+code = "LP10/95OV"
+name = "Label Planet LP10/95OV (95 x 53 mm, 10 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 5
+label = { kind = "ellipse", width = 95.0, height = 53.0 }
+nominal = { left = 7.0, top = 8.0, pitch_x = 101.0, pitch_y = 57.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-14-per-sheet-lp14-95ov/
+[[sheet]]
+id = "LP14-95OV"
+vendor = "Label Planet"
+code = "LP14/95OV"
+name = "Label Planet LP14/95OV (95 x 34 mm, 14 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 7
+label = { kind = "ellipse", width = 95.0, height = 34.0 }
+nominal = { left = 7.0, top = 17.5, pitch_x = 101.0, pitch_y = 38.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-6-per-sheet-lp6-92ov/
+[[sheet]]
+id = "LP6-92OV"
+vendor = "Label Planet"
+code = "LP6/92OV"
+name = "Label Planet LP6/92OV (92 x 76 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "ellipse", width = 92.0, height = 76.0 }
+nominal = { left = 8.25, top = 17.5, pitch_x = 101.5, pitch_y = 93.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-4-per-sheet-lp4-90ov/
+[[sheet]]
+id = "LP4-90OV"
+vendor = "Label Planet"
+code = "LP4/90OV"
+name = "Label Planet LP4/90OV (90 x 135 mm, 4 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 2
+label = { kind = "ellipse", width = 90.0, height = 135.0 }
+nominal = { left = 14.0, top = 12.5, pitch_x = 92.0, pitch_y = 137.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-8-per-sheet-lp8-90ov/
+[[sheet]]
+id = "LP8-90OV"
+vendor = "Label Planet"
+code = "LP8/90OV"
+name = "Label Planet LP8/90OV (90 x 62 mm, 8 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 4
+label = { kind = "ellipse", width = 90.0, height = 62.0 }
+nominal = { left = 9.25, top = 15.95, pitch_x = 101.5, pitch_y = 67.7 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-21-per-sheet-lp21-60ov/
+[[sheet]]
+id = "LP21-60OV"
+vendor = "Label Planet"
+code = "LP21/60OV"
+name = "Label Planet LP21/60OV (60 x 34 mm, 21 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 7
+label = { kind = "ellipse", width = 60.0, height = 34.0 }
+nominal = { left = 11.0, top = 10.0, pitch_x = 64.0, pitch_y = 40.5 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-18-per-sheet-lp18-55ov/
+[[sheet]]
+id = "LP18-55OV"
+vendor = "Label Planet"
+code = "LP18/55OV"
+name = "Label Planet LP18/55OV (55 x 40 mm, 18 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 6
+label = { kind = "ellipse", width = 55.0, height = 40.0 }
+nominal = { left = 16.15, top = 12.625, pitch_x = 61.35, pitch_y = 46.35 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-40-per-sheet-lp40-41ov/
+[[sheet]]
+id = "LP40-41OV"
+vendor = "Label Planet"
+code = "LP40/41OV"
+name = "Label Planet LP40/41OV (41 x 24 mm, 40 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 10
+label = { kind = "ellipse", width = 41.0, height = 24.0 }
+nominal = { left = 18.5, top = 15.0, pitch_x = 44.0, pitch_y = 27.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-32-per-sheet-lp32-40ov/
+[[sheet]]
+id = "LP32-40OV"
+vendor = "Label Planet"
+code = "LP32/40OV"
+name = "Label Planet LP32/40OV (40 x 30 mm, 32 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 8
+label = { kind = "ellipse", width = 40.0, height = 30.0 }
+nominal = { left = 22.0, top = 21.5, pitch_x = 42.0, pitch_y = 32.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-36-per-sheet-lp36-38ov/
+[[sheet]]
+id = "LP36-38OV"
+vendor = "Label Planet"
+code = "LP36/38OV"
+name = "Label Planet LP36/38OV (38 x 28,7 mm, 36 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 9
+label = { kind = "ellipse", width = 38.0, height = 28.7 }
+nominal = { left = 26.0, top = 10.15, pitch_x = 40.0, pitch_y = 31.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-oval-labels/label-templates-65-per-sheet-lp65-35ov/
+[[sheet]]
+id = "LP65-35OV"
+vendor = "Label Planet"
+code = "LP65/35OV"
+name = "Label Planet LP65/35OV (35,05 x 16 mm, 65 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 5
+rows = 13
+label = { kind = "ellipse", width = 35.05, height = 16.0 }
+nominal = { left = 5.975, top = 13.3, pitch_x = 40.75, pitch_y = 21.2 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-labels/label-templates-6-per-sheet-lp6-95sq/
+# corner radius not stated
+[[sheet]]
+id = "LP6-95SQ"
+vendor = "Label Planet"
+code = "LP6/95SQ"
+name = "Label Planet LP6/95SQ (95 x 95 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "rect", width = 95.0, height = 95.0, corner_r = 0.0 }
+nominal = { left = 6.5, top = 3.0, pitch_x = 98.0, pitch_y = 98.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-labels/label-templates-6-per-sheet-lp6-80sq/
+# corner radius not stated
+[[sheet]]
+id = "LP6-80SQ"
+vendor = "Label Planet"
+code = "LP6/80SQ"
+name = "Label Planet LP6/80SQ (80 x 80 mm, 6 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 2
+rows = 3
+label = { kind = "rect", width = 80.0, height = 80.0, corner_r = 0.0 }
+nominal = { left = 23.0, top = 24.5, pitch_x = 84.0, pitch_y = 84.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-labels/label-templates-12-per-sheet-lp12-65sq/
+# corner radius not stated
+[[sheet]]
+id = "LP12-65SQ"
+vendor = "Label Planet"
+code = "LP12/65SQ"
+name = "Label Planet LP12/65SQ (65 x 65 mm, 12 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 4
+label = { kind = "rect", width = 65.0, height = 65.0, corner_r = 0.0 }
+nominal = { left = 5.0, top = 15.5, pitch_x = 67.5, pitch_y = 67.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-labels/label-templates-12-per-sheet-lp12-60sq/
+# corner radius not stated
+[[sheet]]
+id = "LP12-60SQ"
+vendor = "Label Planet"
+code = "LP12/60SQ"
+name = "Label Planet LP12/60SQ (60 x 60 mm, 12 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 4
+label = { kind = "rect", width = 60.0, height = 60.0, corner_r = 0.0 }
+nominal = { left = 12.0, top = 24.0, pitch_x = 63.0, pitch_y = 63.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-labels/label-templates-15-per-sheet-lp15-51sq/
+# corner radius not stated
+[[sheet]]
+id = "LP15-51SQ"
+vendor = "Label Planet"
+code = "LP15/51SQ"
+name = "Label Planet LP15/51SQ (51 x 51 mm, 15 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 3
+rows = 5
+label = { kind = "rect", width = 51.0, height = 51.0, corner_r = 0.0 }
+nominal = { left = 26.6, top = 17.2, pitch_x = 52.9, pitch_y = 52.9 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-labels/label-templates-24-per-sheet-lp24-45sq/
+# corner radius not stated
+[[sheet]]
+id = "LP24-45SQ"
+vendor = "Label Planet"
+code = "LP24/45SQ"
+name = "Label Planet LP24/45SQ (45 x 45 mm, 24 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 4
+rows = 6
+label = { kind = "rect", width = 45.0, height = 45.0, corner_r = 0.0 }
+nominal = { left = 12.0, top = 8.5, pitch_x = 47.0, pitch_y = 47.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-labels/label-templates-35-per-sheet-lp35-37sq/
+# corner radius not stated
+[[sheet]]
+id = "LP35-37SQ"
+vendor = "Label Planet"
+code = "LP35/37SQ"
+name = "Label Planet LP35/37SQ (37 x 37 mm, 35 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 5
+rows = 7
+label = { kind = "rect", width = 37.0, height = 37.0, corner_r = 0.0 }
+nominal = { left = 8.5, top = 13.3, pitch_x = 39.0, pitch_y = 38.9 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-labels/label-templates-48-per-sheet-lp48-30sq/
+# corner radius not stated
+[[sheet]]
+id = "LP48-30SQ"
+vendor = "Label Planet"
+code = "LP48/30SQ"
+name = "Label Planet LP48/30SQ (30 x 30 mm, 48 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 6
+rows = 8
+label = { kind = "rect", width = 30.0, height = 30.0, corner_r = 0.0 }
+nominal = { left = 10.0, top = 21.5, pitch_x = 32.0, pitch_y = 32.0 }
+
+# source: https://www.labelplanet.co.uk/label-templates-for-square-labels/label-templates-70-per-sheet-lp70-25sq/
+# corner radius not stated
+[[sheet]]
+id = "LP70-25SQ"
+vendor = "Label Planet"
+code = "LP70/25SQ"
+name = "Label Planet LP70/25SQ (25 x 25 mm, 70 na list)"
+page_w = 210.0
+page_h = 297.0
+cols = 7
+rows = 10
+label = { kind = "rect", width = 25.0, height = 25.0, corner_r = 0.0 }
+nominal = { left = 11.5, top = 14.5, pitch_x = 27.0, pitch_y = 27.0 }

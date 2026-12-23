@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="med" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD257"/>
+      <stop offset="0.55" stop-color="#F8AE22"/>
+      <stop offset="1" stop-color="#DE8410"/>
+    </linearGradient>
+    <linearGradient id="podlaga" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5A3214"/>
+      <stop offset="1" stop-color="#2E1707"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="52" fill="url(#podlaga)"/>
+  <!-- celica satovja -->
+  <path d="M128 26 L216 77 V179 L128 230 L40 179 V77 Z" fill="url(#med)" stroke="#FFE08A" stroke-width="7" stroke-linejoin="round"/>
+  <!-- nalepka -->
+  <rect x="22" y="92" width="212" height="76" rx="14" fill="#2E1707"/>
+  <rect x="30" y="100" width="196" height="60" rx="8" fill="#FFF6DD"/>
+  <!-- kaplja medu in vrstici besedila -->
+  <path d="M74 106 C84 120 92 128 92 138 A18 18 0 0 1 56 138 C56 128 64 120 74 106 Z" fill="#E08A12"/>
+  <rect x="108" y="114" width="100" height="13" rx="6.5" fill="#5A3214"/>
+  <rect x="108" y="136" width="70" height="11" rx="5.5" fill="#C08A4A"/>
+</svg>

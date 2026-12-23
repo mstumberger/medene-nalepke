@@ -1,0 +1,128 @@
+name = "Klasična amfora"
+description = "Odsek kolobarja za kozarec amfora, klasičen oranžen vzorec"
+
+[shape]
+kind = "amphora"
+width = 78.0
+margin = 1.0
+
+[[element]]
+type = "background"
+color = "#9D7649"
+
+[[element]]
+type = "field"
+inset = 2.6
+pitch = 1.7
+tooth = 1.25
+stops = [
+  { offset = 0.0, color = "#FBBC50" },
+  { offset = 0.6, color = "#F9B23A" },
+  { offset = 1.0, color = "#F5A623" },
+]
+
+[[element]]
+type = "dots"
+color = "#FDC20C"
+dot_r = 0.28
+inset = 1.25
+pitch = 1.7
+
+[[element]]
+type = "honeycomb"
+mode = "clusters"
+cell = 2.3
+color = "#D39028"
+stroke_width = 0.22
+clip = [7.9, 7.6, 5.2]
+
+[[element]]
+type = "inner_line"
+color = "#CC1C1B"
+width = 0.25
+top = 7.9
+bottom = 7.6
+side = 5.2
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "arc"
+d = 6.55
+margin = 3.6
+runs = [
+  { text = "{oznaka}: ", font = "barlow", weight = 500, size = 2.35, color = "#1D1D1B" },
+  { text = "{ime}, {naslov}", font = "barlow", weight = 600, size = 2.35, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "text"
+id = "spodaj"
+place = "arc"
+d = 4.75
+from_bottom = true
+margin = 3.6
+runs = [
+  { text = "{telefon}", font = "barlow", weight = 600, size = 2.35, color = "#1D1D1B" },
+  { text = "{telefon_locilo}Država porekla: ", font = "barlow", weight = 500, size = 2.35, color = "#1D1D1B" },
+  { text = "{DRZAVA}", font = "barlow", weight = 700, size = 2.35, tracking = 0.02, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "bee_outline"
+color = "#A04C16"
+scale = 0.6
+d = 9.9
+
+[[element]]
+type = "text"
+id = "lot"
+place = "arc"
+d = 13.1
+runs = [{ text = "{lot}", font = "jetbrains-mono", weight = 500, size = 2.3, tracking = 0.14, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "arc"
+d = 15.9
+runs = [
+  { text = "Uporabno najmanj do ", font = "barlow", weight = 600, size = 2.5, color = "#1D1D1B" },
+  { text = "{rok}", font = "barlow", weight = 700, size = 2.5, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "arc"
+d = 21.1
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.0, color = "#1D1D1B" },
+  { text = "{kolicina}", font = "barlow", weight = 700, size = 5.8, color = "#1D1D1B" },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc"
+d = 28.3
+margin = 6.4
+stroke = "#1D1D1B"
+stroke_width = 0.42
+runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.1, tracking = 0.01, color = "#5C9027" }]
+
+[[element]]
+type = "text"
+id = "navodilo1"
+place = "arc"
+d = 31.8
+margin = 6.2
+runs = [{ text = "{navodilo_1}", font = "barlow-condensed", weight = 500, size = 2.45, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "navodilo2"
+place = "arc"
+d = 34.4
+margin = 6.2
+runs = [{ text = "{navodilo_2}", font = "barlow-condensed", weight = 500, size = 2.45, color = "#1D1D1B" }]

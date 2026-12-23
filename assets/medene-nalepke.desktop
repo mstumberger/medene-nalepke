@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Medene nalepke
+Comment=Oblikovanje in tiskanje nalepk za kozarce medu
+# program daj v mapo iz spremenljivke PATH, assets/ikone/icon-256.png pa kopiraj v
+# ~/.local/share/icons/hicolor/256x256/apps/medene-nalepke.png
+Exec=medene-nalepke
+Icon=medene-nalepke
+Terminal=false
+Categories=Graphics;Office;
+StartupWMClass=medene-nalepke
