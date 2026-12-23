@@ -115,6 +115,14 @@ pub const FIELDS: &[(&str, &str)] = &[
     ("Telefon polnilca", "{telefon}"),
     ("Navodilo, 1. vrstica", "{navodilo_1}"),
     ("Navodilo, 2. vrstica", "{navodilo_2}"),
+    ("Vrsta brez besede med", "{vrsta_kratko}"),
+    ("Lot brez črke L", "{lot_stevilka}"),
+    ("Poreklo: pokrajina", "{poreklo}"),
+    ("Ulica polnilca", "{ulica}"),
+    ("Pošta in kraj polnilca", "{posta}"),
+    ("Alkohol", "{alkohol}"),
+    ("Hramba v hladilniku, 1. vrstica", "{hladilnik_1}"),
+    ("Hramba v hladilniku, 2. vrstica", "{hladilnik_2}"),
 ];
 
 /// Okrasi za meni. Zobčasto polje, pike in notranja črta sledijo obrisu vsake oblike,
@@ -164,7 +172,8 @@ pub(super) fn ink(t: &Template) -> String {
 /// Doda plast in vrne njeno mesto. Besedila, slike in liki pridejo na vrh, okrasi čez vso nalepko pa pod besedila.
 pub fn add_layer(t: &mut Template, new: &NewLayer) -> usize {
     let shape = t.shape.sanitized();
-    let ink = ink(t);
+    // na predtiskano nalepko se dotiskuje s črno
+    let ink = if t.overprint.is_some() { "#000000".to_string() } else { ink(t) };
     // krajša mera nalepke
     let side = match shape {
         Shape::Round { diameter, .. } => diameter,

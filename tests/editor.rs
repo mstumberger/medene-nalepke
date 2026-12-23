@@ -26,7 +26,7 @@ fn shapes() -> [Shape; 4] {
 }
 
 fn doc(shape: Shape, els: Vec<Element>) -> Template {
-    Template { name: "Preizkus".into(), description: String::new(), shape, elements: els.into_iter().map(Layer::from).collect() }
+    Template { name: "Preizkus".into(), description: String::new(), shape, overprint: None, elements: els.into_iter().map(Layer::from).collect() }
 }
 
 fn run(text: &str, size: f64) -> RunDef {

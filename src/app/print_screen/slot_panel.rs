@@ -1,8 +1,9 @@
 //! Desna plošča: izbrana mesta (dizajn, hitri popravek, svetlost) in seznam težav.
 use super::library::years;
 use super::{theme, App};
+use crate::app::product_form::{self, Needs};
 use crate::app::profiles::{self, Pick};
-use crate::model::{Date, HONEY_TYPES, QUANTITIES};
+use crate::model::{Date, Group};
 use eframe::egui::{self, RichText};
 use std::ops::RangeInclusive;
 
@@ -41,6 +42,20 @@ fn number_combo(ui: &mut egui::Ui, id: &str, value: &mut u32, range: RangeInclus
     });
 }
 
+/// Izbira celega datuma: dan, mesec in leto.
+pub fn full_date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
+    ui.spacing_mut().item_spacing.x = 4.0;
+    ui.spacing_mut().button_padding.x = 6.0;
+    number_combo(ui, &ids[0], &mut date.day, 1..=31);
+    number_combo(ui, &ids[1], &mut date.month, 1..=12);
+    egui::ComboBox::from_id_salt(&ids[2]).width(48.0).selected_text(date.year.to_string()).show_ui(ui, |ui| {
+        let now = Date::today().year;
+        for year in now - 3..=now + 1 {
+            ui.selectable_value(&mut date.year, year, year.to_string());
+        }
+    });
+}
+
 /// Izbira datuma "uporabno najmanj do".
 pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
     ui.horizontal(|ui| {
@@ -54,7 +69,7 @@ pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
         if date.month > 0 {
             number_combo(ui, &ids[1], &mut date.month, 1..=12);
         }
-        egui::ComboBox::from_id_salt(&ids[2]).width(48.0).selected_text(date.year.to_string()).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt(&ids[2]).width(48.0).selected_text(if date.year == 0 { "leto".to_string() } else { date.year.to_string() }).show_ui(ui, |ui| {
             for year in years() {
                 ui.selectable_value(&mut date.year, year, year.to_string());
             }
@@ -75,7 +90,9 @@ pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
             (date.day, date.month) = (0, 0);
         }
     });
-    if !date.is_valid() {
+    if date.year == 0 {
+        ui.colored_label(theme::RED, "Izberi rok uporabe.");
+    } else if !date.is_valid() {
         ui.colored_label(theme::RED, "Ta datum ne obstaja. Popravi dan ali mesec.");
     }
 }
@@ -158,7 +175,8 @@ impl App {
             self.state.apply_design_to(&filled, &design);
         }
 
-        self.quick_edit(ui, &filled, &content.fields);
+        let needs = self.state.design(&content.design_id).map_or_else(|| Needs::of(&self.state.template().template), |d| Needs::of(&d.template));
+        self.quick_edit(ui, &filled, &content.fields, &needs);
 
         ui.add_space(6.0);
         ui.label("Svetlost barv");
@@ -177,26 +195,37 @@ impl App {
     }
 
     /// Popravek vsebine neposredno na mestu; spremeni se samo popravljeno polje.
-    fn quick_edit(&mut self, ui: &mut egui::Ui, filled: &[usize], shown: &crate::model::Fields) {
+    fn quick_edit(&mut self, ui: &mut egui::Ui, filled: &[usize], shown: &crate::model::Fields, needs: &Needs) {
         let mut f = shown.clone();
         ui.add_space(6.0);
-        ui.label("Vrsta medu");
-        let kinds: Vec<&str> = HONEY_TYPES.iter().map(|(sl, _)| *sl).collect();
-        let field = field_with_choices(ui, "med-mesta", &mut f.kind, &kinds);
+        let group = shown.product.group();
+        ui.label(product_form::kind_title(group));
+        let field = product_form::kind(ui, "med-mesta", &mut f, needs);
         if std::mem::take(&mut self.focus_edit) {
             field.request_focus();
             field.scroll_to_me(Some(egui::Align::Center));
         }
-        ui.checkbox(&mut f.subtitle_on, "Angleški podnaslov");
-        ui.add_enabled_ui(f.subtitle_on, |ui| text_field(ui, &mut f.subtitle, ""));
-        ui.label("Neto količina");
-        field_with_choices(ui, "kolicina-mesta", &mut f.quantity, QUANTITIES);
-        ui.label("Uporabno najmanj do");
-        date_row(ui, &number_combo_ids("mesto"), &mut f.best_before);
+        product_form::cold(ui, &mut f, needs);
+        if group == Group::Honey && needs.extras {
+            ui.checkbox(&mut f.subtitle_on, "Angleški podnaslov");
+            ui.add_enabled_ui(f.subtitle_on, |ui| text_field(ui, &mut f.subtitle, ""));
+        }
+        ui.label(product_form::quantity_title(group));
+        field_with_choices(ui, "kolicina-mesta", &mut f.quantity, f.product.quantities());
+        if group == Group::Spirits {
+            ui.label("Alkohol");
+            product_form::alcohol(ui, &mut f);
+        }
+        if needs.date {
+            ui.label("Uporabno najmanj do");
+            date_row(ui, &number_combo_ids("mesto"), &mut f.best_before);
+        }
         ui.label("Lot");
         text_field(ui, &mut f.lot, "");
-        ui.label("Država porekla");
-        text_field(ui, &mut f.country, "");
+        if needs.country || group != Group::Spirits {
+            ui.label("Država porekla");
+            product_form::origin(ui, "pokrajina-mesta", &mut f, needs);
+        }
         ui.label("Čebelar");
         match profiles::picker(ui, "cebelar-mesta", &self.state.cfg, &shown.profile) {
             Some(Pick::Use(id)) => self.state.apply_profile_to(filled, &id),
@@ -206,6 +235,13 @@ impl App {
 
         if f == *shown {
             return;
+        }
+        if f.product != shown.product {
+            self.state.edit_slots(filled, |c| {
+                if c.fields.product.group() == group {
+                    c.fields.set_product(f.product);
+                }
+            });
         }
         if f.kind != shown.kind {
             self.state.edit_slots(filled, |c| super::state::set_kind(&mut c.fields, &f.kind));
@@ -226,6 +262,15 @@ impl App {
             }
             if f.lot != shown.lot {
                 to.lot.clone_from(&f.lot);
+            }
+            if f.region != shown.region {
+                to.region.clone_from(&f.region);
+            }
+            if f.alcohol != shown.alcohol {
+                to.alcohol.clone_from(&f.alcohol);
+            }
+            if f.cold != shown.cold {
+                to.cold = f.cold;
             }
             if f.country != shown.country {
                 to.country.clone_from(&f.country);

@@ -8,7 +8,7 @@ mod slot_panel;
 mod state;
 mod tools;
 
-pub(super) use slot_panel::{date_row, field_with_choices, number_combo_ids, text_field};
+pub(super) use slot_panel::{date_row, field_with_choices, full_date_row, number_combo_ids, text_field};
 pub(super) use state::set_kind;
 pub use state::{labels_phrase, safe_file_name, AppState, RenderKey, Series, SeriesField};
 
@@ -26,9 +26,20 @@ use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
 
+/// Kaj je bilo poslano na tiskalnik.
+#[derive(Clone, Copy, PartialEq)]
+enum Sent {
+    /// prave nalepke; po njih gre lot naprej
+    Labels,
+    /// preizkusna stran z obrisi
+    Outlines,
+    /// stran z okvirji za predtiskane nalepke
+    Frames,
+}
+
 #[derive(Clone, PartialEq)]
 enum JobKind {
-    Print { advance_lot: bool },
+    Print(Sent),
     /// vrsta datoteke za sporočilo ("PDF", "PNG", "SVG")
     Save(&'static str),
 }
@@ -108,6 +119,8 @@ struct App {
     window: Option<Window>,
     /// desna plošča naj postavi kazalec v prvo polje hitrega popravka
     focus_edit: bool,
+    /// skupna količina (kg ali l), vpisana v računalo nalepk
+    amount: Option<f64>,
     /// začetno stanje zgodovine je zapisano
     started: bool,
 }
@@ -128,6 +141,7 @@ impl App {
             nav: None,
             window: None,
             focus_edit: false,
+            amount: None,
             started: false,
             state,
         };
@@ -233,7 +247,7 @@ impl App {
         self.job = Some(Job { kind, entry, done });
     }
 
-    /// Pošlje strani na izbrani tiskalnik. `advance_lot` samo za prave nalepke.
+    /// Pošlje strani na izbrani tiskalnik.
     fn print_pages(
         &mut self,
         ctx: &egui::Context,
@@ -241,12 +255,12 @@ impl App {
         pages: Vec<String>,
         entry: log::Entry,
         copies: u32,
-        advance_lot: bool,
+        what: Sent,
     ) {
         let printer = self.state.cfg.printer.clone();
         let devmode = self.state.cfg.devmode(&printer);
         let paper = self.state.paper();
-        self.start_job(ctx, JobKind::Print { advance_lot }, entry, move || {
+        self.start_job(ctx, JobKind::Print(what), entry, move || {
             print::print(&PrintJob { printer: &printer, title: &title, pages: &pages, paper, copies, devmode: devmode.as_deref() })
         });
     }
@@ -293,23 +307,25 @@ impl App {
             }
         }
         match (job.kind, result) {
-            (JobKind::Print { advance_lot }, Ok(())) => {
+            (JobKind::Print(what), Ok(())) => {
                 let printer = self.state.cfg.printer.clone();
                 self.state.mark_printed(&printer);
-                let mut text = if advance_lot {
-                    "Poslano na tiskalnik.".to_string()
-                } else {
-                    "Preizkusna stran je poslana na tiskalnik.\n\nPoloži jo na polo z nalepkami in ju poglej proti svetlobi. Če se obrisi ujemajo, lahko natisneš nalepke. Če se ne, odpri nastavitev položaja in vpiši zamik.".to_string()
+                let mut text = match what {
+                    Sent::Labels => "Poslano na tiskalnik.".to_string(),
+                    Sent::Frames => "Stran z okvirji je poslana na tiskalnik.\n\nPoloži jo na potiskano polo in ju poglej proti svetlobi. Vogali morajo biti na vogalih nalepk, v okvirju pa bo besedilo. Če je treba, ga v tem oknu premakni.".to_string(),
+                    Sent::Outlines => "Preizkusna stran je poslana na tiskalnik.\n\nPoloži jo na polo z nalepkami in ju poglej proti svetlobi. Če se obrisi ujemajo, lahko natisneš nalepke. Če se ne, odpri nastavitev položaja in vpiši zamik.".to_string(),
                 };
-                if advance_lot {
+                if what == Sent::Labels {
+                    let number = self.state.cfg.lot_number;
                     match self.state.after_print() {
+                        Ok(()) if self.state.cfg.lot_number == number => {}
                         Ok(()) => text = format!("{text}\nNaslednji lot je {}.", self.state.cfg.lot_string()),
                         Err(e) => text = format!("{text}\n{e}"),
                     }
                 }
                 self.message("Tiskanje", text);
             }
-            (JobKind::Print { .. }, Err(e)) => self.message("Tiskanje ni uspelo", e),
+            (JobKind::Print(_), Err(e)) => self.message("Tiskanje ni uspelo", e),
             (JobKind::Save(kind), Ok(())) => self.message(kind, format!("{kind} je shranjen.")),
             (JobKind::Save(kind), Err(e)) => self.message(&format!("{kind} ni shranjen"), e),
         }
@@ -393,6 +409,11 @@ impl App {
         }
         if ui.button("Kalibracija...").on_hover_text("Popravi zamik, če nalepke niso natisnjene na pravo mesto.").clicked() {
             self.dialog = Some(Dialog::calibration());
+        }
+        if self.state.overprint_design().is_some()
+            && ui.button("Zamik besedila...").on_hover_text("Premakne besedilo glede na sliko na predtiskani nalepki.").clicked()
+        {
+            self.dialog = Some(Dialog::TextOffset);
         }
         ui.label("Kopije");
         let mut copies = self.state.copies();

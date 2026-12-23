@@ -21,7 +21,7 @@ fn amphora() -> Shape {
     Shape::Amphora { width: 78.0, margin: 1.0 }
 }
 fn doc(shape: Shape, els: Vec<Element>) -> Template {
-    Template { name: "Preizkus".into(), description: String::new(), shape, elements: els.into_iter().map(Layer::from).collect() }
+    Template { name: "Preizkus".into(), description: String::new(), shape, overprint: None, elements: els.into_iter().map(Layer::from).collect() }
 }
 fn square(x: f64, y: f64, w: f64, h: f64) -> Element {
     Element::RectShape { x, y, w, h, corner_r: 0.0, rotation: 0.0, fill: Some("#FF0000".into()), stroke: None, stroke_width: 0.0 }

@@ -1,5 +1,6 @@
 //! Preprosti način, 3. korak: koliko nalepk, katera pola in tiskalnik; pola se zapolni sama.
 use super::dialogs::Dialog;
+use crate::app::batch_form;
 use super::{labels_phrase, shorten, theme, App, Nav};
 use crate::output::Format;
 use eframe::egui::{self, RichText};
@@ -87,17 +88,34 @@ impl App {
                     count = (shown + 1).min(self.state.max_labels());
                 }
             });
+            let fields = &self.state.cfg.fields;
+            let labels = if count == 0 { whole } else { count };
+            if let Some(n) = batch_form::calculator(ui, labels, &fields.quantity, fields.product.group(), self.state.max_labels(), &mut self.amount) {
+                count = n;
+            }
             self.state.cfg.count = count;
 
             label(ui, "Je pola že načeta?");
-            let start = self.state.cfg.start_slot.min(capacity - 1);
-            ui.add(egui::Label::new(format!("Prva nalepka gre na mesto {}. Če so prva mesta že porabljena, klikni na sliki prvo prazno.", start + 1)).wrap());
-            if start > 0 && ui.button("Začni na prvem mestu").on_hover_text("Za novo, celo polo.").clicked() {
-                self.state.cfg.start_slot = 0;
-            }
+            let mut skip = self.state.cfg.start_slot.min(capacity - 1);
+            ui.horizontal(|ui| {
+                ui.label("Preskoči prvih");
+                if ui.add_enabled(skip > 0, theme::button("-").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Eno mesto manj").clicked() {
+                    skip -= 1;
+                }
+                ui.add_sized([60.0, 40.0], egui::DragValue::new(&mut skip).range(0..=capacity - 1).speed(0.1)).on_hover_text("Koliko nalepk na začetku pole je že porabljenih.");
+                if ui.add_enabled(skip + 1 < capacity, theme::button("+").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Eno mesto več").clicked() {
+                    skip += 1;
+                }
+                ui.label("mest");
+            });
+            self.state.cfg.start_slot = skip;
+            ui.add(egui::Label::new(theme::muted(if skip == 0 { "Pola je cela. Pri načeti poli lahko tudi klikneš na sliki prvo prazno mesto." } else { "Štej od leve proti desni, od zgoraj navzdol. Za celo polo nastavi 0." })).wrap());
         }
 
         label(ui, "Pola z nalepkami");
+        if let Some(text) = self.sheet_reminder() {
+            ui.add(egui::Label::new(text).wrap());
+        }
         let name = self.state.sheet().name;
         if ui.add(theme::button(&name)).on_hover_text("Klikni za izbiro druge pole.").clicked() {
             self.dialog = Some(Dialog::Sheets { query: String::new() });
@@ -137,6 +155,12 @@ impl App {
                 self.dialog = Some(Dialog::calibration());
             }
         });
+        if self.state.overprint_design().is_some() {
+            ui.add(egui::Label::new("Nalepka je že potiskana. Preveri, ali pride besedilo na pravo mesto med že natisnjene besede.").wrap());
+            if ui.add(theme::button("Zamik besedila...")).on_hover_text("Stran za preverjanje na navadnem papirju in premik besedila.").clicked() {
+                self.dialog = Some(Dialog::TextOffset);
+            }
+        }
         ui.add_space(14.0);
     }
 

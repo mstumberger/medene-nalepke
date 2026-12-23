@@ -4,12 +4,13 @@
 //!
 //! Varnost: oznake predlog in imena logotipov (od uporabnika ali iz datotek) so nezaupljivi podatki.
 //! Pot iz njih sestavimo šele po preverjanju (`safe_id`), da ni mogoče poseči izven mape.
-use crate::model::{Date, Fields};
+use crate::batch::Batch;
+use crate::model::{Date, Fields, Group};
 use crate::profile::Profile;
 use crate::render::image_mime;
 use crate::fonts::{self, FontInfo};
 use crate::sheet::{builtin_sheets, parse_sheets, Calibration, Job, LabelShape, PageStyle, SheetDef, MAX_PAGE_MM, MAX_SLOTS};
-use crate::template::{builtin, Template, BUILTIN};
+use crate::template::{all_builtin, builtin, Template, BUILTIN};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
@@ -125,7 +126,19 @@ pub struct Config {
     pub profiles: Vec<Profile>,
     /// dizajn -> čebelar, za katerega je narejen
     pub design_profiles: BTreeMap<String, String>,
+    /// predtiskan dizajn -> zamik besedila glede na sliko na nalepki (mm desno, mm dol)
+    pub text_offsets: BTreeMap<String, [f64; 2]>,
+    /// skupina izdelkov -> vsebina, ki počaka, medtem ko je izbran dizajn druge skupine
+    pub other_fields: BTreeMap<String, Fields>,
+    /// predtiskan dizajn -> nazadnje vpisana količina
+    pub design_quantity: BTreeMap<String, String>,
+    /// datum polnjenja in čas uporabnosti; samo za računanje, zato se ne shranita
+    #[serde(skip)]
+    pub batch: Batch,
 }
+
+/// Največji zamik besedila na predtiskani nalepki v eno smer (mm).
+pub const MAX_TEXT_OFFSET_MM: f64 = 20.0;
 
 impl Default for Config {
     fn default() -> Self {
@@ -152,6 +165,10 @@ impl Default for Config {
             advanced: false,
             profiles: Vec::new(),
             design_profiles: BTreeMap::new(),
+            text_offsets: BTreeMap::new(),
+            other_fields: BTreeMap::new(),
+            design_quantity: BTreeMap::new(),
+            batch: Batch::default(),
         };
         c.fields.lot = c.lot_string();
         c
@@ -183,6 +200,80 @@ impl Config {
 
     pub fn set_calibration(&mut self, printer: &str, sheet_id: &str, c: Calibration) {
         self.printers.entry(printer.to_string()).or_default().calibration.insert(sheet_id.to_string(), c);
+    }
+
+    /// Zamik besedila glede na sliko predtiskane nalepke (vrednosti iz datoteke so nezaupljive).
+    pub fn text_offset(&self, design_id: &str) -> (f64, f64) {
+        let [x, y] = self.text_offsets.get(design_id).copied().unwrap_or_default();
+        let clean = |v: f64| if v.is_finite() { v.clamp(-MAX_TEXT_OFFSET_MM, MAX_TEXT_OFFSET_MM) } else { 0.0 };
+        (clean(x), clean(y))
+    }
+
+    pub fn set_text_offset(&mut self, design_id: &str, dx: f64, dy: f64) {
+        self.text_offsets.insert(design_id.to_string(), [dx, dy]);
+        if self.text_offset(design_id) == (0.0, 0.0) {
+            self.text_offsets.remove(design_id);
+        }
+    }
+
+    /// `base`, prilagojen izdelku dizajna: čebelar in lot ostaneta, ostalo je zadnja ali začetna
+    /// vsebina te skupine izdelkov. Pri isti skupini se ne spremeni nič.
+    pub fn fields_for(&self, base: &Fields, t: &Template) -> Fields {
+        let group = t.group();
+        if base.product.group() == group {
+            return base.clone();
+        }
+        let kept = self.other_fields.get(group.key()).filter(|f| f.product.group() == group).cloned();
+        let fresh = || {
+            let quantity = t.overprint.as_ref().map(|o| o.quantity.trim().to_string()).filter(|q| !q.is_empty());
+            let f = Fields::fresh(group);
+            Fields { quantity: quantity.unwrap_or(f.quantity.clone()), ..f }
+        };
+        Fields {
+            lot: base.lot.clone(),
+            packer_label: base.packer_label.clone(),
+            packer_name: base.packer_name.clone(),
+            packer_address: base.packer_address.clone(),
+            packer_phone: base.packer_phone.clone(),
+            packer_number: base.packer_number.clone(),
+            packer_logo: base.packer_logo.clone(),
+            profile: base.profile.clone(),
+            ..kept.unwrap_or_else(fresh)
+        }
+    }
+
+    /// Količina za predtiskan dizajn: nazadnje vpisana ali tista, za katero je narejen.
+    fn quantity_for(&self, id: &str, t: &Template) -> Option<String> {
+        let o = t.overprint.as_ref()?;
+        Some(self.design_quantity.get(id).unwrap_or(&o.quantity).trim().to_string()).filter(|q| !q.is_empty())
+    }
+
+    /// Vsebina, kakršna bi bila po izbiri tega dizajna, z vzorci namesto praznega (za sličice).
+    pub fn preview_fields(&self, id: &str, t: &Template) -> Fields {
+        let mut f = self.fields_for(&self.fields, t);
+        if id != self.template_id {
+            f.quantity = self.quantity_for(id, t).unwrap_or(f.quantity);
+        }
+        f.with_sample()
+    }
+
+    /// Izbere dizajn in mu prilagodi trenutno vsebino. `old`: dizajn, ki je bil izbran prej.
+    pub fn use_design(&mut self, id: &str, t: &Template, old: Option<&Template>) {
+        if id != self.template_id && old.is_some_and(|t| t.overprint.is_some()) {
+            self.design_quantity.insert(self.template_id.clone(), self.fields.quantity.clone());
+        }
+        let new = self.fields_for(&self.fields, t);
+        if new.product.group() != self.fields.product.group() {
+            let old = std::mem::replace(&mut self.fields, new);
+            let group: Group = old.product.group();
+            self.other_fields.insert(group.key().to_string(), old);
+        }
+        if id != self.template_id {
+            if let Some(q) = self.quantity_for(id, t) {
+                self.fields.quantity = q;
+            }
+        }
+        self.select_design(id);
     }
 
     /// Nazaj na privzeto vrednost pole.
@@ -273,6 +364,12 @@ impl Config {
         if let Some(p) = self.design_profiles.remove(old) {
             self.design_profiles.insert(new.to_string(), p);
         }
+        if let Some(o) = self.text_offsets.remove(old) {
+            self.text_offsets.insert(new.to_string(), o);
+        }
+        if let Some(q) = self.design_quantity.remove(old) {
+            self.design_quantity.insert(new.to_string(), q);
+        }
     }
 }
 
@@ -289,7 +386,7 @@ fn builtin_entry(id: &str) -> Option<TemplateEntry> {
 }
 
 fn is_builtin(id: &str) -> bool {
-    BUILTIN.iter().any(|(i, _)| i.eq_ignore_ascii_case(id))
+    all_builtin().any(|(i, _)| i.eq_ignore_ascii_case(id))
 }
 
 /// Varnost: oznaka sme biti le ime datoteke neposredno v mapi (brez poti, pogona ali "..").
@@ -661,9 +758,9 @@ impl Store {
         out
     }
 
-    /// Najprej vgrajene (v vrstnem redu `BUILTIN`), nato uporabnikove po imenu.
+    /// Najprej vgrajene (v vrstnem redu `all_builtin`), nato uporabnikove po imenu.
     pub fn templates(&self) -> Vec<TemplateEntry> {
-        let mut all: Vec<TemplateEntry> = BUILTIN.iter().filter_map(|(id, _)| builtin_entry(id)).collect();
+        let mut all: Vec<TemplateEntry> = all_builtin().filter_map(|(id, _)| builtin_entry(id)).collect();
         all.extend(self.scan_templates().0);
         all
     }

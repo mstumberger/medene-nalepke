@@ -45,11 +45,12 @@ pub fn help(ctx: &egui::Context, s: &mut Session) -> bool {
         }
         theme::section_header(ui, "Če gre kaj narobe");
         text(ui, "Klikni vprašanje, da se pokaže odgovor.");
+        answer(ui, "Imaš že potiskane nalepke (pole ČZS)", "Na začetnem zaslonu izberi nalepko v skupini »Predtiskane nalepke ČZS«. Program natisne samo besedilo: količino, rok, lot, ime in naslov. Vse drugo je na kupljeni poli že natisnjeno, zato v tiskalnik vstavi polo za pravi izdelek. Mere so iz spletnega orodja in na pravih polah še niso preverjene. Pred prvim tiskom zato na zaslonu »Natisni« klikni »Zamik besedila...«, natisni stran z okvirji na navaden papir in jo proti svetlobi primerjaj s polo.");
         answer(ui, "Nalepke so natisnjene zamaknjeno", "Na zaslonu »Natisni« klikni »Nastavi položaj...« in nato »Natisni preizkusno stran« na navaden papir. Papir položi na polo z nalepkami in ju poglej proti svetlobi. Kolikor se črte ne ujemajo, vpiši v čarovnik. Nastavitev se shrani za ta tiskalnik in to polo.");
         answer(ui, "Natisnjeno je manjše ali večje, kot bi moralo biti", "Tiskalnik je stran pomanjšal ali povečal. V oknu tiskalnika izberi »Dejanska velikost« ali »100 %«, ne »Prilagodi strani«. Če tiskaš iz PDF, velja enako.");
         answer(ui, "Tiskalnik ne natisne ničesar", "Preveri, ali je prižgan, ali ima papir in ali ne kaže napake. Nato na zaslonu »Natisni« klikni »Osveži« in ga izberi na seznamu. Če ga na seznamu ni, klikni »Shrani PDF« in datoteko natisni z drugim računalnikom.");
         answer(ui, "Gumb »Natisni« je siv", "Na nalepki manjka obvezen podatek ali tiskalnik ni izbran. Razlog piše z rdečo na dnu zaslona, skupaj z navodilom.");
-        answer(ui, "Nekaj nalepk na poli je že porabljenih", "Na zaslonu »Natisni« klikni na sliki pole prvo nalepko, ki je še prazna. Tiskanje se začne tam.");
+        answer(ui, "Nekaj nalepk na poli je že porabljenih", "Na zaslonu »Natisni« nastavi »Preskoči prvih ... mest« ali klikni na sliki pole prvo nalepko, ki je še prazna. Tiskanje se začne tam.");
         answer(ui, "Izbrisano ali pokvarjeno je nekaj, kar še potrebuješ", "Takoj po izbrisu klikni »Razveljavi«. Pozneje odpri »Več« - »Varnostne kopije...« in izberi dan, ko je bilo še vse v redu.");
         answer(ui, "Program se je sam zaprl", "Zaženi ga še enkrat: delo je shranjeno in se odpre tam, kjer si končal. Če se to ponavlja, klikni »Odpri mapo z dnevnikom« in datoteko »dnevnik-napak.txt« pošlji tistemu, ki ti pomaga.");
         ui.add_space(10.0);
@@ -107,6 +108,10 @@ pub fn rules(ctx: &egui::Context) -> bool {
         for line in FORBIDDEN {
             text(ui, &format!("•  {line}"));
         }
+        theme::section_header(ui, "Že potiskane nalepke");
+        text(ui, "Na kupljenih polah je del podatkov že natisnjen, npr. ime, država porekla in besede »neto količina«. Program dotisne ostalo in preveri, ali kaj manjka. Vrsta medu na poli se mora ujemati z medom v kozarcu; tega program ne vidi.");
+        text(ui, "Znake in emblem Čebelarske zveze Slovenije, evropski znak zaščitene geografske označbe in prelepke za pokrov dobiš samo pri zvezi in samo, če izpolnjuješ njene pogoje. Program jih ne riše in jih ne smeš dodati sam.");
+        text(ui, "Za liker, medico, žganje in cvetni prah program preveri samo osnovne podatke. Zanje lahko veljajo še druga pravila; vprašaj svoje društvo.");
         theme::section_header(ui, "Dobro je vedeti");
         text(ui, "Navodilo o kristalizaciji ni obvezno. Kozarec naj bo zaprt s prelepko čez pokrov, ki se ob odprtju pretrga; to je posebna nalepka.");
         text(ui, "Program preverja celotno nalepko tudi, če med prodajaš neposredno doma. Predpise smo prebrali decembra 2026; če nisi prepričan, vprašaj svoje čebelarsko društvo.");

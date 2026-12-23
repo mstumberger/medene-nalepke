@@ -3,6 +3,8 @@ pub mod editor;
 mod fill;
 mod help;
 mod print_screen;
+mod product_form;
+mod batch_form;
 pub mod profiles;
 mod session;
 mod setup_screen;
@@ -299,7 +301,7 @@ impl App {
             self.editor = EditorScreen::new();
         } else {
             self.session.cfg.touch_recent(&id);
-            self.session.cfg.select_design(&id);
+            self.session.select_design(&id);
         }
         self.view = view;
     }

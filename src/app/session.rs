@@ -45,7 +45,7 @@ pub enum Window {
 /// Zadnji izbris, dokler ga je še mogoče razveljaviti.
 #[derive(Clone, Debug)]
 pub enum Undo {
-    Design { id: String, template: Box<Template>, recent: Vec<String>, profile: Option<String> },
+    Design { id: String, template: Box<Template>, recent: Vec<String>, profile: Option<String>, offset: Option<[f64; 2]> },
     Record { at: usize, record: Record },
     Sheet(SheetDef),
     Profile { before: Box<Config>, after: Box<Config> },
@@ -142,11 +142,22 @@ impl Session {
         self.designs.iter().find(|d| d.id == id)
     }
 
+    /// Izbere dizajn; trenutna vsebina se prilagodi njegovemu izdelku.
+    pub fn select_design(&mut self, id: &str) {
+        let find = |id: &str| {
+            let open = self.current.as_ref().filter(|c| c.id == id).map(|c| &c.template);
+            open.or_else(|| self.designs.iter().find(|d| d.id == id).map(|d| &d.template))
+        };
+        if let Some(t) = find(id) {
+            self.cfg.use_design(id, t, find(&self.cfg.template_id));
+        }
+    }
+
     /// Odpre dizajn (neshranjene spremembe prej odprtega se zavržejo) in ga doda med nazadnje uporabljene.
     pub fn open_design(&mut self, id: &str) -> Result<(), String> {
         let d = self.design(id).ok_or("Tega dizajna ni več mogoče najti.")?;
         self.current = Some(OpenDesign { id: d.id.clone(), builtin: d.builtin, template: d.template.clone(), dirty: false });
-        self.cfg.select_design(id);
+        self.select_design(id);
         self.cfg.touch_recent(id);
         Ok(())
     }
@@ -167,6 +178,9 @@ impl Session {
     pub fn save_current_as(&mut self, name: &str) -> Result<String, String> {
         let c = self.current.as_mut().ok_or("Noben dizajn ni odprt.")?;
         let id = self.store.save_template(name, &c.template)?;
+        if let Some(o) = self.cfg.text_offsets.get(&c.id).copied() {
+            self.cfg.text_offsets.insert(id.clone(), o);
+        }
         c.template.name = name.trim().to_string();
         c.id = id.clone();
         c.builtin = false;
@@ -178,6 +192,7 @@ impl Session {
             self.cfg.design_profiles.insert(id.clone(), profile);
         }
         self.cfg.template_id = id.clone();
+        self.select_design(&id);
         self.cfg.touch_recent(&id);
         Ok(id)
     }
@@ -188,6 +203,9 @@ impl Session {
         let new = self.store.save_template(name, t)?;
         if let Some(p) = self.cfg.design_profiles.get(id).cloned() {
             self.cfg.design_profiles.insert(new.clone(), p);
+        }
+        if let Some(o) = self.cfg.text_offsets.get(id).copied() {
+            self.cfg.text_offsets.insert(new.clone(), o);
         }
         self.reload_designs();
         Ok(new)
@@ -211,9 +229,11 @@ impl Session {
         let recent = self.cfg.recent.clone();
         self.cfg.recent.retain(|r| r != id);
         let profile = self.cfg.design_profiles.remove(id);
+        let offset = self.cfg.text_offsets.remove(id);
+        self.cfg.design_quantity.remove(id);
         if let Some(template) = template {
             self.toast = Some(format!("Dizajn »{}« je izbrisan.", template.name));
-            self.undo = Some(Undo::Design { id: id.to_string(), template, recent, profile });
+            self.undo = Some(Undo::Design { id: id.to_string(), template, recent, profile, offset });
         }
         if self.current.as_ref().is_some_and(|c| c.id == id) {
             self.current = None;
@@ -236,12 +256,13 @@ impl Session {
     pub fn undo_delete(&mut self) -> Result<(), String> {
         match self.undo.take() {
             None => return Ok(()),
-            Some(Undo::Design { id, template, recent, profile }) => {
+            Some(Undo::Design { id, template, recent, profile, offset }) => {
                 if self.design(&id).is_some() {
                     return Err("Dizajn s tem imenom medtem že obstaja.".into());
                 }
                 self.store.restore_template(&id, &template)?;
                 self.cfg.recent = recent;
+                self.cfg.text_offsets.extend(offset.map(|o| (id.clone(), o)));
                 self.cfg.design_profiles.extend(profile.map(|p| (id, p)));
                 self.reload_designs();
             }
@@ -294,10 +315,15 @@ impl Session {
         self.cfg.fields.clone()
     }
 
+    /// Vsebina za sličico dizajna v seznamu: prilagojena njegovemu izdelku.
+    pub fn card_fields(&self, d: &TemplateEntry) -> Fields {
+        self.cfg.preview_fields(&d.id, &d.template)
+    }
+
     /// Dizajn, kot je narisan v predogledih (brez popravka svetlosti).
     pub fn render_design(&self, t: &Template, fields: &Fields, prefix: &str) -> Rendered {
         let options = Options { assets_dir: Some(self.store.assets_dir()), id_prefix: prefix.to_string(), ..Default::default() };
-        render::render(t, &fields.values(), &options)
+        render::render(t, &fields.values_for(t), &options)
     }
 
     /// Pole, na katere sodi ta oblika; če ni nobene, navaden list A4 z izrezom po črti.
@@ -345,7 +371,7 @@ impl Session {
         draft.builtin = known.map_or(true, |(builtin, _)| builtin);
         self.current = Some(OpenDesign { id: draft.id.clone(), builtin: draft.builtin, template: draft.template.clone(), dirty: true });
         if known.is_some() {
-            self.cfg.select_design(&draft.id);
+            self.select_design(&draft.id);
         }
         self.draft = Some(draft);
         true

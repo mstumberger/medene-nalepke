@@ -6,7 +6,7 @@ use super::thumbs::Thumbs;
 use crate::config::{read_limited, write_atomic, TemplateEntry};
 use crate::data::package;
 use crate::sheet::{LabelShape, SheetDef};
-use crate::template::{blank, Shape};
+use crate::template::{blank, blank_overprint, Shape, Template};
 use eframe::egui::{self, RichText};
 
 const CARD_W: f32 = 236.0;
@@ -114,6 +114,15 @@ impl ShapeFilter {
     }
 }
 
+/// Naslov razdelka z vgrajenimi dizajni za predtiskane pole.
+pub const PREPRINTED_TITLE: &str = "Predtiskane nalepke ČZS";
+
+/// Podnapis kartice: oblika in ali se natisne samo besedilo.
+pub fn design_text(t: &Template) -> String {
+    let shape = shape_text(&t.shape);
+    if t.overprint.is_some() { format!("Predtiskana: {}", shape.to_lowercase()) } else { shape }
+}
+
 /// Dizajni, ki ustrezajo iskanju in obliki, po imenu ali (`by_recent`) po zadnji uporabi;
 /// neuporabljeni ostanejo na koncu po imenu.
 pub fn gallery_order<'a>(
@@ -126,7 +135,10 @@ pub fn gallery_order<'a>(
     let query = fold(query.trim());
     let mut list: Vec<&TemplateEntry> = designs
         .iter()
-        .filter(|d| (query.is_empty() || fold(&d.name).contains(&query)) && filter.matches(&d.template.shape))
+        .filter(|d| {
+            let kind = if d.template.overprint.is_some() { " predtiskane nalepke" } else { "" };
+            (query.is_empty() || fold(&format!("{}{kind}", d.name)).contains(&query)) && filter.matches(&d.template.shape)
+        })
         .collect();
     list.sort_by_cached_key(|d| {
         let used = if by_recent { recent.iter().position(|r| *r == d.id).unwrap_or(recent.len()) } else { 0 };
@@ -201,6 +213,8 @@ struct Wizard {
     sheet: Option<String>,
     custom_on: bool,
     custom: Custom,
+    /// nalepke so že potiskane: nov dizajn natisne samo besedilo
+    overprint: bool,
     /// dizajn, ki ga kopiramo; `None` = prazen
     copy: Option<String>,
     name: String,
@@ -337,13 +351,24 @@ impl StartScreen {
             ui.label("Noben dizajn se ne ujema z iskanjem in izbrano obliko.");
             return;
         }
+        let (preprinted, builtin): (Vec<&TemplateEntry>, Vec<&TemplateEntry>) = builtin.into_iter().partition(|d| d.template.overprint.is_some());
         let empty_own = "Nimaš še svojih dizajnov. Klikni »+ Nov dizajn« ali na kartici predloge izberi »Več - Podvoji...«.";
-        let sections = [("Nazadnje", recent, None), ("Moji dizajni", own, Some(empty_own)), ("Predloge", builtin, None)];
+        let sections = [
+            ("Nazadnje", recent, None),
+            ("Moji dizajni", own, Some(empty_own)),
+            ("Predloge", builtin, None),
+            (PREPRINTED_TITLE, preprinted, None),
+        ];
         for (title, list, empty) in sections {
             if list.is_empty() && (empty.is_none() || filtering) {
                 continue;
             }
             theme::section_header(ui, title);
+            if title == PREPRINTED_TITLE {
+                let text = "Za pole, ki jih kupiš pri Čebelarski zvezi Slovenije in so že potiskane. Program nanje natisne samo črno besedilo: rok, lot, količino in tvoje podatke.";
+                ui.add(egui::Label::new(theme::muted(text)).wrap());
+                ui.add_space(4.0);
+            }
             if let (true, Some(text)) = (list.is_empty(), empty) {
                 ui.label(theme::muted(text));
             }
@@ -378,7 +403,7 @@ impl StartScreen {
         let inner = rect.shrink(10.0);
         let picture = egui::Rect::from_min_size(inner.min, egui::vec2(inner.width(), THUMB_H));
         ui.painter().rect_filled(picture, 4.0, theme::CANVAS_BG);
-        let fields = s.sample_fields();
+        let fields = s.card_fields(d);
         let texture = self.thumbs.get(ui.ctx(), &Thumbs::key(&d.template, &fields), || s.render_design(&d.template, &fields, ""));
         let size = texture.size_vec2();
         let space = picture.size() - egui::vec2(8.0, 8.0);
@@ -391,7 +416,7 @@ impl StartScreen {
         ui.spacing_mut().item_spacing.y = 4.0;
         let name = egui::Label::new(RichText::new(&d.name).font(theme::bold(17.0))).truncate().selectable(false);
         ui.add(name).on_hover_text(&d.name);
-        ui.add(egui::Label::new(theme::muted(shape_text(&d.template.shape))).truncate().selectable(false));
+        ui.add(egui::Label::new(theme::muted(design_text(&d.template))).truncate().selectable(false));
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
             ui.horizontal(|ui| {
                 if ui.add(egui::Button::new(if s.cfg.advanced { "Odpri" } else { "Izberi" }).min_size(egui::vec2(100.0, 34.0))).on_hover_text("Uporabi to nalepko.").clicked() {
@@ -457,6 +482,9 @@ impl StartScreen {
             Some(x) => sheet_shape(x.label),
             None => w.custom.shape(),
         };
+        // na potiskano polo gre samo besedilo
+        let forced = sheet.as_ref().is_some_and(|x| x.preprinted);
+        let overprint = forced || w.overprint;
         let chosen = w.custom_on || sheet.is_some();
         // pola, na kateri preverimo, kateri dizajni so prave oblike
         let target = sheet.clone().unwrap_or_else(|| SheetDef::auto_for(&shape));
@@ -465,15 +493,23 @@ impl StartScreen {
             // višina se prilagodi oknu, da gumbi ostanejo vidni
             let height = (ui.ctx().screen_rect().height() - 330.0).clamp(160.0, 440.0);
             match w.step {
-                Step::Format => format_step(ui, s, &mut w, height),
+                Step::Format => {
+                    format_step(ui, s, &mut w, height - 34.0);
+                    ui.add_space(6.0);
+                    let mut on = overprint;
+                    if ui.add_enabled(!forced, egui::Checkbox::new(&mut on, "Nalepke so že potiskane (natisni samo besedilo)")).changed() {
+                        w.overprint = on;
+                    }
+                }
                 Step::Source => {
                     ui.label(shape_text(&shape));
-                    ui.radio_value(&mut w.copy, None, "Prazen (belo ozadje in eno besedilo)");
+                    let empty = if overprint { "Prazen (samo običajni podatki kot besedilo)" } else { "Prazen (belo ozadje in eno besedilo)" };
+                    ui.radio_value(&mut w.copy, None, empty);
                     ui.add_space(4.0);
                     ui.label("Kopija dizajna enake oblike:");
                     egui::ScrollArea::vertical().max_height(height - 60.0).auto_shrink([false, true]).show(ui, |ui| {
                         let mut none = true;
-                        for d in s.designs.iter().filter(|d| target.fits(&d.template.shape)) {
+                        for d in s.designs.iter().filter(|d| target.fits(&d.template.shape) && d.template.overprint.is_some() == overprint) {
                             none = false;
                             ui.radio_value(&mut w.copy, Some(d.id.clone()), &d.name);
                         }
@@ -536,6 +572,7 @@ impl StartScreen {
         if create {
             let template = match w.copy.as_ref().and_then(|id| s.design(id)) {
                 Some(d) => d.template.clone(),
+                None if overprint => blank_overprint(shape, w.name.trim(), sheet.as_ref().map_or("", |x| x.id.as_str())),
                 None => blank(shape, w.name.trim()),
             };
             match s.store.save_template(&w.name, &template) {

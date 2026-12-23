@@ -1,0 +1,94 @@
+# Mere iz spletnega orodja, preveri s preizkusno stranjo.
+# x, y od sredine nalepke; y = osnovnica (zgornji rob vrstice iz orodja + 0.91 velikosti pisave v orodju).
+# Vrstice z imenom in naslovom imajo 0.885 velikosti iz orodja, da se črke naše pisave ne dotikajo.
+name = "ČZS likerji (liker, medica, žganje)"
+description = "Predtiskana nalepka ČZS za liker, medico ali medeno žganje. Vstavi pole s pravim izdelkom."
+
+[shape]
+kind = "rect"
+width = 89.7
+height = 69.6
+corner_r = 3.0
+bleed = 0.0
+
+[overprint]
+group = "spirits"
+sheet = "czs-likerji"
+quantity = "375 ml"
+country = "Slovenija"
+printed = ["ime", "lot"]
+
+[[element]]
+layer_name = "Alkohol"
+type = "text"
+place = "line"
+x = 24.4
+y = -11.911
+max_width = 18.0
+align = "left"
+runs = [{ text = "{alkohol}", font = "barlow", weight = 500, size = 3.175 }]
+
+[[element]]
+layer_name = "Vrsta"
+type = "text"
+place = "line"
+x = 0.9
+y = -3.821
+max_width = 35.0
+runs = [{ text = "{vrsta_kratko}", font = "barlow", weight = 600, size = 6.35 }]
+
+[[element]]
+layer_name = "Lot"
+type = "text"
+place = "line"
+x = 17.9
+y = -4.411
+max_width = 15.0
+align = "left"
+runs = [{ text = "{lot_stevilka}", font = "barlow", weight = 500, size = 3.175 }]
+
+[[element]]
+layer_name = "Ime čebelarja"
+type = "text"
+place = "line"
+x = 0.9
+y = 19.289
+max_width = 35.0
+runs = [{ text = "{ime}", font = "barlow", weight = 500, size = 2.81 }]
+
+[[element]]
+layer_name = "Ulica"
+type = "text"
+place = "line"
+x = 1.1
+y = 22.289
+max_width = 35.0
+runs = [{ text = "{ulica}", font = "barlow", weight = 500, size = 2.81 }]
+
+[[element]]
+layer_name = "Pošta in kraj"
+type = "text"
+place = "line"
+x = 1.1
+y = 25.289
+max_width = 35.0
+runs = [{ text = "{posta}", font = "barlow", weight = 500, size = 2.81 }]
+
+[[element]]
+layer_name = "Telefon"
+type = "text"
+place = "line"
+x = 1.1
+y = 28.289
+max_width = 35.0
+runs = [{ text = "{telefon}", font = "barlow", weight = 500, size = 2.81 }]
+
+[[element]]
+layer_name = "Neto količina"
+type = "text"
+place = "line"
+x = 23.4
+y = 29.779
+max_width = 20.0
+align = "left"
+runs = [{ text = "{kolicina}", font = "barlow", weight = 600, size = 6.35 }]

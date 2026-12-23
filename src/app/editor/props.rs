@@ -10,11 +10,11 @@ use crate::app::start::shape_text;
 use crate::app::theme;
 use crate::barcode;
 use crate::fonts;
-use crate::model::{Fields, HONEY_TYPES, QUANTITIES};
+use crate::model::{Fields, Group, HOME_COUNTRY};
 use crate::output;
 use crate::render::{Geom, Rendered, DEFAULT_LINE_SPACING};
 use crate::rules::{self, Level};
-use crate::template::{convert, Align, Caps, Element, Gradient, GradientKind, HoneyMode, Layer, Place, RunDef, Shape, Stop, Style, Symbology, Template, TextEl, MAX_DATA_CHARS, MAX_GRADIENT_STOPS};
+use crate::template::{convert, Align, Caps, Element, Fixed, Gradient, GradientKind, HoneyMode, Layer, Overprint, Place, RunDef, Shape, Stop, Style, Symbology, Template, TextEl, MAX_DATA_CHARS, MAX_GRADIENT_STOPS};
 use crate::text;
 use eframe::egui::{self, vec2, Color32, DragValue, Id, Response, RichText, Sense, Stroke, TextEdit};
 use std::collections::HashMap;
@@ -1225,11 +1225,13 @@ fn document(ui: &mut egui::Ui, s: &Session, ed: &mut Editing, t: &mut Template, 
         ui.ctx().request_repaint();
     }
 
+    overprint(ui, t, ch);
+
     heading(ui, "Vzorčni podatki");
     ui.add(egui::Label::new(theme::muted("Samo za predogled tukaj. Prave podatke vpišeš pri tisku.")).wrap());
     let fields = ed.fields(s);
-    sample(ui, "Vrsta medu", &fields.kind, HONEY_TYPES.iter().map(|k| k.0), &mut ed.kind);
-    sample(ui, "Neto količina", &fields.quantity, QUANTITIES.iter().copied(), &mut ed.quantity);
+    sample(ui, crate::app::product_form::kind_title(fields.product.group()), &fields.kind, fields.product.kinds().into_iter(), &mut ed.kind);
+    sample(ui, "Neto količina", &fields.quantity, fields.product.quantities().iter().copied(), &mut ed.quantity);
 
     heading(ui, "Opozorila");
     let list = messages(t, &fields, r);
@@ -1240,6 +1242,42 @@ fn document(ui: &mut egui::Ui, s: &Session, ed: &mut Editing, t: &mut Template, 
         let color = if serious { theme::RED } else { theme::ORANGE };
         ui.add(egui::Label::new(RichText::new(text).color(color)).wrap());
     }
+}
+
+/// Ali se natisne samo besedilo in kaj je na kupljeni nalepki že natisnjeno.
+fn overprint(ui: &mut egui::Ui, t: &mut Template, ch: &mut Change) {
+    heading(ui, "Predtiskana nalepka");
+    let mut on = t.overprint.is_some();
+    if ui.checkbox(&mut on, "Natisni samo besedilo").on_hover_text("Za kupljene pole, na katerih je slika nalepke že natisnjena.").changed() {
+        t.overprint = on.then(Overprint::default);
+        ch.step("Predtiskana nalepka");
+    }
+    let Some(o) = &mut t.overprint else { return };
+    ui.label("Izdelek");
+    egui::ComboBox::from_id_salt("skupina-izdelkov").selected_text(o.group.label()).show_ui(ui, |ui| {
+        for g in Group::ALL {
+            if ui.selectable_value(&mut o.group, g, g.label()).changed() {
+                ch.step("Izdelek na nalepki");
+            }
+        }
+    });
+    ui.label("Na kupljeni nalepki je že natisnjeno:");
+    for (fixed, text) in Fixed::ALL {
+        let mut on = o.has(fixed);
+        if ui.checkbox(&mut on, text).changed() {
+            o.printed.retain(|f| *f != fixed);
+            if on {
+                o.printed.push(fixed);
+            }
+            ch.step("Že natisnjeni podatki");
+        }
+    }
+    let mut on = !o.country.is_empty();
+    if ui.checkbox(&mut on, format!("Država porekla: {HOME_COUNTRY}")).changed() {
+        o.country = if on { HOME_COUNTRY.to_string() } else { String::new() };
+        ch.step("Že natisnjeni podatki");
+    }
+    ui.add(egui::Label::new(theme::muted("Podatkov, ki tu niso označeni, na nalepki ne sme manjkati: dodaj jih kot besedilo.")).wrap());
 }
 
 /// Polje s ponujenimi vrednostmi; prazno vrne podatek iz nastavitev.

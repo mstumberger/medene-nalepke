@@ -1274,3 +1274,62 @@ cols = 7
 rows = 10
 label = { kind = "rect", width = 25.0, height = 25.0, corner_r = 0.0 }
 nominal = { left = 11.5, top = 14.5, pitch_x = 27.0, pitch_y = 27.0 }
+
+# Predtiskane pole ČZS (kupljene pri Čebelarski zvezi oz. distributerju); natisne se samo besedilo.
+# Mere iz spletnega orodja, preveri s preizkusno stranjo: prva celica, korak in lega besedila so iz
+# orodja nalepke.czs.si, velikost izreza (label) pa je OCENA na približno 1 mm in leži na sredini slike.
+
+[[sheet]]
+id = "czs-velika"
+vendor = "ČZS"
+code = "ČZS velika"
+name = "Predtiskana pola ČZS velika (8 na list)"
+cols = 2
+rows = 4
+label = { kind = "rect", width = 90.6, height = 65.5, corner_r = 3.0 }
+preprinted = true
+nominal = { left = 11.4, top = 9.1, pitch_x = 95.9, pitch_y = 69.93 }
+
+[[sheet]]
+id = "czs-srednja"
+vendor = "ČZS"
+code = "ČZS srednja"
+name = "Predtiskana pola ČZS srednja (8 na list)"
+cols = 2
+rows = 4
+label = { kind = "rect", width = 77.8, height = 56.4, corner_r = 3.0 }
+preprinted = true
+nominal = { left = 18.735, top = 9.115, pitch_x = 96.0, pitch_y = 70.05 }
+
+[[sheet]]
+id = "czs-mala"
+vendor = "ČZS"
+code = "ČZS mala"
+name = "Predtiskana pola ČZS mala (10 na list)"
+cols = 2
+rows = 5
+label = { kind = "rect", width = 67.9, height = 49.7, corner_r = 3.0 }
+preprinted = true
+nominal = { left = 26.27, top = 6.035, pitch_x = 90.0, pitch_y = 57.02 }
+
+[[sheet]]
+id = "czs-likerji"
+vendor = "ČZS"
+code = "ČZS likerji"
+name = "Predtiskana pola ČZS likerji (8 na list)"
+cols = 2
+rows = 4
+label = { kind = "rect", width = 89.7, height = 69.6, corner_r = 3.0 }
+preprinted = true
+nominal = { left = 11.85, top = 2.7, pitch_x = 96.2, pitch_y = 73.01 }
+
+[[sheet]]
+id = "czs-cvetni-prah"
+vendor = "ČZS"
+code = "ČZS cvetni prah"
+name = "Predtiskana pola ČZS cvetni prah (8 na list)"
+cols = 2
+rows = 4
+label = { kind = "rect", width = 77.8, height = 56.4, corner_r = 3.0 }
+preprinted = true
+nominal = { left = 18.935, top = 10.215, pitch_x = 96.0, pitch_y = 70.05 }

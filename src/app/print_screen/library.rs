@@ -1,10 +1,12 @@
 //! Leva plošča: knjižnica dizajnov in vsebin ter obrazec trenutne vsebine.
 use super::dialogs::Dialog;
-use super::slot_panel::{date_row, field_with_choices, number_combo_ids, text_field};
+use super::slot_panel::{date_row, number_combo_ids, text_field};
 use super::{theme, App};
 use crate::app::Thumbs;
+use crate::app::batch_form;
+use crate::app::product_form::{self, Needs};
 use crate::app::profiles::{self, Pick};
-use crate::model::{Date, HONEY_TYPES, QUANTITIES};
+use crate::model::{Date, Group};
 use eframe::egui::{self, RichText};
 
 const WIDTH: f32 = 320.0;
@@ -63,11 +65,12 @@ impl App {
         for (id, reason) in self.state.design_list() {
             let Some(design) = self.state.design(&id) else { continue };
             let name = design.name.clone();
-            let key = Thumbs::key(&design.template, &self.state.cfg.fields);
-            let (state, fields) = (&self.state, &self.state.cfg.fields);
+            let fields = self.state.cfg.preview_fields(&id, &design.template);
+            let key = Thumbs::key(&design.template, &fields);
+            let state = &self.state;
             let texture = self.thumbs.get(ui.ctx(), &key, || {
                 let options = crate::render::Options { assets_dir: Some(state.store.assets_dir()), ..Default::default() };
-                crate::render::render(&design.template, &fields.values(), &options)
+                crate::render::render(&design.template, &fields.values_for(&design.template), &options)
             });
             let selected = self.state.cfg.template_id == id;
             let fits = reason.is_none();
@@ -144,40 +147,50 @@ impl App {
         ))
         .wrap());
 
-        section(ui, "Vrsta medu");
-        let mut kind = self.state.cfg.fields.kind.clone();
-        let kinds: Vec<&str> = HONEY_TYPES.iter().map(|(sl, _)| *sl).collect();
-        field_with_choices(ui, "med", &mut kind, &kinds);
-        if kind != self.state.cfg.fields.kind {
-            self.state.set_honey_kind(&kind);
+        let needs = Needs::of(&self.state.template().template);
+        let group = self.state.cfg.fields.product.group();
+        section(ui, product_form::kind_title(group));
+        let mut picked = self.state.cfg.fields.clone();
+        product_form::kind(ui, "med", &mut picked, &needs);
+        if picked.product != self.state.cfg.fields.product {
+            self.state.cfg.fields.set_product(picked.product);
+        } else if picked.kind != self.state.cfg.fields.kind {
+            self.state.set_honey_kind(&picked.kind);
+        }
+        product_form::cold(ui, &mut self.state.cfg.fields, &needs);
+
+        if group == Group::Honey && needs.extras {
+            section(ui, "Angleški podnaslov");
+            ui.checkbox(&mut self.state.cfg.fields.subtitle_on, "Izpiši angleški podnaslov");
+            let mut subtitle = self.state.cfg.fields.subtitle.clone();
+            ui.add_enabled_ui(self.state.cfg.fields.subtitle_on, |ui| {
+                if text_field(ui, &mut subtitle, "").changed() {
+                    self.state.set_subtitle(&subtitle);
+                }
+            });
         }
 
-        section(ui, "Angleški podnaslov");
-        ui.checkbox(&mut self.state.cfg.fields.subtitle_on, "Izpiši angleški podnaslov");
-        let mut subtitle = self.state.cfg.fields.subtitle.clone();
-        ui.add_enabled_ui(self.state.cfg.fields.subtitle_on, |ui| {
-            if text_field(ui, &mut subtitle, "").changed() {
-                self.state.set_subtitle(&subtitle);
-            }
-        });
+        section(ui, product_form::quantity_title(group));
+        product_form::quantity(ui, &mut self.state.cfg.fields);
+        if group == Group::Spirits {
+            section(ui, "Alkohol");
+            product_form::alcohol(ui, &mut self.state.cfg.fields);
+        }
 
-        section(ui, "Neto količina");
-        let quantity = &mut self.state.cfg.fields.quantity;
-        ui.horizontal_wrapped(|ui| {
-            for q in QUANTITIES {
-                ui.selectable_value(quantity, q.to_string(), *q);
-            }
-        });
-        text_field(ui, quantity, "npr. 720 g");
+        section(ui, if group == Group::Pollen { "Datum pobiranja" } else { "Datum polnjenja" });
+        batch_form::filling(ui, "trenutno", &mut self.state.cfg);
 
-        section(ui, "Uporabno najmanj do");
-        date_row(ui, &number_combo_ids("trenutno"), &mut self.state.cfg.fields.best_before);
-        if ui.button("31. 12. čez dve leti").on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
-            self.state.best_before_in_two_years();
+        if needs.date {
+            section(ui, "Uporabno najmanj do");
+            date_row(ui, &number_combo_ids("trenutno"), &mut self.state.cfg.fields.best_before);
+            if group == Group::Honey && ui.button("31. 12. čez dve leti").on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
+                self.state.best_before_in_two_years();
+            }
         }
 
         section(ui, "Lot");
         text_field(ui, &mut self.state.cfg.fields.lot, "");
+        batch_form::lot_options(ui, &mut self.state.cfg);
         ui.horizontal(|ui| {
             ui.label("Naslednja številka");
             let mut number = self.state.cfg.lot_number;
@@ -186,8 +199,10 @@ impl App {
             }
         });
 
-        section(ui, "Država porekla");
-        text_field(ui, &mut self.state.cfg.fields.country, "");
+        if needs.country || group != Group::Spirits {
+            section(ui, "Država porekla");
+            product_form::origin(ui, "pokrajina-trenutne", &mut self.state.cfg.fields, &needs);
+        }
 
         section(ui, "Čebelar");
         match profiles::picker(ui, "cebelar-trenutne", &self.state.cfg, &self.state.cfg.fields.profile) {
@@ -197,6 +212,9 @@ impl App {
         }
         let mut f = self.state.cfg.fields.clone();
 
+        if group != Group::Honey || !needs.extras {
+            return;
+        }
         section(ui, "Navodilo o kristalizaciji");
         let note = |text| egui::TextEdit::multiline(text).desired_rows(2).desired_width(f32::INFINITY);
         ui.add(note(&mut f.note));

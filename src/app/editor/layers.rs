@@ -30,29 +30,34 @@ pub fn add_menu(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing) {
             item(ui, name, NewLayer::Field(i));
         }
     });
-    ui.separator();
     let mut image = None;
-    ui.menu_button("Slika ali logotip", |ui| image = image_menu(ui, s));
-    ui.separator();
-    item(ui, "Pravokotnik", NewLayer::Rect);
-    item(ui, "Elipsa", NewLayer::Ellipse);
-    item(ui, "Črta", NewLayer::Line);
-    ui.menu_button("Lik", |ui| {
-        for (name, preset) in add::SHAPES {
-            item(ui, name, NewLayer::Path(*preset));
-        }
-    });
-    let pen = ui.button("Nariši s peresom (P)").on_hover_text("Nariši svojo obliko točko za točko.").clicked();
-    ui.menu_button("Črtna koda ali QR", |ui| {
-        for (name, symbology) in add::CODES {
-            item(ui, name, NewLayer::Barcode(*symbology));
-        }
-    });
-    ui.menu_button("Okras", |ui| {
-        for (d, name) in add::decorations(&t.shape) {
-            item(ui, name, NewLayer::Decor(d));
-        }
-    });
+    let mut pen = false;
+    if t.overprint.is_some() {
+        ui.add(egui::Label::new(theme::muted("Na predtiskano nalepko se natisne samo besedilo.")).wrap());
+    } else {
+        ui.separator();
+        ui.menu_button("Slika ali logotip", |ui| image = image_menu(ui, s));
+        ui.separator();
+        item(ui, "Pravokotnik", NewLayer::Rect);
+        item(ui, "Elipsa", NewLayer::Ellipse);
+        item(ui, "Črta", NewLayer::Line);
+        ui.menu_button("Lik", |ui| {
+            for (name, preset) in add::SHAPES {
+                item(ui, name, NewLayer::Path(*preset));
+            }
+        });
+        pen = ui.button("Nariši s peresom (P)").on_hover_text("Nariši svojo obliko točko za točko.").clicked();
+        ui.menu_button("Črtna koda ali QR", |ui| {
+            for (name, symbology) in add::CODES {
+                item(ui, name, NewLayer::Barcode(*symbology));
+            }
+        });
+        ui.menu_button("Okras", |ui| {
+            for (d, name) in add::decorations(&t.shape) {
+                item(ui, name, NewLayer::Decor(d));
+            }
+        });
+    }
     if pen {
         ed.start_pen();
         ui.close_menu();

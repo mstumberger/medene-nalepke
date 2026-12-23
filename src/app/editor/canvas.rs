@@ -759,7 +759,7 @@ impl Canvas {
             }
         }
         let started = Instant::now();
-        let image = match output::rasterize(&d.rendered.svg(!look.0), density, false) {
+        let image = match output::rasterize(&d.rendered.preview_svg(!look.0), density, false) {
             Ok(pm) => egui::ColorImage::from_rgba_premultiplied([pm.width() as usize, pm.height() as usize], pm.data()),
             Err(_) => egui::ColorImage::new([1, 1], Color32::TRANSPARENT),
         };

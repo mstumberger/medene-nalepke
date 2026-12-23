@@ -174,7 +174,7 @@ impl App {
                 }
             });
             match tool {
-                Some(0) => self.dialog = Some(super::dialogs::Dialog::FillCount(self.state.capacity())),
+                Some(0) => self.dialog = Some(super::dialogs::Dialog::FillCount { count: self.state.capacity(), skip: 0 }),
                 Some(1) => self.dialog = Some(self.open_series()),
                 Some(_) => self.open_csv(),
                 None => {}

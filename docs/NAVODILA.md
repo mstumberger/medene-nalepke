@@ -3,7 +3,7 @@
 S tem programom narediš in natisneš nalepke za kozarce medu. Internet ni potreben.
 
 **Kazalo:** [Zagon](#zagon) - [Prvi zagon](#prvi-zagon) - [Natisni nalepke](#natisni-nalepke-v-treh-korakih) -
-[Čebelarji](#čebelarji) - [Kalibracija](#če-se-natisne-zamaknjeno-kalibracija) -
+[Že potiskane nalepke](#že-potiskane-nalepke-pole-čzs) - [Čebelarji](#čebelarji) - [Kalibracija](#če-se-natisne-zamaknjeno-kalibracija) -
 [Kaj mora biti na nalepki](#kaj-mora-biti-na-nalepki) - [Varnostne kopije](#varnostne-kopije) -
 [Pomoč](#pomoč-in-težave) - [Za napredne](#za-napredne-spreminjanje-oblikovanja)
 
@@ -52,7 +52,10 @@ Pri tiskanju iz drugega programa (na primer iz datoteke PDF) izberi **dejansko v
 
 - **Koliko nalepk?** Izberi **Vsa prazna mesta na poli** ali **Število:**. Za večje število program
   doda strani.
-- Če je pola že načeta, na sliki pole klikni prvo prazno mesto. Tiskanje se začne tam.
+- **Skupaj kilogramov:** vpiši, koliko medu imaš, in program izračuna, koliko nalepk potrebuješ.
+  Šteje samo polne kozarce in pove, koliko ostane.
+- Če je pola že načeta, nastavi **Preskoči prvih ... mest** ali na sliki pole klikni prvo prazno
+  mesto. Tiskanje se začne tam.
 - **Pola z nalepkami:** klikni na ime pole, da izbereš drugo.
 - Brez tiskalnika klikni **Shrani PDF**.
 
@@ -65,10 +68,23 @@ Pri tiskanju iz drugega programa (na primer iz datoteke PDF) izberi **dejansko v
 - Stran dodaš z **Dodaj**. V meniju **Polnjenje...** so **Zapolni število...**, **Serija...** in
   **Uvoz CSV...**.
 
+### Datum polnjenja
+
+Pri podatkih lahko vpišeš **Datum polnjenja** in izbereš, koliko časa je izdelek uporaben
+(**Uporabno še**). Program iz tega izračuna rok uporabe. Datum polnjenja se ne natisne. Če rok
+popraviš ročno, velja tvoj.
+
+### Pokrajina
+
+K državi porekla lahko dodaš pokrajino, na primer gorenjski. Ni obvezna in države ne nadomesti.
+
 ### Lot (serija)
 
-Lot ima obliko `L/številka/leto`. Po uspešnem tisku nalepk se številka sama poveča (po preizkusni
+Zaporedni lot ima obliko `L/številka/leto`. Po uspešnem tisku nalepk se številka sama poveča (po preizkusni
 strani in po shranjevanju datoteke ne). Če želiš ponoviti isto serijo, preveri lot pred tiskom.
+
+Namesto tega lahko izbereš **Iz datuma**: za polnjenje 1. 8. 2026 je lot `L 0182026`. Tak lot po
+tisku ostane enak.
 
 ### Kdaj tiskanje ni mogoče
 
@@ -83,6 +99,30 @@ dizajn ne sodi na izbrano polo. Razlog in navodilo, kaj popraviti, pišeta z rde
   **Nastavitve...**) in izberi najboljšo kakovost in pravo vrsto papirja. Ne vklopi tiska brez
   robov, ker tiskalnik takrat sliko sam poveča.
 - **Linux in macOS:** tiskalnik nastaviš v sistemu.
+
+## Že potiskane nalepke (pole ČZS)
+
+Če imaš kupljene pole, na katerih je nalepka že natisnjena, program dotisne samo besedilo.
+
+1. Na začetnem zaslonu v skupini **Predtiskane nalepke ČZS** izberi svojo: velika, srednja, mala,
+   likerji ali cvetni prah. Siva slika z napisom »predtiskano« se ne natisne.
+2. Vpiši podatke. Pri likerju, medici in žganju vpišeš količino v ml in alkohol, pri cvetnem prahu
+   vrsto; za svežega program doda navodilo za hrambo v hladilniku.
+3. Na zaslonu za tisk klikni **Zamik besedila...** in natisni **stran z okvirji** na navaden papir.
+   Položi jo na potiskano polo in ju poglej proti svetlobi:
+   - če vogali niso na vogalih nalepk, klikni **Nastavi položaj cele pole...**,
+   - če so vogali na mestu, okvir pa pokriva sliko ali natisnjene besede, premakni besedilo z
+     gumbi **Levo**, **Desno**, **Gor** in **Dol**.
+4. V tiskalnik vstavi polo za pravi izdelek in klikni **Natisni**.
+
+**Mere so iz spletnega orodja in na pravih polah še niso preverjene.** Zato 3. korak vedno
+naredi pred prvim tiskom.
+
+Besedilo lahko v urejevalniku premakneš, povečaš ali mu spremeniš barvo. Za druge potiskane pole
+klikni **+ Nov dizajn** in obkljukaj **Nalepke so že potiskane**.
+
+Program ni povezan s Čebelarsko zvezo Slovenije in ne vsebuje njenih slik. Znake zveze, evropski
+znak zaščitene geografske označbe in prelepke za pokrov dobiš samo pri zvezi.
 
 ## Čebelarji
 
@@ -187,7 +227,13 @@ se ob izbiri dizajna odpre takoj.
 | `{kolicina}` | neto količina |
 | `{rok}`, `{rok_kratko}` | rok uporabe |
 | `{lot}` | lot |
-| `{drzava}`, `{DRZAVA}` | država porekla |
+| `{drzava}`, `{DRZAVA}` | država porekla (s pokrajino, če je vpisana) |
+| `{vrsta_kratko}` | vrsta brez besede »med«, npr. cvetlični |
+| `{lot_stevilka}` | lot brez črke L |
+| `{poreklo}` | samo pokrajina |
+| `{alkohol}` | delež alkohola |
+| `{ulica}`, `{posta}` | naslov v dveh delih |
+| `{hladilnik_1}`, `{hladilnik_2}` | hramba svežega cvetnega prahu |
 | `{oznaka}` | »Polnil« ali »Pridelal in polnil« |
 | `{polnilec}` | ime, naslov in telefon |
 | `{ime}`, `{naslov}`, `{telefon}`, `{naslov_tel}` | posamezni podatki |
@@ -223,7 +269,8 @@ Na macOS velja namesto Ctrl tipka Cmd.
 
 ### Pole
 
-Vgrajenih je 91 razporedov na A4: 30 okroglih, 49 pravokotnih in 12 ovalnih. Večina mer je iz
+Vgrajenih je 91 razporedov praznih nalepk na A4 (30 okroglih, 49 pravokotnih in 12 ovalnih) in 5 že
+potiskanih. Večina mer je iz
 podatkov prodajalca združljivih pol (odstopanje do 1 mm), ne od proizvajalca. Pred prvo uporabo
 nove pole vedno natisni testno stran. Svojo polo vpišeš s **Pola po meri...**.
 

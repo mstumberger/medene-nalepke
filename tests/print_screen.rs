@@ -93,6 +93,7 @@ fn custom_sheet(name: &str) -> SheetDef {
         rows: 4,
         label: LabelShape::Rect { width: 90.0, height: 50.0, corner_r: 2.0 },
         die_cut: true,
+        preprinted: false,
         nominal: Calibration { left: 10.0, top: 20.0, pitch_x: 95.0, pitch_y: 55.0 },
         calibrated: None,
     }

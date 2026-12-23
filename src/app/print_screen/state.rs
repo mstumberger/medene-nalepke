@@ -5,10 +5,11 @@
 use super::super::session::{Session, Undo};
 use super::history::{History, Snapshot};
 use crate::app::{filter_sheets, shape_text};
+use crate::batch::is_date_lot;
 use crate::config::{Config, Record, Store, TemplateEntry};
 use crate::data::{log, series};
 use crate::print;
-use crate::model::{english_for, Date, Fields, HONEY_TYPES};
+use crate::model::{english_for, Date, Fields, Product, FRESH, HONEY_TYPES};
 use crate::render::{self, Options, Rendered};
 use crate::rules::{self, Level};
 use crate::sheet::{self, builtin_sheets, Calibration, LabelShape, RenderedSlot, SheetDef, SlotContent, MAX_PAGES};
@@ -158,6 +159,12 @@ fn apply_kind(f: &mut Fields, kind: &str, keep: bool) -> bool {
 
 /// Sprememba vrste medu na enem mestu.
 pub fn set_kind(f: &mut Fields, kind: &str) {
+    if !f.product.is_honey() {
+        // svež cvetni prah sodi v hladilnik, zato se navodilo doda samo
+        f.cold = f.product == Product::Pollen && norm(kind) == FRESH;
+        f.kind = kind.to_string();
+        return;
+    }
     let hand_edited = edited_marker(f).is_some_and(|k| k == norm(kind));
     apply_kind(f, kind, hand_edited);
 }
@@ -336,7 +343,7 @@ impl AppState {
             self.cfg.job.sheet_id = self.best_sheet_id();
         }
         if self.filled_count() == 0 && self.last_design != self.cfg.template_id {
-            if !self.sheet().fits(&self.template().template.shape) {
+            if self.wrong_sheet(&self.template().template) {
                 self.cfg.job.sheet_id = self.best_sheet_id();
             }
         }
@@ -345,24 +352,33 @@ impl AppState {
         self.cfg.sheet_id = self.cfg.job.sheet_id.clone();
     }
 
+    /// Ali naj ob izbiri dizajna program zamenja polo: dizajn nanjo ne gre ali pa je narejen za drugo
+    /// znano polo enake velikosti. Uporabnikova pola prave velikosti ostane.
+    fn wrong_sheet(&self, t: &Template) -> bool {
+        let sheet = self.sheet();
+        let better = || !sheet.made_for(t) && !self.is_user_sheet(&sheet.id) && self.sheets.iter().any(|s| s.made_for(t));
+        !sheet.accepts(t) || better()
+    }
+
     /// Pola, na katero gre največ zapolnjenih mest (ob praznem tisku: trenutni dizajn).
     fn best_sheet_id(&self) -> String {
-        let mut shapes: Vec<&Shape> = self
+        let mut designs: Vec<&Template> = self
             .cfg
             .job
             .slots
             .iter()
             .flatten()
             .filter_map(|c| self.design(&c.design_id))
-            .map(|d| &d.template.shape)
+            .map(|d| &d.template)
             .collect();
-        if shapes.is_empty() {
-            shapes.push(&self.template().template.shape);
+        if designs.is_empty() {
+            designs.push(&self.template().template);
         }
-        let score = |s: &SheetDef| shapes.iter().filter(|shape| s.fits(shape)).count().min(s.capacity());
+        let score = |s: &SheetDef| designs.iter().filter(|t| s.accepts(t)).count().min(s.capacity());
+        let own = self.sheets.iter().filter(|s| designs.iter().any(|t| s.made_for(t)));
         let preferred = self.sheets.iter().filter(|s| s.id == self.cfg.sheet_id);
         let mut best: Option<(&SheetDef, usize)> = None;
-        for s in preferred.chain(&self.sheets) {
+        for s in own.chain(preferred).chain(&self.sheets) {
             let n = score(s);
             if n > 0 && best.map_or(true, |(_, b)| n > b) {
                 best = Some((s, n));
@@ -484,9 +500,14 @@ impl AppState {
     /// Da vsebine na prazna mesta od prikazane strani naprej; ko strani zmanjka, doda nove.
     /// Vsaka vsebina gre na toliko mest, kot pove število. Vrne (postavljenih, zahtevanih).
     pub fn place(&mut self, items: &[(SlotContent, usize)]) -> (usize, usize) {
+        self.place_after(0, items)
+    }
+
+    /// Kot `place`, a prvih `skip` mest prikazane strani pusti takih, kot so (že porabljene nalepke).
+    pub fn place_after(&mut self, skip: usize, items: &[(SlotContent, usize)]) -> (usize, usize) {
         self.refit();
         let wanted = items.iter().map(|(_, n)| n).sum();
-        let mut at = self.page_range().start;
+        let mut at = self.page_range().start + skip.min(self.capacity() - 1);
         let mut placed = 0;
         for (content, n) in items {
             for _ in 0..*n {
@@ -547,11 +568,11 @@ impl AppState {
         let content = self.current_content();
         let changed = self.simple_design != content.design_id;
         let auto = self.cfg.job.sheet_id == AUTO_SHEET;
-        if (changed && self.misfit(&content.design_id).is_some()) || (auto && self.cfg.job.slots.iter().flatten().next() != Some(&content)) {
+        if (changed && self.wrong_sheet(&self.template().template)) || (auto && self.cfg.job.slots.iter().flatten().next() != Some(&content)) {
             // mreža navadnega lista je odvisna od vsebine, zato najprej samo ena nalepka
             self.cfg.job.slots = vec![Some(content.clone())];
             self.cfg.job.per_page = 0;
-            if !self.sheet().fits(&self.template().template.shape) {
+            if self.wrong_sheet(&self.template().template) {
                 self.cfg.job.sheet_id = self.best_sheet_id();
             }
         }
@@ -668,8 +689,10 @@ impl AppState {
     /// Za izbirnik pole: (pole za trenutni dizajn, vse pole), obe po iskalnem nizu.
     pub fn sheet_choices(&self, query: &str) -> (Vec<SheetDef>, Vec<SheetDef>) {
         let all: Vec<SheetDef> = filter_sheets(&self.sheets, query).into_iter().map(|i| self.sheets[i].clone()).collect();
-        let shape = &self.template().template.shape;
-        (all.iter().filter(|s| s.fits(shape)).cloned().collect(), all)
+        let t = &self.template().template;
+        let mut fitting: Vec<SheetDef> = all.iter().filter(|s| s.accepts(t)).cloned().collect();
+        fitting.sort_by_key(|s| !s.made_for(t));
+        (fitting, all)
     }
 
     pub fn is_user_sheet(&self, id: &str) -> bool {
@@ -714,8 +737,14 @@ impl AppState {
             return Some("Dizajna ni več.".into());
         };
         let sheet = self.sheet();
-        if sheet.fits(&design.template.shape) {
+        if sheet.accepts(&design.template) {
             return None;
+        }
+        if sheet.preprinted && design.template.overprint.is_none() {
+            return Some("Nalepke na tej poli so že potiskane. Izberi dizajn iz skupine »Predtiskane nalepke« ali drugo polo.".into());
+        }
+        if design.template.overprint.is_some() && !(sheet.die_cut || sheet.preprinted) {
+            return Some("Ta dizajn natisne samo besedilo na kupljeno potiskano polo, navaden list zanj ni primeren. Klikni »Zamenjaj polo...« in jo izberi ali vpiši njene mere (»Pola po meri...«).".into());
         }
         let label = match sheet.label {
             LabelShape::Round { diameter } => Shape::Round { diameter, bleed: 0.0, inner_r: 0.0, open_deg: 0.0, low_r: 0.0 },
@@ -905,9 +934,13 @@ impl AppState {
 
     /// Zapolnjenim mestom zamenja dizajn; podatki ostanejo.
     pub fn apply_design_to(&mut self, slots: &[usize], design_id: &str) {
-        if self.design(design_id).is_some() {
-            self.edit_slots(slots, |c| c.design_id = design_id.to_string());
-        }
+        let Some(t) = self.design(design_id).map(|d| d.template.clone()) else { return };
+        let known = self.cfg.clone();
+        self.edit_slots(slots, |c| {
+            // drug izdelek ima svoje podatke; pri istem ostanejo vsi
+            c.fields = known.fields_for(&c.fields, &t);
+            c.design_id = design_id.to_string();
+        });
     }
 
     /// Vsebino iz knjižnice da na mesta. Zapolnjena obdržijo dizajn in lot, prazna dobijo trenutni
@@ -927,6 +960,9 @@ impl AppState {
     // ---------- trenutna vsebina in knjižnica ----------
 
     pub fn set_honey_kind(&mut self, kind: &str) {
+        if !self.cfg.fields.product.is_honey() {
+            return set_kind(&mut self.cfg.fields, kind);
+        }
         let keep = self.subtitle_edited_for.as_deref() == Some(norm(kind).as_str());
         if apply_kind(&mut self.cfg.fields, kind, keep) {
             self.subtitle_edited_for = None;
@@ -941,7 +977,10 @@ impl AppState {
 
     /// Izbere dizajn za nova mesta; z njim pride čebelar, za katerega je narejen.
     pub fn choose_design(&mut self, id: &str) {
-        self.cfg.select_design(id);
+        let find = |id: &str| self.templates.iter().find(|t| t.id == id).map(|t| &t.template);
+        if let Some(t) = find(id) {
+            self.cfg.use_design(id, t, find(&self.cfg.template_id));
+        }
     }
 
     /// Izbere čebelarja za trenutni dizajn in nova mesta. Že zapolnjena mesta obdržijo svojega.
@@ -1043,8 +1082,13 @@ impl AppState {
         }
     }
 
-    /// Po uspešnem tisku: naslednji lot je za najvišjim uporabljenim; takoj na disk.
+    /// Po uspešnem tisku: naslednji lot je za najvišjim uporabljenim; takoj na disk. Če imajo vse
+    /// nalepke lot iz datuma polnjenja, se zaporedna številka ne porabi.
     pub fn after_print(&mut self) -> Result<(), String> {
+        let mut filled = self.cfg.job.slots.iter().flatten().peekable();
+        if filled.peek().is_some() && filled.all(|c| is_date_lot(&c.fields.lot)) {
+            return self.save();
+        }
         let highest = self
             .cfg
             .job
@@ -1082,6 +1126,10 @@ impl AppState {
         self.revision(design).hash(&mut h);
         format!("{:?}", c.fields).hash(&mut h);
         c.brightness.to_bits().hash(&mut h);
+        if design.template.overprint.is_some() {
+            let (dx, dy) = self.cfg.text_offset(&design.id);
+            (dx.to_bits(), dy.to_bits()).hash(&mut h);
+        }
         RenderKey(h.finish())
     }
 
@@ -1096,8 +1144,9 @@ impl AppState {
             brightness: c.brightness.clamp(-MAX_BRIGHTNESS, MAX_BRIGHTNESS),
             id_prefix: format!("n{:016x}_", key.0),
             assets_dir: Some(self.store.assets_dir()),
+            text_offset: self.cfg.text_offset(&design.id),
         };
-        let r = Rc::new(render::render(&design.template, &c.fields.values(), &options));
+        let r = Rc::new(render::render(&design.template, &c.fields.values_for(&design.template), &options));
         self.renders.set(self.renders.get() + 1);
         self.cache.borrow_mut().insert(key, r.clone());
         Some((key, r))
@@ -1118,7 +1167,7 @@ impl AppState {
             .map(|slot| {
                 let c = slot.as_ref()?;
                 let design = self.design(&c.design_id)?;
-                if !sheet.fits(&design.template.shape) {
+                if !sheet.accepts(&design.template) {
                     return None;
                 }
                 let (key, r) = self.rendered(c)?;
@@ -1280,6 +1329,21 @@ impl AppState {
 
     pub fn test_page_svg(&self) -> String {
         sheet::test_page_svg(&self.sheet(), &self.calibration())
+    }
+
+    /// Dizajn, katerega besedilo se dotisne na kupljeno polo: trenutni ali prvi tak na strani.
+    pub fn overprint_design(&self) -> Option<&TemplateEntry> {
+        let on_page = self.cfg.job.slots.iter().flatten().filter_map(|c| self.design(&c.design_id));
+        std::iter::once(self.template()).chain(on_page).find(|d| d.template.overprint.is_some())
+    }
+
+    /// Stran z vogali nalepk in okvirjem okrog besedila, za primerjavo s kupljeno polo.
+    pub fn tick_page_svg(&self) -> String {
+        let design = self.overprint_design();
+        let content = design.and_then(|d| self.cfg.job.slots.iter().flatten().find(|c| c.design_id == d.id).cloned());
+        let area = self.rendered(&content.unwrap_or_else(|| self.current_content())).and_then(|(_, r)| r.text_area());
+        let offset = design.map_or((0.0, 0.0), |d| self.cfg.text_offset(&d.id));
+        sheet::tick_page_svg(&self.sheet(), &self.calibration(), area, offset)
     }
 
     /// Mesto na poli pod točko (mm na strani).

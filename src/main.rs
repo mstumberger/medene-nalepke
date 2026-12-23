@@ -35,7 +35,7 @@ fn cli(args: &[String]) -> Result<(), String> {
             return Ok((template::Template::from_toml(&text)?, options));
         }
         let t = template::builtin(name).ok_or_else(|| {
-            format!("Neznana predloga. Na voljo: {}", template::BUILTIN.iter().map(|b| b.0).collect::<Vec<_>>().join(", "))
+            format!("Neznana predloga. Na voljo: {}", template::all_builtin().map(|b| b.0).collect::<Vec<_>>().join(", "))
         })?;
         Ok((t, options))
     };
