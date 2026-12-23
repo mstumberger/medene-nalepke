@@ -1,0 +1,107 @@
+# Mere iz spletnega orodja, preveri s preizkusno stranjo.
+# x, y od sredine nalepke; y = osnovnica (zgornji rob vrstice iz orodja + 0.91 velikosti pisave v orodju).
+# Vrstice z imenom in naslovom imajo 0.885 velikosti iz orodja, da se črke naše pisave ne dotikajo.
+name = "ČZS mala (250 g)"
+description = "Mala predtiskana nalepka ČZS za kozarec 250 g. Vrsta medu se natisne pred besedo MED."
+
+[shape]
+kind = "rect"
+width = 67.9
+height = 49.7
+corner_r = 3.0
+bleed = 0.0
+
+[overprint]
+group = "honey"
+sheet = "czs-mala"
+quantity = "250 g"
+country = "Slovenija"
+printed = ["rok", "lot"]
+
+[[element]]
+layer_name = "Rok uporabe"
+type = "text"
+place = "line"
+x = -13.82
+y = -4.396
+max_width = 19.5
+align = "left"
+runs = [{ text = "{rok}", font = "barlow", weight = 500, size = 3.175 }]
+
+[[element]]
+layer_name = "Lot"
+type = "text"
+place = "line"
+x = 9.38
+y = -7.696
+max_width = 14.5
+align = "left"
+runs = [{ text = "{lot_stevilka}", font = "barlow", weight = 500, size = 3.175 }]
+
+[[element]]
+layer_name = "Neto količina"
+type = "text"
+place = "line"
+x = -16.82
+y = 2.894
+max_width = 22.0
+align = "left"
+runs = [{ text = "{kolicina}", font = "barlow", weight = 600, size = 6.35 }]
+
+[[element]]
+layer_name = "Vrsta medu"
+type = "text"
+place = "line"
+x = -13.82
+y = 9.094
+max_width = 35.0
+runs = [{ text = "{vrsta_kratko}", font = "barlow", weight = 600, size = 6.35 }]
+
+[[element]]
+layer_name = "Poreklo"
+type = "text"
+place = "line"
+x = 13.68
+y = 2.604
+max_width = 35.0
+runs = [{ text = "{poreklo}", font = "barlow", weight = 500, size = 3.175 }]
+
+[[element]]
+layer_name = "Ime čebelarja"
+type = "text"
+place = "line"
+x = -27.32
+y = 15.683
+max_width = 40.0
+align = "left"
+runs = [{ text = "{ime}", font = "barlow", weight = 500, size = 2.498 }]
+
+[[element]]
+layer_name = "Ulica"
+type = "text"
+place = "line"
+x = -27.32
+y = 17.783
+max_width = 40.0
+align = "left"
+runs = [{ text = "{ulica}", font = "barlow", weight = 500, size = 2.498 }]
+
+[[element]]
+layer_name = "Pošta in kraj"
+type = "text"
+place = "line"
+x = -27.32
+y = 19.883
+max_width = 40.0
+align = "left"
+runs = [{ text = "{posta}", font = "barlow", weight = 500, size = 2.498 }]
+
+[[element]]
+layer_name = "Telefon"
+type = "text"
+place = "line"
+x = -27.32
+y = 22.383
+max_width = 40.0
+align = "left"
+runs = [{ text = "{telefon}", font = "barlow", weight = 500, size = 2.498 }]

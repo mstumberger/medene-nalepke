@@ -79,11 +79,24 @@ pub struct Rendered {
     pub items: Vec<Option<Geom>>,
     /// težave s sporočilom za uporabnika (manjkajoča slika, napačen polmer ...)
     pub problems: Vec<String>,
+    /// samo besedilo za predtiskano nalepko
+    pub overprint: bool,
+    /// nevtralna podlaga predtiskane nalepke; samo za zaslon, nikoli za tisk ali datoteko
+    pub placeholder: String,
 }
 
 impl Rendered {
     /// Samostojen SVG ene nalepke. `clip_to_cut`: pokaži samo to, kar ostane po izrezu.
     pub fn svg(&self, clip_to_cut: bool) -> String {
+        self.document(clip_to_cut, "")
+    }
+
+    /// Kot `svg`, za zaslon: pri predtiskani nalepki je pod besedilom nevtralna podlaga.
+    pub fn preview_svg(&self, clip_to_cut: bool) -> String {
+        self.document(clip_to_cut, &self.placeholder)
+    }
+
+    fn document(&self, clip_to_cut: bool, under: &str) -> String {
         let (open, close) = if clip_to_cut {
             (
                 format!(
@@ -96,7 +109,7 @@ impl Rendered {
             (String::new(), "")
         };
         format!(
-            "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{w:.3}mm\" height=\"{h:.3}mm\" viewBox=\"0 0 {w:.3} {h:.3}\">\n{open}{body}{close}\n</svg>\n",
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{w:.3}mm\" height=\"{h:.3}mm\" viewBox=\"0 0 {w:.3} {h:.3}\">\n{open}{under}{body}{close}\n</svg>\n",
             w = self.w,
             h = self.h,
             body = self.body
@@ -630,12 +643,51 @@ fn outline_bee(cx: f64, cy: f64, s: f64, color: &str) -> String {
 
 /// Izris nalepke. Predloga je nezaupljiva, zato jo najprej očistimo (`Template::sanitized`).
 pub fn render(t: &Template, v: &Values, o: &Options) -> Rendered {
-    let t = &t.sanitized();
+    let t = &mut t.sanitized();
+    let overprint = t.overprint.is_some();
+    if overprint {
+        // vse razen besedila je na kupljeni nalepki že natisnjeno
+        for l in t.elements.iter_mut().filter(|l| !matches!(l.el, Element::Text(_))) {
+            l.visible = false;
+        }
+    }
     let o = &Options { brightness: num(o.brightness, -1.0, 1.0, 0.0), ..o.clone() };
-    match t.shape {
+    let mut r = match t.shape {
         Shape::Amphora { width, margin } => amphora(t, &Amph::new(width, margin), v, o),
         _ => centred(t, v, o),
+    };
+    if overprint {
+        // besedilo ne potrebuje izrezov in prelivov, zato na poli ostanejo samo črke
+        if let Some((_, text)) = r.body.split_once("</defs>\n") {
+            r.body = text.to_string();
+        }
+        r.overprint = true;
+        r.placeholder = placeholder(&r.cut, r.w, r.h);
     }
+    r
+}
+
+/// Nevtralna podlaga za zaslon: siv obris nalepke in črtkano območje z napisom "predtiskano".
+/// Namenoma ne kaže nobene prave nalepke.
+pub(crate) fn placeholder(cut: &str, w: f64, h: f64) -> String {
+    let (bw, bh) = (w * 0.56, h * 0.17);
+    let (x0, y0) = ((w - bw) / 2.0, h * 0.07);
+    let mut s = format!(r##"<path d="{cut}" fill="#F1F1F1" stroke="#B5B5B5" stroke-width="0.3"/>"##);
+    let mut d = String::new();
+    // poševne črte, odrezane na robovih območja
+    let step = (bh / 4.0).max(0.8);
+    for i in 1..((bw + bh) / step).ceil() as usize {
+        let k = i as f64 * step;
+        let (a, b) = ((k - bh).max(0.0), k.min(bw));
+        let _ = write!(d, "M{:.2},{:.2} L{:.2},{:.2} ", x0 + a, y0 + k - a, x0 + b, y0 + k - b);
+    }
+    let _ = write!(s, r##"<path d="{}" fill="none" stroke="#D2D2D2" stroke-width="0.2"/>"##, d.trim_end());
+    let run = |size: f64| [Run { text: "predtiskano".into(), family: "barlow".into(), weight: 600, italic: false, size, tracking: 0.0, color: "#8A8A8A".into(), xscale: 1.0 }];
+    let size = (bh * 0.55).min(bw * 0.8 / text::width(&run(1.0)).max(0.1));
+    let run = run(size);
+    let halo = Outline { color: "#F1F1F1", width: size * 0.35 };
+    s.push_str(&text::place(&run, text::width(&run), |q| (w / 2.0 + q, y0 + bh / 2.0 + size * 0.25, 0.0), Some(&halo)));
+    s
 }
 
 // ---------- skupno ----------
@@ -1292,7 +1344,7 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
         push_layer(&mut s, layer.opacity, &out);
         items.push(geom);
     }
-    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: 2.0 * cx, h: 2.0 * cy, cut, warnings, prints, items, problems }
+    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: 2.0 * cx, h: 2.0 * cy, cut, warnings, prints, items, problems, overprint: false, placeholder: String::new() }
 }
 
 /// Najmanjši polmer kroga za besedilo (mm).
@@ -1650,5 +1702,5 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
         push_layer(&mut s, layer.opacity, &out);
         items.push(geom);
     }
-    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: g.page_w, h: g.page_h, cut: lab, warnings, prints, items, problems }
+    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: g.page_w, h: g.page_h, cut: lab, warnings, prints, items, problems, overprint: false, placeholder: String::new() }
 }

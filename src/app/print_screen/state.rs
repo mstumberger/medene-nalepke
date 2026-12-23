@@ -336,7 +336,7 @@ impl AppState {
             self.cfg.job.sheet_id = self.best_sheet_id();
         }
         if self.filled_count() == 0 && self.last_design != self.cfg.template_id {
-            if !self.sheet().fits(&self.template().template.shape) {
+            if self.wrong_sheet(&self.template().template) {
                 self.cfg.job.sheet_id = self.best_sheet_id();
             }
         }
@@ -345,24 +345,33 @@ impl AppState {
         self.cfg.sheet_id = self.cfg.job.sheet_id.clone();
     }
 
+    /// Ali naj ob izbiri dizajna program zamenja polo: dizajn nanjo ne gre ali pa je narejen za drugo
+    /// znano polo enake velikosti. Uporabnikova pola prave velikosti ostane.
+    fn wrong_sheet(&self, t: &Template) -> bool {
+        let sheet = self.sheet();
+        let better = || !sheet.made_for(t) && !self.is_user_sheet(&sheet.id) && self.sheets.iter().any(|s| s.made_for(t));
+        !sheet.accepts(t) || better()
+    }
+
     /// Pola, na katero gre največ zapolnjenih mest (ob praznem tisku: trenutni dizajn).
     fn best_sheet_id(&self) -> String {
-        let mut shapes: Vec<&Shape> = self
+        let mut designs: Vec<&Template> = self
             .cfg
             .job
             .slots
             .iter()
             .flatten()
             .filter_map(|c| self.design(&c.design_id))
-            .map(|d| &d.template.shape)
+            .map(|d| &d.template)
             .collect();
-        if shapes.is_empty() {
-            shapes.push(&self.template().template.shape);
+        if designs.is_empty() {
+            designs.push(&self.template().template);
         }
-        let score = |s: &SheetDef| shapes.iter().filter(|shape| s.fits(shape)).count().min(s.capacity());
+        let score = |s: &SheetDef| designs.iter().filter(|t| s.accepts(t)).count().min(s.capacity());
+        let own = self.sheets.iter().filter(|s| designs.iter().any(|t| s.made_for(t)));
         let preferred = self.sheets.iter().filter(|s| s.id == self.cfg.sheet_id);
         let mut best: Option<(&SheetDef, usize)> = None;
-        for s in preferred.chain(&self.sheets) {
+        for s in own.chain(preferred).chain(&self.sheets) {
             let n = score(s);
             if n > 0 && best.map_or(true, |(_, b)| n > b) {
                 best = Some((s, n));
@@ -547,11 +556,11 @@ impl AppState {
         let content = self.current_content();
         let changed = self.simple_design != content.design_id;
         let auto = self.cfg.job.sheet_id == AUTO_SHEET;
-        if (changed && self.misfit(&content.design_id).is_some()) || (auto && self.cfg.job.slots.iter().flatten().next() != Some(&content)) {
+        if (changed && self.wrong_sheet(&self.template().template)) || (auto && self.cfg.job.slots.iter().flatten().next() != Some(&content)) {
             // mreža navadnega lista je odvisna od vsebine, zato najprej samo ena nalepka
             self.cfg.job.slots = vec![Some(content.clone())];
             self.cfg.job.per_page = 0;
-            if !self.sheet().fits(&self.template().template.shape) {
+            if self.wrong_sheet(&self.template().template) {
                 self.cfg.job.sheet_id = self.best_sheet_id();
             }
         }
@@ -668,8 +677,10 @@ impl AppState {
     /// Za izbirnik pole: (pole za trenutni dizajn, vse pole), obe po iskalnem nizu.
     pub fn sheet_choices(&self, query: &str) -> (Vec<SheetDef>, Vec<SheetDef>) {
         let all: Vec<SheetDef> = filter_sheets(&self.sheets, query).into_iter().map(|i| self.sheets[i].clone()).collect();
-        let shape = &self.template().template.shape;
-        (all.iter().filter(|s| s.fits(shape)).cloned().collect(), all)
+        let t = &self.template().template;
+        let mut fitting: Vec<SheetDef> = all.iter().filter(|s| s.accepts(t)).cloned().collect();
+        fitting.sort_by_key(|s| !s.made_for(t));
+        (fitting, all)
     }
 
     pub fn is_user_sheet(&self, id: &str) -> bool {
@@ -714,8 +725,14 @@ impl AppState {
             return Some("Dizajna ni več.".into());
         };
         let sheet = self.sheet();
-        if sheet.fits(&design.template.shape) {
+        if sheet.accepts(&design.template) {
             return None;
+        }
+        if sheet.preprinted && design.template.overprint.is_none() {
+            return Some("Nalepke na tej poli so že potiskane. Izberi dizajn iz skupine »Predtiskane nalepke« ali drugo polo.".into());
+        }
+        if design.template.overprint.is_some() && !(sheet.die_cut || sheet.preprinted) {
+            return Some("Ta dizajn natisne samo besedilo na kupljeno potiskano polo, navaden list zanj ni primeren. Klikni »Zamenjaj polo...« in jo izberi ali vpiši njene mere (»Pola po meri...«).".into());
         }
         let label = match sheet.label {
             LabelShape::Round { diameter } => Shape::Round { diameter, bleed: 0.0, inner_r: 0.0, open_deg: 0.0, low_r: 0.0 },
@@ -1097,7 +1114,7 @@ impl AppState {
             id_prefix: format!("n{:016x}_", key.0),
             assets_dir: Some(self.store.assets_dir()),
         };
-        let r = Rc::new(render::render(&design.template, &c.fields.values(), &options));
+        let r = Rc::new(render::render(&design.template, &c.fields.values_for(&design.template), &options));
         self.renders.set(self.renders.get() + 1);
         self.cache.borrow_mut().insert(key, r.clone());
         Some((key, r))
@@ -1118,7 +1135,7 @@ impl AppState {
             .map(|slot| {
                 let c = slot.as_ref()?;
                 let design = self.design(&c.design_id)?;
-                if !sheet.fits(&design.template.shape) {
+                if !sheet.accepts(&design.template) {
                     return None;
                 }
                 let (key, r) = self.rendered(c)?;

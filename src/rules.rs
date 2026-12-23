@@ -2,10 +2,10 @@
 //! nasveti in verjetne napake so opozorila (`Level::Warn`), ki jih uporabnik lahko pusti.
 //!
 //! Vsako sporočilo pove, kaj je narobe in kako se to popravi. Kar v virih ni potrjeno, tu ni pravilo.
-use crate::model::{Date, Fields, Precision};
+use crate::model::{bare_lot, Date, Fields, Precision};
 use crate::profile::full_address;
 use crate::render::{render, Amph, Options, Printed, Rendered};
-use crate::template::{Element, Shape, Template};
+use crate::template::{Element, Fixed, Shape, Template};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Level {
@@ -325,14 +325,39 @@ pub fn check_fields(f: &Fields) -> Vec<Finding> {
 
 /// Podatek na nalepki: vezave, ime v sporočilu in področje.
 const PRINTED: &[(&[&str], &str, Topic)] = &[
-    (&["{vrsta}", "{VRSTA}"], "vrsta medu", Topic::Name),
+    (&["{vrsta}", "{VRSTA}", "{vrsta_kratko}"], "vrsta medu", Topic::Name),
     (&["{kolicina}"], "neto količina", Topic::Quantity),
     (&["{rok}", "{rok_kratko}"], "rok uporabe", Topic::Date),
-    (&["{lot}"], "lot", Topic::Lot),
+    (&["{lot}", "{lot_stevilka}"], "lot", Topic::Lot),
     (&["{drzava}", "{DRZAVA}"], "država porekla", Topic::Origin),
     (&["{ime}", "{polnilec}"], "ime čebelarja", Topic::Packer),
-    (&["{naslov}", "{polnilec}", "{naslov_tel}"], "naslov čebelarja", Topic::Packer),
+    (&["{naslov}", "{polnilec}", "{naslov_tel}", "{ulica}"], "naslov čebelarja", Topic::Packer),
 ];
+
+/// Ali je podatek že na kupljeni nalepki in ga ni treba dotiskati.
+fn preprinted(t: &Template, topic: Topic) -> bool {
+    match topic {
+        Topic::Name => t.already(Fixed::Ime),
+        Topic::Origin => t.overprint.as_ref().is_some_and(|o| !o.country.is_empty()),
+        _ => false,
+    }
+}
+
+/// Kar mora veljati samo za besedilo na predtiskani nalepki.
+fn check_overprint(t: &Template, f: &Fields, out: &mut Findings) {
+    let Some(o) = &t.overprint else { return };
+    let text = t.all_text();
+    let country = f.country.trim();
+    if !o.country.is_empty() && !country.is_empty() && low(&o.country) != low(country) {
+        out.block(
+            Topic::Origin,
+            format!("Na kupljeni nalepki je že natisnjena država porekla {}, vpisana pa je {country}. Za to vsebino uporabi drugo nalepko.", o.country),
+        );
+    }
+    if o.has(Fixed::Lot) && text.contains("{lot}") && low(&f.lot).starts_with('l') {
+        out.warn(Topic::Lot, "Črka L je na nalepki že natisnjena in bo dvakrat. V »Uredi oblikovanje« uporabi podatek »Lot brez črke L«.");
+    }
+}
 
 fn has(p: &Printed, keys: &[&str]) -> bool {
     keys.iter().any(|k| p.source.contains(k))
@@ -343,10 +368,18 @@ pub fn check_label(t: &Template, f: &Fields, r: &Rendered) -> Vec<Finding> {
     let mut out = Findings::default();
     let min_x = min_x_height(&t.shape);
     let template_text = t.all_text();
+    check_overprint(t, f, &mut out);
+    let whole_address = ["{naslov}", "{polnilec}", "{naslov_tel}"].iter().any(|k| template_text.contains(k));
+    if template_text.contains("{ulica}") && !template_text.contains("{posta}") && !whole_address {
+        out.block(Topic::Packer, "Na dizajnu je samo ulica čebelarja, manjkata pošta in kraj. Dodaj ju v »Uredi oblikovanje« (Dodaj - Podatek).");
+    }
+    if template_text.contains("{vrsta_kratko}") && !low(&f.kind).is_empty() && !low(&f.kind).ends_with(" med") {
+        out.warn(Topic::Name, format!("Na tej nalepki se natisne samo prvi del imena pred besedo »med«. Preveri, ali je »{}« na njej pravilno.", f.kind.trim()));
+    }
     for (keys, name, topic) in PRINTED {
         let topic = *topic;
         if !keys.iter().any(|k| template_text.contains(k)) {
-            if topic == Topic::Lot && f.lot_optional() {
+            if preprinted(t, topic) || (topic == Topic::Lot && f.lot_optional()) {
                 continue;
             }
             out.block(topic, format!("Na dizajnu ni prostora za podatek: {name}. Izberi drug dizajn ali ga dodaj v »Uredi oblikovanje« (Dodaj - Podatek)."));
@@ -355,7 +388,9 @@ pub fn check_label(t: &Template, f: &Fields, r: &Rendered) -> Vec<Finding> {
         if topic == Topic::Quantity {
             continue;
         }
-        let x = r.prints.iter().filter(|p| has(p, keys)).map(|p| p.x_height).reduce(f64::min);
+        // pošta je drugi del naslova
+        let part = |p: &Printed| *name == "naslov čebelarja" && has(p, &["{posta}"]);
+        let x = r.prints.iter().filter(|p| has(p, keys) || part(p)).map(|p| p.x_height).reduce(f64::min);
         let Some(x) = x.filter(|x| *x < min_x - TOLERANCE_MM) else { continue };
         let text = format!(
             "Premajhne črke ({name}): male črke so visoke {} mm, biti morajo vsaj {} mm. Skrajšaj besedilo ali povečaj pisavo v »Uredi oblikovanje«.",
@@ -383,26 +418,26 @@ pub fn check_label(t: &Template, f: &Fields, r: &Rendered) -> Vec<Finding> {
 
     let printed = low(&r.prints.iter().map(|p| p.text.as_str()).collect::<Vec<_>>().join(" "));
     let dates = || r.prints.iter().filter(|p| has(p, &["{rok}", "{rok_kratko}"]));
-    if f.best_before.precision().is_some() && dates().next().is_some() && !printed.contains("uporabno najmanj do") {
+    if !t.already(Fixed::Rok) && f.best_before.precision().is_some() && dates().next().is_some() && !printed.contains("uporabno najmanj do") {
         out.block(Topic::Date, "Pred rokom mora pisati »Uporabno najmanj do«. Popravi besedilo v »Uredi oblikovanje«.");
     }
-    if !f.country.trim().is_empty() && !printed.contains("porekl") {
+    if !preprinted(t, Topic::Origin) && !f.country.trim().is_empty() && !printed.contains("porekl") {
         out.warn(Topic::Origin, "Ob državi naj piše »Država porekla:«. Popravi besedilo v »Uredi oblikovanje«.");
     }
     if low(&f.kind).contains("pekovski med") && !printed.contains(BAKING) {
         out.block(Topic::Name, format!("Pri pekovskem medu mora ob imenu pisati »{BAKING}«. Vpiši: Pekovski med, {BAKING}."));
     }
-    let lot = low(&f.lot);
-    if !lot.is_empty() {
+    if !f.lot.trim().is_empty() && !t.already(Fixed::Lot) {
         // "L" je lahko v samem lotu ali v besedilu pred njim ("Lot 12", "L 12")
         let marked = |p: &Printed| {
             let text = low(&p.text);
+            let lot = low(if has(p, &["{lot}"]) { &f.lot } else { bare_lot(&f.lot) });
             text.match_indices(&lot).any(|(i, _)| {
                 let before = text[..i].trim_end_matches([' ', ':', '.', '/']);
                 lot.starts_with('l') || before.ends_with("lot") || before == "l" || before.ends_with(" l")
             })
         };
-        let lots: Vec<&Printed> = r.prints.iter().filter(|p| has(p, &["{lot}"])).collect();
+        let lots: Vec<&Printed> = r.prints.iter().filter(|p| has(p, &["{lot}", "{lot_stevilka}"])).collect();
         if !lots.is_empty() && !lots.iter().any(|p| marked(p)) {
             out.block(Topic::Lot, format!("Pred številko lota mora biti črka L. Vpiši npr. L {}.", f.lot.trim()));
         }

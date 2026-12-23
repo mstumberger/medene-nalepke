@@ -54,7 +54,7 @@ impl Thumbs {
         }
         let r = render();
         let per_mm = self.px / r.w.max(r.h).max(1.0);
-        let image = match output::rasterize(&r.svg(true), per_mm, false) {
+        let image = match output::rasterize(&r.preview_svg(true), per_mm, false) {
             Ok(pm) => egui::ColorImage::from_rgba_premultiplied([pm.width() as usize, pm.height() as usize], pm.data()),
             Err(_) => egui::ColorImage::new([1, 1], egui::Color32::TRANSPARENT),
         };

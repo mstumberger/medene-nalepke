@@ -9,7 +9,7 @@ use crate::profile::Profile;
 use crate::render::image_mime;
 use crate::fonts::{self, FontInfo};
 use crate::sheet::{builtin_sheets, parse_sheets, Calibration, Job, LabelShape, PageStyle, SheetDef, MAX_PAGE_MM, MAX_SLOTS};
-use crate::template::{builtin, Template, BUILTIN};
+use crate::template::{all_builtin, builtin, Template, BUILTIN};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
@@ -289,7 +289,7 @@ fn builtin_entry(id: &str) -> Option<TemplateEntry> {
 }
 
 fn is_builtin(id: &str) -> bool {
-    BUILTIN.iter().any(|(i, _)| i.eq_ignore_ascii_case(id))
+    all_builtin().any(|(i, _)| i.eq_ignore_ascii_case(id))
 }
 
 /// Varnost: oznaka sme biti le ime datoteke neposredno v mapi (brez poti, pogona ali "..").
@@ -661,9 +661,9 @@ impl Store {
         out
     }
 
-    /// Najprej vgrajene (v vrstnem redu `BUILTIN`), nato uporabnikove po imenu.
+    /// Najprej vgrajene (v vrstnem redu `all_builtin`), nato uporabnikove po imenu.
     pub fn templates(&self) -> Vec<TemplateEntry> {
-        let mut all: Vec<TemplateEntry> = BUILTIN.iter().filter_map(|(id, _)| builtin_entry(id)).collect();
+        let mut all: Vec<TemplateEntry> = all_builtin().filter_map(|(id, _)| builtin_entry(id)).collect();
         all.extend(self.scan_templates().0);
         all
     }

@@ -22,6 +22,108 @@ pub const PACKER_LABELS: &[&str] = &["Polnil", "Pridelal in polnil"];
 pub const DEFAULT_NOTE: &str = "Med kristalizira – utekočinimo ga pri največ 40 °C.";
 pub const DEFAULT_NOTE_EN: &str = "Honey crystallises – liquefy at max. 40 °C.";
 
+/// Skupina izdelkov z enakimi podatki na nalepki.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Group {
+    #[default]
+    Honey,
+    /// liker, medica in žganje
+    Spirits,
+    Pollen,
+}
+
+impl Group {
+    pub const ALL: [Group; 3] = [Group::Honey, Group::Spirits, Group::Pollen];
+    pub fn label(self) -> &'static str {
+        match self {
+            Group::Honey => "Med",
+            Group::Spirits => "Liker, medica, žganje",
+            Group::Pollen => "Cvetni prah",
+        }
+    }
+}
+
+/// Kaj je v kozarcu ali steklenici.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Product {
+    #[default]
+    Honey,
+    Liqueur,
+    Mead,
+    Spirit,
+    Pollen,
+}
+
+impl Product {
+    pub fn group(self) -> Group {
+        match self {
+            Product::Honey => Group::Honey,
+            Product::Liqueur | Product::Mead | Product::Spirit => Group::Spirits,
+            Product::Pollen => Group::Pollen,
+        }
+    }
+    pub fn is_honey(&self) -> bool {
+        *self == Product::Honey
+    }
+    pub fn label(self) -> &'static str {
+        match self {
+            Product::Honey => "Med",
+            Product::Liqueur => "Medeni liker",
+            Product::Mead => "Medica",
+            Product::Spirit => "Medeno žganje",
+            Product::Pollen => "Cvetni prah",
+        }
+    }
+}
+
+/// Država, znotraj katere so spodnje pokrajine.
+pub const HOME_COUNTRY: &str = "Slovenija";
+
+/// Poreklo znotraj Slovenije (neobvezno).
+pub const REGIONS: &[&str] = &[
+    "pomurski", "podravski", "koroški", "savinjski", "zasavski", "posavski", "dolenjski", "belokranjski", "osrednjeslovenski",
+    "gorenjski", "notranjski", "goriški", "primorski",
+];
+
+/// Navodilo za hrambo svežega cvetnega prahu v dveh vrsticah.
+pub const COLD_NOTE: [&str; 2] = ["Svež cvetni prah", "hranite v hladilniku."];
+
+/// "Glavna ulica 1, 1000 Ljubljana" -> ulica, pošta s krajem.
+pub fn split_address(s: &str) -> (&str, &str) {
+    match s.trim().rsplit_once(',') {
+        Some((street, town)) => (street.trim(), town.trim()),
+        None => (s.trim(), ""),
+    }
+}
+
+/// Lot brez uvodne črke L, za nalepke, na katerih je L že natisnjen.
+pub fn bare_lot(s: &str) -> &str {
+    s.trim().trim_start_matches(['L', 'l']).trim_start_matches([':', '/', '.', '-', ' '])
+}
+
+/// Številka deleža alkohola iz "12", "12 %" ali "12,5 vol. %".
+pub fn alcohol_number(s: &str) -> Option<f64> {
+    let digits: String = s.trim().chars().take_while(|c| c.is_ascii_digit() || matches!(c, ',' | '.')).collect();
+    let rest = s.trim()[digits.len()..].to_lowercase();
+    let clean = rest.chars().all(|c| c.is_whitespace() || matches!(c, '%' | '.' | 'v' | 'o' | 'l'));
+    let value: f64 = digits.replace(',', ".").parse().ok()?;
+    (clean && value > 0.0 && value < 100.0).then_some(value)
+}
+
+/// "12 % vol"; nerazumljiv zapis ostane, kot je vpisan.
+fn alcohol_text(s: &str) -> String {
+    let s = s.trim();
+    match alcohol_number(s) {
+        Some(_) => {
+            let number: String = s.chars().take_while(|c| c.is_ascii_digit() || matches!(c, ',' | '.')).collect();
+            format!("{} % vol", number.replace('.', ","))
+        }
+        None => s.to_string(),
+    }
+}
+
 pub fn english_for(kind: &str) -> Option<&'static str> {
     let k = kind.trim().to_lowercase();
     HONEY_TYPES.iter().find(|(sl, _)| sl.to_lowercase() == k).map(|(_, en)| *en)
@@ -115,6 +217,9 @@ impl Date {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct Fields {
+    /// izdelek; starejše datoteke poznajo samo med
+    #[serde(skip_serializing_if = "Product::is_honey")]
+    pub product: Product,
     /// vrsta medu, npr. "Gozdni med"
     pub kind: String,
     /// angleški podnaslov
@@ -125,6 +230,15 @@ pub struct Fields {
     pub best_before: Date,
     pub lot: String,
     pub country: String,
+    /// poreklo znotraj Slovenije, npr. "gorenjski" (neobvezno)
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub region: String,
+    /// delež alkohola, npr. "12"
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub alcohol: String,
+    /// natisni navodilo za hrambo v hladilniku (cvetni prah)
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub cold: bool,
     /// "Polnil" ali "Pridelal in polnil"
     pub packer_label: String,
     pub packer_name: String,
@@ -147,13 +261,17 @@ impl Default for Fields {
     fn default() -> Self {
         let year = Date::today().year;
         Fields {
+            product: Product::Honey,
             kind: "Gozdni med".into(),
             subtitle: "FOREST HONEY".into(),
             subtitle_on: true,
             quantity: "900 g".into(),
             best_before: Date { day: 31, month: 12, year: year + 2 },
             lot: format!("L/1/{year}"),
-            country: "Slovenija".into(),
+            country: HOME_COUNTRY.into(),
+            region: String::new(),
+            alcohol: String::new(),
+            cold: false,
             packer_label: "Polnil".into(),
             packer_name: String::new(),
             packer_address: String::new(),
@@ -204,13 +322,17 @@ impl Fields {
     /// Vzorčni (izmišljeni) podatki za predoglede, ukazno vrstico in teste.
     pub fn reference() -> Self {
         Fields {
+            product: Product::Honey,
             kind: "Gozdni med".into(),
             subtitle: "FOREST HONEY".into(),
             subtitle_on: true,
             quantity: "900 g".into(),
             best_before: Date { day: 31, month: 12, year: 2028 },
             lot: "L/4/2026".into(),
-            country: "Slovenija".into(),
+            country: HOME_COUNTRY.into(),
+            region: "gorenjski".into(),
+            alcohol: "12".into(),
+            cold: true,
             packer_label: "Polnil".into(),
             packer_name: "Janez Novak".into(),
             packer_address: "Glavna ulica 1, 1000 Ljubljana".into(),
@@ -227,6 +349,8 @@ impl Fields {
     /// Vezave, ki jih lahko uporabi predloga: {vrsta}, {VRSTA}, {podnaslov}, {kolicina}, {rok},
     /// {rok_kratko}, {lot}, {drzava}, {DRZAVA}, {oznaka}, {ime}, {naslov}, {telefon}, {polnilec},
     /// {naslov_tel}, {telefon_locilo}, {stevilka}, {logotip} (slika), {navodilo}, {navodilo_1}, {navodilo_2}.
+    /// Za predtiskane nalepke še {vrsta_kratko} ("cvetlični"), {lot_stevilka} (brez L), {poreklo}, {alkohol},
+    /// {ulica}, {posta}, {hladilnik_1} in {hladilnik_2}.
     pub fn values(&self) -> Values {
         let mut v = Values::new();
         let mut put = |k: &str, s: String| {
@@ -235,17 +359,28 @@ impl Fields {
         let kind = self.kind.trim();
         put("vrsta", kind.to_string());
         put("VRSTA", kind.to_uppercase());
+        let short = kind.to_lowercase();
+        put("vrsta_kratko", short.strip_suffix(" med").unwrap_or(&short).trim().to_string());
         put("podnaslov", if self.subtitle_on { self.subtitle.trim().to_string() } else { String::new() });
         put("kolicina", self.quantity.trim().to_string());
         let ok = self.best_before.is_valid();
         put("rok", if ok { self.best_before.long() } else { String::new() });
         put("rok_kratko", if ok { self.best_before.short() } else { String::new() });
         put("lot", self.lot.trim().to_string());
+        put("lot_stevilka", bare_lot(&self.lot).to_string());
         put("drzava", self.country.trim().to_string());
         put("DRZAVA", self.country.trim().to_uppercase());
+        put("poreklo", if self.is_home() { self.region.trim().to_string() } else { String::new() });
+        put("alkohol", alcohol_text(&self.alcohol));
+        for (key, text) in ["hladilnik_1", "hladilnik_2"].iter().zip(COLD_NOTE) {
+            put(key, if self.cold { text.to_string() } else { String::new() });
+        }
         put("oznaka", self.packer_label.trim().to_string());
         put("ime", self.packer_name.trim().to_string());
         put("naslov", self.packer_address.trim().to_string());
+        let (street, town) = split_address(&self.packer_address);
+        put("ulica", street.to_string());
+        put("posta", town.to_string());
         put("telefon", self.packer_phone.trim().to_string());
         put("stevilka", self.packer_number.trim().to_string());
         put("logotip", self.packer_logo.clone());
@@ -263,6 +398,29 @@ impl Fields {
             put("navodilo", note.to_string());
             put("navodilo_1", a);
             put("navodilo_2", b);
+        }
+        v
+    }
+
+    /// Samo slovensko poreklo, torej sme ob njem stati pokrajina.
+    pub fn is_home(&self) -> bool {
+        self.country.trim().to_lowercase() == HOME_COUNTRY.to_lowercase()
+    }
+
+    /// Vezave za dani dizajn: če na njem ni prostora za poreklo, gre pokrajina k državi
+    /// ("Slovenija (gorenjski med)"), ki sama vedno ostane.
+    pub fn values_for(&self, t: &Template) -> Values {
+        let mut v = self.values();
+        let region = self.region.trim();
+        if self.is_home() && !region.is_empty() && !t.all_text().contains("{poreklo}") {
+            let what = match self.product.group() {
+                Group::Honey => "med",
+                Group::Pollen => "cvetni prah",
+                Group::Spirits => return v,
+            };
+            let text = format!("{} ({region} {what})", self.country.trim());
+            v.insert("DRZAVA".into(), text.to_uppercase());
+            v.insert("drzava".into(), text);
         }
         v
     }

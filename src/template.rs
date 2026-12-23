@@ -1,5 +1,6 @@
 //! Predloga nalepke: oblika + seznam elementov (TOML). Vgrajene predloge so v `templates/`,
 //! uporabnikove v mapi z nastavitvami, zato se nova predloga doda brez prevajanja.
+use crate::model::Group;
 use serde::{Deserialize, Serialize};
 
 fn d_true() -> bool { true }
@@ -17,8 +18,58 @@ pub struct Template {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub description: String,
     pub shape: Shape,
+    /// predtiskana nalepka: natisne se samo besedilo
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overprint: Option<Overprint>,
     #[serde(rename = "element", default)]
     pub elements: Vec<Layer>,
+}
+
+/// Kar je na kupljeni nalepki že natisnjeno, zato tega naše besedilo ne ponovi.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Fixed {
+    /// ime izdelka ("cvetlični MED", "MEDICA", "CVETNI PRAH")
+    Ime,
+    /// besede "Uporabno najmanj do"
+    Rok,
+    /// črka L pred številko lota
+    Lot,
+}
+
+impl Fixed {
+    pub const ALL: [(Fixed, &'static str); 3] =
+        [(Fixed::Ime, "Ime izdelka"), (Fixed::Rok, "Besede »Uporabno najmanj do«"), (Fixed::Lot, "Črka L pred lotom")];
+}
+
+/// Podatki o predtiskani nalepki.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Overprint {
+    /// za kateri izdelek je nalepka
+    pub group: Group,
+    /// oznaka pole, za katero so lege izmerjene; "" = katera koli enako velika
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub sheet: String,
+    /// običajna količina na tej nalepki, npr. "900 g"
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub quantity: String,
+    /// že natisnjena država porekla; "" = države na nalepki še ni
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub country: String,
+    pub printed: Vec<Fixed>,
+}
+
+impl Overprint {
+    pub fn has(&self, f: Fixed) -> bool {
+        self.printed.contains(&f)
+    }
+    fn sanitized(&self) -> Overprint {
+        let short = |s: &str| s.chars().filter(|c| !c.is_control()).take(80).collect::<String>().trim().to_string();
+        let mut printed = self.printed.clone();
+        printed.truncate(16);
+        Overprint { group: self.group, sheet: short(&self.sheet), quantity: short(&self.quantity), country: short(&self.country), printed }
+    }
 }
 
 /// Plast dizajna: element z imenom, vidnostjo, zaklepom in prosojnostjo.
@@ -841,6 +892,14 @@ impl Template {
     pub fn to_toml(&self) -> String {
         toml::to_string(self).expect("predloga se da zapisati")
     }
+    /// Skupina izdelkov, za katero je dizajn.
+    pub fn group(&self) -> Group {
+        self.overprint.as_ref().map_or(Group::default(), |o| o.group)
+    }
+    /// Ali je to na kupljeni nalepki že natisnjeno.
+    pub fn already(&self, f: Fixed) -> bool {
+        self.overprint.as_ref().is_some_and(|o| o.has(f))
+    }
     pub fn is_round(&self) -> bool {
         matches!(self.shape, Shape::Round { .. })
     }
@@ -850,6 +909,7 @@ impl Template {
             name: self.name.clone(),
             description: self.description.clone(),
             shape: self.shape.sanitized(),
+            overprint: self.overprint.as_ref().map(Overprint::sanitized),
             elements: self
                 .elements
                 .iter()
@@ -893,9 +953,22 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("klasicna-ovalna", include_str!("../templates/klasicna-ovalna.toml")),
 ];
 
+/// Besedilo za kupljene predtiskane pole: (id, TOML). Lege so iz spletnega orodja, ne izmerjene.
+pub const PREPRINTED: &[(&str, &str)] = &[
+    ("czs-velika", include_str!("../templates/czs-velika.toml")),
+    ("czs-srednja", include_str!("../templates/czs-srednja.toml")),
+    ("czs-mala", include_str!("../templates/czs-mala.toml")),
+    ("czs-likerji", include_str!("../templates/czs-likerji.toml")),
+    ("czs-cvetni-prah", include_str!("../templates/czs-cvetni-prah.toml")),
+];
+
+/// Vsi vgrajeni dizajni, navadni in za predtiskane pole.
+pub fn all_builtin() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
+    BUILTIN.iter().chain(PREPRINTED)
+}
+
 pub fn builtin(id: &str) -> Option<Template> {
-    BUILTIN
-        .iter()
+    all_builtin()
         .find(|(i, _)| *i == id)
         .map(|(_, s)| Template::from_toml(s).expect("vgrajena predloga je veljavna"))
 }
@@ -928,8 +1001,37 @@ pub fn blank(shape: Shape, name: &str) -> Template {
         name: name.to_string(),
         description: String::new(),
         shape,
+        overprint: None,
         elements: vec![white.into(), Element::Text(text).into()],
     }
+}
+
+/// Začetek za predtiskano nalepko dane oblike: samo podatki, ki se običajno dotiskajo.
+pub fn blank_overprint(shape: Shape, name: &str, sheet: &str) -> Template {
+    let shape = shape.sanitized();
+    let (w, h) = extent(&shape);
+    let amphora = !shape.is_centred();
+    let size = (h * 0.055).clamp(2.6, 4.5);
+    let rows = ["{vrsta}", "{kolicina}", "Uporabno najmanj do: {rok}", "Lot: {lot}", "Država porekla: {drzava}", "{ime}", "{naslov}"];
+    let step = size * 1.35;
+    // vrstice v spodnjih dveh tretjinah, kjer je na kupljenih nalepkah običajno prostor
+    let first = h * 0.62 - step * (rows.len() as f64 - 1.0) / 2.0;
+    let elements = rows
+        .iter()
+        .enumerate()
+        .map(|(i, text)| {
+            let run = RunDef { text: (*text).into(), font: "barlow".into(), weight: 500, italic: false, size, tracking: 0.0, color: black() };
+            let depth = first + step * i as f64;
+            let el = if amphora {
+                TextEl { place: Place::Arc, d: depth, margin: 4.0, runs: vec![run], ..Default::default() }
+            } else {
+                TextEl { y: depth - h / 2.0, max_width: w * 0.7, runs: vec![run], ..Default::default() }
+            };
+            Element::Text(el).into()
+        })
+        .collect();
+    let overprint = Some(Overprint { sheet: sheet.to_string(), ..Default::default() });
+    Template { name: name.to_string(), description: String::new(), shape, overprint, elements }
 }
 
 /// Ravna vrstica na sredini, največ `max_width` mm.
@@ -1125,5 +1227,5 @@ pub fn convert(t: &Template, to: &Shape) -> (Template, Vec<String>) {
         l.el = l.el.sanitized();
         elements.push(l);
     }
-    (Template { name: t.name.clone(), description: t.description.clone(), shape: to, elements }, dropped)
+    (Template { name: t.name.clone(), description: t.description.clone(), shape: to, overprint: t.overprint.clone(), elements }, dropped)
 }

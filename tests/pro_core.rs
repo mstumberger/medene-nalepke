@@ -43,7 +43,7 @@ fn amphora() -> Shape {
 }
 
 fn design(shape: Shape, elements: Vec<Element>) -> Template {
-    Template { name: "Preizkus".into(), description: String::new(), shape, elements: elements.into_iter().map(Layer::from).collect() }
+    Template { name: "Preizkus".into(), description: String::new(), shape, overprint: None, elements: elements.into_iter().map(Layer::from).collect() }
 }
 
 fn draw(t: &Template) -> Rendered {

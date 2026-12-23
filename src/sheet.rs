@@ -3,7 +3,7 @@
 //! Mere pol lahko pridejo iz uporabnikove datoteke, zato so nezaupljive: vsaka funkcija tu
 //! prenese tudi nesmiselne vrednosti (NaN, 0, ogromna mreža) brez panike.
 use crate::model::Fields;
-use crate::render::{ellipse_path, rect_path, Amph, Rendered};
+use crate::render::{ellipse_path, placeholder, rect_path, Amph, Rendered};
 use crate::template::{num, Shape, Template, MAX_LABEL_MM};
 use crate::text::{self, Outline, Run};
 use serde::{Deserialize, Serialize};
@@ -121,6 +121,9 @@ pub struct SheetDef {
     /// nalepke so že izrezane; `false` = navaden list, ob nalepki se natisne črta za rezanje
     #[serde(skip_serializing_if = "is_true")]
     pub die_cut: bool,
+    /// nalepke so že potiskane: nanje gredo samo dizajni, ki dotiskajo besedilo
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub preprinted: bool,
     /// mere po podatkih dobavitelja
     pub nominal: Calibration,
     /// izmerjena privzeta kalibracija (če je znana)
@@ -147,6 +150,8 @@ struct SheetRaw {
     diameter: Option<f64>,
     #[serde(default = "d_true")]
     die_cut: bool,
+    #[serde(default)]
+    preprinted: bool,
     nominal: Calibration,
     calibrated: Option<Calibration>,
 }
@@ -169,6 +174,7 @@ impl TryFrom<SheetRaw> for SheetDef {
             rows: r.rows,
             label,
             die_cut: r.die_cut,
+            preprinted: r.preprinted,
             nominal: r.nominal,
             calibrated: r.calibrated,
         })
@@ -204,6 +210,16 @@ impl SheetDef {
         std::mem::discriminant(&self.label) == std::mem::discriminant(&other)
             && (w - ow).abs() <= FIT_MM + 1e-9
             && (h - oh).abs() <= FIT_MM + 1e-9
+    }
+    /// Ali se dizajn sme natisniti na to polo: prave mere, na potiskane nalepke samo besedilo, samo
+    /// besedilo pa ne na navaden list.
+    pub fn accepts(&self, t: &Template) -> bool {
+        let place = if t.overprint.is_some() { self.die_cut || self.preprinted } else { !self.preprinted };
+        place && self.fits(&t.shape)
+    }
+    /// Ali je to pola, za katero so narejene lege besedila tega dizajna.
+    pub fn made_for(&self, t: &Template) -> bool {
+        t.overprint.as_ref().is_some_and(|o| !o.sheet.is_empty() && o.sheet == self.id)
     }
     /// Levi zgornji koti rezov po vrsticah (levo zgoraj je prvi).
     pub fn slot_origins(&self, c: &Calibration) -> Vec<(f64, f64)> {
@@ -251,6 +267,7 @@ impl SheetDef {
             rows: rows as u32,
             label,
             die_cut: false,
+            preprinted: false,
             nominal,
             calibrated: None,
         }
@@ -395,6 +412,12 @@ fn page_open((w, h): (f64, f64)) -> String {
 fn slot_clip(r: &Rendered, sheet: &SheetDef, cal: &Calibration) -> String {
     let limit = |n: u32, pitch: f64| if n > 1 && pitch > 0.0 { pitch } else { f64::INFINITY };
     let (px, py) = (limit(sheet.cols, cal.pitch_x), limit(sheet.rows, cal.pitch_y));
+    if r.overprint {
+        // obris kupljene nalepke je ocena, zamik pa premakne besedilo: omejuje samo sosednja nalepka
+        let side = |size: f64, pitch: f64| if pitch.is_finite() { pitch } else { size * 2.0 };
+        let (w, h) = (side(r.w, px), side(r.h, py));
+        return format!(r#"<rect x="{:.3}" y="{:.3}" width="{w:.3}" height="{h:.3}"/>"#, (r.w - w) / 2.0, (r.h - h) / 2.0);
+    }
     match sheet.label {
         LabelShape::Round { .. } => {
             let rr = (r.w.max(r.h) / 2.0).min(px.min(py) / 2.0);
@@ -501,8 +524,15 @@ pub fn compose_styled(
     if guides {
         let _ = writeln!(s, r##"<rect width="{}" height="{}" fill="#FFFFFF"/>"##, page.0, page.1);
         let d = sheet.label.outline();
-        for (x, y) in sheet.slot_origins(&cal) {
-            let _ = writeln!(s, r##"<path transform="translate({x:.3},{y:.3})" d="{d}" fill="#F3F3F3" stroke="#BBBBBB" stroke-width="0.25"/>"##);
+        let (w, h) = sheet.label.size();
+        let under = placeholder(&d, w, h);
+        for (i, (x, y)) in sheet.slot_origins(&cal).into_iter().enumerate() {
+            let overprint = job_slots.get(i).and_then(Option::as_ref).is_some_and(|r| r.rendered.overprint);
+            let _ = if sheet.preprinted || overprint {
+                writeln!(s, r##"<g transform="translate({x:.3},{y:.3})">{under}</g>"##)
+            } else {
+                writeln!(s, r##"<path transform="translate({x:.3},{y:.3})" d="{d}" fill="#F3F3F3" stroke="#BBBBBB" stroke-width="0.25"/>"##)
+            };
         }
     }
     if mirrored {
@@ -514,6 +544,9 @@ pub fn compose_styled(
         let Some(RenderedSlot { key, rendered: r }) = slot else { continue };
         let (x, y) = (cx - r.w / 2.0, cy - r.h / 2.0);
         let _ = writeln!(s, r##"<use xlink:href="#pola-nalepka-{key}" x="{x:.3}" y="{y:.3}"/>"##);
+        if r.overprint {
+            continue;
+        }
         if !sheet.die_cut && style.crop_marks {
             let place = (i as u32 % cols, i as u32 / cols);
             crop_marks(&mut marks, sheet, &cal, place, (cx - w / 2.0, cy - h / 2.0, w, h));
@@ -728,7 +761,7 @@ mod tests {
     #[test]
     fn builtin_sheets_fit_on_their_page_and_ids_are_unique() {
         let all = builtin_sheets();
-        assert_eq!(all.len(), 91);
+        assert_eq!(all.len(), 96);
         assert_eq!(all[0].id, "L7104REV", "privzeta pola ostane prva");
         let ids: std::collections::BTreeSet<_> = all.iter().map(|s| s.id.to_lowercase()).collect();
         assert_eq!(ids.len(), all.len());

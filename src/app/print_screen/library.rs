@@ -67,7 +67,7 @@ impl App {
             let (state, fields) = (&self.state, &self.state.cfg.fields);
             let texture = self.thumbs.get(ui.ctx(), &key, || {
                 let options = crate::render::Options { assets_dir: Some(state.store.assets_dir()), ..Default::default() };
-                crate::render::render(&design.template, &fields.values(), &options)
+                crate::render::render(&design.template, &fields.values_for(&design.template), &options)
             });
             let selected = self.state.cfg.template_id == id;
             let fits = reason.is_none();

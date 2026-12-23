@@ -138,7 +138,7 @@ const CLIP_NAME: &str = "medene-nalepke: plasti";
 /// Izbrane plasti kot besedilo za odložišče.
 pub fn layers_to_text(t: &Template, idxs: &[usize]) -> String {
     let elements = clean_selection(idxs, t.elements.len()).into_iter().map(|i| t.elements[i].clone()).collect();
-    Template { name: CLIP_NAME.into(), description: String::new(), shape: t.shape.clone(), elements }.to_toml()
+    Template { name: CLIP_NAME.into(), description: String::new(), shape: t.shape.clone(), overprint: None, elements }.to_toml()
 }
 
 /// Vstavi plasti iz odložišča na vrh. Vsebina odložišča je nezaupljiva: sprejmejo se le veljavne plasti,

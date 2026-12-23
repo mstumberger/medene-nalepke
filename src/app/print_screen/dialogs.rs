@@ -77,6 +77,7 @@ fn draft() -> SheetDef {
         rows: 7,
         label: LabelShape::Rect { width: 63.5, height: 38.1, corner_r: 2.0 },
         die_cut: true,
+        preprinted: false,
         nominal: Calibration { left: 7.2, top: 15.1, pitch_x: 66.0, pitch_y: 38.1 },
         calibrated: None,
     }
@@ -427,6 +428,7 @@ impl App {
                     millimetres(ui, "Višina strani", &mut sheet.page_h, 20.0..=1000.0);
                 });
                 ui.checkbox(&mut sheet.die_cut, "Nalepke so že izrezane (brez črte za rezanje)");
+                ui.checkbox(&mut sheet.preprinted, "Nalepke so že potiskane (natisne se samo besedilo)");
             });
             if let Some(e) = &error {
                 ui.add(egui::Label::new(RichText::new(e).color(theme::RED)).wrap());

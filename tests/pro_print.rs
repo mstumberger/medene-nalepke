@@ -631,8 +631,11 @@ fn gallery_sorts_and_filters() {
         let recent: Vec<String> = recent.iter().map(|s| s.to_string()).collect();
         gallery_order(&all, &recent, q, f, by_recent).iter().map(|d| d.name.clone()).collect()
     };
-    assert_eq!(names(ShapeFilter::Rect, "", &[], false), ["Ana", "Klasična pravokotna", "Zmaj", "Žaba"]);
-    assert_eq!(names(ShapeFilter::Rect, "", &["zmaj", "zaba"], true), ["Zmaj", "Žaba", "Ana", "Klasična pravokotna"]);
+    // vgrajene predtiskane nalepke so pravokotne
+    let czs = ["ČZS cvetni prah", "ČZS likerji (liker, medica, žganje)", "ČZS mala (250 g)", "ČZS srednja (450 g)", "ČZS velika (900 g)"];
+    assert_eq!(names(ShapeFilter::Rect, "", &[], false), [&["Ana"], &czs[..], &["Klasična pravokotna", "Zmaj", "Žaba"]].concat());
+    assert_eq!(names(ShapeFilter::Rect, "", &["zmaj", "zaba"], true), [&["Zmaj", "Žaba", "Ana"], &czs[..], &["Klasična pravokotna"]].concat());
+    assert_eq!(names(ShapeFilter::All, "predtiskane", &[], false), czs);
     assert_eq!(names(ShapeFilter::Rect, "zab", &[], false), ["Žaba"]);
     assert_eq!(names(ShapeFilter::Ellipse, "", &[], false), ["Klasična ovalna"]);
     assert!(names(ShapeFilter::Ellipse, "zab", &[], false).is_empty());

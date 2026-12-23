@@ -2,7 +2,7 @@
 use medene_nalepke::config::{Config, Store};
 use medene_nalepke::model::{Date, Fields};
 use medene_nalepke::sheet::{builtin_sheets, Calibration, SheetDef};
-use medene_nalepke::template::{builtin, BUILTIN};
+use medene_nalepke::template::{builtin, BUILTIN, PREPRINTED};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -216,7 +216,7 @@ fn template_duplicate_rename_delete() {
     let t = Temp::new();
     let store = t.store();
     let base = builtin("klasicna-okrogla-60").unwrap();
-    assert_eq!(store.templates().len(), BUILTIN.len());
+    assert_eq!(store.templates().len(), BUILTIN.len() + PREPRINTED.len());
     let id = store.save_template("Klasična – lipov", &base).unwrap();
     assert_eq!(id, "klasicna-lipov");
     let second = store.save_template("Klasična – lipov", &base).unwrap();

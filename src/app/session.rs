@@ -297,7 +297,7 @@ impl Session {
     /// Dizajn, kot je narisan v predogledih (brez popravka svetlosti).
     pub fn render_design(&self, t: &Template, fields: &Fields, prefix: &str) -> Rendered {
         let options = Options { assets_dir: Some(self.store.assets_dir()), id_prefix: prefix.to_string(), ..Default::default() };
-        render::render(t, &fields.values(), &options)
+        render::render(t, &fields.values_for(t), &options)
     }
 
     /// Pole, na katere sodi ta oblika; če ni nobene, navaden list A4 z izrezom po črti.
