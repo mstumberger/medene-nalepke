@@ -346,6 +346,22 @@ fn selection_rings_are_only_in_advanced_mode() {
 }
 
 #[test]
+fn names_on_design_cards_are_readable() {
+    for width in [1100.0, 1360.0] {
+        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(width, 3000.0), |_| {});
+        ui.click("1 Izberi");
+        let mut list = Vec::new();
+        ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));
+        let whole: Vec<&str> = list.iter().filter_map(|s| if let Shape::Text(t) = s { (!t.galley.elided).then(|| t.galley.text()) } else { None }).collect();
+        for d in ui.app.session().designs.iter() {
+            assert!(whole.contains(&d.name.as_str()), "{width}: {}", d.name);
+        }
+        let sizes = whole.iter().filter(|t| t.starts_with("Predtiskana: ")).count();
+        assert_eq!(sizes, ui.app.session().designs.iter().filter(|d| d.template.overprint.is_some()).count());
+    }
+}
+
+#[test]
 fn label_without_room_for_larger_digits_offers_another() {
     let heavy = |c: &mut Config| c.fields.quantity = "1500 g".into();
     // dovolj prostora: številke so večje, okna ni
