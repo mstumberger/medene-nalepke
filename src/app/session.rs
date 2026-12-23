@@ -45,7 +45,7 @@ pub enum Window {
 /// Zadnji izbris, dokler ga je še mogoče razveljaviti.
 #[derive(Clone, Debug)]
 pub enum Undo {
-    Design { id: String, template: Box<Template>, recent: Vec<String>, profile: Option<String> },
+    Design { id: String, template: Box<Template>, recent: Vec<String>, profile: Option<String>, offset: Option<[f64; 2]> },
     Record { at: usize, record: Record },
     Sheet(SheetDef),
     Profile { before: Box<Config>, after: Box<Config> },
@@ -167,6 +167,9 @@ impl Session {
     pub fn save_current_as(&mut self, name: &str) -> Result<String, String> {
         let c = self.current.as_mut().ok_or("Noben dizajn ni odprt.")?;
         let id = self.store.save_template(name, &c.template)?;
+        if let Some(o) = self.cfg.text_offsets.get(&c.id).copied() {
+            self.cfg.text_offsets.insert(id.clone(), o);
+        }
         c.template.name = name.trim().to_string();
         c.id = id.clone();
         c.builtin = false;
@@ -188,6 +191,9 @@ impl Session {
         let new = self.store.save_template(name, t)?;
         if let Some(p) = self.cfg.design_profiles.get(id).cloned() {
             self.cfg.design_profiles.insert(new.clone(), p);
+        }
+        if let Some(o) = self.cfg.text_offsets.get(id).copied() {
+            self.cfg.text_offsets.insert(new.clone(), o);
         }
         self.reload_designs();
         Ok(new)
@@ -211,9 +217,10 @@ impl Session {
         let recent = self.cfg.recent.clone();
         self.cfg.recent.retain(|r| r != id);
         let profile = self.cfg.design_profiles.remove(id);
+        let offset = self.cfg.text_offsets.remove(id);
         if let Some(template) = template {
             self.toast = Some(format!("Dizajn »{}« je izbrisan.", template.name));
-            self.undo = Some(Undo::Design { id: id.to_string(), template, recent, profile });
+            self.undo = Some(Undo::Design { id: id.to_string(), template, recent, profile, offset });
         }
         if self.current.as_ref().is_some_and(|c| c.id == id) {
             self.current = None;
@@ -236,12 +243,13 @@ impl Session {
     pub fn undo_delete(&mut self) -> Result<(), String> {
         match self.undo.take() {
             None => return Ok(()),
-            Some(Undo::Design { id, template, recent, profile }) => {
+            Some(Undo::Design { id, template, recent, profile, offset }) => {
                 if self.design(&id).is_some() {
                     return Err("Dizajn s tem imenom medtem že obstaja.".into());
                 }
                 self.store.restore_template(&id, &template)?;
                 self.cfg.recent = recent;
+                self.cfg.text_offsets.extend(offset.map(|o| (id.clone(), o)));
                 self.cfg.design_profiles.extend(profile.map(|p| (id, p)));
                 self.reload_designs();
             }

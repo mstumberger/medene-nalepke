@@ -137,6 +137,12 @@ impl App {
                 self.dialog = Some(Dialog::calibration());
             }
         });
+        if self.state.overprint_design().is_some() {
+            ui.add(egui::Label::new("Nalepka je že potiskana. Preveri, ali pride besedilo na pravo mesto med že natisnjene besede.").wrap());
+            if ui.add(theme::button("Zamik besedila...")).on_hover_text("Stran za preverjanje na navadnem papirju in premik besedila.").clicked() {
+                self.dialog = Some(Dialog::TextOffset);
+            }
+        }
         ui.add_space(14.0);
     }
 

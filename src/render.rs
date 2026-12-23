@@ -23,6 +23,8 @@ pub struct Options {
     pub id_prefix: String,
     /// mapa s slikami; relativna imena v `Element::Image` veljajo samo znotraj nje
     pub assets_dir: Option<PathBuf>,
+    /// zamik besedila na predtiskani nalepki (mm desno, mm dol); drugih dizajnov ne premakne
+    pub text_offset: (f64, f64),
 }
 
 /// Lega narisane plasti v koordinatah SVG nalepke (mm, izhodišče levo zgoraj, s prelivom).
@@ -89,6 +91,19 @@ impl Rendered {
     /// Samostojen SVG ene nalepke. `clip_to_cut`: pokaži samo to, kar ostane po izrezu.
     pub fn svg(&self, clip_to_cut: bool) -> String {
         self.document(clip_to_cut, "")
+    }
+
+    /// Območje, ki ga pokriva besedilo v ravnih vrsticah (x0, y0, x1, y1), brez zamika.
+    pub fn text_area(&self) -> Option<(f64, f64, f64, f64)> {
+        let boxes = self.items.iter().flatten().filter_map(|g| match *g {
+            Geom::Box { cx, cy, w, h, rot_deg } => {
+                let (sn, cs) = rot_deg.to_radians().sin_cos();
+                let (hw, hh) = ((w * cs).abs() / 2.0 + (h * sn).abs() / 2.0, (w * sn).abs() / 2.0 + (h * cs).abs() / 2.0);
+                Some((cx - hw, cy - hh, cx + hw, cy + hh))
+            }
+            _ => None,
+        });
+        boxes.reduce(|a, b| (a.0.min(b.0), a.1.min(b.1), a.2.max(b.2), a.3.max(b.3)))
     }
 
     /// Kot `svg`, za zaslon: pri predtiskani nalepki je pod besedilom nevtralna podlaga.
@@ -660,6 +675,10 @@ pub fn render(t: &Template, v: &Values, o: &Options) -> Rendered {
         // besedilo ne potrebuje izrezov in prelivov, zato na poli ostanejo samo črke
         if let Some((_, text)) = r.body.split_once("</defs>\n") {
             r.body = text.to_string();
+        }
+        let (dx, dy) = (num(o.text_offset.0, -MAX_LABEL_MM, MAX_LABEL_MM, 0.0), num(o.text_offset.1, -MAX_LABEL_MM, MAX_LABEL_MM, 0.0));
+        if (dx, dy) != (0.0, 0.0) {
+            r.body = format!("<g transform=\"translate({dx:.3},{dy:.3})\">\n{}</g>\n", r.body);
         }
         r.overprint = true;
         r.placeholder = placeholder(&r.cut, r.w, r.h);

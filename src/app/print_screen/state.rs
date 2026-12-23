@@ -1099,6 +1099,10 @@ impl AppState {
         self.revision(design).hash(&mut h);
         format!("{:?}", c.fields).hash(&mut h);
         c.brightness.to_bits().hash(&mut h);
+        if design.template.overprint.is_some() {
+            let (dx, dy) = self.cfg.text_offset(&design.id);
+            (dx.to_bits(), dy.to_bits()).hash(&mut h);
+        }
         RenderKey(h.finish())
     }
 
@@ -1113,6 +1117,7 @@ impl AppState {
             brightness: c.brightness.clamp(-MAX_BRIGHTNESS, MAX_BRIGHTNESS),
             id_prefix: format!("n{:016x}_", key.0),
             assets_dir: Some(self.store.assets_dir()),
+            text_offset: self.cfg.text_offset(&design.id),
         };
         let r = Rc::new(render::render(&design.template, &c.fields.values_for(&design.template), &options));
         self.renders.set(self.renders.get() + 1);
@@ -1297,6 +1302,21 @@ impl AppState {
 
     pub fn test_page_svg(&self) -> String {
         sheet::test_page_svg(&self.sheet(), &self.calibration())
+    }
+
+    /// Dizajn, katerega besedilo se dotisne na kupljeno polo: trenutni ali prvi tak na strani.
+    pub fn overprint_design(&self) -> Option<&TemplateEntry> {
+        let on_page = self.cfg.job.slots.iter().flatten().filter_map(|c| self.design(&c.design_id));
+        std::iter::once(self.template()).chain(on_page).find(|d| d.template.overprint.is_some())
+    }
+
+    /// Stran z vogali nalepk in okvirjem okrog besedila, za primerjavo s kupljeno polo.
+    pub fn tick_page_svg(&self) -> String {
+        let design = self.overprint_design();
+        let content = design.and_then(|d| self.cfg.job.slots.iter().flatten().find(|c| c.design_id == d.id).cloned());
+        let area = self.rendered(&content.unwrap_or_else(|| self.current_content())).and_then(|(_, r)| r.text_area());
+        let offset = design.map_or((0.0, 0.0), |d| self.cfg.text_offset(&d.id));
+        sheet::tick_page_svg(&self.sheet(), &self.calibration(), area, offset)
     }
 
     /// Mesto na poli pod točko (mm na strani).

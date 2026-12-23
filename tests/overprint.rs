@@ -2,12 +2,12 @@
 mod common;
 
 use common::Temp;
-use medene_nalepke::app::{shape_text, AppState};
+use medene_nalepke::app::{shape_text, AppState, Session};
 use medene_nalepke::model::{Fields, Product};
 use medene_nalepke::output;
 use medene_nalepke::render::{render, Options, Rendered};
 use medene_nalepke::rules::{self, Finding, Level, Topic};
-use medene_nalepke::sheet::{builtin_sheets, compose_svg, Calibration, RenderedSlot, SheetDef};
+use medene_nalepke::sheet::{builtin_sheets, compose_svg, tick_page_svg, Calibration, RenderedSlot, SheetDef};
 use medene_nalepke::template::{blank, blank_overprint, builtin, convert, Align, Element, Fixed, Shape, Template, TextEl, PREPRINTED};
 
 fn sheet(id: &str) -> SheetDef {
@@ -320,4 +320,110 @@ fn old_sheets_are_not_preprinted() {
     assert!(!old.preprinted);
     let c = Calibration { left: 1.0, top: 2.0, pitch_x: 3.0, pitch_y: 4.0 };
     assert_eq!(c.offset(0.0, 0.0), c);
+}
+
+// ---------- zamik besedila ----------
+
+fn moved(t: &Template, offset: (f64, f64)) -> Rendered {
+    render(t, &Fields::reference().values_for(t), &Options { text_offset: offset, ..Options::default() })
+}
+
+#[test]
+fn text_offset_moves_every_field_together() {
+    let t = design("czs-srednja");
+    let (still, r) = (moved(&t, (0.0, 0.0)), moved(&t, (1.5, -0.75)));
+    // vse besedilo je v eni sami premaknjeni skupini
+    assert_eq!(r.body, format!("<g transform=\"translate(1.500,-0.750)\">\n{}</g>\n", still.body));
+    only_letters(&r.body);
+    // na sliki se res premakne: 1,5 mm = 30 točk pri 20 točkah na mm
+    let ink = |r: &Rendered| {
+        let p = output::rasterize(&r.svg(false), 20.0, false).unwrap();
+        let px = p.pixels();
+        let dark = |i: &usize| px[*i].red() < 128 && px[*i].alpha() > 128;
+        let w = p.width() as usize;
+        let all: Vec<(usize, usize)> = (0..px.len()).filter(dark).map(|i| (i % w, i / w)).collect();
+        (all.iter().map(|a| a.0).min().unwrap() as i64, all.iter().map(|a| a.1).min().unwrap() as i64)
+    };
+    let (a, b) = (ink(&still), ink(&r));
+    assert!((b.0 - a.0 - 30).abs() <= 1 && (b.1 - a.1 + 15).abs() <= 1, "{a:?} {b:?}");
+    // območje za okvir na preizkusni strani obdaja prav to besedilo
+    let (x, y, ..) = still.text_area().unwrap();
+    assert!((a.0 as f64 / 20.0 - x).abs() < 1.0 && (a.1 as f64 / 20.0 - y).abs() < 1.5, "{a:?} {x} {y}");
+    // navadnih dizajnov zamik ne premakne, neveljavna števila ne naredijo škode
+    let plain = builtin("klasicna-ovalna").unwrap();
+    assert_eq!(moved(&plain, (5.0, 5.0)).body, moved(&plain, (0.0, 0.0)).body);
+    assert_eq!(moved(&t, (f64::NAN, f64::INFINITY)).body, still.body);
+}
+
+#[test]
+fn text_offset_belongs_to_the_design_and_is_printed() {
+    let tmp = Temp::new();
+    let mut state = AppState::new(tmp.store());
+    state.choose_design("czs-velika");
+    state.fill_simple();
+    let cal = state.calibration();
+    let (before, page) = (state.page_signature(&cal), state.print_svg());
+    state.cfg.set_text_offset("czs-velika", 2.0, -1.0);
+    assert_ne!(state.page_signature(&cal), before);
+    let new = state.print_svg();
+    assert!(new.contains("translate(2.000,-1.000)") && !page.contains("translate(2.000,-1.000)"));
+    assert_eq!(state.export_pages(), [new]);
+    // drug dizajn je nima; previsoke in pokvarjene vrednosti se omejijo
+    assert_eq!(state.cfg.text_offset("czs-mala"), (0.0, 0.0));
+    state.cfg.text_offsets.insert("czs-mala".into(), [900.0, f64::NAN]);
+    assert_eq!(state.cfg.text_offset("czs-mala"), (20.0, 0.0));
+    state.cfg.set_text_offset("czs-mala", 0.0, 0.0);
+    assert!(!state.cfg.text_offsets.contains_key("czs-mala"));
+    state.save().unwrap();
+    assert_eq!(tmp.store().load().text_offset("czs-velika"), (2.0, -1.0));
+}
+
+#[test]
+fn text_offset_follows_the_design() {
+    let tmp = Temp::new();
+    let mut s = Session::new(tmp.store());
+    s.cfg.set_text_offset("czs-velika", 1.0, 2.0);
+    let copy = s.duplicate_design("czs-velika", "Moja").unwrap();
+    assert_eq!(s.cfg.text_offset(&copy), (1.0, 2.0));
+    let renamed = s.rename_design(&copy, "Druga").unwrap();
+    assert_eq!((s.cfg.text_offset(&renamed), s.cfg.text_offsets.contains_key(&copy)), ((1.0, 2.0), false));
+    s.delete_design(&renamed).unwrap();
+    assert!(!s.cfg.text_offsets.contains_key(&renamed));
+    s.undo_delete().unwrap();
+    assert_eq!(s.cfg.text_offset(&renamed), (1.0, 2.0));
+    s.open_design("czs-velika").unwrap();
+    let saved = s.save_current_as("Tretja").unwrap();
+    assert_eq!(s.cfg.text_offset(&saved), (1.0, 2.0));
+}
+
+#[test]
+fn tick_page_has_only_corners_and_one_frame_per_label() {
+    let s = sheet("czs-velika");
+    let svg = tick_page_svg(&s, &s.nominal, Some((10.0, 20.0, 60.0, 50.0)), (1.5, -2.0));
+    assert_eq!((svg.matches("class=\"vogali\"").count(), svg.matches("class=\"okvir\"").count()), (8, 8));
+    assert!(!svg.contains("<text") && !svg.contains("<image") && svg.matches("<path").count() == 16);
+    // prvi okvir: rob nalepke + območje besedila + zamik
+    let (left, top) = s.slot_origins(&s.nominal)[0];
+    let first = svg.lines().find(|l| l.contains("okvir")).unwrap();
+    assert!(first.contains(&format!("M{:.3},{:.3}", left + 10.0 + 1.5, top + 20.0 - 2.0)), "{first}");
+    // vogali ostanejo na nalepki, ko se premakne samo besedilo
+    let still = tick_page_svg(&s, &s.nominal, Some((10.0, 20.0, 60.0, 50.0)), (0.0, 0.0));
+    let corners = |svg: &str| svg.lines().filter(|l| l.contains("vogali")).map(str::to_string).collect::<Vec<_>>();
+    assert_eq!(corners(&svg), corners(&still));
+    assert_ne!(corners(&tick_page_svg(&s, &s.nominal.offset(3.0, 0.0), None, (0.0, 0.0))), corners(&still));
+    output::pdf(&svg).unwrap();
+}
+
+#[test]
+fn tick_page_of_the_print_screen_uses_the_text_of_the_design() {
+    let tmp = Temp::new();
+    let mut state = AppState::new(tmp.store());
+    assert!(state.overprint_design().is_none());
+    state.choose_design("czs-likerji");
+    state.fill_simple();
+    assert_eq!(state.overprint_design().unwrap().id, "czs-likerji");
+    let before = state.tick_page_svg();
+    state.cfg.set_text_offset("czs-likerji", 0.0, 3.0);
+    assert_ne!(state.tick_page_svg(), before);
+    assert_eq!(state.tick_page_svg().matches("okvir").count(), 8);
 }

@@ -125,7 +125,12 @@ pub struct Config {
     pub profiles: Vec<Profile>,
     /// dizajn -> čebelar, za katerega je narejen
     pub design_profiles: BTreeMap<String, String>,
+    /// predtiskan dizajn -> zamik besedila glede na sliko na nalepki (mm desno, mm dol)
+    pub text_offsets: BTreeMap<String, [f64; 2]>,
 }
+
+/// Največji zamik besedila na predtiskani nalepki v eno smer (mm).
+pub const MAX_TEXT_OFFSET_MM: f64 = 20.0;
 
 impl Default for Config {
     fn default() -> Self {
@@ -152,6 +157,7 @@ impl Default for Config {
             advanced: false,
             profiles: Vec::new(),
             design_profiles: BTreeMap::new(),
+            text_offsets: BTreeMap::new(),
         };
         c.fields.lot = c.lot_string();
         c
@@ -183,6 +189,20 @@ impl Config {
 
     pub fn set_calibration(&mut self, printer: &str, sheet_id: &str, c: Calibration) {
         self.printers.entry(printer.to_string()).or_default().calibration.insert(sheet_id.to_string(), c);
+    }
+
+    /// Zamik besedila glede na sliko predtiskane nalepke (vrednosti iz datoteke so nezaupljive).
+    pub fn text_offset(&self, design_id: &str) -> (f64, f64) {
+        let [x, y] = self.text_offsets.get(design_id).copied().unwrap_or_default();
+        let clean = |v: f64| if v.is_finite() { v.clamp(-MAX_TEXT_OFFSET_MM, MAX_TEXT_OFFSET_MM) } else { 0.0 };
+        (clean(x), clean(y))
+    }
+
+    pub fn set_text_offset(&mut self, design_id: &str, dx: f64, dy: f64) {
+        self.text_offsets.insert(design_id.to_string(), [dx, dy]);
+        if self.text_offset(design_id) == (0.0, 0.0) {
+            self.text_offsets.remove(design_id);
+        }
     }
 
     /// Nazaj na privzeto vrednost pole.
@@ -272,6 +292,9 @@ impl Config {
         }
         if let Some(p) = self.design_profiles.remove(old) {
             self.design_profiles.insert(new.to_string(), p);
+        }
+        if let Some(o) = self.text_offsets.remove(old) {
+            self.text_offsets.insert(new.to_string(), o);
         }
     }
 }

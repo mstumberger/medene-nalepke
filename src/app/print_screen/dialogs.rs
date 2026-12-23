@@ -1,10 +1,13 @@
 //! Okna nad zaslonom: sporočila, tisk, kalibracija, izbira in pola po meri, vsebine.
 use super::state::{Series, AUTO_SHEET, MAX_OFFSET_MM};
 use super::tools::{CsvDialog, Wizard};
-use super::{labels_phrase, theme, App, JobKind};
+use super::{labels_phrase, theme, App, JobKind, Sent};
+use crate::config::MAX_TEXT_OFFSET_MM;
 use crate::data::log;
 use crate::output::Format;
+use crate::model::Group;
 use crate::sheet::{Calibration, LabelShape, SheetDef, A4_H, A4_W};
+use crate::template::Fixed;
 use eframe::egui::{self, RichText};
 use std::ops::RangeInclusive;
 
@@ -13,6 +16,8 @@ pub enum Dialog {
     TestPage,
     /// dodatni zamik, ki se ob zaprtju prišteje k robovoma
     Calibration { dx: f64, dy: f64 },
+    /// zamik besedila glede na sliko predtiskane nalepke
+    TextOffset,
     Sheets { query: String },
     CustomSheet { sheet: Box<SheetDef>, error: Option<String> },
     DeleteSheet(SheetDef),
@@ -124,7 +129,7 @@ impl App {
         if let Some(job) = &self.job {
             // okno samo pokaže, da delo poteka; zapre se, ko je delo končano
             let (title, text) = match &job.kind {
-                JobKind::Print { .. } => ("Tiskanje", "Pripravljam tisk..."),
+                JobKind::Print(_) => ("Tiskanje", "Pripravljam tisk..."),
                 JobKind::Save(_) => ("Shranjevanje", "Pripravljam datoteko..."),
             };
             theme::modal(ctx, "delo", title, 320.0, |ui| {
@@ -153,6 +158,7 @@ impl App {
             Dialog::ConfirmPrint => self.print_dialog(ctx),
             Dialog::TestPage => self.test_page_dialog(ctx),
             Dialog::Calibration { dx, dy } => self.calibration_dialog(ctx, dx, dy),
+            Dialog::TextOffset => self.text_offset_dialog(ctx),
             Dialog::Sheets { query } => self.sheets_dialog(ctx, query),
             Dialog::CustomSheet { sheet, error } => self.custom_sheet_dialog(ctx, sheet, error),
             Dialog::DeleteSheet(sheet) => self.delete_sheet_dialog(ctx, sheet),
@@ -202,6 +208,12 @@ impl App {
                     ui.add(egui::Label::new("Najprej natisni preizkusno stran na navaden papir, da ne pokvariš nalepk.").wrap());
                     test = ui.add_enabled(self.printer_ready(), theme::primary_button("Natisni preizkusno stran...")).clicked();
                 });
+            } else if let Some(o) = self.state.template().template.overprint.as_ref().filter(|o| o.has(Fixed::Ime)) {
+                // ime izdelka je na kupljeni poli, zato mora biti v tiskalniku prava
+                let f = &self.state.cfg.fields;
+                let what = if o.group == Group::Honey { f.kind.trim() } else { f.product.label() };
+                let text = format!("Vstavi že potiskano polo za: {what}. Ime je na nalepki že natisnjeno in ga program ne spremeni.");
+                ui.add(egui::Label::new(RichText::new(text).color(theme::ORANGE)).wrap());
             } else {
                 ui.add(egui::Label::new(theme::muted("Ali je pola z nalepkami v tiskalniku in pravilno obrnjena?")).wrap());
             }
@@ -236,7 +248,7 @@ impl App {
             let pages = self.state.print_pages();
             let copies = self.state.copies();
             let entry = self.state.log_entry("tisk", &self.state.cfg.printer, copies);
-            self.print_pages(ctx, title, pages, entry, copies, true);
+            self.print_pages(ctx, title, pages, entry, copies, Sent::Labels);
             return None;
         }
         (!cancel).then_some(Dialog::ConfirmPrint)
@@ -269,12 +281,84 @@ impl App {
             let mut entry = self.state.log_entry("tisk", &self.state.cfg.printer, 1);
             entry.sheet = format!("{} (preizkusna stran)", entry.sheet);
             entry.row.clear();
-            self.print_pages(ctx, "Preizkusna stran".into(), vec![svg], entry, 1, false);
+            self.print_pages(ctx, "Preizkusna stran".into(), vec![svg], entry, 1, Sent::Outlines);
         } else if pdf {
             let svg = self.state.test_page_svg();
             self.save_file(ctx, Format::Pdf, "Preizkusna stran.pdf", vec![svg], true);
         }
         (!print && !pdf && !cancel).then_some(Dialog::TestPage)
+    }
+
+    /// Zamik besedila na predtiskani nalepki in stran z okvirji zanj.
+    fn text_offset_dialog(&mut self, ctx: &egui::Context) -> Option<Dialog> {
+        let (id, name) = self.state.overprint_design().map(|d| (d.id.clone(), d.name.clone()))?;
+        let old = self.state.cfg.text_offset(&id);
+        let (mut dx, mut dy) = old;
+        let ready = self.printer_ready();
+        let (mut print, mut pdf, mut ok, mut sheet, mut zero) = (false, false, false, false, false);
+        let closed = theme::modal(ctx, "zamik-besedila", "Zamik besedila", 600.0, |ui| {
+            egui::ScrollArea::vertical().max_height(room(ctx, 190.0)).show(ui, |ui| {
+                ui.add(egui::Label::new(theme::muted(format!("Nalepka: {name}"))).wrap());
+                let step = |ui: &mut egui::Ui, title: &str, text: &str| {
+                    ui.add_space(4.0);
+                    ui.label(RichText::new(title).font(theme::bold(18.0)));
+                    ui.add(egui::Label::new(text).wrap());
+                };
+                step(ui, "1. Natisni stran z okvirji", "V tiskalnik vstavi navaden papir. Natisnejo se samo vogali nalepk in okvir na vsaki nalepki.");
+                ui.horizontal(|ui| {
+                    print = ui.add_enabled(ready, theme::primary_button("Natisni stran z okvirji")).on_disabled_hover_text("Tiskalnik ni izbran.").clicked();
+                    pdf = ui.add(big("Shrani kot PDF")).on_hover_text("Shrani stran v datoteko, da jo natisneš drugje.").clicked();
+                });
+                step(ui, "2. Primerjaj s kupljeno polo", "Papir položi na potiskano polo in ju poglej proti svetlobi. Vogali morajo biti na vogalih nalepk (do 1 mm razlike je v redu). Če niso, najprej popravi položaj cele pole.");
+                sheet = ui.button("Nastavi položaj cele pole...").on_hover_text("Premakne vse nalepke skupaj; velja za ta tiskalnik in polo.").clicked();
+                step(ui, "3. Premakni besedilo", "V okvirju bo besedilo. Če na nalepki pokriva sliko ali že natisnjene besede, vpiši, za koliko milimetrov naj se premakne.");
+                for (text, less, more, value) in [("Levo ali desno", "Levo", "Desno", &mut dx), ("Gor ali dol", "Gor", "Dol", &mut dy)] {
+                    ui.horizontal(|ui| {
+                        ui.add_sized([130.0, 36.0], egui::Label::new(text));
+                        if ui.add(big(less).min_size(egui::vec2(80.0, 36.0))).on_hover_text("Premakne za pol milimetra.").clicked() {
+                            *value -= 0.5;
+                        }
+                        let field = egui::DragValue::new(value)
+                            .range(-MAX_TEXT_OFFSET_MM..=MAX_TEXT_OFFSET_MM)
+                            .speed(0.02)
+                            .custom_formatter(|n, _| format!("{n:.1}").replace('.', ","))
+                            .custom_parser(|s| s.trim().replace(',', ".").parse().ok())
+                            .suffix(" mm");
+                        ui.add_sized([100.0, 36.0], field).on_hover_text("Plus je desno oziroma dol, minus levo oziroma gor.");
+                        if ui.add(big(more).min_size(egui::vec2(80.0, 36.0))).on_hover_text("Premakne za pol milimetra.").clicked() {
+                            *value += 0.5;
+                        }
+                    });
+                }
+                ui.add(egui::Label::new(theme::muted("Zamik velja samo za to nalepko. Po spremembi natisni stran z okvirji še enkrat.")).wrap());
+            });
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                ok = ui.add(theme::primary_button("Končano")).clicked();
+                zero = ui.add_enabled((dx, dy) != (0.0, 0.0), big("Brez zamika")).on_hover_text("Besedilo gre nazaj na začetno mesto.").clicked();
+            });
+        });
+        if zero {
+            (dx, dy) = (0.0, 0.0);
+        }
+        if (dx, dy) != old {
+            self.state.cfg.set_text_offset(&id, dx, dy);
+        }
+        if print || pdf {
+            let svg = self.state.tick_page_svg();
+            if print {
+                let mut entry = self.state.log_entry("tisk", &self.state.cfg.printer, 1);
+                entry.sheet = format!("{} (stran z okvirji)", entry.sheet);
+                entry.row.clear();
+                self.print_pages(ctx, "Stran z okvirji".into(), vec![svg], entry, 1, Sent::Frames);
+            } else {
+                self.save_file(ctx, Format::Pdf, "Stran z okvirji.pdf", vec![svg], true);
+            }
+        }
+        if sheet {
+            return Some(Dialog::calibration());
+        }
+        (!ok && !closed).then_some(Dialog::TextOffset)
     }
 
     fn calibration_dialog(&mut self, ctx: &egui::Context, mut dx: f64, mut dy: f64) -> Option<Dialog> {

@@ -656,6 +656,31 @@ pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
     s
 }
 
+/// Dolžina kotnih črtic na strani z okvirji (mm).
+const TICK_MM: f64 = 3.0;
+
+/// Stran z okvirji za predtiskane pole: na vogalih vsake nalepke kratki črtici, okrog besedila pa
+/// okvir (`area` v merah nalepke, premaknjen za `offset`). Drugega na strani namenoma ni.
+pub fn tick_page_svg(sheet: &SheetDef, cal: &Calibration, area: Option<(f64, f64, f64, f64)>, offset: (f64, f64)) -> String {
+    let (w, h) = sheet.label.size();
+    let (x0, y0, x1, y1) = area.unwrap_or((w * 0.1, h * 0.1, w * 0.9, h * 0.9));
+    let tick = TICK_MM.min(w / 4.0).min(h / 4.0);
+    let mut s = page_open(sheet.page());
+    for (left, top) in sheet.slot_origins(cal) {
+        let mut d = String::new();
+        for (x, dx) in [(left, tick), (left + w, -tick)] {
+            for (y, dy) in [(top, tick), (top + h, -tick)] {
+                let _ = write!(d, "M{:.3},{y:.3} H{x:.3} V{:.3} ", x + dx, y + dy);
+            }
+        }
+        let _ = writeln!(s, r##"<path class="vogali" d="{}" fill="none" stroke="#000000" stroke-width="0.2"/>"##, d.trim_end());
+        let frame = rect_path(left + (x0 + x1) / 2.0 + offset.0, top + (y0 + y1) / 2.0 + offset.1, (x1 - x0) / 2.0, (y1 - y0) / 2.0, 0.0);
+        let _ = writeln!(s, r##"<path class="okvir" d="{frame}" fill="none" stroke="#000000" stroke-width="0.2"/>"##);
+    }
+    s.push_str("</svg>\n");
+    s
+}
+
 // ---------- čarovnik za kalibracijo ----------
 
 /// Največje odstopanje merila, ki ga še verjamemo (tiskalnik sicer ne tiska v 100 %).
