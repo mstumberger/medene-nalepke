@@ -214,14 +214,16 @@ fn finite(c: &Calibration) -> bool {
 }
 
 impl Config {
-    /// Shranjena kalibracija za tiskalnik in polo, sicer privzeta vrednost pole.
+    /// Shranjena kalibracija za tiskalnik in polo, sicer privzeta vrednost pole. Popravki so vedno
+    /// dolgi toliko, kot ima pola stolpcev in vrstic, tudi če se je pola po meri spremenila.
     pub fn calibration(&self, printer: &str, sheet: &SheetDef) -> Calibration {
         self.printers
             .get(printer)
             .and_then(|p| p.calibration.get(&sheet.id))
-            .copied()
-            .filter(finite)
+            .filter(|c| finite(c))
+            .cloned()
             .unwrap_or_else(|| sheet.default_calibration())
+            .fitted(sheet)
     }
 
     pub fn set_calibration(&mut self, printer: &str, sheet_id: &str, c: Calibration) {

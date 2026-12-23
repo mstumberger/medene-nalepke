@@ -94,7 +94,7 @@ fn custom_sheet(name: &str) -> SheetDef {
         label: LabelShape::Rect { width: 90.0, height: 50.0, corner_r: 2.0 },
         die_cut: true,
         preprinted: false,
-        nominal: Calibration { left: 10.0, top: 20.0, pitch_x: 95.0, pitch_y: 55.0 },
+        nominal: Calibration { left: 10.0, top: 20.0, pitch_x: 95.0, pitch_y: 55.0, ..Calibration::default() },
         calibrated: None,
     }
 }
@@ -204,7 +204,7 @@ fn changing_the_sheet_keeps_slots_and_marks_incompatible_ones() {
     let mut small = custom_sheet("Štiri okrogle");
     small.label = LabelShape::Round { diameter: 60.0 };
     small.rows = 2;
-    small.nominal = Calibration { left: 10.0, top: 10.0, pitch_x: 70.0, pitch_y: 70.0 };
+    small.nominal = Calibration { left: 10.0, top: 10.0, pitch_x: 70.0, pitch_y: 70.0, ..Calibration::default() };
     let id = state.save_custom_sheet(small).unwrap();
     assert_eq!(state.capacity(), 4);
     // mesto 12 se preseli na prvo prazno
@@ -528,7 +528,7 @@ fn incompatible_slots_are_not_rendered_again_on_every_frame() {
     let mut many = custom_sheet("Trideset");
     many.label = LabelShape::Rect { width: 30.0, height: 20.0, corner_r: 0.0 };
     (many.cols, many.rows) = (5, 6);
-    many.nominal = Calibration { left: 10.0, top: 10.0, pitch_x: 35.0, pitch_y: 25.0 };
+    many.nominal = Calibration { left: 10.0, top: 10.0, pitch_x: 35.0, pitch_y: 25.0, ..Calibration::default() };
     state.save_custom_sheet(many).unwrap();
     // 30 različnih okroglih nalepk na pravokotni poli: nobena ne gre nanjo
     for i in 0..30 {

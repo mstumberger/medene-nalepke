@@ -108,7 +108,7 @@ fn draft() -> SheetDef {
         label: LabelShape::Rect { width: 63.5, height: 38.1, corner_r: 2.0 },
         die_cut: true,
         preprinted: false,
-        nominal: Calibration { left: 7.2, top: 15.1, pitch_x: 66.0, pitch_y: 38.1 },
+        nominal: Calibration { left: 7.2, top: 15.1, pitch_x: 66.0, pitch_y: 38.1, ..Calibration::default() },
         calibrated: None,
     }
 }
@@ -487,7 +487,7 @@ impl App {
         let sheet = self.state.sheet();
         let auto = sheet.id == AUTO_SHEET;
         let old = self.state.calibration();
-        let mut new = old;
+        let mut new = old.clone();
         let (mut measured, mut nominal, mut add, mut test, mut ok) = (false, false, false, false, false);
         let mut wizard = false;
         let can = self.can_calibrate();
@@ -503,7 +503,7 @@ impl App {
                 ui.add(egui::Label::new(theme::muted(PITCH_HELP)).wrap());
                 ui.add_enabled_ui(!auto, |ui| {
                     egui::Grid::new("mere").num_columns(2).spacing([16.0, 6.0]).show(ui, |ui| {
-                        let Calibration { left, top, pitch_x, pitch_y } = &mut new;
+                        let Calibration { left, top, pitch_x, pitch_y, .. } = &mut new;
                         millimetres(ui, "Levi rob", left, -60.0..=300.0);
                         millimetres(ui, "Zgornji rob", top, -60.0..=400.0);
                         millimetres(ui, "Korak vodoravno", pitch_x, 1.0..=300.0);
