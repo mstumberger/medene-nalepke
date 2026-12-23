@@ -355,28 +355,34 @@ impl App {
         let free = !self.print.busy();
         egui::TopBottomPanel::top("vrh").frame(egui::Frame::new().fill(theme::CARD_BG).inner_margin(10.0)).show(ctx, |ui| {
             ui.horizontal(|ui| {
-                ui.label(RichText::new(TITLE).font(theme::bold(22.0)).color(theme::ACCENT));
-                ui.add_space(30.0);
-                let steps = if self.session.cfg.advanced {
-                    [
+                // v preprostem načinu to ni korak, ampak stranska pot iz 2. koraka
+                let aside = self.view == View::Edit && !self.session.cfg.advanced;
+                // z dodatnim gumbom bi v ozkem oknu zmanjkalo prostora; ime programa je tudi na vrhu okna
+                if !aside || ui.available_width() >= 1200.0 {
+                    ui.label(RichText::new(TITLE).font(theme::bold(22.0)).color(theme::ACCENT));
+                    ui.add_space(30.0);
+                }
+                let mut steps = if self.session.cfg.advanced {
+                    vec![
                         ("1 Izberi", View::Start, Nav::Start, free),
                         ("2 Oblikuj", View::Edit, Nav::Edit(String::new()), free && has_design),
                         ("3 Natisni", View::Print, Nav::Print, free),
                     ]
                 } else {
-                    [
+                    vec![
                         ("1 Izberi", View::Start, Nav::Start, free),
                         ("2 Vpiši podatke", View::Fill, Nav::Fill, free && has_design),
                         ("3 Natisni", View::Print, Nav::Print, free && has_design),
                     ]
                 };
+                if aside {
+                    steps.insert(2, ("Uredi oblikovanje", View::Edit, Nav::Edit(String::new()), has_design));
+                }
                 for (i, (text, view, target, enabled)) in steps.into_iter().enumerate() {
                     if i > 0 {
                         ui.label(theme::muted("-"));
                     }
-                    // oblikovanje je v preprostem načinu del 2. koraka
-                    let here = self.view == view || (self.view == View::Edit && view == View::Fill);
-                    let button = if here { theme::primary_button(text) } else { theme::button(text) };
+                    let button = if self.view == view { theme::primary_button(text) } else { theme::button(text) };
                     let response = ui.add_enabled(enabled, button).on_disabled_hover_text("Najprej izberi nalepko.");
                     if response.clicked() {
                         nav = Some(target);
