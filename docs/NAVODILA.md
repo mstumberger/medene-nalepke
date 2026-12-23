@@ -3,7 +3,8 @@
 S tem programom narediš in natisneš nalepke za kozarce medu. Internet ni potreben.
 
 **Kazalo:** [Zagon](#zagon) - [Prvi zagon](#prvi-zagon) - [Natisni nalepke](#natisni-nalepke-v-treh-korakih) -
-[Že potiskane nalepke](#že-potiskane-nalepke-pole-čzs) - [Čebelarji](#čebelarji) - [Kalibracija](#če-se-natisne-zamaknjeno-kalibracija) -
+[Že potiskane nalepke](#že-potiskane-nalepke-pole-čzs) - [Uvoz risbe](#uvoz-risbe-svg-ai-ali-pdf) -
+[Za tiskarno](#za-tiskarno) - [Čebelarji](#čebelarji) - [Kalibracija](#če-se-natisne-zamaknjeno-kalibracija) -
 [Kaj mora biti na nalepki](#kaj-mora-biti-na-nalepki) - [Varnostne kopije](#varnostne-kopije) -
 [Pomoč](#pomoč-in-težave) - [Za napredne](#za-napredne-spreminjanje-oblikovanja)
 
@@ -99,6 +100,47 @@ dizajn ne sodi na izbrano polo. Razlog in navodilo, kaj popraviti, pišeta z rde
   **Nastavitve...**) in izberi najboljšo kakovost in pravo vrsto papirja. Ne vklopi tiska brez
   robov, ker tiskalnik takrat sliko sam poveča.
 - **Linux in macOS:** tiskalnik nastaviš v sistemu.
+
+### Preliv pri tisku
+
+Preliv je barva čez rob reza. Če tvoja pola nima prostora med nalepkami ali tiskalnik barvo razmaže
+na sosednjo nalepko, ga pri tisku zmanjšaj z izbirnikom **Preliv pri tisku**. Dizajn se s tem ne
+spremeni; program si nastavitev zapomni za vsak tiskalnik in polo.
+
+## Uvoz risbe (SVG, AI ali PDF)
+
+Če imaš nalepko že narisano (na primer v programu Illustrator ali Inkscape):
+
+1. Na začetnem zaslonu klikni **Uvozi SVG, AI ali PDF...** in izberi datoteko.
+2. Preveri obliko in velikost nalepke ter vpiši ime.
+3. Izberi **Razstavi na plasti** (like in barve lahko urejaš) ali **Ena slika** (videti natanko tako
+   kot v datoteki) in klikni **Uvozi**.
+
+Kar pri tem velja:
+
+- Besedilo iz datoteke postane risba in ga ni mogoče popravljati kot besedilo.
+- Sence, maske, vzorci in mešanje barv postanejo slike. Program pove, koliko jih je.
+- Pred tiskom dodaj polja s podatki (**+ Dodaj > Polje s podatkom**): rok, lot, količino in drugo.
+  Brez njih program ne tiska.
+- Pri datoteki z več stranmi se uvozi prva.
+- Če datoteke AI ali PDF ne zna prebrati, jo v programu Illustrator ali Inkscape shrani kot SVG.
+- Zunanje slike, na katere se datoteka samo sklicuje, se ne uvozijo.
+
+### Predloga za poravnavo
+
+V urejevalniku izberi **+ Dodaj > Predloga za poravnavo...** in izberi sliko stare nalepke
+(na primer skeniran posnetek). Vidiš jo prosojno čez dizajn in po njej poravnaš besedila. Nastaviš
+ji vidnost, širino in lego, lahko jo zakleneš ali odstraniš. **Nikoli se ne natisne.**
+
+## Za tiskarno
+
+Če nalepke tiska tiskarna, vklopi **Napredno**, na zaslonu za tisk klikni **Za tiskarno...** in
+izberi **Ena nalepka** ali **Cela pola**. Program shrani dve datoteki:
+
+- `ime.pdf`: nalepka s prelivom in obreznimi oznakami,
+- `ime-rez.pdf`: samo linija reza v posebni barvi `CutContour`, za rezalni stroj.
+
+Tiskarni pošlji obe. Pred večjim naročilom jo prosi za poskusni odtis.
 
 ## Že potiskane nalepke (pole ČZS)
 
@@ -199,8 +241,16 @@ se ob izbiri dizajna odpre takoj.
 
 ### Dizajni
 
-- Vgrajeni so: Klasična okrogla 60 mm, Klasična amfora, Klasična pravokotna in Klasična ovalna.
+- Vgrajeni so: Klasična okrogla 60 mm, Klasična amfora, Klasična pravokotna, Klasična ovalna,
+  Okrogla rumena, Okrogla oranžna, Podjetniško darilo, Dvojezična in Z vpisom količine (vse 60 mm).
   Ne moreš jih pokvariti: spremenjen dizajn se shrani kot nov.
+- **Podjetniško darilo** ima prostor za logotip. Vanj pride logotip izbranega čebelarja
+  (**Čebelarji**); brez njega se na tem mestu ne natisne nič.
+- **Dvojezična** ima napise v slovenščini in angleščini. Angleško ime medu se pri znanih vrstah
+  izpolni samo, lahko ga popraviš pri **Dodatno: angleško ime in navodilo**.
+- Pri **Z vpisom količine** ostane okvir prazen in količino vpišeš s pisalom. Številke naj bodo
+  visoke vsaj 4 mm (nad 1 kg vsaj 6 mm). Program te na to opozori.
+- Obrobo okoli imena medu vklopiš pri vpisu podatkov z **Obroba okoli imena**.
 - **+ Nov dizajn** vpraša za velikost nalepke, začetek (prazen ali kopija), ime in čebelarja.
 - V meniju **Več...** na kartici so **Natisni**, **Uredi oblikovanje** (v preprostem načinu),
   **Podvoji...**, **Izvozi dizajn...**, pri svojih tudi **Preimenuj...** in **Izbriši**.
@@ -210,7 +260,8 @@ se ob izbiri dizajna odpre takoj.
 - Na sredini je nalepka z linijo reza, prelivom in varnim robom (3,5 mm). Levo so plasti,
   desno lastnosti izbrane plasti.
 - V meniju **+ Dodaj** so besedilo (tudi v krogu), polje s podatkom, slika ali logotip, liki,
-  pero, črtna koda ali koda QR in okraski.
+  pero, črtna koda ali koda QR in okraski. Med **Okraski** so satovje, travnik, venec s čebelami,
+  sončni žarki, lipovi listi, dvojni okvir in kaplje medu; barve jim nastaviš v lastnostih plasti.
 - Kolesce miške povečuje in pomanjšuje. Plast premakneš z vlečenjem, velikost spremeniš z ročaji.
 - Več izbranih plasti lahko poravnaš, razporediš in združiš v skupino.
 - Lastno pisavo dodaš z **Uvozi pisavo...** (TTF ali OTF). Slike in pisave pregledaš v
@@ -228,6 +279,7 @@ se ob izbiri dizajna odpre takoj.
 | `{rok}`, `{rok_kratko}` | rok uporabe |
 | `{lot}` | lot |
 | `{drzava}`, `{DRZAVA}` | država porekla (s pokrajino, če je vpisana) |
+| `{drzava_en}` | država porekla po angleško (za znane države) |
 | `{vrsta_kratko}` | vrsta brez besede »med«, npr. cvetlični |
 | `{lot_stevilka}` | lot brez črke L |
 | `{poreklo}` | samo pokrajina |
