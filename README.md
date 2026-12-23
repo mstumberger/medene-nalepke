@@ -181,7 +181,7 @@ pripraviti datoteke za tiskarno. Besedilo zna dotisniti tudi na že
 potiskane pole, kot so pole ČZS (mere na pravih polah še niso preverjene).
 
 - [Prenesi zadnjo različico](https://github.com/mstumberger/medene-nalepke/releases/latest)
-- [Navodila za uporabo](docs/NAVODILA.md)
+- [Navodila za uporabo s slikami](docs/NAVODILA.md)
 
 Program pomaga pri obveznih podatkih na nalepki, za pravilnost nalepke pa odgovarja
 pridelovalec oziroma polnilec.

@@ -16,3 +16,15 @@ calibration screens use a custom sheet, so that no sheet maker's name is shown.
 | `pravila.png` | "Kaj mora biti na nalepki" | The rules screen with its plain explanations and source links |
 | `predtiskane.png` | Data form of a pre-printed label | "ČZS velika" with sample data; only the neutral grey placeholder, no artwork of the association |
 | `uvoz.png` | Import dialog | A synthetic drawing made for the screenshot, shape and size choices |
+
+## Pictures of the user guide (`navodila/`)
+
+Used by `docs/NAVODILA.md`, numbered in guide order: 01-04 first start wizard, 05-13 choosing,
+filling in and printing, 14-17 position and calibration (11 and 16 are the test page rendered by the
+program itself), 18-19 mixed sheet, 20-25 beekeepers, rules, help and backups, 26-29 files and
+design packages, 30-33 pre-printed sheets, 34-36 import of a drawing, 37-41 editor, 42 print shop,
+50-55 typical messages.
+
+Same privacy rules as above. Annotations are red rounded outlines and numbered red circles (added
+with ImageMagick), PNG with 96 colours, under 150 KB each. In the sheet list of picture 03 the column
+with the sheet makers' names is blanked, as is the sheet name in the footer of picture 11.
