@@ -8,7 +8,7 @@ mod slot_panel;
 mod state;
 mod tools;
 
-pub(super) use slot_panel::{date_row, field_with_choices, number_combo_ids, text_field};
+pub(super) use slot_panel::{date_row, field_with_choices, full_date_row, number_combo_ids, text_field};
 pub(super) use state::set_kind;
 pub use state::{labels_phrase, safe_file_name, AppState, RenderKey, Series, SeriesField};
 
@@ -119,6 +119,8 @@ struct App {
     window: Option<Window>,
     /// desna plošča naj postavi kazalec v prvo polje hitrega popravka
     focus_edit: bool,
+    /// skupna količina (kg ali l), vpisana v računalo nalepk
+    amount: Option<f64>,
     /// začetno stanje zgodovine je zapisano
     started: bool,
 }
@@ -139,6 +141,7 @@ impl App {
             nav: None,
             window: None,
             focus_edit: false,
+            amount: None,
             started: false,
             state,
         };
@@ -313,7 +316,9 @@ impl App {
                     Sent::Outlines => "Preizkusna stran je poslana na tiskalnik.\n\nPoloži jo na polo z nalepkami in ju poglej proti svetlobi. Če se obrisi ujemajo, lahko natisneš nalepke. Če se ne, odpri nastavitev položaja in vpiši zamik.".to_string(),
                 };
                 if what == Sent::Labels {
+                    let number = self.state.cfg.lot_number;
                     match self.state.after_print() {
+                        Ok(()) if self.state.cfg.lot_number == number => {}
                         Ok(()) => text = format!("{text}\nNaslednji lot je {}.", self.state.cfg.lot_string()),
                         Err(e) => text = format!("{text}\n{e}"),
                     }

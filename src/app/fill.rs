@@ -1,4 +1,5 @@
 //! Preprosti način, 2. korak: podatki na nalepki in velik predogled z ugotovitvami.
+use super::batch_form;
 use super::print_screen::{date_row, number_combo_ids, text_field};
 use super::product_form::{self, Needs};
 use super::profiles::{self, Pick};
@@ -172,6 +173,10 @@ fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
         product_form::alcohol(ui, f);
     }
 
+    label(ui, if needs.group == Group::Pollen { "Datum pobiranja (ni obvezno)" } else { "Datum polnjenja (ni obvezno)" });
+    batch_form::filling(ui, "podatki", &mut s.cfg);
+    let f = &mut s.cfg.fields;
+
     if needs.date {
         label(ui, "Uporabno najmanj do");
         date_row(ui, &number_combo_ids("podatki"), &mut f.best_before);
@@ -182,7 +187,8 @@ fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
 
     label(ui, "Lot (številka serije)");
     text_field(ui, &mut f.lot, &format!("npr. L/1/{year}")).on_hover_text("Po lotu prepoznaš, iz katere serije je izdelek.");
-    ui.label(theme::muted("Po tisku program sam nastavi naslednjo številko."));
+    batch_form::lot_options(ui, &mut s.cfg);
+    let f = &mut s.cfg.fields;
 
     if needs.country || needs.group != Group::Spirits {
         label(ui, "Država porekla");

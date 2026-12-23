@@ -3,7 +3,9 @@ mod common;
 
 use common::Temp;
 use medene_nalepke::app::{shape_text, AppState, Session};
-use medene_nalepke::model::{Date, Fields, Group, Product};
+use medene_nalepke::batch;
+use medene_nalepke::config::Config;
+use medene_nalepke::model::{Date, Fields, Group, Product, REGIONS};
 use medene_nalepke::output;
 use medene_nalepke::render::{render, Options, Rendered};
 use medene_nalepke::rules::{self, Finding, Level, Topic};
@@ -585,4 +587,148 @@ fn slots_get_the_content_of_the_new_product() {
     assert!(state.cfg.fields.cold);
     state.set_honey_kind("posušen");
     assert!(!state.cfg.fields.cold);
+}
+
+// ---------- pomočniki za eno polnjenje ----------
+
+fn date(day: u32, month: u32, year: i32) -> Date {
+    Date { day, month, year }
+}
+
+#[test]
+fn best_before_comes_from_the_filling_date() {
+    let mut c = Config::default();
+    c.set_filled(date(1, 8, 2026));
+    let untouched = c.fields.best_before;
+    assert_eq!(c.shelf_life(), 0, "brez izbranega časa ostane ročni rok");
+    c.set_shelf_life(24);
+    assert_eq!((c.fields.best_before, c.shelf_life()), (date(1, 8, 2028), 24));
+    // sprememba datuma polnjenja premakne tudi rok
+    c.set_filled(date(15, 9, 2026));
+    assert_eq!(c.fields.best_before, date(15, 9, 2028));
+    // ročni popravek roka prekine povezavo
+    c.fields.best_before = untouched;
+    assert_eq!(c.shelf_life(), 0);
+    assert!(c.batch.months > 0);
+    // meseci različnih dolžin in prestopno leto
+    assert_eq!(date(31, 1, 2027).add_months(1), date(28, 2, 2027));
+    assert_eq!(date(31, 1, 2028).add_months(1), date(29, 2, 2028));
+    assert_eq!(date(29, 2, 2028).add_months(12), date(28, 2, 2029));
+    assert_eq!(date(1, 8, 2026).add_months(6), date(1, 2, 2027));
+    assert_eq!(date(31, 12, 2026).add_months(15), date(31, 3, 2028));
+    // neobstoječ datum ne spremeni roka
+    c.set_shelf_life(12);
+    let good = c.fields.best_before;
+    c.set_filled(date(31, 2, 2027));
+    assert_eq!(c.fields.best_before, good);
+}
+
+#[test]
+fn shelf_life_choices_match_the_facts() {
+    let months = |g| batch::shelf_lives(g).iter().map(|(m, _)| *m).collect::<Vec<_>>();
+    assert_eq!(months(Group::Honey), [12, 15, 18, 21, 24, 27, 30, 36]);
+    assert_eq!(months(Group::Pollen), [1, 6, 12, 18]);
+    assert!(months(Group::Spirits).is_empty());
+}
+
+#[test]
+fn lot_from_the_filling_date() {
+    assert_eq!(batch::date_lot(date(1, 8, 2026)), "L 0182026");
+    assert_eq!(batch::date_lot(date(25, 12, 2026)), "L 25122026");
+    for good in ["L 0182026", "L 25122026"] {
+        assert!(batch::is_date_lot(good), "{good}");
+    }
+    for bad in ["L/1/2026", "L 3202026", "L 0132026x", "0182026", "L 01.8.2026", "L 012026", "L ž182026", ""] {
+        assert!(!batch::is_date_lot(bad), "{bad}");
+    }
+    // pravila ga sprejmejo; na kupljeni nalepki je L že natisnjen
+    let f = Fields { lot: "L 0182026".into(), quantity: "900 g".into(), ..Fields::reference() };
+    assert_eq!(found("czs-velika", &f), []);
+    assert_eq!(f.values()["lot_stevilka"], "0182026");
+    let t = builtin("klasicna-pravokotna").unwrap();
+    assert_eq!(rules::check_label(&t, &f, &draw(&t, &f)), []);
+    // sledi datumu polnjenja samo, če je iz njega
+    let mut c = Config::default();
+    let series = c.fields.lot.clone();
+    c.set_filled(date(1, 8, 2026));
+    assert_eq!(c.fields.lot, series);
+    c.lot_from_filling();
+    c.set_filled(date(2, 11, 2026));
+    assert_eq!(c.fields.lot, "L 02112026");
+}
+
+#[test]
+fn printing_with_a_date_lot_keeps_the_series() {
+    let tmp = Temp::new();
+    let mut state = AppState::new(tmp.store());
+    let number = state.cfg.lot_number;
+    state.cfg.lot_from_filling();
+    let lot = state.cfg.fields.lot.clone();
+    state.fill_simple();
+    state.after_print().unwrap();
+    assert_eq!((state.cfg.lot_number, &state.cfg.fields.lot), (number, &lot));
+    // zaporedni lot gre naprej kot doslej
+    state.cfg.fields.lot = state.cfg.lot_string();
+    state.fill_simple();
+    state.after_print().unwrap();
+    assert_eq!(state.cfg.lot_number, number + 1);
+}
+
+#[test]
+fn labels_and_kilograms_both_ways() {
+    let near = |a: f64, b: f64| assert!((a - b).abs() < 1.0e-6, "{a} namesto {b}");
+    let (kg, unit) = batch::total(4, "900 g").unwrap();
+    near(kg, 3.6);
+    assert_eq!(unit, "kg");
+    near(batch::total(8, "0,5 kg").unwrap().0, 4.0);
+    let (l, unit) = batch::total(8, "375 ml").unwrap();
+    near(l, 3.0);
+    assert_eq!(unit, "l");
+    // 36 kg po 900 g je natanko 40, ostanek ni nov kozarec
+    let (n, rest) = batch::labels_for(36.0, "900 g").unwrap();
+    assert_eq!(n, 40);
+    near(rest, 0.0);
+    let (n, rest) = batch::labels_for(10.0, "450 g").unwrap();
+    assert_eq!(n, 22);
+    near(rest, 0.1);
+    assert_eq!(batch::labels_for(0.4, "450 g").unwrap().0, 0);
+    // tja in nazaj, tudi pri številih, ki jih računalnik ne zapiše natanko
+    for quantity in ["900 g", "450 g", "250 g", "333 g", "0,7 kg", "375 ml", "70 cl"] {
+        for n in 0..500 {
+            assert_eq!(batch::labels_for(batch::total(n, quantity).unwrap().0, quantity).unwrap().0, n, "{n} x {quantity}");
+        }
+    }
+    assert_eq!(batch::total(3, "veliko"), None);
+    assert_eq!(batch::labels_for(f64::NAN, "900 g"), None);
+    assert_eq!(batch::labels_for(-1.0, "900 g"), None);
+}
+
+#[test]
+fn first_places_can_be_skipped() {
+    let tmp = Temp::new();
+    let mut state = AppState::new(tmp.store());
+    state.choose_design("czs-velika");
+    state.cfg.start_slot = 3;
+    state.fill_simple();
+    assert_eq!(state.filled_slots(), [3, 4, 5, 6, 7]);
+    state.cfg.count = 7;
+    state.fill_simple();
+    assert_eq!(state.filled_slots(), (3..10).collect::<Vec<_>>());
+    // napredni način: preskok velja za prikazano stran, obstoječe nalepke ostanejo
+    state.clear_all();
+    let content = state.current_content();
+    assert_eq!(state.place_after(2, &[(content.clone(), 3)]), (3, 3));
+    assert_eq!(state.filled_slots(), [2, 3, 4]);
+    assert_eq!(state.place_after(3, &[(content, 1)]), (1, 1));
+    assert_eq!(state.filled_slots(), [2, 3, 4, 5]);
+}
+
+#[test]
+fn region_never_replaces_the_country() {
+    let mut f = Fields { region: "gorenjski".into(), country: String::new(), ..Fields::reference() };
+    assert!(rules::check_fields_at(&f, TODAY).iter().any(|x| x.level == Level::Block && x.topic == Topic::Origin));
+    assert_eq!(f.values()["poreklo"], "");
+    f.country = "Slovenija".into();
+    assert_eq!(rules::check_fields_at(&f, TODAY), []);
+    assert_eq!(REGIONS.len(), 13);
 }

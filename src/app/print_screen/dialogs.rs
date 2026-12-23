@@ -26,7 +26,8 @@ pub enum Dialog {
     /// počisti vsa mesta ali (`true`) izbriše prikazano stran
     Clear(bool),
     Wizard(Box<Wizard>),
-    FillCount(usize),
+    /// število nalepk in koliko prvih mest strani preskoči
+    FillCount { count: usize, skip: usize },
     Series { series: Series, error: Option<String> },
     Csv(Box<CsvDialog>),
     Log { entries: Vec<log::Entry>, query: String },
@@ -176,7 +177,7 @@ impl App {
                 (!ok && !cancel).then_some(Dialog::Clear(page))
             }
             Dialog::Wizard(w) => self.wizard_dialog(ctx, w),
-            Dialog::FillCount(count) => self.fill_count_dialog(ctx, count),
+            Dialog::FillCount { count, skip } => self.fill_count_dialog(ctx, count, skip),
             Dialog::Series { series, error } => self.series_dialog(ctx, series, error),
             Dialog::Csv(d) => self.csv_dialog(ctx, d),
             Dialog::Log { entries, query } => self.log_dialog(ctx, entries, query),

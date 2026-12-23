@@ -3,6 +3,7 @@ use super::dialogs::Dialog;
 use super::slot_panel::{date_row, number_combo_ids, text_field};
 use super::{theme, App};
 use crate::app::Thumbs;
+use crate::app::batch_form;
 use crate::app::product_form::{self, Needs};
 use crate::app::profiles::{self, Pick};
 use crate::model::{Date, Group};
@@ -176,6 +177,9 @@ impl App {
             product_form::alcohol(ui, &mut self.state.cfg.fields);
         }
 
+        section(ui, if group == Group::Pollen { "Datum pobiranja" } else { "Datum polnjenja" });
+        batch_form::filling(ui, "trenutno", &mut self.state.cfg);
+
         if needs.date {
             section(ui, "Uporabno najmanj do");
             date_row(ui, &number_combo_ids("trenutno"), &mut self.state.cfg.fields.best_before);
@@ -186,6 +190,7 @@ impl App {
 
         section(ui, "Lot");
         text_field(ui, &mut self.state.cfg.fields.lot, "");
+        batch_form::lot_options(ui, &mut self.state.cfg);
         ui.horizontal(|ui| {
             ui.label("Naslednja številka");
             let mut number = self.state.cfg.lot_number;

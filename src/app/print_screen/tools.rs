@@ -2,6 +2,7 @@
 use super::dialogs::{millimetres, room, Dialog};
 use super::state::{Series, SeriesField, AUTO_SHEET};
 use super::{labels_phrase, theme, App};
+use crate::app::batch_form;
 use crate::data::{csv, log, series};
 use crate::sheet::{self, Calibration, SlotContent};
 use eframe::egui::{self, RichText};
@@ -98,13 +99,21 @@ impl App {
         self.state.sheet().id != AUTO_SHEET
     }
 
-    pub(super) fn fill_count_dialog(&mut self, ctx: &egui::Context, mut count: usize) -> Option<Dialog> {
+    pub(super) fn fill_count_dialog(&mut self, ctx: &egui::Context, mut count: usize, mut skip: usize) -> Option<Dialog> {
         let (mut ok, mut cancel) = (false, false);
         cancel |= theme::modal(ctx, "stevilo", "Zapolni določeno število", 460.0, |ui| {
             ui.add(egui::Label::new("Trenutna vsebina gre na prazna mesta od te strani naprej; po potrebi se dodajo strani.").wrap());
             ui.horizontal(|ui| {
                 ui.label("Število nalepk");
                 ui.add(egui::DragValue::new(&mut count).range(1..=csv::MAX_LABELS).speed(0.5));
+            });
+            let f = &self.state.cfg.fields;
+            if let Some(n) = batch_form::calculator(ui, count, &f.quantity, f.product.group(), csv::MAX_LABELS, &mut self.amount) {
+                count = n;
+            }
+            ui.horizontal(|ui| {
+                ui.label("Preskoči prvih mest");
+                ui.add(egui::DragValue::new(&mut skip).range(0..=self.state.capacity() - 1).speed(0.1)).on_hover_text("Koliko nalepk na začetku te strani je že porabljenih.");
             });
             ui.horizontal(|ui| {
                 ok = ui.add(theme::primary_button("Zapolni")).clicked();
@@ -113,15 +122,15 @@ impl App {
         });
         if ok {
             let content = self.state.current_content();
-            self.place_labels(&[(content, count)], Vec::new());
+            self.place_labels(skip, &[(content, count)], Vec::new());
             return None;
         }
-        (!cancel).then_some(Dialog::FillCount(count))
+        (!cancel).then_some(Dialog::FillCount { count, skip })
     }
 
     /// Postavi nalepke in pove, česa ni šlo.
-    fn place_labels(&mut self, items: &[(SlotContent, usize)], mut notes: Vec<String>) {
-        let (placed, wanted) = self.state.place(items);
+    fn place_labels(&mut self, skip: usize, items: &[(SlotContent, usize)], mut notes: Vec<String>) {
+        let (placed, wanted) = self.state.place_after(skip, items);
         if placed < wanted {
             notes.insert(0, format!("Zmanjkalo je strani: postavljenih je {placed} od {wanted} nalepk."));
         }
@@ -263,7 +272,7 @@ impl App {
             let base = self.state.current_content();
             let items: Vec<(SlotContent, usize)> =
                 labels.into_iter().map(|(fields, n)| (SlotContent { fields, ..base.clone() }, n)).collect();
-            self.place_labels(&items, errors);
+            self.place_labels(0, &items, errors);
             return None;
         }
         (!cancel).then_some(Dialog::Csv(d))

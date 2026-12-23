@@ -42,6 +42,20 @@ fn number_combo(ui: &mut egui::Ui, id: &str, value: &mut u32, range: RangeInclus
     });
 }
 
+/// Izbira celega datuma: dan, mesec in leto.
+pub fn full_date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
+    ui.spacing_mut().item_spacing.x = 4.0;
+    ui.spacing_mut().button_padding.x = 6.0;
+    number_combo(ui, &ids[0], &mut date.day, 1..=31);
+    number_combo(ui, &ids[1], &mut date.month, 1..=12);
+    egui::ComboBox::from_id_salt(&ids[2]).width(48.0).selected_text(date.year.to_string()).show_ui(ui, |ui| {
+        let now = Date::today().year;
+        for year in now - 3..=now + 1 {
+            ui.selectable_value(&mut date.year, year, year.to_string());
+        }
+    });
+}
+
 /// Izbira datuma "uporabno najmanj do".
 pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
     ui.horizontal(|ui| {

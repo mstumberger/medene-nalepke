@@ -219,6 +219,13 @@ impl Date {
     pub fn short(&self) -> String {
         self.end_of().unwrap_or_else(|| format!("{}.{}.{}", self.day, self.month, self.year))
     }
+    /// Isti dan čez toliko mesecev; če ga v tistem mesecu ni, zadnji dan meseca (31. 1. in 1 mesec
+    /// je 28. 2.). Velja za datume z dnem in mesecem.
+    pub fn add_months(self, months: u32) -> Date {
+        let at = i64::from(self.year) * 12 + i64::from(self.month.max(1)) - 1 + i64::from(months);
+        let (year, month) = (at.div_euclid(12) as i32, at.rem_euclid(12) as u32 + 1);
+        Date { day: self.day.min(Self::days_in_month(month, year)), month, year }
+    }
     /// Današnji datum (UTC) iz sistemske ure.
     pub fn today() -> Date {
         let secs = std::time::SystemTime::now()

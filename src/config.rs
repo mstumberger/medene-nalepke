@@ -4,6 +4,7 @@
 //!
 //! Varnost: oznake predlog in imena logotipov (od uporabnika ali iz datotek) so nezaupljivi podatki.
 //! Pot iz njih sestavimo šele po preverjanju (`safe_id`), da ni mogoče poseči izven mape.
+use crate::batch::Batch;
 use crate::model::{Date, Fields, Group};
 use crate::profile::Profile;
 use crate::render::image_mime;
@@ -131,6 +132,9 @@ pub struct Config {
     pub other_fields: BTreeMap<String, Fields>,
     /// predtiskan dizajn -> nazadnje vpisana količina
     pub design_quantity: BTreeMap<String, String>,
+    /// datum polnjenja in čas uporabnosti; samo za računanje, zato se ne shranita
+    #[serde(skip)]
+    pub batch: Batch,
 }
 
 /// Največji zamik besedila na predtiskani nalepki v eno smer (mm).
@@ -164,6 +168,7 @@ impl Default for Config {
             text_offsets: BTreeMap::new(),
             other_fields: BTreeMap::new(),
             design_quantity: BTreeMap::new(),
+            batch: Batch::default(),
         };
         c.fields.lot = c.lot_string();
         c

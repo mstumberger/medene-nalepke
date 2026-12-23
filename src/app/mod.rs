@@ -4,6 +4,7 @@ mod fill;
 mod help;
 mod print_screen;
 mod product_form;
+mod batch_form;
 pub mod profiles;
 mod session;
 mod setup_screen;

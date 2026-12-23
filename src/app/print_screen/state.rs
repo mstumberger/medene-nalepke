@@ -5,6 +5,7 @@
 use super::super::session::{Session, Undo};
 use super::history::{History, Snapshot};
 use crate::app::{filter_sheets, shape_text};
+use crate::batch::is_date_lot;
 use crate::config::{Config, Record, Store, TemplateEntry};
 use crate::data::{log, series};
 use crate::print;
@@ -499,9 +500,14 @@ impl AppState {
     /// Da vsebine na prazna mesta od prikazane strani naprej; ko strani zmanjka, doda nove.
     /// Vsaka vsebina gre na toliko mest, kot pove število. Vrne (postavljenih, zahtevanih).
     pub fn place(&mut self, items: &[(SlotContent, usize)]) -> (usize, usize) {
+        self.place_after(0, items)
+    }
+
+    /// Kot `place`, a prvih `skip` mest prikazane strani pusti takih, kot so (že porabljene nalepke).
+    pub fn place_after(&mut self, skip: usize, items: &[(SlotContent, usize)]) -> (usize, usize) {
         self.refit();
         let wanted = items.iter().map(|(_, n)| n).sum();
-        let mut at = self.page_range().start;
+        let mut at = self.page_range().start + skip.min(self.capacity() - 1);
         let mut placed = 0;
         for (content, n) in items {
             for _ in 0..*n {
@@ -1076,8 +1082,13 @@ impl AppState {
         }
     }
 
-    /// Po uspešnem tisku: naslednji lot je za najvišjim uporabljenim; takoj na disk.
+    /// Po uspešnem tisku: naslednji lot je za najvišjim uporabljenim; takoj na disk. Če imajo vse
+    /// nalepke lot iz datuma polnjenja, se zaporedna številka ne porabi.
     pub fn after_print(&mut self) -> Result<(), String> {
+        let mut filled = self.cfg.job.slots.iter().flatten().peekable();
+        if filled.peek().is_some() && filled.all(|c| is_date_lot(&c.fields.lot)) {
+            return self.save();
+        }
         let highest = self
             .cfg
             .job
