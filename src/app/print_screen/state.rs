@@ -12,6 +12,7 @@ use crate::print;
 use crate::model::{english_for, Date, Fields, Product, FRESH, HONEY_TYPES};
 use crate::render::{self, Options, Rendered};
 use crate::rules::{self, Level};
+use crate::sheet::PageStyle;
 use crate::sheet::{self, builtin_sheets, Calibration, LabelShape, RenderedSlot, SheetDef, SlotContent, MAX_PAGES};
 use crate::template::{Shape, Template};
 use std::cell::{Cell, RefCell};
@@ -1195,6 +1196,32 @@ impl AppState {
         (distinct, slots)
     }
 
+    /// Videz strani z omejitvijo preliva za izbrani tiskalnik in polo.
+    fn page_style(&self) -> PageStyle {
+        PageStyle { bleed: self.print_bleed(), ..self.cfg.style }
+    }
+
+    /// Preliv pri tisku (mm); `None` = kot v dizajnu.
+    pub fn print_bleed(&self) -> Option<f64> {
+        self.cfg.print_bleed(&self.cfg.printer, &self.sheet().id)
+    }
+
+    pub fn set_print_bleed(&mut self, bleed: Option<f64>) {
+        let id = self.sheet().id;
+        self.cfg.set_print_bleed(&self.cfg.printer.clone(), &id, bleed);
+    }
+
+    /// Največji preliv dizajnov, ki so na polah; 0, če ni kaj omejiti (dotisk besedila).
+    pub fn design_bleed(&self) -> f64 {
+        let on_page = self.cfg.job.slots.iter().flatten().filter_map(|c| self.design(&c.design_id));
+        std::iter::once(self.template())
+            .filter(|_| self.filled_count() == 0)
+            .chain(on_page)
+            .filter(|d| d.template.overprint.is_none())
+            .map(|d| render::bleed_of(&d.template.shape.sanitized()))
+            .fold(0.0, f64::max)
+    }
+
     /// Prikazana stran pri dani kalibraciji; `guides` samo za zaslon.
     pub fn page_svg(&self, cal: &Calibration, guides: bool) -> String {
         self.page_svg_at(self.page, cal, guides)
@@ -1205,7 +1232,7 @@ impl AppState {
         let (distinct, slots) = self.page_parts(&sheet, page);
         let slots: Vec<Option<RenderedSlot>> =
             slots.into_iter().map(|s| s.map(|key| RenderedSlot { key, rendered: &distinct[key].1 })).collect();
-        sheet::compose_styled(&slots, &sheet, cal, guides, &self.cfg.style)
+        sheet::compose_styled(&slots, &sheet, cal, guides, &self.page_style())
     }
 
     /// Kar se spremeni, ko je treba predogled narisati na novo.
@@ -1213,7 +1240,7 @@ impl AppState {
         let sheet = self.sheet();
         let (distinct, slots) = self.page_parts(&sheet, self.page);
         let mut h = DefaultHasher::new();
-        format!("{sheet:?}{cal:?}{:?}", self.cfg.style).hash(&mut h);
+        format!("{sheet:?}{cal:?}{:?}", self.page_style()).hash(&mut h);
         for s in slots {
             s.map(|i| distinct[i].0).hash(&mut h);
         }

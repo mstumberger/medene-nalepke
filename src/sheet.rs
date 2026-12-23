@@ -7,6 +7,7 @@ use crate::render::{ellipse_path, placeholder, rect_path, Amph, Rendered};
 use crate::template::{num, Shape, Template, MAX_LABEL_MM};
 use crate::text::{self, Outline, Run};
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 use std::fmt::Write;
 
 pub const A4_W: f64 = 210.0;
@@ -442,11 +443,15 @@ pub struct PageStyle {
     pub crop_marks: bool,
     /// zrcalna slika (za folije in prenosni papir); predogled z robovi ni zrcaljen
     pub mirror: bool,
+    /// največji preliv pri tisku (mm) okrog linije reza; `None` = kot v dizajnu. Nastavitev velja za
+    /// tiskalnik in polo, zato se z videzom strani ne shrani.
+    #[serde(skip)]
+    pub bleed: Option<f64>,
 }
 
 impl Default for PageStyle {
     fn default() -> Self {
-        PageStyle { cut_lines: true, crop_marks: false, mirror: false }
+        PageStyle { cut_lines: true, crop_marks: false, mirror: false, bleed: None }
     }
 }
 
@@ -515,10 +520,19 @@ pub fn compose_styled(
         }
         defined.push(slot.key);
         let (k, r) = (slot.key, slot.rendered);
+        // omejitev preliva: dotisk besedila preliva nima, pri dovolj velikem pa ni kaj rezati
+        let limit = style.bleed.filter(|b| !r.overprint && b.is_finite() && *b < r.bleed() - 1e-9);
+        let (clip, body) = match limit {
+            Some(b) => (
+                format!(r#"<clipPath id="pola-preliv-{k}"><path d="{}"/></clipPath>"#, r.grown_cut(b)),
+                Cow::Owned(format!(r#"<g clip-path="url(#pola-preliv-{k})">{}</g>"#, r.body)),
+            ),
+            None => (String::new(), Cow::Borrowed(r.body.as_str())),
+        };
         let _ = writeln!(
             s,
-            r#"<defs><clipPath id="pola-rez-{k}">{}</clipPath><g id="pola-nalepka-{k}" clip-path="url(#pola-rez-{k})">{}</g></defs>"#,
-            slot_clip(r, sheet, &cal), r.body
+            r#"<defs>{clip}<clipPath id="pola-rez-{k}">{}</clipPath><g id="pola-nalepka-{k}" clip-path="url(#pola-rez-{k})">{body}</g></defs>"#,
+            slot_clip(r, sheet, &cal)
         );
     }
     if guides {

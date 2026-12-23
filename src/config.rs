@@ -47,6 +47,9 @@ pub struct PrinterSettings {
     pub calibration: BTreeMap<String, Calibration>,
     /// Windows DEVMODE v base64, "" če ga ni
     pub devmode: String,
+    /// preliv pri tisku (mm) po polah; česar ni, je kot v dizajnu
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub bleed: BTreeMap<String, f64>,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -200,6 +203,25 @@ impl Config {
 
     pub fn set_calibration(&mut self, printer: &str, sheet_id: &str, c: Calibration) {
         self.printers.entry(printer.to_string()).or_default().calibration.insert(sheet_id.to_string(), c);
+    }
+
+    /// Omejitev preliva za tiskalnik in polo; `None` = kot v dizajnu (vrednosti iz datoteke so nezaupljive).
+    pub fn print_bleed(&self, printer: &str, sheet_id: &str) -> Option<f64> {
+        let b = *self.printers.get(printer)?.bleed.get(sheet_id)?;
+        (b.is_finite() && b >= 0.0).then_some(b)
+    }
+
+    pub fn set_print_bleed(&mut self, printer: &str, sheet_id: &str, bleed: Option<f64>) {
+        match bleed {
+            Some(b) => {
+                self.printers.entry(printer.to_string()).or_default().bleed.insert(sheet_id.to_string(), b);
+            }
+            None => {
+                if let Some(p) = self.printers.get_mut(printer) {
+                    p.bleed.remove(sheet_id);
+                }
+            }
+        }
     }
 
     /// Zamik besedila glede na sliko predtiskane nalepke (vrednosti iz datoteke so nezaupljive).

@@ -415,6 +415,10 @@ impl App {
         {
             self.dialog = Some(Dialog::TextOffset);
         }
+        if self.state.design_bleed() > 0.0 {
+            ui.label("Preliv pri tisku");
+            self.bleed_picker(ui, 80.0);
+        }
         ui.label("Kopije");
         let mut copies = self.state.copies();
         if ui.add(egui::DragValue::new(&mut copies).range(1..=99).speed(0.05)).changed() {

@@ -85,9 +85,28 @@ pub struct Rendered {
     pub overprint: bool,
     /// nevtralna podlaga predtiskane nalepke; samo za zaslon, nikoli za tisk ali datoteko
     pub placeholder: String,
+    /// oblika dizajna (očiščene mere), za omejitev preliva pri tisku
+    pub shape: Shape,
 }
 
 impl Rendered {
+    /// Preliv dizajna v mm: pri amfori je to rob okrog linije reza.
+    pub fn bleed(&self) -> f64 {
+        bleed_of(&self.shape)
+    }
+
+    /// Linija reza, povečana za `d` mm na vse strani (v koordinatah nalepke).
+    pub fn grown_cut(&self, d: f64) -> String {
+        let d = num(d, 0.0, MAX_LABEL_MM, 0.0);
+        let (cx, cy) = (self.w / 2.0, self.h / 2.0);
+        match self.shape {
+            Shape::Round { diameter, .. } => ellipse_path(cx, cy, diameter / 2.0 + d, diameter / 2.0 + d),
+            Shape::Rect { width, height, corner_r, .. } => rect_path(cx, cy, width / 2.0 + d, height / 2.0 + d, corner_r + d),
+            Shape::Ellipse { width, height, .. } => offset_ellipse(cx, cy, width / 2.0, height / 2.0, d),
+            Shape::Amphora { width, margin } => Amph::new(width, margin).inset_path(-d, -d, -d),
+        }
+    }
+
     /// Samostojen SVG ene nalepke. `clip_to_cut`: pokaži samo to, kar ostane po izrezu.
     pub fn svg(&self, clip_to_cut: bool) -> String {
         self.document(clip_to_cut, "")
@@ -133,6 +152,29 @@ impl Rendered {
 }
 
 // ---------- pomožne funkcije ----------
+
+/// Preliv oblike v mm.
+pub fn bleed_of(shape: &Shape) -> f64 {
+    match *shape {
+        Shape::Round { bleed, .. } | Shape::Rect { bleed, .. } | Shape::Ellipse { bleed, .. } => bleed,
+        Shape::Amphora { margin, .. } => margin,
+    }
+}
+
+/// Vzporednica elipse na razdalji `d` navzven (točke vzdolž normal).
+fn offset_ellipse(cx: f64, cy: f64, rx: f64, ry: f64, d: f64) -> String {
+    const N: usize = 240;
+    let mut s = String::new();
+    for i in 0..N {
+        let (sn, cs) = (i as f64 / N as f64 * 2.0 * PI).sin_cos();
+        let (nx, ny) = (cs / rx.max(0.1), sn / ry.max(0.1));
+        let len = nx.hypot(ny).max(1e-9);
+        let (x, y) = (cx + rx * cs + d * nx / len, cy + ry * sn + d * ny / len);
+        let _ = write!(s, "{}{x:.3},{y:.3} ", if i == 0 { "M" } else { "L" });
+    }
+    s.push('Z');
+    s
+}
 
 fn subst(s: &str, v: &Values) -> String {
     let mut out = s.to_string();
@@ -1363,7 +1405,7 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
         push_layer(&mut s, layer.opacity, &out);
         items.push(geom);
     }
-    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: 2.0 * cx, h: 2.0 * cy, cut, warnings, prints, items, problems, overprint: false, placeholder: String::new() }
+    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: 2.0 * cx, h: 2.0 * cy, cut, warnings, prints, items, problems, overprint: false, placeholder: String::new(), shape: t.shape.clone() }
 }
 
 /// Najmanjši polmer kroga za besedilo (mm).
@@ -1721,5 +1763,5 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
         push_layer(&mut s, layer.opacity, &out);
         items.push(geom);
     }
-    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: g.page_w, h: g.page_h, cut: lab, warnings, prints, items, problems, overprint: false, placeholder: String::new() }
+    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: g.page_w, h: g.page_h, cut: lab, warnings, prints, items, problems, overprint: false, placeholder: String::new(), shape: t.shape.clone() }
 }
