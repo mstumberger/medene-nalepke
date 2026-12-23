@@ -87,7 +87,7 @@ impl Ui {
             flat(&clipped.shape, &mut list);
             for s in list {
                 if let Shape::Text(t) = s {
-                    let rect = t.galley.rect.translate(t.pos.to_vec2());
+                    let rect = t.galley.mesh_bounds.translate(t.pos.to_vec2());
                     if clipped.clip_rect.intersects(rect) {
                         out.push((t.galley.text().to_string(), rect));
                     }
@@ -285,6 +285,38 @@ fn restored_backup_with_a_mixed_sheet_asks_again() {
     assert!(ui.sees(QUESTION));
     ui.click(REPLACE);
     ui.assert_only(ROUND);
+}
+
+/// Najmanjše in privzeto okno.
+const WINDOWS: [egui::Vec2; 2] = [vec2(1100.0, 720.0), vec2(1360.0, 860.0)];
+
+#[test]
+fn advanced_print_bar_is_never_cut_off() {
+    // rob izbirnika in puščica ob besedilu
+    const COMBO: f32 = 36.0;
+    // dolžini imen pole in tiskalnika premikata vse za njima proti desnemu robu
+    let sheets = ["L7104REV", "LP12-60R", "EU30065"];
+    let printers = ["HP", "HP_LaserJet_Pro_M404", "HP_LaserJet_Professional_M404dn"];
+    let mut cases: Vec<(&str, &str, &str)> = sheets.iter().flat_map(|s| printers.map(|p| (ROUND, *s, p))).collect();
+    cases.push((PREPRINTED, sheets[1], printers[2]));
+    for size in WINDOWS {
+        for (design, sheet, printer) in cases.iter().copied() {
+            let mut ui = Ui::sized("tisk", size, |c| {
+                c.advanced = true;
+                c.printer = printer.into();
+                mixed(c);
+                (c.sheet_id, c.job.sheet_id) = (sheet.into(), sheet.into());
+                c.template_id = design.into();
+            });
+            ui.settle();
+            let bar = ui.at("Pola").top() - 10.0;
+            assert!(ui.sees("Preliv pri tisku") && ui.sees("kot v dizajnu (3 mm)"));
+            for (text, r) in ui.texts().into_iter().filter(|(_, r)| r.top() > bar) {
+                let arrow = if text.starts_with("kot v dizajnu") || text.starts_with("HP") || text.ends_with(" dpi") { COMBO } else { 0.0 };
+                assert!(r.right() + arrow <= size.x && r.bottom() <= size.y, "{size:?} {design} {sheet} {printer}: »{text}« {r:?}");
+            }
+        }
+    }
 }
 
 #[test]
