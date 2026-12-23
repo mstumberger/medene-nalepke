@@ -1,7 +1,7 @@
 //! Pero in urejanje točk lika. Točke so tu v mm na strani nalepke; v element se zapišejo
 //! v merah njegovega okvirja.
 use super::*;
-use crate::template::{normalize_nodes, MAX_NODES};
+use crate::template::{node_segments, normalize_nodes, MAX_NODES};
 
 /// Lik med risanjem ali urejanjem.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -83,7 +83,11 @@ impl PathEdit {
         if self.nodes.len() <= 2 || i >= self.nodes.len() {
             return false;
         }
-        self.nodes.remove(i);
+        let removed = self.nodes.remove(i);
+        // začetek obrisa preide na naslednjo točko
+        if let Some(next) = self.nodes.get_mut(i).filter(|_| removed.start) {
+            next.start = true;
+        }
         true
     }
 
@@ -103,17 +107,9 @@ impl PathEdit {
         self.nodes[i].hout = Some([c.x + dx, c.y + dy]);
     }
 
-    fn segments(&self) -> usize {
-        match self.nodes.len() {
-            0 | 1 => 0,
-            n if self.closed => n,
-            n => n - 1,
-        }
-    }
-
-    /// Kontrolne točke odseka od točke `i` do naslednje.
-    fn cubic(&self, i: usize) -> [[f64; 2]; 4] {
-        let (a, z) = (self.nodes[i], self.nodes[(i + 1) % self.nodes.len()]);
+    /// Kontrolne točke odseka od točke `i` do točke `j`.
+    fn cubic(&self, (i, j): (usize, usize)) -> [[f64; 2]; 4] {
+        let (a, z) = (self.nodes[i], self.nodes[j]);
         [[a.x, a.y], a.hout.unwrap_or([a.x, a.y]), z.hin.unwrap_or([z.x, z.y]), [z.x, z.y]]
     }
 
@@ -126,8 +122,8 @@ impl PathEdit {
     /// Lomljena črta vzdolž lika (za risanje na platnu).
     pub fn flatten(&self) -> Vec<P> {
         let mut out: Vec<P> = self.nodes.first().map(|n| (n.x, n.y)).into_iter().collect();
-        for i in 0..self.segments() {
-            let c = self.cubic(i);
+        for segment in node_segments(&self.nodes, self.closed) {
+            let c = self.cubic(segment);
             out.extend((1..=24).map(|k| {
                 let p = Self::point(&c, k as f64 / 24.0);
                 (p[0], p[1])
@@ -142,9 +138,9 @@ impl PathEdit {
         if self.nodes.len() >= MAX_NODES {
             return None;
         }
-        let mut best: Option<(usize, f64, f64)> = None;
-        for i in 0..self.segments() {
-            let c = self.cubic(i);
+        let mut best: Option<((usize, usize), f64, f64)> = None;
+        for segment in node_segments(&self.nodes, self.closed) {
+            let c = self.cubic(segment);
             let line = c[1] == c[0] && c[2] == c[3];
             for k in 1..STEPS {
                 let t = k as f64 / STEPS as f64;
@@ -152,13 +148,12 @@ impl PathEdit {
                 let q = if line { mix(c[0], c[3], t) } else { Self::point(&c, t) };
                 let d = (q[0] - p.0).hypot(q[1] - p.1);
                 if d <= tolerance && best.map_or(true, |b| d < b.2) {
-                    best = Some((i, t, d));
+                    best = Some((segment, t, d));
                 }
             }
         }
-        let (i, t, _) = best?;
-        let c = self.cubic(i);
-        let next = (i + 1) % self.nodes.len();
+        let ((i, next), t, _) = best?;
+        let c = self.cubic((i, next));
         let straight = self.nodes[i].hout.is_none() && self.nodes[next].hin.is_none();
         let new = if straight {
             let q = mix(c[0], c[3], t);
@@ -170,7 +165,7 @@ impl PathEdit {
             let q = mix(e, f, t);
             self.nodes[i].hout = Some(a);
             self.nodes[next].hin = Some(d);
-            Node { x: q[0], y: q[1], hin: Some(e), hout: Some(f) }
+            Node { x: q[0], y: q[1], hin: Some(e), hout: Some(f), start: false }
         };
         self.nodes.insert(i + 1, new);
         Some(i + 1)
@@ -198,7 +193,7 @@ pub fn path_of(t: &Template, idx: usize, g: &Geom) -> Option<PathEdit> {
         .iter()
         .map(|n| {
             let [x, y] = page([n.x, n.y]);
-            Node { x, y, hin: n.hin.map(page), hout: n.hout.map(page) }
+            Node { x, y, hin: n.hin.map(page), hout: n.hout.map(page), start: n.start }
         })
         .collect();
     Some(PathEdit { nodes, closed: *closed })
@@ -216,7 +211,7 @@ fn boxed(frame: &Frame, path: &PathEdit, about: P, rot_deg: f64) -> Option<(P, f
         .iter()
         .map(|n| {
             let [x, y] = local([n.x, n.y]);
-            Node { x, y, hin: n.hin.map(local), hout: n.hout.map(local) }
+            Node { x, y, hin: n.hin.map(local), hout: n.hout.map(local), start: n.start }
         })
         .collect();
     let ((lx, ly), w, h, points) = normalize_nodes(&nodes, path.closed)?;

@@ -39,7 +39,7 @@ pub fn badges(t: &Template, items: &[Option<Geom>], values: &Values) -> Vec<(usi
         }
         if matches!(l.el, Element::Text(_)) {
             // opozorila izrisa ne povedo plasti, zato se besedilo izriše samo
-            let one = Template { name: String::new(), description: String::new(), shape: t.shape.clone(), overprint: None, elements: vec![l.clone()] };
+            let one = Template { name: String::new(), description: String::new(), shape: t.shape.clone(), overprint: None, elements: vec![l.clone()], references: Vec::new() };
             let small = render::render(&one, values, &Options::default()).warnings.into_iter().map(|w| w.min_size).reduce(f64::min);
             if let Some(mm) = small.filter(|&mm| mm < MIN_TEXT_MM - 1e-9) {
                 out.push((i, Badge::SmallText(mm)));
@@ -60,6 +60,7 @@ fn same_file(file: &str, name: &str) -> bool {
 
 pub fn uses_image(t: &Template, name: &str) -> bool {
     t.elements.iter().any(|l| matches!(&l.el, Element::Image { file, .. } if same_file(file, name)))
+        || t.references.iter().any(|r| same_file(&r.file, name))
 }
 
 pub fn uses_font(t: &Template, family: &str) -> bool {
@@ -80,6 +81,12 @@ pub fn used_by<'a>(designs: impl IntoIterator<Item = &'a Template>, uses: impl F
 /// Sklice na sliko `old` preusmeri na `new`. Vrne, ali se je kaj spremenilo.
 pub fn repoint_image(t: &mut Template, old: &str, new: &str) -> bool {
     let mut changed = false;
+    for r in &mut t.references {
+        if same_file(&r.file, old) && r.file != new {
+            r.file = new.to_string();
+            changed = true;
+        }
+    }
     for l in &mut t.elements {
         if let Element::Image { file, .. } = &mut l.el {
             if same_file(file, old) && file != new {

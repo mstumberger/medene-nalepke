@@ -145,6 +145,16 @@ impl FillScreen {
     }
 }
 
+/// Obroba okoli imena medu z enim klikom (na predtiskani nalepki ne).
+fn name_outline(ui: &mut egui::Ui, s: &mut Session) {
+    let Some(current) = s.current.as_mut().filter(|c| c.template.overprint.is_none()) else { return };
+    let Some(mut on) = rules::name_outline(&current.template) else { return };
+    if ui.checkbox(&mut on, "Obroba okoli imena").on_hover_text("Ime je z obrobo bolj vidno na pisanem ozadju.").changed() {
+        rules::set_name_outline(&mut current.template, on);
+        current.dirty = true;
+    }
+}
+
 fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
     ui.label(RichText::new("Kaj naj piše na nalepki?").font(theme::bold(24.0)));
     label(ui, "Čebelar");
@@ -160,6 +170,8 @@ fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
     label(ui, product_form::kind_title(needs.group));
     product_form::kind(ui, "med-podatki", f, &needs);
     product_form::cold(ui, f, &needs);
+    name_outline(ui, s);
+    let f = &mut s.cfg.fields;
 
     label(ui, product_form::quantity_title(needs.group));
     if product_form::quantity(ui, f).on_hover_text("Druga količina: število, presledek in enota.").lost_focus() {
@@ -168,6 +180,10 @@ fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
             f.quantity = right;
         }
     }
+    if s.current.as_ref().is_some_and(|c| c.template.quantity_by_hand()) {
+        ui.add(egui::Label::new(theme::muted("Na tem dizajnu je okvir prazen: količino na nalepko vpišeš s pisalom.")).wrap());
+    }
+    let f = &mut s.cfg.fields;
     if needs.group == Group::Spirits {
         label(ui, "Alkohol");
         product_form::alcohol(ui, f);

@@ -16,6 +16,7 @@ use super::session::{Nav, Session, Window};
 use super::theme;
 use super::thumbs::Thumbs;
 use crate::data::log;
+use crate::shop;
 use crate::output::{self, Format};
 use crate::print::{self, PrintJob};
 use dialogs::Dialog;
@@ -293,6 +294,30 @@ impl App {
         });
     }
 
+    /// Vpraša za ime in zapiše PDF z nalepkami ter PDF z linijo reza.
+    fn save_for_shop(&mut self, ctx: &egui::Context, whole_page: bool) {
+        let files = match self.state.shop_files(whole_page) {
+            Ok(f) => f,
+            Err(e) => return self.message("Za tiskarno", e),
+        };
+        let Some(mut path) = rfd::FileDialog::new()
+            .set_title("Shrani za tiskarno")
+            .add_filter("PDF", &["pdf"])
+            .set_file_name(self.state.file_name("pdf"))
+            .save_file()
+        else {
+            return;
+        };
+        if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf")) {
+            let mut name = path.into_os_string();
+            name.push(".pdf");
+            path = PathBuf::from(name);
+        }
+        let target = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let entry = self.state.log_entry("PDF", &target, 1);
+        self.start_job(ctx, JobKind::Save("PDF"), entry, move || shop::write(&files, &path));
+    }
+
     fn poll_job(&mut self) {
         let Some(job) = &self.job else { return };
         let result = match job.done.try_recv() {
@@ -420,6 +445,11 @@ impl App {
         if ui.add(egui::DragValue::new(&mut copies).range(1..=99).speed(0.05)).changed() {
             self.state.cfg.copies = copies;
         }
+        // za kopijami: izbirnik na desnem robu polne vrstice ne bi prešel v novo
+        if self.state.design_bleed() > 0.0 {
+            ui.label("Preliv pri tisku");
+            self.bleed_picker(ui, 80.0);
+        }
     }
 
     fn output_row(&mut self, ui: &mut egui::Ui, allowed: bool) {
@@ -437,6 +467,10 @@ impl App {
                 self.save_file(&ctx, format, &name, pages, false);
             }
         }
+        let shop = ui.add_enabled(enabled && self.state.overprint_design().is_none(), theme::button("Za tiskarno..."));
+        if shop.on_hover_text("PDF s prelivom in obreznimi oznakami ter posebej linija reza.").clicked() {
+            self.dialog = Some(Dialog::Shop { whole_page: false });
+        }
         ui.label("PNG");
         egui::ComboBox::from_id_salt("dpi").width(80.0).selected_text(format!("{} dpi", self.state.png_dpi)).show_ui(ui, |ui| {
             for dpi in [300, 600] {
@@ -446,6 +480,7 @@ impl App {
         if ui.button("Dnevnik tiska...").on_hover_text("Kaj je bilo natisnjeno in kdaj.").clicked() {
             self.dialog = Some(self.open_log());
         }
+        ui.end_row();
         ui.checkbox(&mut self.state.apply_offsets, "Uporabi zamike tiskalnika").on_hover_text(
             "Velja za PDF, PNG in SVG. Brez kljukice so nalepke na merah proizvajalca pole. \
              Tisk vedno uporabi zamike.",

@@ -37,7 +37,7 @@ impl PageView {
             let px = [(size.x * k).round() as u32, (size.y * k).round() as u32];
             let key = (state.page_signature(cal), px);
             if self.key != Some(key) {
-                let svg = state.page_svg(cal, true);
+                let svg = state.screen_page_svg(cal);
                 let per_mm = f64::from(px[0]) / state.sheet().page().0;
                 self.texture = Some(output::rasterize(&svg, per_mm, false).map(|pm| {
                     let image = egui::ColorImage::from_rgba_premultiplied([pm.width() as usize, pm.height() as usize], pm.data());

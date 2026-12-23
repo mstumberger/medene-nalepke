@@ -6,6 +6,8 @@ use crate::output::Format;
 use eframe::egui::{self, RichText};
 
 const WIDTH: f32 = 400.0;
+/// Razlaga izbire preliva pri tisku.
+const BLEED_HELP: &str = "Manjši preliv porabi manj črnila. Pri 0 mm se ob majhnem zamiku pokaže bel rob; po nastavitvi položaja je dobra vrednost okrog 1 mm.";
 
 fn label(ui: &mut egui::Ui, text: &str) {
     ui.add_space(10.0);
@@ -23,6 +25,32 @@ impl App {
         if !self.state.is_mixed() {
             self.state.fill_simple();
         }
+    }
+
+    /// Izbira "Preliv pri tisku" od 0 mm do preliva dizajna, po pol milimetra. Pri dizajnu brez
+    /// preliva (in pri dotisku besedila) je ni.
+    pub(super) fn bleed_picker(&mut self, ui: &mut egui::Ui, width: f32) -> Option<egui::Response> {
+        let most = self.state.design_bleed();
+        if most <= 0.0 {
+            return None;
+        }
+        let mm = |v: f64| format!("{} mm", v.to_string().replace('.', ","));
+        let as_design = format!("kot v dizajnu ({})", mm(most));
+        let current = self.state.print_bleed().filter(|b| *b < most);
+        let mut chosen = current;
+        let shown = current.map_or_else(|| as_design.clone(), mm);
+        let combo = egui::ComboBox::from_id_salt("preliv-pri-tisku").width(width).selected_text(shown).show_ui(ui, |ui| {
+            ui.selectable_value(&mut chosen, None, as_design);
+            let mut v = ((most * 2.0).ceil() - 1.0) / 2.0;
+            while v >= 0.0 {
+                ui.selectable_value(&mut chosen, Some(v), mm(v));
+                v -= 0.5;
+            }
+        });
+        if chosen != current {
+            self.state.set_print_bleed(chosen);
+        }
+        Some(combo.response.on_hover_text(BLEED_HELP))
     }
 
     pub(super) fn simple_panels(&mut self, ctx: &egui::Context) {
@@ -160,6 +188,11 @@ impl App {
             if ui.add(theme::button("Zamik besedila...")).on_hover_text("Stran za preverjanje na navadnem papirju in premik besedila.").clicked() {
                 self.dialog = Some(Dialog::TextOffset);
             }
+        }
+        if self.state.design_bleed() > 0.0 {
+            label(ui, "Preliv pri tisku");
+            self.bleed_picker(ui, ui.available_width() - 8.0);
+            ui.add(egui::Label::new(theme::muted(BLEED_HELP)).wrap());
         }
         ui.add_space(14.0);
     }

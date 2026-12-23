@@ -85,9 +85,30 @@ pub struct Rendered {
     pub overprint: bool,
     /// nevtralna podlaga predtiskane nalepke; samo za zaslon, nikoli za tisk ali datoteko
     pub placeholder: String,
+    /// oblika dizajna (očiščene mere), za omejitev preliva pri tisku
+    pub shape: Shape,
+    /// opombe o praznih mestih (logotip); samo za zaslon
+    pub hints: String,
 }
 
 impl Rendered {
+    /// Preliv dizajna v mm: pri amfori je to rob okrog linije reza.
+    pub fn bleed(&self) -> f64 {
+        bleed_of(&self.shape)
+    }
+
+    /// Linija reza, povečana za `d` mm na vse strani (v koordinatah nalepke).
+    pub fn grown_cut(&self, d: f64) -> String {
+        let d = num(d, 0.0, MAX_LABEL_MM, 0.0);
+        let (cx, cy) = (self.w / 2.0, self.h / 2.0);
+        match self.shape {
+            Shape::Round { diameter, .. } => ellipse_path(cx, cy, diameter / 2.0 + d, diameter / 2.0 + d),
+            Shape::Rect { width, height, corner_r, .. } => rect_path(cx, cy, width / 2.0 + d, height / 2.0 + d, corner_r + d),
+            Shape::Ellipse { width, height, .. } => offset_ellipse(cx, cy, width / 2.0, height / 2.0, d),
+            Shape::Amphora { width, margin } => Amph::new(width, margin).inset_path(-d, -d, -d),
+        }
+    }
+
     /// Samostojen SVG ene nalepke. `clip_to_cut`: pokaži samo to, kar ostane po izrezu.
     pub fn svg(&self, clip_to_cut: bool) -> String {
         self.document(clip_to_cut, "")
@@ -108,7 +129,24 @@ impl Rendered {
 
     /// Kot `svg`, za zaslon: pri predtiskani nalepki je pod besedilom nevtralna podlaga.
     pub fn preview_svg(&self, clip_to_cut: bool) -> String {
-        self.document(clip_to_cut, &self.placeholder)
+        let mut svg = self.document(clip_to_cut, &self.placeholder);
+        if let Some(end) = svg.rfind("</svg>") {
+            svg.insert_str(end, &self.hints);
+        }
+        svg
+    }
+
+    /// Kot `preview_svg`, s predlogami za poravnavo (`reference::svg`): čez dizajn, pri dotisku
+    /// besedila pa med podlago in besedilom. Samo za zaslon.
+    pub(crate) fn screen_svg(&self, clip_to_cut: bool, references: &str) -> String {
+        if self.overprint {
+            return self.document(clip_to_cut, &format!("{}{references}", self.placeholder));
+        }
+        let mut svg = self.preview_svg(clip_to_cut);
+        if let Some(end) = svg.rfind("</svg>") {
+            svg.insert_str(end, references);
+        }
+        svg
     }
 
     fn document(&self, clip_to_cut: bool, under: &str) -> String {
@@ -133,6 +171,29 @@ impl Rendered {
 }
 
 // ---------- pomožne funkcije ----------
+
+/// Preliv oblike v mm.
+pub fn bleed_of(shape: &Shape) -> f64 {
+    match *shape {
+        Shape::Round { bleed, .. } | Shape::Rect { bleed, .. } | Shape::Ellipse { bleed, .. } => bleed,
+        Shape::Amphora { margin, .. } => margin,
+    }
+}
+
+/// Vzporednica elipse na razdalji `d` navzven (točke vzdolž normal).
+fn offset_ellipse(cx: f64, cy: f64, rx: f64, ry: f64, d: f64) -> String {
+    const N: usize = 240;
+    let mut s = String::new();
+    for i in 0..N {
+        let (sn, cs) = (i as f64 / N as f64 * 2.0 * PI).sin_cos();
+        let (nx, ny) = (cs / rx.max(0.1), sn / ry.max(0.1));
+        let len = nx.hypot(ny).max(1e-9);
+        let (x, y) = (cx + rx * cs + d * nx / len, cy + ry * sn + d * ny / len);
+        let _ = write!(s, "{}{x:.3},{y:.3} ", if i == 0 { "M" } else { "L" });
+    }
+    s.push('Z');
+    s
+}
 
 fn subst(s: &str, v: &Values) -> String {
     let mut out = s.to_string();
@@ -212,6 +273,15 @@ fn jpeg_size(b: &[u8]) -> Option<(u64, u64)> {
         }
         i += 2 + word(i + 2)? as usize;
     }
+}
+
+/// Vrsta in mere (v pikah) rastrske slike PNG ali JPEG.
+pub(crate) fn sniff_raster(b: &[u8]) -> Option<(&'static str, (u64, u64))> {
+    if b.starts_with(b"\x89PNG\r\n\x1a\n") && b.len() >= 24 {
+        let n = |i: usize| u32::from_be_bytes([b[i], b[i + 1], b[i + 2], b[i + 3]]) as u64;
+        return Some(("image/png", (n(16), n(20))));
+    }
+    Some(("image/jpeg", jpeg_size(b)?))
 }
 
 /// Ali je vsebina res slika te vrste in ni prevelika.
@@ -299,7 +369,7 @@ pub fn image_aspect(path: &Path) -> Option<f64> {
 /// Namesto imena datoteke v `Element::Image`: logotip čebelarja, ki je na nalepki.
 pub const PROFILE_LOGO: &str = "{logotip}";
 
-fn resolve_image(file: &str, assets: Option<&Path>) -> Option<PathBuf> {
+pub(crate) fn resolve_image(file: &str, assets: Option<&Path>) -> Option<PathBuf> {
     let p = Path::new(file);
     // omrežne poti (\\strežnik\...) bi že ob branju povzročile prijavo na tuj računalnik
     if file.starts_with("\\\\") || file.starts_with("//") || p.components().any(|c| c == Component::ParentDir) {
@@ -317,7 +387,7 @@ fn resolve_image(file: &str, assets: Option<&Path>) -> Option<PathBuf> {
     (full.starts_with(&dir) && full.is_file() && image_mime(&full).is_some()).then_some(full)
 }
 
-fn image_tag(path: &Path, x: f64, y: f64, w: f64, h: f64) -> Option<String> {
+pub(crate) fn image_tag(path: &Path, x: f64, y: f64, w: f64, h: f64) -> Option<String> {
     let (mime, data, _, _) = load_image(path)?;
     let b64 = base64::engine::general_purpose::STANDARD.encode(data);
     Some(format!(
@@ -612,7 +682,7 @@ fn outline_of(t: &TextEl) -> Option<Outline<'_>> {
     t.stroke.as_deref().map(|c| Outline { color: c, width: t.stroke_width })
 }
 
-fn color_bee(x: f64, y: f64, s: f64, flip: bool) -> String {
+pub(crate) fn color_bee(x: f64, y: f64, s: f64, flip: bool) -> String {
     let sx = if flip { -s } else { s };
     format!(
         concat!(
@@ -811,20 +881,24 @@ fn shape_fill(fill: &Option<String>, style: &Style, defs: &mut String, ids: &mut
 
 /// Pot lika v okvirju w × h s središčem (cx, cy).
 fn node_path(nodes: &[Node], closed: bool, cx: f64, cy: f64, w: f64, h: f64) -> String {
-    let Some(first) = nodes.first() else { return String::new() };
     let p = |q: [f64; 2]| format!("{:.3},{:.3}", cx + q[0] * w, cy + q[1] * h);
-    let mut d = format!("M{}", p([first.x, first.y]));
-    let segments = if closed { nodes.len() } else { nodes.len() - 1 };
-    for i in 0..segments {
-        let (a, z) = (nodes[i], nodes[(i + 1) % nodes.len()]);
-        if a.hout.is_none() && z.hin.is_none() {
-            let _ = write!(d, " L{}", p([z.x, z.y]));
-        } else {
-            let _ = write!(d, " C{} {} {}", p(a.hout.unwrap_or([a.x, a.y])), p(z.hin.unwrap_or([z.x, z.y])), p([z.x, z.y]));
+    let mut d = String::new();
+    // vsak obris posebej (luknje v črkah so svoji obrisi)
+    for part in nodes.chunk_by(|_, next| !next.start) {
+        let first = part[0];
+        let _ = write!(d, "{}M{}", if d.is_empty() { "" } else { " " }, p([first.x, first.y]));
+        let segments = if closed { part.len() } else { part.len() - 1 };
+        for i in 0..segments {
+            let (a, z) = (part[i], part[(i + 1) % part.len()]);
+            if a.hout.is_none() && z.hin.is_none() {
+                let _ = write!(d, " L{}", p([z.x, z.y]));
+            } else {
+                let _ = write!(d, " C{} {} {}", p(a.hout.unwrap_or([a.x, a.y])), p(z.hin.unwrap_or([z.x, z.y])), p([z.x, z.y]));
+            }
         }
-    }
-    if closed {
-        d.push_str(" Z");
+        if closed {
+            d.push_str(" Z");
+        }
     }
     d
 }
@@ -989,7 +1063,8 @@ fn free_element(layer: &Layer, at: impl Fn(f64, f64) -> (f64, f64, f64), curved:
             let out = if d.is_empty() {
                 String::new()
             } else {
-                format!("<path d=\"{d}\" {} stroke-linejoin=\"round\"{tr}/>\n", paint(&fill, stroke, *stroke_width, style.dash))
+                let rule = if style.even_odd { " fill-rule=\"evenodd\"" } else { "" };
+                format!("<path d=\"{d}\" {}{rule} stroke-linejoin=\"round\"{tr}/>\n", paint(&fill, stroke, *stroke_width, style.dash))
             };
             Some((out, Geom::Box { cx, cy, w: *w, h: *h, rot_deg }))
         }
@@ -1057,7 +1132,7 @@ fn inset_outline(shape: &Shape, cx: f64, cy: f64, (top, bottom, side): (f64, f64
 const MAX_AROUND: usize = 2000;
 
 /// `n` enako razmaknjenih točk po zaprtem obodu (prva točka je ponovljena na koncu `pts`).
-fn evenly(pts: &[(f64, f64)], n: usize) -> Vec<(f64, f64)> {
+pub(crate) fn evenly(pts: &[(f64, f64)], n: usize) -> Vec<(f64, f64)> {
     let seg: Vec<f64> = pts.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).collect();
     let total: f64 = seg.iter().sum();
     let step = total / n as f64;
@@ -1075,7 +1150,7 @@ fn evenly(pts: &[(f64, f64)], n: usize) -> Vec<(f64, f64)> {
     out
 }
 
-fn length(pts: &[(f64, f64)]) -> f64 {
+pub(crate) fn length(pts: &[(f64, f64)]) -> f64 {
     pts.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum()
 }
 
@@ -1210,10 +1285,16 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
     let mut defs = format!(r#"<clipPath id="{inner_id}"><path d="{area}"/></clipPath>"#);
     let mut s = String::new();
     let mut items = Vec::with_capacity(t.elements.len());
+    let mut hints = String::new();
     for (layer, laid) in t.elements.iter().zip(laid) {
         if !layer.visible {
             items.push(None);
             continue;
+        }
+        if let Element::Image { file, x, y, w, h, .. } = &layer.el {
+            if file == PROFILE_LOGO && v.get("logotip").is_none_or(|l| l.is_empty()) {
+                hints.push_str(&logo_hint(cx + x, cy + y, *w, *h));
+            }
         }
         let mut out = String::new();
         let geom = match &layer.el {
@@ -1358,12 +1439,50 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
                     geom
                 })
             }
+            Element::Ornament { kind, color, color2 } => {
+                let inset = |d: f64| match t.shape {
+                    Shape::Round { .. } => (0..360).map(|i| ptc(cx - bleed - d, f64::from(i).to_radians())).collect(),
+                    _ => inner_of(d, d, d).0,
+                };
+                let frame = crate::ornaments::Frame { inset: &inset, cx, cy, w: 2.0 * cx, h: 2.0 * cy, round: is_round };
+                let art = crate::ornaments::draw(*kind, &frame, &adjust(color, b), &adjust(color2, b));
+                // okrasek gre do konca preliva, ne le do notranjega polja
+                let paper = match t.shape {
+                    Shape::Round { .. } => ellipse_path(cx, cy, cx, cy),
+                    Shape::Rect { corner_r, .. } => rect_path(cx, cy, cx, cy, if corner_r > 0.0 { corner_r + bleed } else { 0.0 }),
+                    _ => ellipse_path(cx, cy, cx, cy),
+                };
+                let id = ids.get("orn");
+                let _ = write!(defs, r#"<clipPath id="{id}"><path d="{paper}"/></clipPath>"#);
+                let _ = writeln!(out, r#"<g clip-path="url(#{id})">{art}</g>"#);
+                Some(Geom::Whole)
+            }
             Element::Field { .. } | Element::Dots { .. } | Element::CutOutline { .. } | Element::Traces { .. } => None,
         };
         push_layer(&mut s, layer.opacity, &out);
         items.push(geom);
     }
-    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: 2.0 * cx, h: 2.0 * cy, cut, warnings, prints, items, problems, overprint: false, placeholder: String::new() }
+    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: 2.0 * cx, h: 2.0 * cy, cut, warnings, prints, items, problems, overprint: false, placeholder: String::new(), shape: t.shape.clone(), hints }
+}
+
+/// Okvir z napisom na mestu logotipa, dokler ga čebelar nima.
+fn logo_hint(cx: f64, cy: f64, w: f64, h: f64) -> String {
+    let size = (w / 9.0).clamp(1.0, 4.0);
+    let toml = format!(
+        "id = \"\"\nplace = \"line\"\nmax_width = {w}\nruns = [{{ text = \"tu pride logotip\", font = \"nunito\", weight = 700, size = {size}, color = \"#5F5F5F\" }}]"
+    );
+    let mut out = format!(
+        "<rect x=\"{:.3}\" y=\"{:.3}\" width=\"{w:.3}\" height=\"{h:.3}\" rx=\"1\" fill=\"#FFFFFF\" fill-opacity=\"0.7\" stroke=\"#7A7A7A\" stroke-width=\"0.25\" stroke-dasharray=\"1.2 0.8\"/>\n",
+        cx - w / 2.0,
+        cy - h / 2.0
+    );
+    if let Ok(te) = toml::from_str::<TextEl>(&toml) {
+        let mut ignored = Vec::new();
+        if let Some(l) = lay(&te, &Values::new(), Some(w * 0.9), &mut ignored) {
+            straight_text(&te, &l, cx, cy + size * 0.35, &mut out);
+        }
+    }
+    out
 }
 
 /// Najmanjši polmer kroga za besedilo (mm).
@@ -1622,6 +1741,13 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
                 let _ = writeln!(out, r#"<g fill="none" stroke="{}" stroke-width="{stroke_width}">{cells}</g></g>"#, adjust(color, b));
                 Some(Geom::Whole)
             }
+            Element::Ornament { kind, color, color2 } => {
+                let inset = |d: f64| g.contour(d, d, d, 0.5);
+                let frame = crate::ornaments::Frame { inset: &inset, cx: g.cx, cy: g.page_h / 2.0, w: g.page_w, h: g.page_h, round: false };
+                let art = crate::ornaments::draw(*kind, &frame, &adjust(color, b), &adjust(color2, b));
+                let _ = writeln!(out, r#"<g clip-path="url(#{lab_id})">{art}</g>"#);
+                Some(Geom::Whole)
+            }
             Element::InnerLine { color, width, opacity, top, bottom, side } => {
                 let op = if *opacity < 1.0 { format!(r#" opacity="{opacity}""#) } else { String::new() };
                 let _ = writeln!(out, r#"<path d="{}" fill="none" stroke="{color}" stroke-width="{width}"{op}/>"#, g.inset_path(*top, *bottom, *side));
@@ -1721,5 +1847,5 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
         push_layer(&mut s, layer.opacity, &out);
         items.push(geom);
     }
-    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: g.page_w, h: g.page_h, cut: lab, warnings, prints, items, problems, overprint: false, placeholder: String::new() }
+    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: g.page_w, h: g.page_h, cut: lab, warnings, prints, items, problems, overprint: false, placeholder: String::new(), shape: t.shape.clone(), hints: String::new() }
 }

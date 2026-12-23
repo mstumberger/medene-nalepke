@@ -63,6 +63,11 @@ fn builtin_designs_pass_every_rule() {
                 let f = fields(|f| (f.quantity, f.best_before) = (quantity.into(), change));
                 let mut all = check_fields_at(&f, TODAY);
                 all.extend(label(&t, &f));
+                // prazen okvir za ročni vpis je edino dovoljeno opozorilo
+                if t.quantity_by_hand() {
+                    assert_eq!(all.iter().filter(|x| x.level == Level::Warn && x.text.contains("vpiši ročno")).count(), 1, "{id}: {all:?}");
+                    all.retain(|x| !x.text.contains("vpiši ročno"));
+                }
                 assert!(all.is_empty(), "{id} {quantity} {change:?}: {all:?}");
             }
         }
@@ -290,6 +295,10 @@ fn small_quantity_digits_can_be_enlarged() {
     let f = Fields::reference();
     for (id, _) in BUILTIN {
         let mut t = builtin(id).unwrap();
+        // na dizajnu za ročni vpis količine ni kaj povečati
+        if t.quantity_by_hand() {
+            continue;
+        }
         runs(&mut t).filter(|r| r.text.contains("{kolicina}")).for_each(|r| r.size = 4.0);
         assert!(!label(&t, &f).is_empty());
         assert!(enlarge_quantity(&mut t, &f), "{id}");

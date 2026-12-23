@@ -65,6 +65,8 @@ pub struct Session {
     pub undo: Option<Undo>,
     /// okno, ki naj se odpre
     pub window: Option<Window>,
+    /// odprto okno za uvoz risbe
+    pub(crate) import: Option<Box<super::import_dialog::ImportDialog>>,
     /// napaka, ki ostane, dokler je uporabnik ne zapre
     pub error: Option<String>,
     /// števec obnov iz varnostne kopije; zaslon za tisk ob spremembi pozabi zgodovino
@@ -99,6 +101,7 @@ impl Session {
             toast: None,
             undo: None,
             window: None,
+            import: None,
             error: (!messages.is_empty()).then(|| messages.join("\n")),
             restores: 0,
             config_lost,

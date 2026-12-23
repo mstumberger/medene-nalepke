@@ -5,7 +5,7 @@
 use crate::model::{alcohol_number, bare_lot, Date, Fields, Group, Precision, Product, FRESH};
 use crate::profile::full_address;
 use crate::render::{render, Amph, Options, Printed, Rendered};
-use crate::template::{Element, Fixed, Shape, Template};
+use crate::template::{Element, Fixed, Shape, Template, TextEl};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Level {
@@ -471,6 +471,10 @@ pub fn check_label(t: &Template, f: &Fields, r: &Rendered) -> Vec<Finding> {
             Topic::Origin => group == Group::Honey,
             _ => true,
         };
+        if topic == Topic::Quantity && t.quantity_by_hand() && !keys.iter().any(|k| template_text.contains(k)) {
+            out.warn(topic, "Na nalepki je prazen okvir: količino vpiši ročno, s številkami, visokimi vsaj 4 mm (nad 1 kg vsaj 6 mm).");
+            continue;
+        }
         if !keys.iter().any(|k| template_text.contains(k)) {
             if !needed || preprinted(t, topic) || (topic == Topic::Lot && f.lot_optional()) {
                 continue;
@@ -581,9 +585,38 @@ pub fn enlarge_quantity(t: &mut Template, f: &Fields) -> bool {
     false
 }
 
+fn is_name(te: &TextEl) -> bool {
+    te.runs.iter().any(|r| r.text.contains("{vrsta}") || r.text.contains("{VRSTA}"))
+}
+
+/// Ali ima ime medu obrobo; `None`, če imena na dizajnu ni.
+pub fn name_outline(t: &Template) -> Option<bool> {
+    let names: Vec<&TextEl> = t.elements.iter().filter_map(|l| match &l.el { Element::Text(te) if is_name(te) => Some(te), _ => None }).collect();
+    (!names.is_empty()).then(|| names.iter().any(|te| te.stroke.is_some() && te.stroke_width > 0.0))
+}
+
+/// Vklopi ali izklopi obrobo imena: temne črke dobijo svetlo, svetle pa temno.
+pub fn set_name_outline(t: &mut Template, on: bool) {
+    for layer in &mut t.elements {
+        let Element::Text(te) = &mut layer.el else { continue };
+        if !is_name(te) {
+            continue;
+        }
+        let Some(run) = te.runs.first() else { continue };
+        let channel = |i: usize| run.color.get(i..i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()).map_or(0.0, f64::from);
+        let dark = 0.299 * channel(1) + 0.587 * channel(3) + 0.114 * channel(5) < 110.0;
+        (te.stroke, te.stroke_width) =
+            if on { (Some(if dark { "#FFFFFF" } else { "#1D1D1B" }.to_string()), (run.size * 0.07 * 100.0).round() / 100.0) } else { (None, 0.0) };
+    }
+}
+
 /// Vse skupaj: podatki in izris.
 pub fn check(t: &Template, f: &Fields, r: &Rendered) -> Vec<Finding> {
     let mut out = check_fields(f);
+    if t.quantity_by_hand() && !t.all_text().contains("{kolicina}") {
+        // vpisana količina se na tej nalepki ne natisne
+        out.retain(|found| found.topic != Topic::Quantity);
+    }
     out.extend(check_label(t, f, r));
     out
 }

@@ -31,6 +31,8 @@ const SHEET_FILE: &str = "pole.toml";
 const MAX_IMPORT_BYTES: u64 = 20 * 1024 * 1024;
 /// Predloge in seznami pol so majhne besedilne datoteke; večjih ne beremo.
 const MAX_TEXT_BYTES: u64 = 1024 * 1024;
+/// Uvožena risba ima lahko veliko točk.
+const MAX_TEMPLATE_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_NAME_CHARS: usize = 80;
 const MAX_SLUG_CHARS: usize = 60;
 const MAX_BRIGHTNESS: f64 = 0.30;
@@ -47,6 +49,9 @@ pub struct PrinterSettings {
     pub calibration: BTreeMap<String, Calibration>,
     /// Windows DEVMODE v base64, "" če ga ni
     pub devmode: String,
+    /// preliv pri tisku (mm) po polah; česar ni, je kot v dizajnu
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub bleed: BTreeMap<String, f64>,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -200,6 +205,25 @@ impl Config {
 
     pub fn set_calibration(&mut self, printer: &str, sheet_id: &str, c: Calibration) {
         self.printers.entry(printer.to_string()).or_default().calibration.insert(sheet_id.to_string(), c);
+    }
+
+    /// Omejitev preliva za tiskalnik in polo; `None` = kot v dizajnu (vrednosti iz datoteke so nezaupljive).
+    pub fn print_bleed(&self, printer: &str, sheet_id: &str) -> Option<f64> {
+        let b = *self.printers.get(printer)?.bleed.get(sheet_id)?;
+        (b.is_finite() && b >= 0.0).then_some(b)
+    }
+
+    pub fn set_print_bleed(&mut self, printer: &str, sheet_id: &str, bleed: Option<f64>) {
+        match bleed {
+            Some(b) => {
+                self.printers.entry(printer.to_string()).or_default().bleed.insert(sheet_id.to_string(), b);
+            }
+            None => {
+                if let Some(p) = self.printers.get_mut(printer) {
+                    p.bleed.remove(sheet_id);
+                }
+            }
+        }
     }
 
     /// Zamik besedila glede na sliko predtiskane nalepke (vrednosti iz datoteke so nezaupljive).
@@ -673,7 +697,7 @@ impl Store {
         if is_builtin(id) || !fs::symlink_metadata(&path).ok()?.is_file() {
             return None;
         }
-        let t = Template::from_toml(&read_text(&path)?).ok()?;
+        let t = Template::from_toml(&String::from_utf8(read_limited(&path, MAX_TEMPLATE_BYTES).ok()?).ok()?).ok()?;
         Some(TemplateEntry { id: id.to_string(), name: t.name.clone(), builtin: false, template: t })
     }
 

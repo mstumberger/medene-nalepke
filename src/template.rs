@@ -1,6 +1,7 @@
 //! Predloga nalepke: oblika + seznam elementov (TOML). Vgrajene predloge so v `templates/`,
 //! uporabnikove v mapi z nastavitvami, zato se nova predloga doda brez prevajanja.
 use crate::model::Group;
+use crate::reference::{Reference, MAX_REFERENCES};
 use serde::{Deserialize, Serialize};
 
 fn d_true() -> bool { true }
@@ -23,6 +24,9 @@ pub struct Template {
     pub overprint: Option<Overprint>,
     #[serde(rename = "element", default)]
     pub elements: Vec<Layer>,
+    /// predloge za poravnavo: samo na zaslonu, nikoli na tisku
+    #[serde(rename = "reference", default, skip_serializing_if = "Vec::is_empty")]
+    pub references: Vec<Reference>,
 }
 
 /// Kar je na kupljeni nalepki že natisnjeno, zato tega naše besedilo ne ponovi.
@@ -133,6 +137,12 @@ pub struct Style {
     /// slika: raztegni čez ves okvir (razmerje stranic ni ohranjeno)
     #[serde(skip_serializing_if = "is_false")]
     pub stretch: bool,
+    /// lik: luknje po pravilu sodo-liho (tako jih zapišejo nekateri uvoženi SVG)
+    #[serde(skip_serializing_if = "is_false")]
+    pub even_odd: bool,
+    /// prostor, kamor se količina vpiše s pisalom: pravila na to samo opozorijo
+    #[serde(skip_serializing_if = "is_false")]
+    pub handwritten: bool,
     /// slika: odrezani deleži [levo, zgoraj, desno, spodaj]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub crop: Option<[f64; 4]>,
@@ -181,15 +191,35 @@ pub struct Node {
     pub hin: Option<[f64; 2]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hout: Option<[f64; 2]>,
+    /// s to točko se začne nov obris istega lika (npr. luknja v črki)
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub start: bool,
 }
 
 impl Node {
     pub fn new(x: f64, y: f64) -> Node {
-        Node { x, y, hin: None, hout: None }
+        Node { x, y, hin: None, hout: None, start: false }
     }
 }
 
 pub const MAX_NODES: usize = 500;
+
+/// Odseki lika kot pari mest točk; vsak obris se sklene sam vase.
+pub fn node_segments(nodes: &[Node], closed: bool) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut first = 0;
+    for i in 0..nodes.len() {
+        if nodes.get(i + 1).is_some_and(|n| !n.start) {
+            out.push((i, i + 1));
+        } else {
+            if closed && i > first {
+                out.push((i, first));
+            }
+            first = i + 1;
+        }
+    }
+    out
+}
 
 /// Okvir točk (x0, y0, x1, y1), tudi vzdolž Bezierjevih lokov.
 fn node_bounds(nodes: &[Node], closed: bool) -> (f64, f64, f64, f64) {
@@ -198,9 +228,8 @@ fn node_bounds(nodes: &[Node], closed: bool) -> (f64, f64, f64, f64) {
     for n in nodes {
         add(n.x, n.y);
     }
-    let segments = if closed { nodes.len() } else { nodes.len().saturating_sub(1) };
-    for i in 0..segments {
-        let (a, z) = (nodes[i], nodes[(i + 1) % nodes.len()]);
+    for (i, j) in node_segments(nodes, closed) {
+        let (a, z) = (nodes[i], nodes[j]);
         if a.hout.is_none() && z.hin.is_none() {
             continue;
         }
@@ -230,7 +259,7 @@ pub fn normalize_nodes(nodes: &[Node], closed: bool) -> Option<((f64, f64), f64,
         .iter()
         .map(|n| {
             let [x, y] = p([n.x, n.y]);
-            Node { x, y, hin: n.hin.map(p), hout: n.hout.map(p) }
+            Node { x, y, hin: n.hin.map(p), hout: n.hout.map(p), start: n.start }
         })
         .collect();
     Some(((cx, cy), w, h, out))
@@ -257,6 +286,7 @@ impl Layer {
             Element::Background { .. } => "Ozadje",
             Element::Field { .. } => "Zobčasto polje",
             Element::Dots { .. } => "Pike",
+            Element::Ornament { kind, .. } => kind.name(),
             Element::Honeycomb { .. } => "Satovje",
             Element::InnerLine { .. } => "Notranja črta",
             Element::CutOutline { .. } => "Črta reza",
@@ -526,9 +556,45 @@ impl TextEl {
     }
 }
 
+/// Vrsta medenega okraska.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum OrnamentKind {
+    Honeycomb,
+    Meadow,
+    Garland,
+    Sunburst,
+    Linden,
+    Frame,
+    Drips,
+}
+
+impl OrnamentKind {
+    /// Vrsta, ime v meniju in privzeti barvi.
+    pub const ALL: [(OrnamentKind, &'static str, &'static str, &'static str); 7] = [
+        (OrnamentKind::Honeycomb, "Satovje, ki zbledi", "#C98A20", "#F6C14A"),
+        (OrnamentKind::Meadow, "Travnik s cvetjem", "#5E7F2E", "#E2962B"),
+        (OrnamentKind::Garland, "Venec s cvetjem in čebelami", "#5E7F2E", "#F0A81C"),
+        (OrnamentKind::Sunburst, "Sončni žarki", "#F5C33B", "#FFE9A6"),
+        (OrnamentKind::Linden, "Lipovi listi", "#6F8F35", "#E9C349"),
+        (OrnamentKind::Frame, "Dvojni okvir z vogali", "#7A4E12", "#F0A81C"),
+        (OrnamentKind::Drips, "Kaplje medu", "#E99B12", "#FFD97A"),
+    ];
+
+    pub fn name(self) -> &'static str {
+        Self::ALL.iter().find(|k| k.0 == self).map_or("Okras", |k| k.1)
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Element {
+    /// Medeni okrasek čez vso nalepko, ki sledi njenemu obrisu.
+    Ornament {
+        kind: OrnamentKind,
+        color: String,
+        color2: String,
+    },
     /// Ozadje do konca preliva (rjav rob). `stops` = radialni preliv namesto barve.
     Background {
         color: String,
@@ -758,6 +824,10 @@ impl Element {
                 [dot_r, r, inset, pitch].into_iter().for_each(len);
                 *count = (*count).min(2000);
             }
+            Element::Ornament { color, color2, .. } => {
+                col(color);
+                col(color2);
+            }
             Element::Honeycomb { cell, color, stroke_width, fill, clip, .. } => {
                 *cell = num(*cell, 0.3, 500.0, 2.0);
                 col(color);
@@ -915,9 +985,15 @@ impl Template {
                 .iter()
                 .map(|l| Layer { opacity: num(l.opacity, 0.0, 1.0, 1.0), el: l.el.sanitized(), style: l.style.sanitized(), ..l.clone() })
                 .collect(),
+            references: self.references.iter().take(MAX_REFERENCES).map(Reference::sanitized).collect(),
         }
     }
     /// Vsa vidna besedila predloge skupaj; skrita plast se ne natisne, zato ne šteje (za preverjanje, ali so obvezni podatki sploh na nalepki).
+    /// Ali ima dizajn prazen prostor, kamor se količina vpiše s pisalom.
+    pub fn quantity_by_hand(&self) -> bool {
+        self.elements.iter().any(|l| l.visible && l.style.handwritten)
+    }
+
     pub fn all_text(&self) -> String {
         let mut s = String::new();
         for l in self.elements.iter().filter(|l| l.visible && l.opacity > 0.0) {
@@ -951,6 +1027,11 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("klasicna-amfora", include_str!("../templates/klasicna-amfora.toml")),
     ("klasicna-pravokotna", include_str!("../templates/klasicna-pravokotna.toml")),
     ("klasicna-ovalna", include_str!("../templates/klasicna-ovalna.toml")),
+    ("klasicna-okrogla-rumena", include_str!("../templates/klasicna-okrogla-rumena.toml")),
+    ("klasicna-okrogla-oranzna", include_str!("../templates/klasicna-okrogla-oranzna.toml")),
+    ("darilo-okrogla", include_str!("../templates/darilo-okrogla.toml")),
+    ("dvojezicna-okrogla", include_str!("../templates/dvojezicna-okrogla.toml")),
+    ("rocna-kolicina", include_str!("../templates/rocna-kolicina.toml")),
 ];
 
 /// Besedilo za kupljene predtiskane pole: (id, TOML). Lege so iz spletnega orodja, ne izmerjene.
@@ -1003,6 +1084,7 @@ pub fn blank(shape: Shape, name: &str) -> Template {
         shape,
         overprint: None,
         elements: vec![white.into(), Element::Text(text).into()],
+        references: Vec::new(),
     }
 }
 
@@ -1031,7 +1113,7 @@ pub fn blank_overprint(shape: Shape, name: &str, sheet: &str) -> Template {
         })
         .collect();
     let overprint = Some(Overprint { sheet: sheet.to_string(), ..Default::default() });
-    Template { name: name.to_string(), description: String::new(), shape, overprint, elements }
+    Template { name: name.to_string(), description: String::new(), shape, overprint, elements, references: Vec::new() }
 }
 
 /// Ravna vrstica na sredini, največ `max_width` mm.
@@ -1152,7 +1234,7 @@ pub fn convert(t: &Template, to: &Shape) -> (Template, Vec<String>) {
                     (*top, *bottom, *side) = (r(*top * k), r(*bottom * k), r(*side * k));
                 }
             }
-            Element::CutOutline { .. } => {}
+            Element::CutOutline { .. } | Element::Ornament { .. } => {}
             Element::Bees { gap, y, scale, .. } => {
                 (*gap, *y, *scale) = (r(*gap * k), py(*y), r(*scale * k));
             }
@@ -1227,5 +1309,5 @@ pub fn convert(t: &Template, to: &Shape) -> (Template, Vec<String>) {
         l.el = l.el.sanitized();
         elements.push(l);
     }
-    (Template { name: t.name.clone(), description: t.description.clone(), shape: to, overprint: t.overprint.clone(), elements }, dropped)
+    (Template { name: t.name.clone(), description: t.description.clone(), shape: to, overprint: t.overprint.clone(), elements, references: t.references.clone() }, dropped)
 }

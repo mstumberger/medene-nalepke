@@ -7,7 +7,7 @@ use tiny_skia::Pixmap;
 /// Največja slika: A4 pri 1200 dpi (približno 139 milijonov pik) še gre.
 const MAX_PIXELS: u64 = 160_000_000;
 
-fn parse(svg: &str, dpi: f32) -> Result<usvg::Tree, String> {
+pub(crate) fn parse(svg: &str, dpi: f32) -> Result<usvg::Tree, String> {
     // Slike so v SVG vedno vdelane (data:). Poti do datotek v SVG ne beremo: vsebina je nezaupljiva.
     let opt = usvg::Options {
         dpi,

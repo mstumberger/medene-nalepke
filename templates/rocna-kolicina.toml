@@ -1,0 +1,106 @@
+name = "Z vpisom količine 60 mm"
+description = "Venec s cvetjem; količino vpišeš s pisalom v prazen okvir"
+
+[shape]
+kind = "round"
+diameter = 60.0
+bleed = 3.0
+
+[[element]]
+type = "background"
+color = "#FFFBEF"
+
+[[element]]
+type = "ornament"
+kind = "garland"
+color = "#5E7F2E"
+color2 = "#F0A81C"
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = -17.2
+max_width = 24.0
+runs = [{ text = "{lot}", font = "jetbrains-mono", weight = 500, size = 2.3, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -10.4
+fit_y = -10.4
+fit_r = 23.0
+runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.2, color = "#5A3A10" }]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -6.4
+max_width = 34.0
+runs = [{ text = "{podnaslov}", font = "rokkitt", weight = 800, size = 2.3, color = "#8A5A0C" }]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -2.0
+max_width = 30.0
+runs = [{ text = "Neto količina:", font = "barlow", weight = 600, size = 2.5, color = "#1D1D1B" }]
+
+[[element]]
+layer_name = "Okvir za ročni vpis količine"
+type = "rect_shape"
+y = 3.0
+w = 28.0
+h = 7.4
+corner_r = 1.0
+fill = "#FFFFFF"
+stroke = "#7A4E12"
+stroke_width = 0.3
+style = { handwritten = true }
+
+[[element]]
+type = "line_shape"
+x1 = -12.0
+y1 = 1.0
+x2 = 12.0
+y2 = 1.0
+stroke = "#B9B9B9"
+stroke_width = 0.12
+dash = [0.8, 0.6]
+
+[[element]]
+type = "line_shape"
+x1 = -12.0
+y1 = 5.0
+x2 = 12.0
+y2 = 5.0
+stroke = "#B9B9B9"
+stroke_width = 0.12
+dash = [0.8, 0.6]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 9.6
+max_width = 42.0
+runs = [{ text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 12.6
+max_width = 38.0
+runs = [{ text = "Država porekla: {drzava}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "arc_bottom"
+r = 23.4
+max_deg = 108.0
+runs = [{ text = "{oznaka}: ", font = "barlow", weight = 600, size = 2.4, color = "#1D1D1B" }, { text = "{polnilec}", font = "barlow", weight = 700, size = 2.4, color = "#1D1D1B" }]

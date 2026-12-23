@@ -17,7 +17,7 @@ pub const DESIGN_EXT: &str = "nalepka";
 pub const BACKUP_EXT: &str = "nalepke-kopija";
 pub const MAX_PACKAGE_BYTES: u64 = 40 * 1024 * 1024;
 pub const MAX_BACKUP_BYTES: u64 = 200 * 1024 * 1024;
-const MAX_TEMPLATE_BYTES: usize = 1024 * 1024;
+const MAX_TEMPLATE_BYTES: usize = 4 * 1024 * 1024;
 const MAX_ELEMENTS: usize = 500;
 const MAX_FILES: usize = 200;
 const MAX_DESIGNS: usize = 500;
@@ -59,8 +59,11 @@ fn blob(name: &str, path: &Path) -> Result<Blob, String> {
 
 /// Imena slik, ki jih predloga uporablja; vsaki sliki da ime brez poti in jo doda v paket.
 fn embed_images(store: &Store, t: &mut Template, names: &mut BTreeMap<String, String>, out: &mut Vec<Blob>) {
-    for layer in &mut t.elements {
-        let Element::Image { file, .. } = &mut layer.el else { continue };
+    let pictures = t.elements.iter_mut().filter_map(|l| match &mut l.el {
+        Element::Image { file, .. } => Some(file),
+        _ => None,
+    });
+    for file in pictures.chain(t.references.iter_mut().map(|r| &mut r.file)) {
         // logotip čebelarja ni del dizajna
         if file == PROFILE_LOGO {
             continue;
@@ -182,6 +185,7 @@ fn store_files(store: &Store, p: &Package) -> Result<BTreeMap<String, String>, S
 
 /// Slike v predlogi smejo kazati samo na slike iz paketa; drugi slikovni elementi odpadejo.
 fn retarget(t: &mut Template, names: &BTreeMap<String, String>) {
+    t.references.retain_mut(|r| names.get(&r.file).map(|name| r.file = name.clone()).is_some());
     t.elements.retain_mut(|layer| match &mut layer.el {
         Element::Image { file, .. } if file == PROFILE_LOGO => true,
         Element::Image { file, .. } => match names.get(file.as_str()) {

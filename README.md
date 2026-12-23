@@ -26,8 +26,8 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 | <img src="docs/img/oblikovanje.png" alt="Editor with a round label" width="420"> | <img src="docs/img/tisk.png" alt="Print screen with a filled sheet" width="420"> |
 | **Calibration** | **Label rules** |
 | <img src="docs/img/kalibracija.png" alt="Calibration wizard" width="420"> | <img src="docs/img/pravila.png" alt="Screen explaining what must be on a label" width="420"> |
-| **Pre-printed sheet, text only** | |
-| <img src="docs/img/predtiskane.png" alt="Data form and preview of a label for a pre-printed sheet, with a neutral placeholder instead of the artwork" width="420"> | |
+| **Pre-printed sheet, text only** | **Import a drawing** |
+| <img src="docs/img/predtiskane.png" alt="Data form and preview of a label for a pre-printed sheet, with a neutral placeholder instead of the artwork" width="420"> | <img src="docs/img/uvoz.png" alt="Dialog that imports an SVG drawing as a label design" width="420"> |
 
 ## Features
 
@@ -36,6 +36,13 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 - Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
 - Your own logo (SVG, PNG, JPG) and your own fonts (TTF, OTF)
 - EAN-13, EAN-8 and QR codes
+- Seven honey themed ornaments ("Okraski") that follow the outline of any label shape, each in your colours
+- Built-in designs also include yellow and orange colour variants, a company gift label with a logo
+  slot, a Slovenian and English label, and a label with an empty box where you write the quantity by hand
+- Outline around the honey name with one checkbox
+- Import of SVG, AI and PDF drawings: as one picture, or taken apart into editable layers
+  (text arrives as outlines; effects become pictures, and the program says which)
+- A reference picture to align a design to an old label; it is shown on screen only, never printed
 - Groups, alignment, smart guides, undo and redo, keyboard shortcuts
 - Simple mode by default: pick a design, type the data, print. The "Napredno" (advanced) switch
   adds the editor shortcuts, mixed sheets, series and CSV import
@@ -52,6 +59,9 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 **Print**
 - Real size (100 %), text converted to curves, so the printer cannot swap the font
 - Direct printing on Windows (GDI) and through CUPS on Linux
+- The bleed can be limited per printer and sheet at print time
+- For a print shop: a PDF with full bleed and crop marks, and a second PDF with only the cut line in a
+  spot colour named `CutContour`
 - Multi page jobs, PDF, PNG (300 or 600 dpi) and SVG export, print log with CSV export
 
 **Pre-printed sheets (overprint)**
@@ -138,6 +148,9 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 - Reading printed EAN and QR codes with a scanner
 - Paper sizes other than A4
 - File open and save dialogs
+- The print shop files have not been tried by a print shop or on a cutting machine
+- Import: drawings from Illustrator and PDF files vary a lot; tested with synthetic files and a few
+  one page Illustrator files. Check every imported design before printing
 - Fonts from other makers than the built-in ones
 - Pre-printed sheets: the positions come from the public web tool of the association and the label outline is an
   estimate. They were never compared with a real sheet
@@ -163,7 +176,8 @@ these files as `licence-pisav.zip`; keep them with the program when you pass it 
 
 **Medene nalepke** so program za oblikovanje in tiskanje nalepk za kozarce medu. Izbereš
 dizajn, vpišeš vrsto medu, količino, rok in lot ter natisneš na pole nalepk. Program je ena
-sama datoteka, ne potrebuje namestitve in ne interneta. Besedilo zna dotisniti tudi na že
+sama datoteka, ne potrebuje namestitve in ne interneta. Uvoziti zna risbe SVG, AI in PDF ter
+pripraviti datoteke za tiskarno. Besedilo zna dotisniti tudi na že
 potiskane pole, kot so pole ČZS (mere na pravih polah še niso preverjene).
 
 - [Prenesi zadnjo različico](https://github.com/mstumberger/medene-nalepke/releases/latest)

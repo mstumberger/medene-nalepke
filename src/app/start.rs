@@ -282,6 +282,9 @@ impl StartScreen {
                     if ui.add(theme::primary_button("+ Nov dizajn")).on_hover_text("Naredi svojo nalepko od začetka ali iz kopije.").clicked() {
                         self.new_design();
                     }
+                    if ui.add(theme::button("Uvozi SVG, AI ali PDF...")).on_hover_text("Iz risbe (SVG, AI ali PDF) naredi nov dizajn, ki ga lahko urejaš.").clicked() {
+                        crate::app::import_dialog::pick(s);
+                    }
                     ui.menu_button("Datoteke...", |ui| {
                         if ui.button("Uvozi dizajn...").on_hover_text("Doda dizajn iz datoteke.").clicked() {
                             ui.close_menu();

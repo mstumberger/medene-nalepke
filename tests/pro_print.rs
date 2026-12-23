@@ -490,7 +490,7 @@ fn crop_marks_cut_lines_and_mirror_on_plain_paper() {
     assert!(state.print_svg().contains("matrix(-1 0 0 1 210 0)"));
     assert!(!state.page_svg(&state.calibration(), true).contains("matrix(-1"), "predogled za klikanje ni zrcaljen");
     // izrezane pole črt nimajo
-    state.cfg.style = sheet::PageStyle { cut_lines: true, crop_marks: true, mirror: false };
+    state.cfg.style = sheet::PageStyle { cut_lines: true, crop_marks: true, mirror: false, bleed: None };
     state.clear_all();
     state.set_sheet("L7104REV");
     state.fill_all(content());
