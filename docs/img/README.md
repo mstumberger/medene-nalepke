@@ -14,3 +14,4 @@ calibration screens use a custom sheet, so that no sheet maker's name is shown.
 | `tisk.png` | Print screen | A sheet with all positions filled, library left, the "Natisni" button visible |
 | `kalibracija.png` | Calibration wizard | The measuring step with the before and after values |
 | `pravila.png` | "Kaj mora biti na nalepki" | The rules screen with its plain explanations and source links |
+| `predtiskane.png` | Data form of a pre-printed label | "ČZS velika" with sample data; only the neutral grey placeholder, no artwork of the association |

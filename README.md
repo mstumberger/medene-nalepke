@@ -26,6 +26,8 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 | <img src="docs/img/oblikovanje.png" alt="Editor with a round label" width="420"> | <img src="docs/img/tisk.png" alt="Print screen with a filled sheet" width="420"> |
 | **Calibration** | **Label rules** |
 | <img src="docs/img/kalibracija.png" alt="Calibration wizard" width="420"> | <img src="docs/img/pravila.png" alt="Screen explaining what must be on a label" width="420"> |
+| **Pre-printed sheet, text only** | |
+| <img src="docs/img/predtiskane.png" alt="Data form and preview of a label for a pre-printed sheet, with a neutral placeholder instead of the artwork" width="420"> | |
 
 ## Features
 
@@ -52,8 +54,22 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 - Direct printing on Windows (GDI) and through CUPS on Linux
 - Multi page jobs, PDF, PNG (300 or 600 dpi) and SVG export, print log with CSV export
 
+**Pre-printed sheets (overprint)**
+- Print only black text (or another colour) onto label sheets that are already printed, for example
+  the sheets Slovenian beekeepers buy from their association (ČZS): large, medium, small,
+  liqueur and pollen. Nothing else is printed: no background, no cut line
+- The text can be moved and resized, and you can make your own layout for other pre-printed sheets
+- Two calibrations: the position of the whole sheet, and an extra text offset per design, with a
+  test page that shows only label corners and a frame around the text
+- Liqueur, mead, spirit (ml, % vol) and pollen content, each with its own checks
+- The program contains no artwork, emblem or seal of the association and is not affiliated with it
+
+**Batch helpers**
+- Filling date plus shelf life gives the best before date and, if you want, the lot
+- Number of labels from kilograms and back; skip the first positions of a partly used sheet
+
 **Sheets and calibration**
-- 91 built-in A4 layouts (30 round, 49 rectangular, 12 oval), custom sheets, plain paper with cut lines
+- 91 built-in blank A4 layouts (30 round, 49 rectangular, 12 oval), 5 pre-printed ones, custom sheets, plain paper with cut lines
 - Default sheet: Avery Zweckform L7104REV / L3416 (60 mm round, 12 per sheet)
 - Calibration per printer and per sheet: print a test page on plain paper, measure, and the
   wizard computes the left margin, top margin and both pitches
@@ -123,6 +139,9 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 - Paper sizes other than A4
 - File open and save dialogs
 - Fonts from other makers than the built-in ones
+- Pre-printed sheets: the positions come from the public web tool of the association and the label outline is an
+  estimate. They were never compared with a real sheet
+- Liqueur, mead, spirit and pollen: only basic checks, their labelling rules were not researched
 - Sheet dimensions: most come from a reseller's data about compatible sheets (tolerance
   +/- 1 mm), not from the manufacturer. Always print a test page first.
 
@@ -144,7 +163,8 @@ these files as `licence-pisav.zip`; keep them with the program when you pass it 
 
 **Medene nalepke** so program za oblikovanje in tiskanje nalepk za kozarce medu. Izbereš
 dizajn, vpišeš vrsto medu, količino, rok in lot ter natisneš na pole nalepk. Program je ena
-sama datoteka, ne potrebuje namestitve in ne interneta.
+sama datoteka, ne potrebuje namestitve in ne interneta. Besedilo zna dotisniti tudi na že
+potiskane pole, kot so pole ČZS (mere na pravih polah še niso preverjene).
 
 - [Prenesi zadnjo različico](https://github.com/mstumberger/medene-nalepke/releases/latest)
 - [Navodila za uporabo](docs/NAVODILA.md)

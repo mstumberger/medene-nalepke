@@ -21,8 +21,9 @@ pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
     if !filled.is_valid() {
         ui.colored_label(theme::RED, "Ta datum ne obstaja. Popravi dan ali mesec.");
     }
-    ui.add(egui::Label::new(theme::muted("Ne natisne se. Program iz njega izračuna rok uporabe in lot.")).wrap());
     let lives = batch::shelf_lives(cfg.fields.product.group());
+    let gives = if lives.is_empty() { "lot" } else { "rok uporabe in lot" };
+    ui.add(egui::Label::new(theme::muted(format!("Ne natisne se. Program iz njega lahko izračuna {gives}."))).wrap());
     if lives.is_empty() {
         return;
     }
@@ -49,7 +50,7 @@ pub fn lot_options(ui: &mut egui::Ui, cfg: &mut Config) {
         if ui.selectable_label(cfg.fields.lot == series, format!("Zaporedni: {series}")).on_hover_text("Po tisku se številka sama poveča.").clicked() {
             cfg.fields.lot = series.clone();
         }
-        let from_date = ui.selectable_label(cfg.fields.lot == dated, format!("Iz datuma polnjenja: {dated}"));
+        let from_date = ui.selectable_label(cfg.fields.lot == dated, format!("Iz datuma: {dated}"));
         if from_date.on_hover_text("Dan, mesec in leto polnjenja skupaj, brez pik.").clicked() {
             cfg.lot_from_filling();
         }
