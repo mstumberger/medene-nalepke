@@ -73,6 +73,15 @@ pub fn add_menu(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing) {
         ed.selected = vec![at];
         ed.focus_text = matches!(new, NewLayer::Text | NewLayer::TextTop | NewLayer::TextBottom);
     }
+    ui.separator();
+    if ui
+        .button("Predloga za poravnavo...")
+        .on_hover_text("Sken pole ali stare nalepke za pomoč pri postavljanju. Vidi se samo na zaslonu, nikoli se ne natisne.")
+        .clicked()
+    {
+        ui.close_menu();
+        super::reference::add_from_file(s, ed);
+    }
 }
 
 /// Izbira slike: iz datoteke ali med že uvoženimi. Vrne ime v mapi s slikami.

@@ -5,6 +5,7 @@ use crate::app::session::Session;
 use crate::app::theme;
 use crate::model::Fields;
 use crate::output;
+use crate::reference;
 use crate::render::{Geom, Rendered};
 use crate::template::{Element, Template};
 use eframe::egui::{self, pos2, vec2, Color32, CursorIcon, Key, PointerButton, Pos2, Rect, Sense, Shape, Stroke};
@@ -48,6 +49,8 @@ pub(crate) enum Tool {
     Pen(PathEdit),
     /// urejanje točk lika `idx`; `node` = izbrana točka
     Nodes { idx: usize, node: Option<usize> },
+    /// premikanje predloge za poravnavo `idx` z miško
+    Reference(usize),
 }
 
 struct Drawn {
@@ -222,13 +225,14 @@ impl Canvas {
                 Tool::Select => self.interact(ui, s, ed, &resp),
                 Tool::Pen(_) => self.pen(ui, s, ed, &resp),
                 Tool::Nodes { .. } => self.nodes(ui, s, ed, &resp),
+                Tool::Reference(idx) => self.move_reference(ui, s, ed, &resp, idx),
             },
         }
 
         let Some(t) = ed.template(s) else { return };
         let fields = ed.fields(s);
         self.refresh(s, &t, &fields);
-        self.rasterize(ui.ctx(), (ed.view.bleed && !ed.view.preview, ed.view.preview));
+        self.rasterize(ui.ctx(), &s.store.assets_dir(), (ed.view.bleed && !ed.view.preview, ed.view.preview));
         self.paint(ui, &t, ed, full);
         if !matches!(ed.tool, Tool::Pen(_)) && !ed.view.preview {
             resp.context_menu(|ui| menu(ui, s, ed));
@@ -571,6 +575,25 @@ impl Canvas {
 
     // ---------- druga orodja ----------
 
+    /// Vlečenje premakne izbrano predlogo; zaklenjena se ne premakne.
+    fn move_reference(&mut self, ui: &egui::Ui, s: &mut Session, ed: &mut Editing, resp: &egui::Response, idx: usize) {
+        if resp.hovered() {
+            ui.ctx().set_cursor_icon(CursorIcon::Move);
+        }
+        if resp.drag_started() {
+            self.drag_no += 1;
+        }
+        if !resp.dragged_by(PointerButton::Primary) {
+            return;
+        }
+        let Some(mut t) = ed.template(s) else { return };
+        let (from, to) = (self.to_mm(pos2(0.0, 0.0)), self.to_mm(pos2(0.0, 0.0) + resp.drag_delta()));
+        if let Some(r) = t.references.get_mut(idx).filter(|r| !r.locked) {
+            (r.x, r.y) = (r.x + to.0 - from.0, r.y + to.1 - from.1);
+            ed.commit(s, t, "Premik predloge", Some(0x5245_4600 + self.drag_no as u64));
+        }
+    }
+
     fn pan_only(&mut self, ui: &egui::Ui, t: &Template, resp: &egui::Response) {
         self.drag = None;
         if resp.dragged() {
@@ -729,7 +752,7 @@ impl Canvas {
     // ---------- slika ----------
 
     /// Obnovi sliko nalepke, kadar je zastarela ali premalo ostra.
-    fn rasterize(&mut self, ctx: &egui::Context, look: (bool, bool)) {
+    fn rasterize(&mut self, ctx: &egui::Context, assets: &std::path::Path, look: (bool, bool)) {
         let Some(d) = &self.drawn else { return };
         let (w, h) = (d.rendered.w.max(0.1), d.rendered.h.max(0.1));
         let needed = (self.scale() * ctx.pixels_per_point() as f64).min(MAX_PX_PER_MM).min(MAX_TEXTURE / w.max(h));
@@ -759,7 +782,9 @@ impl Canvas {
             }
         }
         let started = Instant::now();
-        let image = match output::rasterize(&d.rendered.preview_svg(!look.0), density, false) {
+        // v predogledu po izrezu je videti samo izdelek, zato brez predlog
+        let references = if look.1 { String::new() } else { reference::svg(&d.template.references, (d.rendered.w, d.rendered.h), Some(assets)) };
+        let image = match output::rasterize(&reference::label_preview(&d.rendered, &references, !look.0), density, false) {
             Ok(pm) => egui::ColorImage::from_rgba_premultiplied([pm.width() as usize, pm.height() as usize], pm.data()),
             Err(_) => egui::ColorImage::new([1, 1], Color32::TRANSPARENT),
         };
@@ -828,6 +853,7 @@ impl Canvas {
 
         match &ed.tool {
             Tool::Select => self.paint_selection(&p, t, ed),
+            Tool::Reference(_) => {}
             Tool::Pen(path) => self.paint_path(&p, path, None),
             Tool::Nodes { idx, node } => {
                 if let Some(Some(g)) = self.items().get(*idx) {

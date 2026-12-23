@@ -10,6 +10,7 @@ pub mod output;
 pub mod print;
 pub mod profile;
 pub mod pyrand;
+pub mod reference;
 pub mod render;
 pub mod rules;
 pub mod setup;

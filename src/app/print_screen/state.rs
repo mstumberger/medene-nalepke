@@ -9,6 +9,7 @@ use crate::batch::is_date_lot;
 use crate::config::{Config, Record, Store, TemplateEntry};
 use crate::data::{log, series};
 use crate::print;
+use crate::reference;
 use crate::model::{english_for, Date, Fields, Product, FRESH, HONEY_TYPES};
 use crate::render::{self, Options, Rendered};
 use crate::rules::{self, Level};
@@ -1233,6 +1234,31 @@ impl AppState {
         let slots: Vec<Option<RenderedSlot>> =
             slots.into_iter().map(|s| s.map(|key| RenderedSlot { key, rendered: &distinct[key].1 })).collect();
         sheet::compose_styled(&slots, &sheet, cal, guides, &self.page_style())
+    }
+
+    /// Prikazana stran za zaslon: robovi mest in predloge za poravnavo, ki na tisk ne gredo.
+    pub fn screen_page_svg(&self, cal: &Calibration) -> String {
+        let svg = self.page_svg(cal, true);
+        let sheet = self.sheet();
+        let (w, h) = sheet.label.size();
+        let assets = self.store.assets_dir();
+        let places: Vec<((f64, f64), String)> = sheet
+            .centres(cal)
+            .into_iter()
+            .zip(&self.cfg.job.slots[self.range_of(self.page)])
+            .filter_map(|((cx, cy), slot)| {
+                let design = self.design(&slot.as_ref()?.design_id)?;
+                if design.template.references.is_empty() || !sheet.accepts(&design.template) {
+                    return None;
+                }
+                let (_, r) = self.rendered(slot.as_ref()?)?;
+                let size = if r.w > 0.0 { (r.w, r.h) } else { (w, h) };
+                let refs = reference::svg(&design.template.references, size, Some(&assets));
+                Some(((cx - size.0 / 2.0, cy - size.1 / 2.0), refs))
+            })
+            .collect();
+        let places: Vec<((f64, f64), &str)> = places.iter().map(|(at, s)| (*at, s.as_str())).collect();
+        reference::page_preview(svg, &places)
     }
 
     /// Kar se spremeni, ko je treba predogled narisati na novo.

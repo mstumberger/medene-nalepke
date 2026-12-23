@@ -1,6 +1,7 @@
 //! Predloga nalepke: oblika + seznam elementov (TOML). Vgrajene predloge so v `templates/`,
 //! uporabnikove v mapi z nastavitvami, zato se nova predloga doda brez prevajanja.
 use crate::model::Group;
+use crate::reference::{Reference, MAX_REFERENCES};
 use serde::{Deserialize, Serialize};
 
 fn d_true() -> bool { true }
@@ -23,6 +24,9 @@ pub struct Template {
     pub overprint: Option<Overprint>,
     #[serde(rename = "element", default)]
     pub elements: Vec<Layer>,
+    /// predloge za poravnavo: samo na zaslonu, nikoli na tisku
+    #[serde(rename = "reference", default, skip_serializing_if = "Vec::is_empty")]
+    pub references: Vec<Reference>,
 }
 
 /// Kar je na kupljeni nalepki že natisnjeno, zato tega naše besedilo ne ponovi.
@@ -915,6 +919,7 @@ impl Template {
                 .iter()
                 .map(|l| Layer { opacity: num(l.opacity, 0.0, 1.0, 1.0), el: l.el.sanitized(), style: l.style.sanitized(), ..l.clone() })
                 .collect(),
+            references: self.references.iter().take(MAX_REFERENCES).map(Reference::sanitized).collect(),
         }
     }
     /// Vsa vidna besedila predloge skupaj; skrita plast se ne natisne, zato ne šteje (za preverjanje, ali so obvezni podatki sploh na nalepki).
@@ -1003,6 +1008,7 @@ pub fn blank(shape: Shape, name: &str) -> Template {
         shape,
         overprint: None,
         elements: vec![white.into(), Element::Text(text).into()],
+        references: Vec::new(),
     }
 }
 
@@ -1031,7 +1037,7 @@ pub fn blank_overprint(shape: Shape, name: &str, sheet: &str) -> Template {
         })
         .collect();
     let overprint = Some(Overprint { sheet: sheet.to_string(), ..Default::default() });
-    Template { name: name.to_string(), description: String::new(), shape, overprint, elements }
+    Template { name: name.to_string(), description: String::new(), shape, overprint, elements, references: Vec::new() }
 }
 
 /// Ravna vrstica na sredini, največ `max_width` mm.
@@ -1227,5 +1233,5 @@ pub fn convert(t: &Template, to: &Shape) -> (Template, Vec<String>) {
         l.el = l.el.sanitized();
         elements.push(l);
     }
-    (Template { name: t.name.clone(), description: t.description.clone(), shape: to, overprint: t.overprint.clone(), elements }, dropped)
+    (Template { name: t.name.clone(), description: t.description.clone(), shape: to, overprint: t.overprint.clone(), elements, references: t.references.clone() }, dropped)
 }

@@ -130,6 +130,19 @@ impl Rendered {
         self.document(clip_to_cut, &self.placeholder)
     }
 
+    /// Kot `preview_svg`, s predlogami za poravnavo (`reference::svg`): čez dizajn, pri dotisku
+    /// besedila pa med podlago in besedilom. Samo za zaslon.
+    pub(crate) fn screen_svg(&self, clip_to_cut: bool, references: &str) -> String {
+        if self.overprint {
+            return self.document(clip_to_cut, &format!("{}{references}", self.placeholder));
+        }
+        let mut svg = self.preview_svg(clip_to_cut);
+        if let Some(end) = svg.rfind("</svg>") {
+            svg.insert_str(end, references);
+        }
+        svg
+    }
+
     fn document(&self, clip_to_cut: bool, under: &str) -> String {
         let (open, close) = if clip_to_cut {
             (
@@ -341,7 +354,7 @@ pub fn image_aspect(path: &Path) -> Option<f64> {
 /// Namesto imena datoteke v `Element::Image`: logotip čebelarja, ki je na nalepki.
 pub const PROFILE_LOGO: &str = "{logotip}";
 
-fn resolve_image(file: &str, assets: Option<&Path>) -> Option<PathBuf> {
+pub(crate) fn resolve_image(file: &str, assets: Option<&Path>) -> Option<PathBuf> {
     let p = Path::new(file);
     // omrežne poti (\\strežnik\...) bi že ob branju povzročile prijavo na tuj računalnik
     if file.starts_with("\\\\") || file.starts_with("//") || p.components().any(|c| c == Component::ParentDir) {
@@ -359,7 +372,7 @@ fn resolve_image(file: &str, assets: Option<&Path>) -> Option<PathBuf> {
     (full.starts_with(&dir) && full.is_file() && image_mime(&full).is_some()).then_some(full)
 }
 
-fn image_tag(path: &Path, x: f64, y: f64, w: f64, h: f64) -> Option<String> {
+pub(crate) fn image_tag(path: &Path, x: f64, y: f64, w: f64, h: f64) -> Option<String> {
     let (mime, data, _, _) = load_image(path)?;
     let b64 = base64::engine::general_purpose::STANDARD.encode(data);
     Some(format!(

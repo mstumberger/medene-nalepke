@@ -8,6 +8,7 @@ mod icons;
 mod layers;
 pub mod ops;
 mod props;
+mod reference;
 
 pub use add::{add_layer, decorations, outline_decorations, Decor, NewLayer, Preset, FIELDS, SHAPES};
 pub use help::SHORTCUTS;
@@ -367,6 +368,7 @@ impl EditorScreen {
         let frame = |fill| egui::Frame::new().fill(fill).inner_margin(egui::Margin::symmetric(8, 8));
         egui::SidePanel::left("urejevalnik-plasti").frame(frame(theme::PAGE_BG)).resizable(true).default_width(244.0).width_range(200.0..=360.0).show(ctx, |ui| {
             compact(ui);
+            reference::panel(ui, s, &mut self.ed);
             layers::panel(ui, s, &mut self.ed);
         });
         self.tidy(s);
@@ -402,6 +404,12 @@ impl EditorScreen {
         self.ed.selected = ops::clean_selection(&self.ed.selected, n);
         if self.ed.rename.as_ref().is_some_and(|r| r.idx >= n) {
             self.ed.rename = None;
+        }
+        if let Tool::Reference(idx) = self.ed.tool {
+            let movable = s.current.as_ref().and_then(|c| c.template.references.get(idx)).is_some_and(|r| !r.locked && r.visible);
+            if !movable {
+                self.ed.tool = Tool::Select;
+            }
         }
         if let Tool::Nodes { idx, .. } = self.ed.tool {
             let path = s.current.as_ref().and_then(|c| c.template.elements.get(idx)).is_some_and(|l| matches!(l.el, Element::Path { .. }));
@@ -571,6 +579,7 @@ impl EditorScreen {
                 let hint = match self.ed.tool {
                     Tool::Pen(_) => Some("Pero: klik doda točko, povleci za lok. Klik na prvo točko sklene, Enter ali dvojni klik konča, Esc prekliče."),
                     Tool::Nodes { .. } => Some("Točke: povleci točko ali ročico. Dvojni klik na črto doda točko, na točko jo zgladi. Delete izbriše, Esc konča."),
+                    Tool::Reference(_) => Some("Premikanje predloge: povleci z miško. Esc ali Enter konča."),
                     Tool::Select => self.ed.view.preview.then_some("Predogled po izrezu. Tipka O ga zapre."),
                 };
                 if let Some(h) = hint {
@@ -704,6 +713,12 @@ impl EditorScreen {
                     self.ed.tool = Tool::Select;
                 } else if let (true, Some(n)) = (remove, node) {
                     self.remove_node(s, idx, n);
+                }
+                return;
+            }
+            Tool::Reference(_) => {
+                if pressed(Key::Escape) || pressed(Key::Enter) {
+                    self.ed.tool = Tool::Select;
                 }
                 return;
             }
