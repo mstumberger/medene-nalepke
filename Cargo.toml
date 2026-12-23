@@ -15,7 +15,8 @@ path = "src/main.rs"
 
 [dependencies]
 rustybuzz = "0.20"
-usvg = { version = "0.45", default-features = false }
+# "text": besedilo v uvoženem SVG postane obrisi (potrebuje pisave vgrajene in iz sistema)
+usvg = { version = "0.45", default-features = false, features = ["text", "system-fonts"] }
 resvg = { version = "0.45", default-features = false, features = ["raster-images"] }
 tiny-skia = "0.11"
 svg2pdf = { version = "0.13", default-features = false, features = ["image"] }
@@ -23,6 +24,11 @@ serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 base64 = "0.22"
 qrcode = { version = "0.14", default-features = false }
+# uvoz SVG: datoteko pregledamo, preden jo razvije usvg (isti razčlenjevalnik, kot ga ima usvg)
+roxmltree = "0.20"
+# poskus uvoza AI/PDF: ena stran PDF -> SVG, v celoti v Rustu (Apache-2.0 ali MIT), brez sistemskih
+# knjižnic. Brez vgrajenih nadomestnih pisav: Illustrator svoje pisave shrani v datoteko.
+hayro-svg = { version = "0.10", default-features = false, features = ["embed-cmaps"] }
 # večstranski PDF: strani iz svg2pdf::to_chunk je treba sestaviti (ista različica kot v svg2pdf)
 pdf-writer = "0.12"
 directories = "6"

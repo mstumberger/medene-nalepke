@@ -137,6 +137,9 @@ pub struct Style {
     /// slika: raztegni čez ves okvir (razmerje stranic ni ohranjeno)
     #[serde(skip_serializing_if = "is_false")]
     pub stretch: bool,
+    /// lik: luknje po pravilu sodo-liho (tako jih zapišejo nekateri uvoženi SVG)
+    #[serde(skip_serializing_if = "is_false")]
+    pub even_odd: bool,
     /// slika: odrezani deleži [levo, zgoraj, desno, spodaj]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub crop: Option<[f64; 4]>,
@@ -185,15 +188,35 @@ pub struct Node {
     pub hin: Option<[f64; 2]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hout: Option<[f64; 2]>,
+    /// s to točko se začne nov obris istega lika (npr. luknja v črki)
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub start: bool,
 }
 
 impl Node {
     pub fn new(x: f64, y: f64) -> Node {
-        Node { x, y, hin: None, hout: None }
+        Node { x, y, hin: None, hout: None, start: false }
     }
 }
 
 pub const MAX_NODES: usize = 500;
+
+/// Odseki lika kot pari mest točk; vsak obris se sklene sam vase.
+pub fn node_segments(nodes: &[Node], closed: bool) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut first = 0;
+    for i in 0..nodes.len() {
+        if nodes.get(i + 1).is_some_and(|n| !n.start) {
+            out.push((i, i + 1));
+        } else {
+            if closed && i > first {
+                out.push((i, first));
+            }
+            first = i + 1;
+        }
+    }
+    out
+}
 
 /// Okvir točk (x0, y0, x1, y1), tudi vzdolž Bezierjevih lokov.
 fn node_bounds(nodes: &[Node], closed: bool) -> (f64, f64, f64, f64) {
@@ -202,9 +225,8 @@ fn node_bounds(nodes: &[Node], closed: bool) -> (f64, f64, f64, f64) {
     for n in nodes {
         add(n.x, n.y);
     }
-    let segments = if closed { nodes.len() } else { nodes.len().saturating_sub(1) };
-    for i in 0..segments {
-        let (a, z) = (nodes[i], nodes[(i + 1) % nodes.len()]);
+    for (i, j) in node_segments(nodes, closed) {
+        let (a, z) = (nodes[i], nodes[j]);
         if a.hout.is_none() && z.hin.is_none() {
             continue;
         }
@@ -234,7 +256,7 @@ pub fn normalize_nodes(nodes: &[Node], closed: bool) -> Option<((f64, f64), f64,
         .iter()
         .map(|n| {
             let [x, y] = p([n.x, n.y]);
-            Node { x, y, hin: n.hin.map(p), hout: n.hout.map(p) }
+            Node { x, y, hin: n.hin.map(p), hout: n.hout.map(p), start: n.start }
         })
         .collect();
     Some(((cx, cy), w, h, out))

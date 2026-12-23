@@ -82,6 +82,10 @@ pub fn add_menu(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing) {
         ui.close_menu();
         super::reference::add_from_file(s, ed);
     }
+    if ui.button("Uvozi SVG, AI ali PDF...").on_hover_text("Iz risbe (SVG, AI ali PDF) naredi nov dizajn, ki ga lahko urejaš.").clicked() {
+        ui.close_menu();
+        crate::app::import_dialog::pick(s);
+    }
 }
 
 /// Izbira slike: iz datoteke ali med že uvoženimi. Vrne ime v mapi s slikami.

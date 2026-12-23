@@ -1,6 +1,7 @@
 //! Uporabniški vmesnik (egui): okno s tremi zasloni - izbira, oblikovanje in tisk.
 pub mod editor;
 mod fill;
+mod import_dialog;
 mod help;
 mod print_screen;
 mod product_form;
@@ -180,6 +181,7 @@ impl App {
         app.start_up(ctx, screen.is_none());
         match screen {
             Some("nov") => app.start.new_design(),
+            Some(other) if other.starts_with("uvoz:") => import_dialog::open(&mut app.session, std::path::Path::new(&other["uvoz:".len()..])),
             Some("tisk") => app.go(Nav::Print),
             Some("vodnik") => app.session.window = Some(Window::Setup),
             Some("cebelarji") => app.session.window = Some(Window::Profiles),
@@ -437,6 +439,9 @@ impl App {
 
     /// Okna, ki jih odpre kateri koli zaslon.
     fn shared_windows(&mut self, ctx: &egui::Context) {
+        if let Some(id) = import_dialog::show(ctx, &mut self.session) {
+            self.go(Nav::Edit(id));
+        }
         if let Some(window) = self.session.window.take() {
             self.open = Some(match window {
                 Window::Profiles => Open::Profiles(Box::default()),

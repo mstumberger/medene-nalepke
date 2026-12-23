@@ -42,6 +42,11 @@ pub fn raw(family: &str, weight: u16) -> &'static [u8] {
         .expect("vgrajena pisava")
 }
 
+/// Podatki vseh vgrajenih in uvoženih pisav (za uvoz SVG).
+pub(crate) fn all_data() -> Vec<&'static [u8]> {
+    RAW.iter().map(|f| f.3).chain(user().iter().map(|u| u.data)).collect()
+}
+
 fn all() -> &'static Vec<Font> {
     static FONTS: OnceLock<Vec<Font>> = OnceLock::new();
     FONTS.get_or_init(|| {

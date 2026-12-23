@@ -269,6 +269,15 @@ fn jpeg_size(b: &[u8]) -> Option<(u64, u64)> {
     }
 }
 
+/// Vrsta in mere (v pikah) rastrske slike PNG ali JPEG.
+pub(crate) fn sniff_raster(b: &[u8]) -> Option<(&'static str, (u64, u64))> {
+    if b.starts_with(b"\x89PNG\r\n\x1a\n") && b.len() >= 24 {
+        let n = |i: usize| u32::from_be_bytes([b[i], b[i + 1], b[i + 2], b[i + 3]]) as u64;
+        return Some(("image/png", (n(16), n(20))));
+    }
+    Some(("image/jpeg", jpeg_size(b)?))
+}
+
 /// Ali je vsebina res slika te vrste in ni prevelika.
 fn image_ok(mime: &str, b: &[u8]) -> bool {
     let size = match mime {
@@ -866,20 +875,24 @@ fn shape_fill(fill: &Option<String>, style: &Style, defs: &mut String, ids: &mut
 
 /// Pot lika v okvirju w × h s središčem (cx, cy).
 fn node_path(nodes: &[Node], closed: bool, cx: f64, cy: f64, w: f64, h: f64) -> String {
-    let Some(first) = nodes.first() else { return String::new() };
     let p = |q: [f64; 2]| format!("{:.3},{:.3}", cx + q[0] * w, cy + q[1] * h);
-    let mut d = format!("M{}", p([first.x, first.y]));
-    let segments = if closed { nodes.len() } else { nodes.len() - 1 };
-    for i in 0..segments {
-        let (a, z) = (nodes[i], nodes[(i + 1) % nodes.len()]);
-        if a.hout.is_none() && z.hin.is_none() {
-            let _ = write!(d, " L{}", p([z.x, z.y]));
-        } else {
-            let _ = write!(d, " C{} {} {}", p(a.hout.unwrap_or([a.x, a.y])), p(z.hin.unwrap_or([z.x, z.y])), p([z.x, z.y]));
+    let mut d = String::new();
+    // vsak obris posebej (luknje v črkah so svoji obrisi)
+    for part in nodes.chunk_by(|_, next| !next.start) {
+        let first = part[0];
+        let _ = write!(d, "{}M{}", if d.is_empty() { "" } else { " " }, p([first.x, first.y]));
+        let segments = if closed { part.len() } else { part.len() - 1 };
+        for i in 0..segments {
+            let (a, z) = (part[i], part[(i + 1) % part.len()]);
+            if a.hout.is_none() && z.hin.is_none() {
+                let _ = write!(d, " L{}", p([z.x, z.y]));
+            } else {
+                let _ = write!(d, " C{} {} {}", p(a.hout.unwrap_or([a.x, a.y])), p(z.hin.unwrap_or([z.x, z.y])), p([z.x, z.y]));
+            }
         }
-    }
-    if closed {
-        d.push_str(" Z");
+        if closed {
+            d.push_str(" Z");
+        }
     }
     d
 }
@@ -1044,7 +1057,8 @@ fn free_element(layer: &Layer, at: impl Fn(f64, f64) -> (f64, f64, f64), curved:
             let out = if d.is_empty() {
                 String::new()
             } else {
-                format!("<path d=\"{d}\" {} stroke-linejoin=\"round\"{tr}/>\n", paint(&fill, stroke, *stroke_width, style.dash))
+                let rule = if style.even_odd { " fill-rule=\"evenodd\"" } else { "" };
+                format!("<path d=\"{d}\" {}{rule} stroke-linejoin=\"round\"{tr}/>\n", paint(&fill, stroke, *stroke_width, style.dash))
             };
             Some((out, Geom::Box { cx, cy, w: *w, h: *h, rot_deg }))
         }

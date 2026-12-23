@@ -31,6 +31,8 @@ const SHEET_FILE: &str = "pole.toml";
 const MAX_IMPORT_BYTES: u64 = 20 * 1024 * 1024;
 /// Predloge in seznami pol so majhne besedilne datoteke; večjih ne beremo.
 const MAX_TEXT_BYTES: u64 = 1024 * 1024;
+/// Uvožena risba ima lahko veliko točk.
+const MAX_TEMPLATE_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_NAME_CHARS: usize = 80;
 const MAX_SLUG_CHARS: usize = 60;
 const MAX_BRIGHTNESS: f64 = 0.30;
@@ -695,7 +697,7 @@ impl Store {
         if is_builtin(id) || !fs::symlink_metadata(&path).ok()?.is_file() {
             return None;
         }
-        let t = Template::from_toml(&read_text(&path)?).ok()?;
+        let t = Template::from_toml(&String::from_utf8(read_limited(&path, MAX_TEMPLATE_BYTES).ok()?).ok()?).ok()?;
         Some(TemplateEntry { id: id.to_string(), name: t.name.clone(), builtin: false, template: t })
     }
 

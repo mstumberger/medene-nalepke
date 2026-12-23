@@ -931,7 +931,15 @@ impl Canvas {
 
     fn paint_path(&self, p: &egui::Painter, path: &PathEdit, selected: Option<usize>) {
         let line = Stroke::new(1.5_f32, theme::ACCENT);
-        let mut pts = self.path(&path.flatten());
+        // prejšnji obrisi sestavljenega lika se narišejo vsak posebej
+        let mut parts: Vec<PathEdit> = path.nodes.chunk_by(|_, b| !b.start).map(|c| PathEdit { nodes: c.to_vec(), closed: path.closed }).collect();
+        let tail = parts.pop().unwrap_or_default();
+        for part in &parts {
+            let mut pts = self.path(&part.flatten());
+            pts.extend(pts.first().copied().filter(|_| path.closed));
+            p.add(Shape::line(pts, line));
+        }
+        let mut pts = self.path(&tail.flatten());
         if let (Some(&first), Some(last)) = (pts.first(), pts.last().copied()) {
             // nedokončana črta peresa sledi kazalcu
             match (self.drag.is_none() && !path.closed && selected.is_none(), self.pointer) {

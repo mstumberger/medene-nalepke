@@ -62,7 +62,7 @@ pub const CODES: &[(&str, Symbology)] = &[("Črtna koda EAN-13", Symbology::Ean1
 /// Točke lika v poljubnih enotah (y navzdol); vsi liki so zaprti.
 fn preset_nodes(p: Preset) -> Vec<Node> {
     let n = |x: f64, y: f64| Node::new(x, y);
-    let curve = |x: f64, y: f64, hin: Option<[f64; 2]>, hout: Option<[f64; 2]>| Node { x, y, hin, hout };
+    let curve = |x: f64, y: f64, hin: Option<[f64; 2]>, hout: Option<[f64; 2]>| Node { x, y, hin, hout, start: false };
     // točka na krogu; kot od vrha v smeri urinega kazalca
     let at = |r: f64, i: f64, of: f64| {
         let a = 2.0 * PI * i / of;

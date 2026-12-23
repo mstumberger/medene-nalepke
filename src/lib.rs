@@ -5,6 +5,7 @@ pub mod batch;
 pub mod config;
 pub mod data;
 pub mod fonts;
+pub mod import;
 pub mod model;
 pub mod output;
 pub mod print;
