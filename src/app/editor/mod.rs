@@ -508,9 +508,6 @@ impl EditorScreen {
                     self.ed.step(s, true);
                 }
                 ui.separator();
-                if wide {
-                    ui.menu_button("Dodaj", |ui| layers::add_menu(ui, s, &mut self.ed));
-                }
                 ui.menu_button("Pogled", |ui| {
                     ui.set_min_width(220.0);
                     let v = &mut self.ed.view;

@@ -19,11 +19,28 @@ impl App {
         !self.state.cfg.advanced
     }
 
-    /// Enkrat na sliko: polo zapolni z izbrano nalepko, razen če je na njej mešan tisk, ki ga je
-    /// uporabnik sestavil v naprednem načinu.
-    pub(super) fn simple_job(&mut self) {
-        if !self.state.is_mixed() {
-            self.state.fill_simple();
+    /// Na poli so različne nalepke, sestavljene v naprednem načinu: uporabnik izbere, kaj se natisne.
+    /// Dokler ne izbere, zaslona za oknom ni mogoče uporabljati.
+    pub(super) fn leftover_dialog(&mut self, ctx: &egui::Context) {
+        let name = self.state.template().name.clone();
+        let (mut replace, mut keep) = (false, false);
+        let closed = theme::modal(ctx, "nalepke-od-prej", "Na poli so še nalepke od prej", 520.0, |ui| {
+            ui.add(egui::Label::new(format!("Na poli so različne nalepke, ki si jih sestavil prej. Zdaj si izbral nalepko »{name}«. Kaj želiš?")).wrap());
+            ui.add_space(12.0);
+            let wide = egui::vec2(ui.available_width(), 48.0);
+            replace = ui.add(theme::primary_button("Natisni izbrano nalepko").min_size(wide)).clicked();
+            ui.add(egui::Label::new(theme::muted("Na vseh mestih bo izbrana nalepka. Prejšnjo polo lahko še vrneš z gumbom »Razveljavi«.")).wrap());
+            ui.add_space(8.0);
+            keep = ui.add(theme::button("Obdrži prejšnjo polo").min_size(wide)).clicked();
+            ui.add(egui::Label::new(theme::muted("Vklopi se »Napredno«, kjer vidiš, kaj je na poli, in jo lahko natisneš.")).wrap());
+        });
+        if replace {
+            self.state.replace_leftover();
+        } else if keep {
+            self.state.cfg.advanced = true;
+        } else if closed {
+            // brez odločitve se ne zgodi nič: nazaj na podatke izbrane nalepke
+            self.nav = Some(Nav::Fill);
         }
     }
 
@@ -83,62 +100,51 @@ impl App {
 
     fn simple_form(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("Tiskanje").font(theme::bold(24.0)));
-        if self.state.is_mixed() {
-            theme::card_frame(true).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.add(egui::Label::new("Na poli so različne nalepke, sestavljene v naprednem načinu. Lahko jih natisneš takšne.").wrap());
-                if ui.add(theme::button("Zapolni z izbrano nalepko")).on_hover_text("Na vseh mestih bo nalepka, ki si jo izbral v 1. koraku.").clicked() {
-                    self.state.commit();
-                    self.state.fill_simple();
-                }
-            });
-        } else {
-            label(ui, "Koliko nalepk?");
-            let capacity = self.state.capacity();
-            let whole = capacity - self.state.cfg.start_slot.min(capacity - 1);
-            let mut count = self.state.cfg.count;
-            if ui.radio(count == 0, RichText::new(format!("Vsa prazna mesta na poli ({whole})")).size(18.0)).clicked() {
-                count = 0;
-            }
-            ui.horizontal(|ui| {
-                if ui.radio(count > 0, RichText::new("Število:").size(18.0)).clicked() && count == 0 {
-                    count = whole;
-                }
-                if ui.add_enabled(count > 1, theme::button("-").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Ena manj").clicked() {
-                    count -= 1;
-                }
-                let mut shown = if count == 0 { whole } else { count };
-                let field = egui::DragValue::new(&mut shown).range(1..=self.state.max_labels()).speed(0.2);
-                if ui.add_sized([70.0, 40.0], field).on_hover_text("Klikni in vpiši število.").changed() {
-                    count = shown;
-                }
-                if ui.add(theme::button("+").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Ena več").clicked() {
-                    count = (shown + 1).min(self.state.max_labels());
-                }
-            });
-            let fields = &self.state.cfg.fields;
-            let labels = if count == 0 { whole } else { count };
-            if let Some(n) = batch_form::calculator(ui, labels, &fields.quantity, fields.product.group(), self.state.max_labels(), &mut self.amount) {
-                count = n;
-            }
-            self.state.cfg.count = count;
-
-            label(ui, "Je pola že načeta?");
-            let mut skip = self.state.cfg.start_slot.min(capacity - 1);
-            ui.horizontal(|ui| {
-                ui.label("Preskoči prvih");
-                if ui.add_enabled(skip > 0, theme::button("-").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Eno mesto manj").clicked() {
-                    skip -= 1;
-                }
-                ui.add_sized([60.0, 40.0], egui::DragValue::new(&mut skip).range(0..=capacity - 1).speed(0.1)).on_hover_text("Koliko nalepk na začetku pole je že porabljenih.");
-                if ui.add_enabled(skip + 1 < capacity, theme::button("+").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Eno mesto več").clicked() {
-                    skip += 1;
-                }
-                ui.label("mest");
-            });
-            self.state.cfg.start_slot = skip;
-            ui.add(egui::Label::new(theme::muted(if skip == 0 { "Pola je cela. Pri načeti poli lahko tudi klikneš na sliki prvo prazno mesto." } else { "Štej od leve proti desni, od zgoraj navzdol. Za celo polo nastavi 0." })).wrap());
+        label(ui, "Koliko nalepk?");
+        let capacity = self.state.capacity();
+        let whole = capacity - self.state.cfg.start_slot.min(capacity - 1);
+        let mut count = self.state.cfg.count;
+        if ui.radio(count == 0, RichText::new(format!("Vsa prazna mesta na poli ({whole})")).size(18.0)).clicked() {
+            count = 0;
         }
+        ui.horizontal(|ui| {
+            if ui.radio(count > 0, RichText::new("Število:").size(18.0)).clicked() && count == 0 {
+                count = whole;
+            }
+            if ui.add_enabled(count > 1, theme::button("-").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Ena manj").clicked() {
+                count -= 1;
+            }
+            let mut shown = if count == 0 { whole } else { count };
+            let field = egui::DragValue::new(&mut shown).range(1..=self.state.max_labels()).speed(0.2);
+            if ui.add_sized([70.0, 40.0], field).on_hover_text("Klikni in vpiši število.").changed() {
+                count = shown;
+            }
+            if ui.add(theme::button("+").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Ena več").clicked() {
+                count = (shown + 1).min(self.state.max_labels());
+            }
+        });
+        let fields = &self.state.cfg.fields;
+        let labels = if count == 0 { whole } else { count };
+        if let Some(n) = batch_form::calculator(ui, labels, &fields.quantity, fields.product.group(), self.state.max_labels(), &mut self.amount) {
+            count = n;
+        }
+        self.state.cfg.count = count;
+
+        label(ui, "Je pola že načeta?");
+        let mut skip = self.state.cfg.start_slot.min(capacity - 1);
+        ui.horizontal(|ui| {
+            ui.label("Preskoči prvih");
+            if ui.add_enabled(skip > 0, theme::button("-").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Eno mesto manj").clicked() {
+                skip -= 1;
+            }
+            ui.add_sized([60.0, 40.0], egui::DragValue::new(&mut skip).range(0..=capacity - 1).speed(0.1)).on_hover_text("Koliko nalepk na začetku pole je že porabljenih.");
+            if ui.add_enabled(skip + 1 < capacity, theme::button("+").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Eno mesto več").clicked() {
+                skip += 1;
+            }
+            ui.label("mest");
+        });
+        self.state.cfg.start_slot = skip;
+        ui.add(egui::Label::new(theme::muted(if skip == 0 { "Pola je cela. Pri načeti poli lahko tudi klikneš na sliki prvo prazno mesto." } else { "Štej od leve proti desni, od zgoraj navzdol. Za celo polo nastavi 0." })).wrap());
 
         label(ui, "Pola z nalepkami");
         if let Some(text) = self.sheet_reminder() {
@@ -199,12 +205,10 @@ impl App {
 
     fn simple_buttons(&mut self, ctx: &egui::Context) {
         let mut blockers = self.state.blockers();
-        if !self.state.is_mixed() {
-            // vse nalepke so enake, zato naštevanje mest samo moti
-            for b in &mut blockers {
-                if let Some((_, text)) = b.split_once(": ").filter(|(place, _)| place.starts_with("Mest") || place.starts_with("Stran")) {
-                    *b = text.to_string();
-                }
+        // vse nalepke so enake, zato naštevanje mest samo moti
+        for b in &mut blockers {
+            if let Some((_, text)) = b.split_once(": ").filter(|(place, _)| place.starts_with("Mest") || place.starts_with("Stran")) {
+                *b = text.to_string();
             }
         }
         let advice = self.state.advice();

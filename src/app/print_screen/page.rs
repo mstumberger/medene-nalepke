@@ -305,7 +305,7 @@ impl App {
                 painter.circle_filled(badge, 11.0, theme::RED);
                 painter.text(badge, egui::Align2::CENTER_CENTER, "!", theme::bold(16.0), Color32::WHITE);
             }
-            if self.state.selected.contains(&(base + i)) {
+            if !self.simple() && self.state.selected.contains(&(base + i)) {
                 let width = if self.state.primary == Some(base + i) { 4.0_f32 } else { 2.5 };
                 let grow = if blocked[i].is_empty() { 1.0 } else { 4.0 };
                 painter.add(egui::Shape::closed_line(outline(sheet.label, *r, grow), Stroke::new(width, theme::ACCENT)));
@@ -322,7 +322,7 @@ impl App {
         if response.clicked() {
             if let Some(i) = response.interact_pointer_pos().and_then(under) {
                 if self.simple() {
-                    if base == 0 && !self.state.is_mixed() {
+                    if base == 0 {
                         self.state.cfg.start_slot = i;
                     }
                     return;
@@ -344,7 +344,7 @@ impl App {
         }
         if let Some(i) = response.hover_pos().and_then(under) {
             let mut text = self.tooltip(base + i, &blocked[i]);
-            if self.simple() && base == 0 && !self.state.is_mixed() {
+            if self.simple() && base == 0 {
                 text.push_str("\nKlikni, če naj bo to prva nalepka.");
             }
             response.on_hover_ui_at_pointer(|ui| {

@@ -4,7 +4,7 @@
 //! Vsako sporočilo pove, kaj je narobe in kako se to popravi. Kar v virih ni potrjeno, tu ni pravilo.
 use crate::model::{alcohol_number, bare_lot, Date, Fields, Group, Precision, Product, FRESH};
 use crate::profile::full_address;
-use crate::render::{render, Amph, Options, Printed, Rendered};
+use crate::render::{Amph, Printed, Rendered};
 use crate::template::{Element, Fixed, Shape, Template, TextEl};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -551,38 +551,6 @@ pub fn check_label(t: &Template, f: &Fields, r: &Rendered) -> Vec<Finding> {
         out.warn(Topic::Size, format!("Besedilo »{start}« bo težko berljivo. Skrajšaj ga ali povečaj pisavo."));
     }
     out.0
-}
-
-/// Poveča številke neto količine na predpisano višino. `false`, če zanje na dizajnu ni dovolj prostora.
-pub fn enlarge_quantity(t: &mut Template, f: &Fields) -> bool {
-    let Some(grams) = grams(&f.quantity) else { return false };
-    let min = min_digit_height(grams);
-    // višina in ali je vrstica s količino pomanjšana, ker ne gre v svojo širino
-    let height = |t: &Template| {
-        let r = render(t, &f.values(), &Options::default());
-        let p = r.prints.iter().filter(|p| p.quantity_height.is_some()).max_by(|a, b| a.quantity_height.partial_cmp(&b.quantity_height).unwrap_or(std::cmp::Ordering::Equal))?;
-        let squeezed = r.warnings.iter().any(|w| w.scale < 0.999 && p.text.trim().starts_with(w.text.trim()));
-        Some((p.quantity_height?, squeezed))
-    };
-    let mut new = t.clone();
-    for _ in 0..4 {
-        let Some((h, squeezed)) = height(&new).filter(|(h, _)| *h > 0.0) else { return false };
-        if squeezed {
-            return false;
-        }
-        if h >= min {
-            *t = new;
-            return true;
-        }
-        for layer in &mut new.elements {
-            let Element::Text(te) = &mut layer.el else { continue };
-            for run in te.runs.iter_mut().filter(|r| r.text.contains("{kolicina}")) {
-                // na desetinko navzgor, kot v urejevalniku
-                run.size = (run.size * min / h * 10.0).ceil() / 10.0;
-            }
-        }
-    }
-    false
 }
 
 fn is_name(te: &TextEl) -> bool {

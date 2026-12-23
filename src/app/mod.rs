@@ -131,7 +131,8 @@ enum Open {
     Notice(&'static str, String),
 }
 
-struct App {
+/// Celoten program; `frame` nariše eno sliko (tudi brez okna, za preverjanje).
+pub struct App {
     session: Session,
     open: Option<Open>,
     view: View,
@@ -157,7 +158,7 @@ struct App {
 
 impl App {
     /// `screen`: `nov`, `tisk`, `uredi:<oznaka dizajna>`, `podatki:<oznaka dizajna>` ali ime okna (za preverjanje videza).
-    fn new(ctx: &egui::Context, session: Session, screen: Option<&str>) -> App {
+    pub fn new(ctx: &egui::Context, session: Session, screen: Option<&str>) -> App {
         theme::setup(ctx);
         let mut app = App {
             last_seen: session.cfg.clone(),
@@ -245,6 +246,7 @@ impl App {
         match nav {
             Nav::Start => self.view = View::Start,
             Nav::Edit(id) => self.request(Request::Edit(id)),
+            Nav::Open(id) => self.request(Request::Open(id)),
             Nav::Fill if self.session.current.is_some() => self.view = View::Fill,
             // nazadnje uporabljena nalepka
             Nav::Fill => self.request(Request::Open(self.session.cfg.template_id.clone())),
@@ -259,10 +261,49 @@ impl App {
     }
 
     fn show_print(&mut self) {
-        if let Some(c) = &self.session.current {
-            self.session.cfg.template_id = c.id.clone();
+        if let Some(id) = self.session.current.as_ref().map(|c| c.id.clone()) {
+            self.session.select_design(&id);
         }
         self.view = View::Print;
+    }
+
+    /// V preprostem načinu je odprta nalepka vedno tista, ki se tiska (v naprednem je lahko
+    /// uporabnik v knjižnici izbral drug dizajn, kot ga ima odprtega).
+    fn match_chosen(&mut self) {
+        let chosen = self.session.cfg.template_id.clone();
+        if self.session.cfg.advanced || self.is_open(&chosen) {
+            return;
+        }
+        match self.session.current.as_ref().filter(|c| c.dirty).map(|c| c.id.clone()) {
+            // neshranjenega dela ne zapremo
+            Some(id) => self.session.select_design(&id),
+            None => {
+                if let Err(e) = self.session.open_design(&chosen) {
+                    self.session.error = Some(e);
+                }
+            }
+        }
+        self.editor = EditorScreen::new();
+    }
+
+    /// Ime v vrhu okna: odprta nalepka, na zaslonu za tisk pa tisto, kar je na poli.
+    fn title(&self) -> String {
+        let s = &self.session;
+        let open = || s.current.as_ref().map(|c| format!("{}{}", c.template.name, if c.dirty { " (ni shranjeno)" } else { "" }));
+        if self.view != View::Print {
+            return open().unwrap_or_default();
+        }
+        let name = |id: &str| s.design(id).map_or_else(|| "Dizajna ni več".to_string(), |d| d.name.clone());
+        let slots = &s.cfg.job.slots;
+        let mut ids = slots.iter().flatten().map(|c| c.design_id.as_str());
+        let first = ids.next().unwrap_or(&s.cfg.template_id);
+        if ids.any(|id| id != first) {
+            "Različne nalepke na poli".into()
+        } else if s.cfg.advanced {
+            name(first)
+        } else {
+            name(&s.cfg.template_id)
+        }
     }
 
     fn proceed(&mut self, ctx: &egui::Context, pending: Pending) {
@@ -314,28 +355,34 @@ impl App {
         let free = !self.print.busy();
         egui::TopBottomPanel::top("vrh").frame(egui::Frame::new().fill(theme::CARD_BG).inner_margin(10.0)).show(ctx, |ui| {
             ui.horizontal(|ui| {
-                ui.label(RichText::new(TITLE).font(theme::bold(22.0)).color(theme::ACCENT));
-                ui.add_space(30.0);
-                let steps = if self.session.cfg.advanced {
-                    [
+                // v preprostem načinu to ni korak, ampak stranska pot iz 2. koraka
+                let aside = self.view == View::Edit && !self.session.cfg.advanced;
+                // z dodatnim gumbom bi v ozkem oknu zmanjkalo prostora; ime programa je tudi na vrhu okna
+                if !aside || ui.available_width() >= 1200.0 {
+                    ui.label(RichText::new(TITLE).font(theme::bold(22.0)).color(theme::ACCENT));
+                    ui.add_space(30.0);
+                }
+                let mut steps = if self.session.cfg.advanced {
+                    vec![
                         ("1 Izberi", View::Start, Nav::Start, free),
                         ("2 Oblikuj", View::Edit, Nav::Edit(String::new()), free && has_design),
                         ("3 Natisni", View::Print, Nav::Print, free),
                     ]
                 } else {
-                    [
+                    vec![
                         ("1 Izberi", View::Start, Nav::Start, free),
                         ("2 Vpiši podatke", View::Fill, Nav::Fill, free && has_design),
                         ("3 Natisni", View::Print, Nav::Print, free && has_design),
                     ]
                 };
+                if aside {
+                    steps.insert(2, ("Uredi oblikovanje", View::Edit, Nav::Edit(String::new()), has_design));
+                }
                 for (i, (text, view, target, enabled)) in steps.into_iter().enumerate() {
                     if i > 0 {
                         ui.label(theme::muted("-"));
                     }
-                    // oblikovanje je v preprostem načinu del 2. koraka
-                    let here = self.view == view || (self.view == View::Edit && view == View::Fill);
-                    let button = if here { theme::primary_button(text) } else { theme::button(text) };
+                    let button = if self.view == view { theme::primary_button(text) } else { theme::button(text) };
                     let response = ui.add_enabled(enabled, button).on_disabled_hover_text("Najprej izberi nalepko.");
                     if response.clicked() {
                         nav = Some(target);
@@ -344,11 +391,8 @@ impl App {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     self.menu(ui);
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        if let Some(c) = &self.session.current {
-                            ui.add_space(12.0);
-                            let mark = if c.dirty { " (ni shranjeno)" } else { "" };
-                            ui.add(egui::Label::new(theme::muted(format!("{}{mark}", c.template.name))).truncate());
-                        }
+                        ui.add_space(12.0);
+                        ui.add(egui::Label::new(theme::muted(self.title())).truncate());
                     });
                 });
             });
@@ -591,8 +635,12 @@ impl App {
     }
 }
 
-impl eframe::App for App {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+impl App {
+    pub fn session(&self) -> &Session {
+        &self.session
+    }
+
+    pub fn frame(&mut self, ctx: &egui::Context) {
         if ctx.input(|i| i.viewport().close_requested()) {
             if self.print.busy() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -625,7 +673,10 @@ impl eframe::App for App {
                 None
             }
             View::Edit => self.editor.ui(ctx, &mut self.session),
-            View::Print => self.print.ui(ctx, &mut self.session),
+            View::Print => {
+                self.match_chosen();
+                self.print.ui(ctx, &mut self.session)
+            }
         };
         if let Some(nav) = nav {
             self.go(nav);
@@ -636,6 +687,12 @@ impl eframe::App for App {
         self.show_toast(ctx);
         self.safeguard(ctx);
         self.autosave(ctx);
+    }
+}
+
+impl eframe::App for App {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.frame(ctx);
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {

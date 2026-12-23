@@ -10,7 +10,7 @@ use crate::template::{blank, blank_overprint, Shape, Template};
 use eframe::egui::{self, RichText};
 
 const CARD_W: f32 = 236.0;
-const CARD_H: f32 = 298.0;
+const CARD_H: f32 = 324.0;
 const CARD_GAP: f32 = 14.0;
 const THUMB_H: f32 = 164.0;
 /// Preliv nalepke, narejene z novim dizajnom (mm).
@@ -121,6 +121,14 @@ pub const PREPRINTED_TITLE: &str = "Predtiskane nalepke ČZS";
 pub fn design_text(t: &Template) -> String {
     let shape = shape_text(&t.shape);
     if t.overprint.is_some() { format!("Predtiskana: {}", shape.to_lowercase()) } else { shape }
+}
+
+/// Besedilo na kartici: dolgo ime gre v drugo vrstico, šele nato se skrajša.
+fn two_lines(ui: &mut egui::Ui, text: &str, font: egui::FontId, color: egui::Color32) -> egui::Response {
+    let mut job = egui::text::LayoutJob::simple(text.to_string(), font, color, ui.available_width());
+    job.wrap.max_rows = 2;
+    let galley = ui.fonts(|f| f.layout_job(job));
+    ui.add(egui::Label::new(galley).selectable(false))
 }
 
 /// Dizajni, ki ustrezajo iskanju in obliki, po imenu ali (`by_recent`) po zadnji uporabi;
@@ -417,9 +425,8 @@ impl StartScreen {
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(text).layout(egui::Layout::top_down(egui::Align::Min)));
         let ui = &mut child;
         ui.spacing_mut().item_spacing.y = 4.0;
-        let name = egui::Label::new(RichText::new(&d.name).font(theme::bold(17.0))).truncate().selectable(false);
-        ui.add(name).on_hover_text(&d.name);
-        ui.add(egui::Label::new(theme::muted(design_text(&d.template))).truncate().selectable(false));
+        two_lines(ui, &d.name, theme::bold(17.0), theme::TEXT).on_hover_text(&d.name);
+        two_lines(ui, &design_text(&d.template), egui::FontId::proportional(15.0), theme::MUTED);
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
             ui.horizontal(|ui| {
                 if ui.add(egui::Button::new(if s.cfg.advanced { "Odpri" } else { "Izberi" }).min_size(egui::vec2(100.0, 34.0))).on_hover_text("Uporabi to nalepko.").clicked() {

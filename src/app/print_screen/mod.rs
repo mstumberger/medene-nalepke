@@ -80,9 +80,15 @@ impl PrintScreen {
         app.poll_printers();
         app.poll_job();
         if app.simple() {
-            app.simple_job();
+            let leftover = app.state.simple_step();
             app.simple_panels(ctx);
+            if leftover {
+                // nobeno odprto okno ne sme natisniti stare pole
+                app.dialog = None;
+                app.leftover_dialog(ctx);
+            }
         } else {
+            app.state.in_advanced();
             app.shortcuts(ctx);
             app.bottom_bar(ctx);
             app.library_panel(ctx);
@@ -445,11 +451,6 @@ impl App {
         if ui.add(egui::DragValue::new(&mut copies).range(1..=99).speed(0.05)).changed() {
             self.state.cfg.copies = copies;
         }
-        // za kopijami: izbirnik na desnem robu polne vrstice ne bi prešel v novo
-        if self.state.design_bleed() > 0.0 {
-            ui.label("Preliv pri tisku");
-            self.bleed_picker(ui, 80.0);
-        }
     }
 
     fn output_row(&mut self, ui: &mut egui::Ui, allowed: bool) {
@@ -481,6 +482,11 @@ impl App {
             self.dialog = Some(self.open_log());
         }
         ui.end_row();
+        // na začetku vrstice: izbirnik na desnem robu ne bi prešel v novo in bi bil odrezan
+        if self.state.design_bleed() > 0.0 {
+            ui.label("Preliv pri tisku");
+            self.bleed_picker(ui, 180.0);
+        }
         ui.checkbox(&mut self.state.apply_offsets, "Uporabi zamike tiskalnika").on_hover_text(
             "Velja za PDF, PNG in SVG. Brez kljukice so nalepke na merah proizvajalca pole. \
              Tisk vedno uporabi zamike.",

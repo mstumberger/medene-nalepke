@@ -606,6 +606,47 @@ fn mixed_job_is_recognised_and_replacing_it_can_be_undone() {
 }
 
 #[test]
+fn simple_step_keeps_a_mixed_job_until_the_user_decides() {
+    let tmp = Temp::new();
+    let mut s = tmp.state();
+    s.in_advanced();
+    s.fill_all(content(OTHER, record_b()));
+    s.cfg.job.slots[1] = Some(content(MAIN, record_a()));
+    let before = s.cfg.job.clone();
+    assert!(s.simple_step() && s.simple_step());
+    assert_eq!(s.cfg.job, before);
+    s.replace_leftover();
+    assert!(!s.simple_step());
+    assert!(s.cfg.job.slots.iter().flatten().all(|c| *c == s.current_content()));
+    // druga pola: spet samo izbrana nalepka, brez vprašanja
+    let other = s.sheets.iter().find(|x| x.id != s.cfg.job.sheet_id && x.accepts(&s.template().template)).unwrap().id.clone();
+    s.set_sheet(&other);
+    assert!(!s.simple_step());
+    assert_eq!((s.cfg.job.sheet_id.as_str(), s.filled_count()), (other.as_str(), s.capacity()));
+    // zamenjavo vrne tudi »Razveljavi« v naprednem načinu
+    while s.can_undo() && s.cfg.job != before {
+        s.undo();
+    }
+    assert_eq!(s.cfg.job, before);
+}
+
+#[test]
+fn sheet_left_from_another_design_is_replaced_by_a_fitting_one() {
+    let tmp = Temp::new();
+    let mut s = tmp.state();
+    assert!(!s.simple_step());
+    // v naprednem načinu je bila pola pripravljena za drugo obliko
+    s.in_advanced();
+    s.choose_design("klasicna-pravokotna");
+    s.clear_all();
+    s.set_sheet("L7160");
+    s.fill_all(s.current_content());
+    s.choose_design(MAIN);
+    assert!(!s.simple_step());
+    assert!(s.blockers().is_empty(), "{:?}", s.blockers());
+}
+
+#[test]
 fn every_printer_asks_for_a_test_page_once() {
     let tmp = Temp::new();
     let mut s = tmp.state();

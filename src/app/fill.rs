@@ -6,6 +6,7 @@ use super::profiles::{self, Pick};
 use super::session::{Nav, Session, Window};
 use super::theme;
 use super::thumbs::Thumbs;
+use crate::enlarge;
 use crate::model::{Date, Group};
 use crate::rules::{self, Finding, Level, Topic};
 use eframe::egui::{self, RichText};
@@ -18,11 +19,13 @@ pub struct FillScreen {
     preview: Thumbs,
     /// ključ vsebine in ugotovitve zanjo
     checked: Option<(String, Vec<Finding>)>,
+    /// na nalepki ni prostora za večje številke: predlagane druge (oznaka, ime)
+    no_room: Option<Vec<(String, String)>>,
 }
 
 impl Default for FillScreen {
     fn default() -> Self {
-        FillScreen { preview: Thumbs::with_size(3, PREVIEW_PX), checked: None }
+        FillScreen { preview: Thumbs::with_size(3, PREVIEW_PX), checked: None, no_room: None }
     }
 }
 
@@ -50,7 +53,35 @@ impl FillScreen {
             });
         });
         egui::CentralPanel::default().show(ctx, |ui| self.preview(ui, s));
+        self.no_room_dialog(ctx, s, &mut nav);
         nav
+    }
+
+    /// Za številke te količine na nalepki ni prostora: pove to in ponudi nalepke, na katerih je.
+    fn no_room_dialog(&mut self, ctx: &egui::Context, s: &Session, nav: &mut Option<Nav>) {
+        let Some(others) = &self.no_room else { return };
+        let quantity = s.cfg.fields.quantity.trim();
+        let mut stay = false;
+        let closed = theme::modal(ctx, "ni-prostora", "Na tej nalepki ni dovolj prostora", 520.0, |ui| {
+            ui.add(egui::Label::new(format!("Za {quantity} morajo biti številke večje, a bi se na tej nalepki dotikale drugega besedila. Nalepka je ostala, kakršna je.")).wrap());
+            ui.add_space(8.0);
+            let wide = egui::vec2(ui.available_width(), 44.0);
+            if others.is_empty() {
+                ui.add(egui::Label::new("Tudi na drugih nalepkah ni prostora. Vpiši manjšo količino ali klikni »Uredi oblikovanje«.").wrap());
+            } else {
+                ui.label("Izberi nalepko, na kateri je prostora dovolj (podatki ostanejo):");
+                for (id, name) in others {
+                    if ui.add(theme::button(name).min_size(wide)).clicked() {
+                        *nav = Some(Nav::Open(id.clone()));
+                    }
+                }
+            }
+            ui.add_space(8.0);
+            stay = ui.add(theme::button("Prekliči")).clicked();
+        });
+        if closed || stay || nav.is_some() {
+            self.no_room = None;
+        }
     }
 
     /// Ugotovitve se izračunajo na novo samo ob spremembi.
@@ -130,16 +161,18 @@ impl FillScreen {
             ui.centered_and_justified(|ui| ui.add(egui::Image::new(egui::load::SizedTexture::new(texture.id(), size * k))));
         });
         if enlarge {
-            let fields = s.cfg.fields.clone();
+            let (fields, assets) = (s.cfg.fields.clone(), s.store.assets_dir());
             let done = s.current.as_mut().is_some_and(|c| {
-                let ok = rules::enlarge_quantity(&mut c.template, &fields);
+                let ok = enlarge::enlarge_quantity(&mut c.template, &fields, Some(&assets));
                 c.dirty |= ok;
                 ok
             });
             if done {
                 s.toast = Some("Številke so povečane. Preglej, ali je nalepka še lepa.".into());
             } else {
-                s.error = Some("Na tej nalepki za večje številke ni prostora. Klikni »Uredi oblikovanje« ali izberi drugo nalepko.".into());
+                let current = s.current.as_ref().map_or("", |c| c.id.as_str());
+                let others = enlarge::designs_with_room(&s.designs, current, &fields, Some(&assets));
+                self.no_room = Some(others.into_iter().filter_map(|id| Some((id.clone(), s.design(&id)?.name.clone()))).collect());
             }
         }
     }
