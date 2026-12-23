@@ -1,10 +1,11 @@
 //! Preprosti način, 2. korak: podatki na nalepki in velik predogled z ugotovitvami.
-use super::print_screen::{date_row, field_with_choices, number_combo_ids, set_kind, text_field};
+use super::print_screen::{date_row, number_combo_ids, text_field};
+use super::product_form::{self, Needs};
 use super::profiles::{self, Pick};
 use super::session::{Nav, Session, Window};
 use super::theme;
 use super::thumbs::Thumbs;
-use crate::model::{Date, HONEY_TYPES, QUANTITIES};
+use crate::model::{Date, Group};
 use crate::rules::{self, Finding, Level, Topic};
 use eframe::egui::{self, RichText};
 
@@ -32,6 +33,10 @@ fn label(ui: &mut egui::Ui, text: &str) {
 impl FillScreen {
     pub fn ui(&mut self, ctx: &egui::Context, s: &mut Session) -> Option<Nav> {
         let Some(id) = s.current.as_ref().map(|c| c.id.clone()) else { return Some(Nav::Start) };
+        if s.current.as_ref().is_some_and(|c| c.template.group() != s.cfg.fields.product.group()) {
+            // dizajn je v urejevalniku dobil drug izdelek
+            s.select_design(&id);
+        }
         self.check(s);
         let mut nav = None;
         self.buttons(ctx, s, &id, &mut nav);
@@ -148,42 +153,45 @@ fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
         None => {}
     }
 
+    let Some(needs) = s.current.as_ref().map(|c| Needs::of(&c.template)) else { return };
     let year = s.cfg.lot_year;
     let f = &mut s.cfg.fields;
-    label(ui, "Vrsta medu");
-    let mut kind = f.kind.clone();
-    let kinds: Vec<&str> = HONEY_TYPES.iter().map(|(sl, _)| *sl).collect();
-    field_with_choices(ui, "med-podatki", &mut kind, &kinds).on_hover_text("Vpiši ime ali ga izberi s puščico na desni.");
-    if kind != f.kind {
-        set_kind(f, &kind);
-    }
+    label(ui, product_form::kind_title(needs.group));
+    product_form::kind(ui, "med-podatki", f, &needs);
+    product_form::cold(ui, f, &needs);
 
-    label(ui, "Neto količina");
-    ui.horizontal_wrapped(|ui| {
-        for q in QUANTITIES {
-            ui.selectable_value(&mut f.quantity, q.to_string(), RichText::new(*q).size(18.0));
-        }
-    });
-    if text_field(ui, &mut f.quantity, "npr. 720 g").on_hover_text("Druga količina: število in g ali kg.").lost_focus() {
+    label(ui, product_form::quantity_title(needs.group));
+    if product_form::quantity(ui, f).on_hover_text("Druga količina: število, presledek in enota.").lost_focus() {
         // »450gr« postane »450 g«, brez spraševanja
-        if let Some(right) = rules::normal_quantity(&f.quantity) {
+        if let Some(right) = rules::normal_for(f.product, &f.quantity) {
             f.quantity = right;
         }
     }
+    if needs.group == Group::Spirits {
+        label(ui, "Alkohol");
+        product_form::alcohol(ui, f);
+    }
 
-    label(ui, "Uporabno najmanj do");
-    date_row(ui, &number_combo_ids("podatki"), &mut f.best_before);
-    if ui.button("31. 12. čez dve leti").on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
-        f.best_before = Date { day: 31, month: 12, year: Date::today().year + 2 };
+    if needs.date {
+        label(ui, "Uporabno najmanj do");
+        date_row(ui, &number_combo_ids("podatki"), &mut f.best_before);
+        if needs.group == Group::Honey && ui.button("31. 12. čez dve leti").on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
+            f.best_before = Date { day: 31, month: 12, year: Date::today().year + 2 };
+        }
     }
 
     label(ui, "Lot (številka serije)");
-    text_field(ui, &mut f.lot, &format!("npr. L/1/{year}")).on_hover_text("Po lotu prepoznaš, iz katerega točenja je med.");
+    text_field(ui, &mut f.lot, &format!("npr. L/1/{year}")).on_hover_text("Po lotu prepoznaš, iz katere serije je izdelek.");
     ui.label(theme::muted("Po tisku program sam nastavi naslednjo številko."));
 
-    label(ui, "Država porekla");
-    text_field(ui, &mut f.country, "npr. Slovenija").on_hover_text("Več držav: Slovenija 70 %, Hrvaška 30 %.");
+    if needs.country || needs.group != Group::Spirits {
+        label(ui, "Država porekla");
+        product_form::origin(ui, "pokrajina-podatki", f, &needs);
+    }
 
+    if !needs.extras || needs.group != Group::Honey {
+        return;
+    }
     ui.add_space(12.0);
     egui::CollapsingHeader::new("Dodatno: angleško ime in navodilo").show(ui, |ui| {
         ui.checkbox(&mut f.subtitle_on, "Izpiši angleško ime");

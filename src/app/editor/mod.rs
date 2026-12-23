@@ -75,7 +75,17 @@ impl Editing {
 
     /// Vsebina predogleda.
     pub fn fields(&self, s: &Session) -> Fields {
-        ops::sample_fields(&s.sample_fields(), self.kind.as_deref(), self.quantity.as_deref())
+        let mut base = s.sample_fields();
+        if let Some(t) = s.current.as_ref().map(|c| &c.template) {
+            // odprt dizajn lahko med urejanjem dobi drug izdelek; neobvezni podatki naj bodo vidni
+            base = s.cfg.fields_for(&base, t).with_sample();
+            let text = t.all_text();
+            if text.contains("{poreklo}") && base.region.trim().is_empty() {
+                base.region = "gorenjski".into();
+            }
+            base.cold |= text.contains("{hladilnik_1}") || text.contains("{hladilnik_2}");
+        }
+        ops::sample_fields(&base, self.kind.as_deref(), self.quantity.as_deref())
     }
 
     /// Uveljavi spremembo: korak v zgodovini in oznaka neshranjenega.

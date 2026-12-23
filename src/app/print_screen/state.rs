@@ -8,7 +8,7 @@ use crate::app::{filter_sheets, shape_text};
 use crate::config::{Config, Record, Store, TemplateEntry};
 use crate::data::{log, series};
 use crate::print;
-use crate::model::{english_for, Date, Fields, HONEY_TYPES};
+use crate::model::{english_for, Date, Fields, Product, FRESH, HONEY_TYPES};
 use crate::render::{self, Options, Rendered};
 use crate::rules::{self, Level};
 use crate::sheet::{self, builtin_sheets, Calibration, LabelShape, RenderedSlot, SheetDef, SlotContent, MAX_PAGES};
@@ -158,6 +158,12 @@ fn apply_kind(f: &mut Fields, kind: &str, keep: bool) -> bool {
 
 /// Sprememba vrste medu na enem mestu.
 pub fn set_kind(f: &mut Fields, kind: &str) {
+    if !f.product.is_honey() {
+        // svež cvetni prah sodi v hladilnik, zato se navodilo doda samo
+        f.cold = f.product == Product::Pollen && norm(kind) == FRESH;
+        f.kind = kind.to_string();
+        return;
+    }
     let hand_edited = edited_marker(f).is_some_and(|k| k == norm(kind));
     apply_kind(f, kind, hand_edited);
 }
@@ -922,9 +928,13 @@ impl AppState {
 
     /// Zapolnjenim mestom zamenja dizajn; podatki ostanejo.
     pub fn apply_design_to(&mut self, slots: &[usize], design_id: &str) {
-        if self.design(design_id).is_some() {
-            self.edit_slots(slots, |c| c.design_id = design_id.to_string());
-        }
+        let Some(t) = self.design(design_id).map(|d| d.template.clone()) else { return };
+        let known = self.cfg.clone();
+        self.edit_slots(slots, |c| {
+            // drug izdelek ima svoje podatke; pri istem ostanejo vsi
+            c.fields = known.fields_for(&c.fields, &t);
+            c.design_id = design_id.to_string();
+        });
     }
 
     /// Vsebino iz knjižnice da na mesta. Zapolnjena obdržijo dizajn in lot, prazna dobijo trenutni
@@ -944,6 +954,9 @@ impl AppState {
     // ---------- trenutna vsebina in knjižnica ----------
 
     pub fn set_honey_kind(&mut self, kind: &str) {
+        if !self.cfg.fields.product.is_honey() {
+            return set_kind(&mut self.cfg.fields, kind);
+        }
         let keep = self.subtitle_edited_for.as_deref() == Some(norm(kind).as_str());
         if apply_kind(&mut self.cfg.fields, kind, keep) {
             self.subtitle_edited_for = None;
@@ -958,7 +971,10 @@ impl AppState {
 
     /// Izbere dizajn za nova mesta; z njim pride čebelar, za katerega je narejen.
     pub fn choose_design(&mut self, id: &str) {
-        self.cfg.select_design(id);
+        let find = |id: &str| self.templates.iter().find(|t| t.id == id).map(|t| &t.template);
+        if let Some(t) = find(id) {
+            self.cfg.use_design(id, t, find(&self.cfg.template_id));
+        }
     }
 
     /// Izbere čebelarja za trenutni dizajn in nova mesta. Že zapolnjena mesta obdržijo svojega.

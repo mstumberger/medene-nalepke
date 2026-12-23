@@ -3,7 +3,7 @@ mod common;
 
 use common::Temp;
 use medene_nalepke::app::{shape_text, AppState, Session};
-use medene_nalepke::model::{Fields, Product};
+use medene_nalepke::model::{Date, Fields, Group, Product};
 use medene_nalepke::output;
 use medene_nalepke::render::{render, Options, Rendered};
 use medene_nalepke::rules::{self, Finding, Level, Topic};
@@ -426,4 +426,163 @@ fn tick_page_of_the_print_screen_uses_the_text_of_the_design() {
     state.cfg.set_text_offset("czs-likerji", 0.0, 3.0);
     assert_ne!(state.tick_page_svg(), before);
     assert_eq!(state.tick_page_svg().matches("okvir").count(), 8);
+}
+
+// ---------- izdelki ----------
+
+const TODAY: Date = Date { day: 23, month: 12, year: 2026 };
+
+fn packed(f: Fields) -> Fields {
+    let r = Fields::reference();
+    Fields { packer_name: r.packer_name, packer_address: r.packer_address, packer_phone: r.packer_phone, lot: r.lot, ..f }
+}
+
+fn liqueur() -> Fields {
+    Fields { kind: "sladki".into(), alcohol: "18".into(), ..packed(Fields::fresh(Group::Spirits)) }
+}
+
+fn pollen() -> Fields {
+    let best_before = Date { day: 1, month: 6, year: 2027 };
+    Fields { kind: "svež".into(), cold: true, best_before, ..packed(Fields::fresh(Group::Pollen)) }
+}
+
+fn found(id: &str, f: &Fields) -> Vec<Finding> {
+    let t = design(id);
+    let mut all = rules::check_fields_at(f, TODAY);
+    all.extend(rules::check_label(&t, f, &draw(&t, f)));
+    all
+}
+
+fn blocked(id: &str, f: &Fields, topic: Topic) -> bool {
+    found(id, f).iter().any(|x| x.level == Level::Block && x.topic == topic)
+}
+
+#[test]
+fn liqueur_has_its_own_rules() {
+    let ok = liqueur();
+    assert_eq!(found("czs-likerji", &ok), []);
+    // pravila za med zanj ne veljajo: brez roka, države z deleži in besede »med« v imenu
+    let odd = Fields { best_before: Date { day: 0, month: 0, year: 0 }, country: String::new(), ..ok.clone() };
+    assert_eq!(found("czs-likerji", &odd), []);
+    for quantity in ["375 ml", "0,5 l", "50 cl"] {
+        assert_eq!(found("czs-likerji", &Fields { quantity: quantity.into(), ..ok.clone() }), [], "{quantity}");
+    }
+    for quantity in ["375 g", "375ml", "", "375"] {
+        assert!(blocked("czs-likerji", &Fields { quantity: quantity.into(), ..ok.clone() }, Topic::Quantity), "{quantity}");
+    }
+    assert_eq!(rules::normal_for(Product::Mead, "375ML").as_deref(), Some("375 ml"));
+    assert_eq!(rules::normal_for(Product::Honey, "375 ml"), None);
+    assert!(blocked("czs-likerji", &Fields { lot: String::new(), ..ok.clone() }, Topic::Lot));
+    assert!(blocked("czs-likerji", &Fields { packer_address: String::new(), ..ok.clone() }, Topic::Packer));
+    // česar viri ne zahtevajo, je samo opozorilo
+    for f in [Fields { alcohol: String::new(), ..ok.clone() }, Fields { alcohol: "veliko".into(), ..ok.clone() }, Fields { kind: String::new(), ..ok.clone() }] {
+        let list = found("czs-likerji", &f);
+        assert!(list.len() == 1 && list[0].level == Level::Warn, "{list:?}");
+    }
+}
+
+#[test]
+fn pollen_has_its_own_rules() {
+    let ok = pollen();
+    assert_eq!(found("czs-cvetni-prah", &ok), []);
+    let bad = Fields { best_before: Fields::fresh(Group::Pollen).best_before, ..ok.clone() };
+    assert!(blocked("czs-cvetni-prah", &bad, Topic::Date), "roka ne sme izbrati program");
+    assert!(blocked("czs-cvetni-prah", &Fields { quantity: "50 ml".into(), ..ok.clone() }, Topic::Quantity));
+    assert!(blocked("czs-cvetni-prah", &Fields { packer_name: String::new(), ..ok.clone() }, Topic::Packer));
+    let list = found("czs-cvetni-prah", &Fields { cold: false, ..ok.clone() });
+    assert!(list.len() == 1 && list[0].level == Level::Warn && list[0].text.contains("hladilnik"), "{list:?}");
+    assert_eq!(found("czs-cvetni-prah", &Fields { kind: "posušen".into(), cold: false, ..ok }), []);
+}
+
+#[test]
+fn honey_rules_stay_on_overprint_labels() {
+    let f = Fields { quantity: "900 g".into(), ..Fields::reference() };
+    assert_eq!(found("czs-velika", &f), []);
+    assert!(blocked("czs-velika", &Fields { quantity: "900 ml".into(), ..f.clone() }, Topic::Quantity));
+    assert!(blocked("czs-velika", &Fields { kind: String::new(), ..f.clone() }, Topic::Name));
+    assert!(blocked("czs-velika", &Fields { country: String::new(), ..f.clone() }, Topic::Origin));
+    assert!(blocked("czs-velika", &Fields { best_before: Date { day: 31, month: 2, year: 2028 }, ..f }, Topic::Date));
+}
+
+#[test]
+fn content_must_be_for_the_same_product_as_the_design() {
+    assert!(blocked("czs-velika", &liqueur(), Topic::Other));
+    assert!(blocked("czs-likerji", &Fields::reference(), Topic::Other));
+    let t = builtin("klasicna-ovalna").unwrap();
+    assert!(texts(&rules::check_label(&t, &pollen(), &draw(&t, &pollen())), Level::Block).iter().any(|x| x.contains("Med")));
+}
+
+#[test]
+fn products_print_the_right_words() {
+    let v = liqueur().values();
+    assert_eq!((v["alkohol"].as_str(), v["vrsta_kratko"].as_str(), v["vrsta"].as_str()), ("18 % vol", "sladki", "Medeni liker, sladki"));
+    let v = pollen().values();
+    assert_eq!((v["hladilnik_1"].as_str(), v["hladilnik_2"].as_str()), ("Svež cvetni prah", "hranite v hladilniku."));
+    let mut f = liqueur();
+    for (product, kind) in [(Product::Mead, "sladka"), (Product::Spirit, "sladko"), (Product::Liqueur, "sladki")] {
+        f.set_product(product);
+        assert_eq!((f.kind.as_str(), f.product), (kind, product));
+        assert!(product.kinds().contains(&kind));
+    }
+    f.set_product(Product::Mead);
+    f.kind = "polsuha".into();
+    f.set_product(Product::Liqueur);
+    assert_eq!(f.kind, "", "polsuhega likerja ni na seznamu");
+}
+
+#[test]
+fn choosing_a_design_brings_the_right_content() {
+    let tmp = Temp::new();
+    let mut s = Session::new(tmp.store());
+    (s.cfg.fields.kind, s.cfg.fields.quantity) = ("Lipov med".into(), "450 g".into());
+    s.cfg.fields.packer_name = "Janez Novak".into();
+    let lot = s.cfg.fields.lot.clone();
+    s.open_design("czs-likerji").unwrap();
+    let f = &s.cfg.fields;
+    assert_eq!((f.product, f.quantity.as_str(), f.kind.as_str()), (Product::Liqueur, "375 ml", ""));
+    assert_eq!((f.packer_name.as_str(), &f.lot), ("Janez Novak", &lot));
+    s.cfg.fields.set_product(Product::Mead);
+    s.cfg.fields.quantity = "500 ml".into();
+    s.open_design("czs-cvetni-prah").unwrap();
+    assert!(s.cfg.fields.product == Product::Pollen && !s.cfg.fields.best_before.is_valid());
+    // nazaj: vse, kar je bilo vpisano, je še tam
+    s.open_design("klasicna-pravokotna").unwrap();
+    assert_eq!((s.cfg.fields.kind.as_str(), s.cfg.fields.quantity.as_str()), ("Lipov med", "450 g"));
+    s.open_design("czs-likerji").unwrap();
+    assert_eq!((s.cfg.fields.product, s.cfg.fields.quantity.as_str()), (Product::Mead, "500 ml"));
+    // količina je na predtiskanih nalepkah za vsako velikost svoja
+    s.open_design("czs-velika").unwrap();
+    assert_eq!(s.cfg.fields.quantity, "900 g");
+    s.cfg.fields.quantity = "950 g".into();
+    s.open_design("czs-mala").unwrap();
+    assert_eq!(s.cfg.fields.quantity, "250 g");
+    s.open_design("czs-velika").unwrap();
+    assert_eq!((s.cfg.fields.quantity.as_str(), s.cfg.fields.kind.as_str()), ("950 g", "Lipov med"));
+    // sličice kažejo vzorec, vpisani podatki se ne spremenijo
+    let before = s.cfg.fields.clone();
+    let d = s.design("czs-cvetni-prah").unwrap().clone();
+    let card = s.card_fields(&d);
+    assert!(card.product == Product::Pollen && !card.kind.is_empty() && card.best_before.is_valid());
+    assert_eq!(s.cfg.fields, before);
+    // nastavitve z vsebinami obeh izdelkov preživijo shranjevanje
+    tmp.store().save(&s.cfg).unwrap();
+    assert_eq!(tmp.store().load(), s.cfg);
+}
+
+#[test]
+fn slots_get_the_content_of_the_new_product() {
+    let tmp = Temp::new();
+    let mut state = AppState::new(tmp.store());
+    state.choose_design("czs-velika");
+    state.fill_simple();
+    state.apply_design_to(&[0], "czs-likerji");
+    let f = &state.slot(0).unwrap().fields;
+    assert_eq!((f.product, f.quantity.as_str()), (Product::Liqueur, "375 ml"));
+    assert_eq!(state.slot(1).unwrap().fields.product, Product::Honey);
+    // svež cvetni prah dobi navodilo za hrambo
+    state.choose_design("czs-cvetni-prah");
+    state.set_honey_kind("svež");
+    assert!(state.cfg.fields.cold);
+    state.set_honey_kind("posušen");
+    assert!(!state.cfg.fields.cold);
 }

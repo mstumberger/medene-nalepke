@@ -98,6 +98,9 @@ impl App {
         }
 
         label(ui, "Pola z nalepkami");
+        if let Some(text) = self.sheet_reminder() {
+            ui.add(egui::Label::new(text).wrap());
+        }
         let name = self.state.sheet().name;
         if ui.add(theme::button(&name)).on_hover_text("Klikni za izbiro druge pole.").clicked() {
             self.dialog = Some(Dialog::Sheets { query: String::new() });

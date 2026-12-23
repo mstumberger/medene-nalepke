@@ -142,11 +142,22 @@ impl Session {
         self.designs.iter().find(|d| d.id == id)
     }
 
+    /// Izbere dizajn; trenutna vsebina se prilagodi njegovemu izdelku.
+    pub fn select_design(&mut self, id: &str) {
+        let find = |id: &str| {
+            let open = self.current.as_ref().filter(|c| c.id == id).map(|c| &c.template);
+            open.or_else(|| self.designs.iter().find(|d| d.id == id).map(|d| &d.template))
+        };
+        if let Some(t) = find(id) {
+            self.cfg.use_design(id, t, find(&self.cfg.template_id));
+        }
+    }
+
     /// Odpre dizajn (neshranjene spremembe prej odprtega se zavržejo) in ga doda med nazadnje uporabljene.
     pub fn open_design(&mut self, id: &str) -> Result<(), String> {
         let d = self.design(id).ok_or("Tega dizajna ni več mogoče najti.")?;
         self.current = Some(OpenDesign { id: d.id.clone(), builtin: d.builtin, template: d.template.clone(), dirty: false });
-        self.cfg.select_design(id);
+        self.select_design(id);
         self.cfg.touch_recent(id);
         Ok(())
     }
@@ -181,6 +192,7 @@ impl Session {
             self.cfg.design_profiles.insert(id.clone(), profile);
         }
         self.cfg.template_id = id.clone();
+        self.select_design(&id);
         self.cfg.touch_recent(&id);
         Ok(id)
     }
@@ -218,6 +230,7 @@ impl Session {
         self.cfg.recent.retain(|r| r != id);
         let profile = self.cfg.design_profiles.remove(id);
         let offset = self.cfg.text_offsets.remove(id);
+        self.cfg.design_quantity.remove(id);
         if let Some(template) = template {
             self.toast = Some(format!("Dizajn »{}« je izbrisan.", template.name));
             self.undo = Some(Undo::Design { id: id.to_string(), template, recent, profile, offset });
@@ -302,6 +315,11 @@ impl Session {
         self.cfg.fields.clone()
     }
 
+    /// Vsebina za sličico dizajna v seznamu: prilagojena njegovemu izdelku.
+    pub fn card_fields(&self, d: &TemplateEntry) -> Fields {
+        self.cfg.preview_fields(&d.id, &d.template)
+    }
+
     /// Dizajn, kot je narisan v predogledih (brez popravka svetlosti).
     pub fn render_design(&self, t: &Template, fields: &Fields, prefix: &str) -> Rendered {
         let options = Options { assets_dir: Some(self.store.assets_dir()), id_prefix: prefix.to_string(), ..Default::default() };
@@ -353,7 +371,7 @@ impl Session {
         draft.builtin = known.map_or(true, |(builtin, _)| builtin);
         self.current = Some(OpenDesign { id: draft.id.clone(), builtin: draft.builtin, template: draft.template.clone(), dirty: true });
         if known.is_some() {
-            self.cfg.select_design(&draft.id);
+            self.select_design(&draft.id);
         }
         self.draft = Some(draft);
         true

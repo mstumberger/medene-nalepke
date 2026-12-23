@@ -1,8 +1,8 @@
-//! Pravila označevanja medu (viri: `SOURCES`). Kar predpis zahteva, ustavi tisk (`Level::Block`);
+//! Pravila označevanja medu in za druge izdelke samo tista, ki so v virih potrjena (viri: `SOURCES`). Kar predpis zahteva, ustavi tisk (`Level::Block`);
 //! nasveti in verjetne napake so opozorila (`Level::Warn`), ki jih uporabnik lahko pusti.
 //!
 //! Vsako sporočilo pove, kaj je narobe in kako se to popravi. Kar v virih ni potrjeno, tu ni pravilo.
-use crate::model::{bare_lot, Date, Fields, Precision};
+use crate::model::{alcohol_number, bare_lot, Date, Fields, Group, Precision, Product, FRESH};
 use crate::profile::full_address;
 use crate::render::{render, Amph, Options, Printed, Rendered};
 use crate::template::{Element, Fixed, Shape, Template};
@@ -116,19 +116,54 @@ pub fn min_digit_height(grams: f64) -> f64 {
 
 // ---------- neto količina ----------
 
-/// Število in enota, če je zapis razumljiv: "450gr." -> (450, "g").
-fn quantity_parts(s: &str) -> Option<(String, f64, &'static str)> {
+/// Število in enota, kot sta vpisana: "450gr." -> ("450", 450, "gr").
+fn number_unit(s: &str) -> Option<(String, f64, String)> {
     let s = s.trim().trim_end_matches('.').trim();
     let split = s.find(|c: char| !(c.is_ascii_digit() || matches!(c, ',' | '.'))).filter(|i| *i > 0)?;
     let (number, unit) = s.split_at(split);
     let number = number.trim_end_matches(['.', ',']);
     let value: f64 = number.replace(',', ".").parse().ok()?;
-    let unit = match unit.trim().to_lowercase().as_str() {
+    (value > 0.0).then(|| (number.replace('.', ","), value, unit.trim().to_lowercase()))
+}
+
+/// Število in enota mase, če je zapis razumljiv: "450gr." -> (450, "g").
+fn quantity_parts(s: &str) -> Option<(String, f64, &'static str)> {
+    let (number, value, unit) = number_unit(s)?;
+    let unit = match unit.as_str() {
         "g" | "gr" | "gram" | "grama" | "grame" | "gramov" => "g",
         "kg" | "kilogram" | "kilograma" | "kilograme" | "kilogramov" => "kg",
         _ => return None,
     };
-    (value > 0.0).then(|| (number.replace('.', ","), value, unit))
+    Some((number, value, unit))
+}
+
+/// Število in enota prostornine: "375ml" -> (375, "ml").
+fn volume_parts(s: &str) -> Option<(String, f64, &'static str)> {
+    let (number, value, unit) = number_unit(s)?;
+    let unit = match unit.as_str() {
+        "ml" | "mililitrov" => "ml",
+        "cl" | "centilitrov" => "cl",
+        "l" | "liter" | "litra" | "litre" | "litrov" => "l",
+        _ => return None,
+    };
+    Some((number, value, unit))
+}
+
+/// Prostornina v mililitrih.
+pub fn millilitres(s: &str) -> Option<f64> {
+    volume_parts(s).map(|(_, value, unit)| match unit {
+        "l" => value * 1000.0,
+        "cl" => value * 10.0,
+        _ => value,
+    })
+}
+
+/// Pravilno zapisana količina za izdelek: masa pri medu in cvetnem prahu, prostornina pri pijačah.
+pub fn normal_for(product: Product, s: &str) -> Option<String> {
+    match product.group() {
+        Group::Spirits => volume_parts(s).map(|(number, _, unit)| format!("{number} {unit}")),
+        _ => normal_quantity(s),
+    }
 }
 
 /// Pravilno zapisana količina ("450 g", "1,5 kg"), če je jasno, kaj je mišljeno.
@@ -142,12 +177,17 @@ pub fn grams(s: &str) -> Option<f64> {
 
 fn check_quantity(f: &Fields, out: &mut Findings) {
     let q = f.quantity.trim();
+    let (units, example) = match f.product.group() {
+        Group::Honey => ("g ali kg", "450 g"),
+        Group::Spirits => ("ml, cl ali l", "375 ml"),
+        Group::Pollen => ("g ali kg", "50 g"),
+    };
     if q.is_empty() {
-        out.block(Topic::Quantity, "Manjka neto količina. Izberi jo ali vpiši, npr. 450 g.");
+        out.block(Topic::Quantity, format!("Manjka neto količina. Izberi jo ali vpiši, npr. {example}."));
         return;
     }
-    match normal_quantity(q) {
-        None => out.block(Topic::Quantity, format!("Neto količina »{q}« ni pravilna. Vpiši število in g ali kg, npr. 450 g.")),
+    match normal_for(f.product, q) {
+        None => out.block(Topic::Quantity, format!("Neto količina »{q}« ni pravilna. Vpiši število in {units}, npr. {example}.")),
         Some(right) if right != q => out.block(Topic::Quantity, format!("Neto količina »{q}« ni pravilno zapisana. Vpiši jo tako: {right}.")),
         Some(_) => {}
     }
@@ -278,7 +318,9 @@ fn check_date(f: &Fields, today: Date, out: &mut Findings) {
 fn check_lot(f: &Fields, out: &mut Findings) {
     let lot = f.lot.trim();
     if lot.is_empty() {
-        if !f.lot_optional() {
+        if f.product.group() == Group::Spirits {
+            out.block(Topic::Lot, "Manjka lot (številka serije). Na tej nalepki ni roka uporabe z dnem, zato je lot obvezen. Vpiši npr. L/1/2026.");
+        } else if !f.lot_optional() {
             out.block(Topic::Lot, "Manjka lot (številka serije). Obvezen je, kadar v roku uporabe ni dneva. Vpiši npr. L/1/2026 ali izberi rok z dnem.");
         }
         return;
@@ -305,15 +347,49 @@ fn check_packer(f: &Fields, out: &mut Findings) {
     }
 }
 
+/// Liker, medica in žganje: viri zanje ne navajajo posebnih pravil, zato samo opozorila.
+fn check_spirits(f: &Fields, out: &mut Findings) {
+    if f.kind.trim().is_empty() {
+        out.warn(Topic::Name, format!("Ni izbrano, kakšen je izdelek ({}). Izberi na seznamu.", f.product.kinds().join(", ")));
+    }
+    let alcohol = f.alcohol.trim();
+    if alcohol.is_empty() {
+        out.warn(Topic::Other, "Ni vpisan delež alkohola. Vpiši število, npr. 18.");
+    } else if alcohol_number(alcohol).is_none() {
+        out.warn(Topic::Other, format!("Delež alkohola »{alcohol}« ni razumljiv. Vpiši samo število, npr. 18."));
+    }
+}
+
+fn check_pollen(f: &Fields, out: &mut Findings) {
+    let kind = low(&f.kind);
+    if kind.is_empty() {
+        out.warn(Topic::Name, "Ni izbrana vrsta cvetnega prahu (svež, liofiliziran ali posušen). Izberi jo na seznamu.");
+    }
+    if kind == FRESH && !f.cold {
+        out.warn(Topic::Other, "Svež cvetni prah sodi v hladilnik. Obkljukaj »Natisni: hranite v hladilniku«.");
+    }
+}
+
 /// Preveri vpisane podatke; `today` je današnji datum.
 pub fn check_fields_at(f: &Fields, today: Date) -> Vec<Finding> {
     let mut out = Findings::default();
-    check_name(f, &mut out);
+    let group = f.product.group();
+    match group {
+        Group::Honey => check_name(f, &mut out),
+        Group::Spirits => check_spirits(f, &mut out),
+        Group::Pollen => check_pollen(f, &mut out),
+    }
     check_quantity(f, &mut out);
-    check_date(f, today, &mut out);
+    // za pijače viri roka uporabe ne zahtevajo
+    if group != Group::Spirits {
+        check_date(f, today, &mut out);
+    }
     check_lot(f, &mut out);
     check_packer(f, &mut out);
-    check_origin(f, &mut out);
+    // zapis države z deleži je pravilo samo za med
+    if group == Group::Honey {
+        check_origin(f, &mut out);
+    }
     out.0
 }
 
@@ -368,18 +444,35 @@ pub fn check_label(t: &Template, f: &Fields, r: &Rendered) -> Vec<Finding> {
     let mut out = Findings::default();
     let min_x = min_x_height(&t.shape);
     let template_text = t.all_text();
+    let group = f.product.group();
+    if t.group() != group {
+        out.block(
+            Topic::Other,
+            format!("Ta dizajn je za izdelek »{}«, vpisani podatki pa so za »{}«. Izberi drug dizajn ali druge podatke.", t.group().label(), group.label()),
+        );
+        return out.0;
+    }
     check_overprint(t, f, &mut out);
     let whole_address = ["{naslov}", "{polnilec}", "{naslov_tel}"].iter().any(|k| template_text.contains(k));
     if template_text.contains("{ulica}") && !template_text.contains("{posta}") && !whole_address {
         out.block(Topic::Packer, "Na dizajnu je samo ulica čebelarja, manjkata pošta in kraj. Dodaj ju v »Uredi oblikovanje« (Dodaj - Podatek).");
     }
-    if template_text.contains("{vrsta_kratko}") && !low(&f.kind).is_empty() && !low(&f.kind).ends_with(" med") {
+    if group == Group::Honey && template_text.contains("{vrsta_kratko}") && !low(&f.kind).is_empty() && !low(&f.kind).ends_with(" med") {
         out.warn(Topic::Name, format!("Na tej nalepki se natisne samo prvi del imena pred besedo »med«. Preveri, ali je »{}« na njej pravilno.", f.kind.trim()));
+    }
+    if group == Group::Spirits && !f.alcohol.trim().is_empty() && !template_text.contains("{alkohol}") {
+        out.warn(Topic::Other, "Na dizajnu ni prostora za delež alkohola. Dodaj ga v »Uredi oblikovanje« (Dodaj - Podatek).");
     }
     for (keys, name, topic) in PRINTED {
         let topic = *topic;
+        let name = if topic == Topic::Name && group != Group::Honey { &"ime izdelka" } else { name };
+        let needed = match topic {
+            Topic::Date => group != Group::Spirits,
+            Topic::Origin => group == Group::Honey,
+            _ => true,
+        };
         if !keys.iter().any(|k| template_text.contains(k)) {
-            if preprinted(t, topic) || (topic == Topic::Lot && f.lot_optional()) {
+            if !needed || preprinted(t, topic) || (topic == Topic::Lot && f.lot_optional()) {
                 continue;
             }
             out.block(topic, format!("Na dizajnu ni prostora za podatek: {name}. Izberi drug dizajn ali ga dodaj v »Uredi oblikovanje« (Dodaj - Podatek)."));
@@ -421,10 +514,10 @@ pub fn check_label(t: &Template, f: &Fields, r: &Rendered) -> Vec<Finding> {
     if !t.already(Fixed::Rok) && f.best_before.precision().is_some() && dates().next().is_some() && !printed.contains("uporabno najmanj do") {
         out.block(Topic::Date, "Pred rokom mora pisati »Uporabno najmanj do«. Popravi besedilo v »Uredi oblikovanje«.");
     }
-    if !preprinted(t, Topic::Origin) && !f.country.trim().is_empty() && !printed.contains("porekl") {
+    if group == Group::Honey && !preprinted(t, Topic::Origin) && !f.country.trim().is_empty() && !printed.contains("porekl") {
         out.warn(Topic::Origin, "Ob državi naj piše »Država porekla:«. Popravi besedilo v »Uredi oblikovanje«.");
     }
-    if low(&f.kind).contains("pekovski med") && !printed.contains(BAKING) {
+    if group == Group::Honey && low(&f.kind).contains("pekovski med") && !printed.contains(BAKING) {
         out.block(Topic::Name, format!("Pri pekovskem medu mora ob imenu pisati »{BAKING}«. Vpiši: Pekovski med, {BAKING}."));
     }
     if !f.lot.trim().is_empty() && !t.already(Fixed::Lot) {
@@ -444,7 +537,8 @@ pub fn check_label(t: &Template, f: &Fields, r: &Rendered) -> Vec<Finding> {
     }
     for word in ["zdravil", "zdravi ", "krepi ", "preprečuje"] {
         if printed.contains(word) {
-            out.warn(Topic::Other, "Medu ni dovoljeno pripisovati zdravilnih učinkov. Odstrani tako besedilo z nalepke.");
+            let what = if group == Group::Honey { "Medu" } else { "Izdelku" };
+            out.warn(Topic::Other, format!("{what} ni dovoljeno pripisovati zdravilnih učinkov. Odstrani tako besedilo z nalepke."));
         }
     }
     let faint = r.prints.iter().filter(|p| p.x_height < X_HEIGHT_SMALL_MM - TOLERANCE_MM);

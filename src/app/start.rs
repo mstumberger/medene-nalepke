@@ -403,7 +403,7 @@ impl StartScreen {
         let inner = rect.shrink(10.0);
         let picture = egui::Rect::from_min_size(inner.min, egui::vec2(inner.width(), THUMB_H));
         ui.painter().rect_filled(picture, 4.0, theme::CANVAS_BG);
-        let fields = s.sample_fields();
+        let fields = s.card_fields(d);
         let texture = self.thumbs.get(ui.ctx(), &Thumbs::key(&d.template, &fields), || s.render_design(&d.template, &fields, ""));
         let size = texture.size_vec2();
         let space = picture.size() - egui::vec2(8.0, 8.0);

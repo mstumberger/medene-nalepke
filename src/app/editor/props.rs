@@ -10,7 +10,7 @@ use crate::app::start::shape_text;
 use crate::app::theme;
 use crate::barcode;
 use crate::fonts;
-use crate::model::{Fields, Group, HOME_COUNTRY, HONEY_TYPES, QUANTITIES};
+use crate::model::{Fields, Group, HOME_COUNTRY};
 use crate::output;
 use crate::render::{Geom, Rendered, DEFAULT_LINE_SPACING};
 use crate::rules::{self, Level};
@@ -1230,8 +1230,8 @@ fn document(ui: &mut egui::Ui, s: &Session, ed: &mut Editing, t: &mut Template, 
     heading(ui, "Vzorčni podatki");
     ui.add(egui::Label::new(theme::muted("Samo za predogled tukaj. Prave podatke vpišeš pri tisku.")).wrap());
     let fields = ed.fields(s);
-    sample(ui, "Vrsta medu", &fields.kind, HONEY_TYPES.iter().map(|k| k.0), &mut ed.kind);
-    sample(ui, "Neto količina", &fields.quantity, QUANTITIES.iter().copied(), &mut ed.quantity);
+    sample(ui, crate::app::product_form::kind_title(fields.product.group()), &fields.kind, fields.product.kinds().into_iter(), &mut ed.kind);
+    sample(ui, "Neto količina", &fields.quantity, fields.product.quantities().iter().copied(), &mut ed.quantity);
 
     heading(ui, "Opozorila");
     let list = messages(t, &fields, r);

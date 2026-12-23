@@ -183,6 +183,23 @@ impl App {
         };
     }
 
+    /// Ime izdelka je na kupljeni poli, zato mora biti v tiskalniku prava.
+    pub(super) fn sheet_reminder(&self) -> Option<String> {
+        let mut kinds: Vec<String> = Vec::new();
+        for c in self.state.cfg.job.slots.iter().flatten() {
+            let Some(o) = self.state.design(&c.design_id).and_then(|d| d.template.overprint.as_ref()) else { continue };
+            let what = if o.group == Group::Honey { c.fields.kind.trim() } else { c.fields.product.label() };
+            if o.has(Fixed::Ime) && !kinds.iter().any(|k| k == what) {
+                kinds.push(what.to_string());
+            }
+        }
+        match kinds.as_slice() {
+            [] => None,
+            [one] => Some(format!("V tiskalnik vstavi že potiskano polo za: {one}. Ime je na njej že natisnjeno.")),
+            _ => Some(format!("Na strani so različni izdelki ({}), ime pa je na kupljeni poli že natisnjeno. Preveri, ali je vstavljena prava.", kinds.join(", "))),
+        }
+    }
+
     fn print_dialog(&mut self, ctx: &egui::Context) -> Option<Dialog> {
         let (mut ok, mut cancel, mut test) = (false, false, false);
         let first = self.state.first_print();
@@ -208,11 +225,7 @@ impl App {
                     ui.add(egui::Label::new("Najprej natisni preizkusno stran na navaden papir, da ne pokvariš nalepk.").wrap());
                     test = ui.add_enabled(self.printer_ready(), theme::primary_button("Natisni preizkusno stran...")).clicked();
                 });
-            } else if let Some(o) = self.state.template().template.overprint.as_ref().filter(|o| o.has(Fixed::Ime)) {
-                // ime izdelka je na kupljeni poli, zato mora biti v tiskalniku prava
-                let f = &self.state.cfg.fields;
-                let what = if o.group == Group::Honey { f.kind.trim() } else { f.product.label() };
-                let text = format!("Vstavi že potiskano polo za: {what}. Ime je na nalepki že natisnjeno in ga program ne spremeni.");
+            } else if let Some(text) = self.sheet_reminder() {
                 ui.add(egui::Label::new(RichText::new(text).color(theme::ORANGE)).wrap());
             } else {
                 ui.add(egui::Label::new(theme::muted("Ali je pola z nalepkami v tiskalniku in pravilno obrnjena?")).wrap());
