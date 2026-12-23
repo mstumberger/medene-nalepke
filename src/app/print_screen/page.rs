@@ -322,7 +322,7 @@ impl App {
         if response.clicked() {
             if let Some(i) = response.interact_pointer_pos().and_then(under) {
                 if self.simple() {
-                    if base == 0 && !self.state.is_mixed() {
+                    if base == 0 {
                         self.state.cfg.start_slot = i;
                     }
                     return;
@@ -344,7 +344,7 @@ impl App {
         }
         if let Some(i) = response.hover_pos().and_then(under) {
             let mut text = self.tooltip(base + i, &blocked[i]);
-            if self.simple() && base == 0 && !self.state.is_mixed() {
+            if self.simple() && base == 0 {
                 text.push_str("\nKlikni, če naj bo to prva nalepka.");
             }
             response.on_hover_ui_at_pointer(|ui| {

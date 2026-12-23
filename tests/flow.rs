@@ -1,0 +1,288 @@
+//! Cel program brez okna: kliki po zaslonih in kaj je na koncu na poli. Tiskalnikov ni (prazen PATH).
+mod common;
+
+use common::Temp;
+use eframe::egui::{self, pos2, vec2, Event, Pos2, Rect, Shape};
+use medene_nalepke::app::{App, Session};
+use medene_nalepke::config::Config;
+use medene_nalepke::data::safety;
+use medene_nalepke::model::Fields;
+use medene_nalepke::profile::Profile;
+use medene_nalepke::sheet::SlotContent;
+use std::sync::Once;
+use std::time::Duration;
+
+const ROUND: &str = "klasicna-okrogla-60";
+const YELLOW: &str = "klasicna-okrogla-rumena";
+const RECT: &str = "klasicna-pravokotna";
+const PREPRINTED: &str = "czs-velika";
+const QUESTION: &str = "Na poli so še nalepke od prej";
+const REPLACE: &str = "Natisni izbrano nalepko";
+const KEEP: &str = "Obdrži prejšnjo polo";
+
+struct Ui {
+    ctx: egui::Context,
+    app: App,
+    size: egui::Vec2,
+    time: f64,
+    shapes: Vec<egui::epaint::ClippedShape>,
+    _dir: Temp,
+}
+
+fn flat<'a>(shape: &'a Shape, out: &mut Vec<&'a Shape>) {
+    match shape {
+        Shape::Vec(list) => list.iter().for_each(|s| flat(s, out)),
+        s => out.push(s),
+    }
+}
+
+impl Ui {
+    fn new(screen: &str, setup: impl FnOnce(&mut Config)) -> Ui {
+        Ui::sized(screen, vec2(1360.0, 860.0), setup)
+    }
+
+    fn sized(screen: &str, size: egui::Vec2, setup: impl FnOnce(&mut Config)) -> Ui {
+        static PATH: Once = Once::new();
+        PATH.call_once(|| std::env::set_var("PATH", ""));
+        let dir = Temp::new();
+        let store = dir.store();
+        let mut cfg = Config { fields: Fields::reference(), ..Config::default() };
+        setup(&mut cfg);
+        dir.write("nastavitve/nastavitve.toml", toml::to_string(&cfg).unwrap().as_bytes());
+        let ctx = egui::Context::default();
+        let app = App::new(&ctx, Session::new(store.clone()), Some(screen));
+        // dnevna kopija nastane v ozadju; mapa se sme izbrisati šele po njej
+        for _ in 0..200 {
+            if !safety::backups(&store).is_empty() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        let mut ui = Ui { ctx, app, size, time: 0.0, shapes: Vec::new(), _dir: dir };
+        ui.settle();
+        ui
+    }
+
+    fn step(&mut self, events: Vec<Event>) {
+        self.time += 0.05;
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)),
+            time: Some(self.time),
+            events,
+            ..Default::default()
+        };
+        let app = &mut self.app;
+        self.shapes = self.ctx.run(input, |ctx| app.frame(ctx)).shapes;
+    }
+
+    fn settle(&mut self) {
+        (0..6).for_each(|_| self.step(Vec::new()));
+    }
+
+    /// Vidna besedila in njihovi pravokotniki.
+    fn texts(&self) -> Vec<(String, Rect)> {
+        let mut out = Vec::new();
+        for clipped in &self.shapes {
+            let mut list = Vec::new();
+            flat(&clipped.shape, &mut list);
+            for s in list {
+                if let Shape::Text(t) = s {
+                    let rect = t.galley.rect.translate(t.pos.to_vec2());
+                    if clipped.clip_rect.intersects(rect) {
+                        out.push((t.galley.text().to_string(), rect));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    fn sees(&self, text: &str) -> bool {
+        self.texts().iter().any(|(t, _)| t == text)
+    }
+
+    /// Vrhnje besedilo z natanko to vsebino.
+    fn at(&self, text: &str) -> Rect {
+        let texts = self.texts();
+        texts.iter().rev().find(|(t, _)| t == text).unwrap_or_else(|| panic!("ni besedila »{text}«: {:?}", texts.iter().map(|(t, _)| t).collect::<Vec<_>>())).1
+    }
+
+    fn click_at(&mut self, pos: Pos2) {
+        let button = |pressed| Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        self.step(vec![Event::PointerMoved(pos)]);
+        self.step(vec![button(true)]);
+        self.step(vec![button(false)]);
+        self.settle();
+    }
+
+    fn click(&mut self, text: &str) {
+        self.click_at(self.at(text).center());
+    }
+
+    fn cfg(&self) -> &Config {
+        &self.app.session().cfg
+    }
+
+    /// Različni dizajni na poli.
+    fn on_sheet(&self) -> Vec<String> {
+        let mut ids: Vec<String> = self.cfg().job.slots.iter().flatten().map(|c| c.design_id.clone()).collect();
+        ids.sort();
+        ids.dedup();
+        ids
+    }
+
+    /// V vrhu okna piše ime izbrane nalepke in na poli je samo ta, s trenutnimi podatki.
+    fn assert_only(&self, id: &str) {
+        let name = &self.app.session().design(id).unwrap().name;
+        assert!(!self.cfg().advanced && !self.sees(QUESTION));
+        assert_eq!(self.on_sheet(), [id]);
+        assert!(self.cfg().job.slots.iter().flatten().all(|c| c.fields == self.cfg().fields));
+        assert_eq!(self.app.session().current.as_ref().map(|c| c.id.as_str()), Some(id));
+        let (_, title) = self.texts().into_iter().find(|(t, r)| t == name && r.top() < 60.0).unwrap_or_else(|| panic!("v vrhu ni »{name}«"));
+        assert!(title.is_positive());
+    }
+}
+
+/// Pola, sestavljena v naprednem načinu: dva dizajna in dve vrsti medu.
+fn mixed(cfg: &mut Config) {
+    let one = |id: &str, kind: &str| Some(SlotContent { design_id: id.into(), fields: Fields { kind: kind.into(), ..Fields::reference() }, ..Default::default() });
+    cfg.job.sheet_id = "L7104REV".into();
+    cfg.sheet_id = "L7104REV".into();
+    cfg.job.slots = vec![one(ROUND, "Lipov med"), one(ROUND, "Gozdni med"), one(YELLOW, "Lipov med")];
+}
+
+#[test]
+fn mixed_sheet_is_never_shown_as_the_chosen_label() {
+    for id in [ROUND, RECT, PREPRINTED] {
+        let mut ui = Ui::new(&format!("podatki:{id}"), mixed);
+        let before = ui.cfg().job.clone();
+        ui.click("3 Natisni");
+        assert!(ui.sees(QUESTION) && ui.sees(REPLACE) && ui.sees(KEEP), "{id}");
+        assert!(ui.sees("Različne nalepke na poli"), "{id}");
+        // dokler se uporabnik ne odloči, ni nič izgubljeno in gumb »Natisni« za oknom ne dela
+        ui.click_at(pos2(1270.0, 820.0));
+        assert_eq!(ui.cfg().job.slots.iter().flatten().count(), before.slots.iter().flatten().count(), "{id}");
+        if !ui.sees(QUESTION) {
+            // klik ob oknu ne izbere ničesar: nazaj na podatke
+            assert!(ui.sees("Kaj naj piše na nalepki?"), "{id}");
+            ui.click("3 Natisni");
+        }
+        ui.click(REPLACE);
+        ui.assert_only(id);
+        // vprašanje je samo eno
+        ui.click("Nazaj na podatke");
+        ui.click("3 Natisni");
+        ui.assert_only(id);
+    }
+}
+
+#[test]
+fn replaced_sheet_can_be_returned() {
+    let mut ui = Ui::new(&format!("podatki:{RECT}"), mixed);
+    ui.click("3 Natisni");
+    let before = ui.cfg().job.clone();
+    ui.click(REPLACE);
+    ui.assert_only(RECT);
+    ui.click("Razveljavi");
+    assert_eq!(ui.cfg().job, before);
+    assert!(ui.sees(QUESTION));
+}
+
+#[test]
+fn keeping_the_old_sheet_opens_the_advanced_screen_with_it() {
+    let mut ui = Ui::new(&format!("podatki:{RECT}"), mixed);
+    ui.click("3 Natisni");
+    let before = ui.cfg().job.clone();
+    ui.click(KEEP);
+    assert!(ui.cfg().advanced && !ui.sees(QUESTION));
+    assert_eq!(ui.cfg().job, before);
+    assert!(ui.sees("Različne nalepke na poli") && ui.sees("Zapolni vse"));
+}
+
+#[test]
+fn saved_mixed_job_asks_after_restart_and_after_switching_advanced_off() {
+    // po ponovnem zagonu, brez odprte nalepke
+    let mut ui = Ui::new("tisk", mixed);
+    assert!(ui.sees(QUESTION));
+    ui.click(REPLACE);
+    ui.assert_only(ROUND);
+
+    // izklop »Napredno« kar na zaslonu za tisk
+    let mut ui = Ui::new("tisk", |c| {
+        mixed(c);
+        c.advanced = true;
+    });
+    assert!(!ui.sees(QUESTION));
+    ui.click("Napredno");
+    assert!(ui.sees(QUESTION));
+    ui.click(REPLACE);
+    ui.assert_only(ROUND);
+}
+
+#[test]
+fn full_sheet_from_advanced_gives_way_to_the_chosen_label() {
+    let mut ui = Ui::new(&format!("uredi:{ROUND}"), |c| c.advanced = true);
+    ui.click("3 Natisni");
+    ui.click("Zapolni vse");
+    assert_eq!(ui.on_sheet(), [ROUND]);
+    let before = ui.cfg().job.clone();
+    // v knjižnici izbere drug dizajn, kot ga ima odprtega
+    let name = ui.app.session().design(YELLOW).unwrap().name.clone();
+    ui.click(&name);
+    assert_eq!(ui.cfg().template_id, YELLOW);
+    ui.click("Napredno");
+    ui.assert_only(YELLOW);
+    ui.click("Razveljavi");
+    ui.assert_only(YELLOW);
+    assert_ne!(ui.cfg().job, before, "v preprostem načinu je na poli vedno izbrana nalepka");
+    ui.click("Nazaj na podatke");
+    assert_eq!(ui.app.session().current.as_ref().unwrap().id, YELLOW);
+}
+
+#[test]
+fn changed_details_always_reach_the_sheet() {
+    let mut ui = Ui::new(&format!("podatki:{ROUND}"), |_| {});
+    ui.click("3 Natisni");
+    ui.assert_only(ROUND);
+    ui.click("Nazaj na podatke");
+    let other = if ui.cfg().fields.quantity == "250 g" { "450 g" } else { "250 g" };
+    ui.click(other);
+    assert_eq!(ui.cfg().fields.quantity, other);
+    ui.click("Naprej na tisk");
+    ui.assert_only(ROUND);
+}
+
+#[test]
+fn other_beekeeper_reaches_every_label_after_the_question() {
+    let mut ui = Ui::new(&format!("podatki:{ROUND}"), |c| {
+        mixed(c);
+        for (id, name) in [("a", "Janez Novak"), ("b", "Ana Kranjc")] {
+            c.profiles.push(Profile { id: id.into(), name: name.into(), address: "Glavna ulica 1, 1000 Ljubljana".into(), ..Profile::default() });
+        }
+        c.fields.profile = "a".into();
+    });
+    ui.click("3 Natisni");
+    ui.click(REPLACE);
+    ui.click("Nazaj na podatke");
+    ui.click("Janez Novak");
+    ui.click("Ana Kranjc, Glavna ulica 1, 1000 Ljubljana");
+    ui.click("Naprej na tisk");
+    ui.assert_only(ROUND);
+    assert!(ui.cfg().job.slots.iter().flatten().all(|c| c.fields.packer_name == "Ana Kranjc"));
+}
+
+#[test]
+fn restored_backup_with_a_mixed_sheet_asks_again() {
+    // dnevna kopija ob zagonu vsebuje mešano polo
+    let mut ui = Ui::new(&format!("podatki:{RECT}"), mixed);
+    ui.click("3 Natisni");
+    ui.click(REPLACE);
+    ui.assert_only(RECT);
+    ui.click("Več");
+    ui.click("Varnostne kopije...");
+    ui.click("Obnovi...");
+    ui.click("Obnovi");
+    assert!(ui.sees(QUESTION));
+    ui.click(REPLACE);
+    ui.assert_only(ROUND);
+}

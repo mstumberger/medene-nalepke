@@ -128,6 +128,8 @@ pub struct AppState {
     last_design: String,
     /// dizajn zadnje zapolnitve v preprostem načinu
     simple_design: String,
+    /// polo je nazadnje urejal napredni način
+    from_advanced: bool,
     cache: RefCell<HashMap<RenderKey, Rc<Rendered>>>,
     revisions: RefCell<HashMap<String, u64>>,
     renders: Cell<usize>,
@@ -251,6 +253,7 @@ impl AppState {
             anchor: None,
             last_design: String::new(),
             simple_design: String::new(),
+            from_advanced: false,
             cache: RefCell::new(HashMap::new()),
             revisions: RefCell::new(HashMap::new()),
             renders: Cell::new(0),
@@ -270,6 +273,7 @@ impl AppState {
             // po obnovi iz kopije stara zgodovina ne sme vrniti prejšnjih mest
             self.restores_seen = s.restores;
             self.history = History::default();
+            self.simple_design.clear();
             self.page = 0;
             self.selected.clear();
         }
@@ -305,6 +309,7 @@ impl AppState {
             s.toast = Some(match &undo {
                 Undo::Sheet(sheet) => format!("Pola »{}« je izbrisana.", sheet.name),
                 Undo::Record { record, .. } => format!("Vsebina »{}« je izbrisana.", record.name),
+                Undo::Job { .. } => "Na poli je zdaj izbrana nalepka.".into(),
                 _ => "Izbrisano.".into(),
             });
             s.undo = Some(undo);
@@ -558,6 +563,42 @@ impl AppState {
     pub fn is_mixed(&self) -> bool {
         let mut filled = self.cfg.job.slots.iter().flatten();
         filled.next().is_some_and(|first| filled.any(|c| c != first))
+    }
+
+    /// Zaslon je v naprednem načinu: kar je na poli, je sestavil uporabnik.
+    pub fn in_advanced(&mut self) {
+        self.from_advanced = true;
+    }
+
+    /// Enkrat na sliko v preprostem načinu: na poli je vedno izbrana nalepka. `true`, če so na njej
+    /// različne nalepke od prej: takrat pola ostane in odloči uporabnik (`replace_leftover`).
+    #[must_use]
+    pub fn simple_step(&mut self) -> bool {
+        if self.is_mixed() {
+            return true;
+        }
+        self.fill_chosen();
+        false
+    }
+
+    /// Polo z različnimi nalepkami zamenja z izbrano; zamenjavo je mogoče razveljaviti.
+    pub fn replace_leftover(&mut self) {
+        self.commit();
+        self.from_advanced = true;
+        self.fill_chosen();
+        self.commit();
+    }
+
+    fn fill_chosen(&mut self) {
+        let before = std::mem::take(&mut self.from_advanced).then(|| (self.cfg.job.clone(), self.cfg.copies));
+        if before.is_some() && !self.sheet().accepts(&self.template().template) {
+            // pola je ostala od dizajna iz naprednega načina
+            self.simple_design.clear();
+        }
+        self.fill_simple();
+        if let Some((job, copies)) = before.filter(|(job, _)| job.slots.iter().any(Option::is_some) && job.slots != self.cfg.job.slots) {
+            self.deleted = Some(Undo::Job { job: Box::new(job), copies });
+        }
     }
 
     /// Največ nalepk, ki jih je mogoče zahtevati naenkrat.

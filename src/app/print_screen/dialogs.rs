@@ -229,7 +229,7 @@ impl App {
     fn print_dialog(&mut self, ctx: &egui::Context) -> Option<Dialog> {
         let (mut ok, mut cancel, mut test) = (false, false, false);
         let first = self.state.first_print();
-        let copies_shown = !self.simple() || self.state.is_mixed();
+        let copies_shown = !self.simple();
         cancel |= theme::modal(ctx, "tisk", "Tiskanje", 520.0, |ui| {
             let question = format!("Natisni {} na {}?", labels_phrase(self.state.total_labels()), self.state.cfg.printer);
             ui.add(egui::Label::new(RichText::new(question).size(21.0)).wrap());

@@ -80,9 +80,15 @@ impl PrintScreen {
         app.poll_printers();
         app.poll_job();
         if app.simple() {
-            app.simple_job();
+            let leftover = app.state.simple_step();
             app.simple_panels(ctx);
+            if leftover {
+                // nobeno odprto okno ne sme natisniti stare pole
+                app.dialog = None;
+                app.leftover_dialog(ctx);
+            }
         } else {
+            app.state.in_advanced();
             app.shortcuts(ctx);
             app.bottom_bar(ctx);
             app.library_panel(ctx);

@@ -3,7 +3,7 @@ use crate::config::{Config, Record, Store, TemplateEntry};
 use crate::data::safety::{self, Draft};
 use crate::model::{Date, Fields};
 use crate::render::{self, Options, Rendered, PROFILE_LOGO};
-use crate::sheet::SheetDef;
+use crate::sheet::{Job, SheetDef};
 use crate::template::{Shape, Template};
 use std::path::PathBuf;
 
@@ -49,6 +49,8 @@ pub enum Undo {
     Record { at: usize, record: Record },
     Sheet(SheetDef),
     Profile { before: Box<Config>, after: Box<Config> },
+    /// vsebina pole in število kopij, preden jo je zamenjala izbrana nalepka
+    Job { job: Box<Job>, copies: u32 },
 }
 
 pub struct Session {
@@ -259,6 +261,15 @@ impl Session {
     pub fn undo_delete(&mut self) -> Result<(), String> {
         match self.undo.take() {
             None => return Ok(()),
+            Some(Undo::Job { job, copies }) => {
+                self.cfg.sheet_id.clone_from(&job.sheet_id);
+                self.cfg.job = *job;
+                self.cfg.copies = copies;
+                // čebelar se je medtem lahko spremenil
+                self.cfg.sync_profiles();
+                self.toast = Some("Prejšnja pola je vrnjena.".into());
+                return Ok(());
+            }
             Some(Undo::Design { id, template, recent, profile, offset }) => {
                 if self.design(&id).is_some() {
                     return Err("Dizajn s tem imenom medtem že obstaja.".into());
