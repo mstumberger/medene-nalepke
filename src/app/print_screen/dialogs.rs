@@ -31,6 +31,8 @@ pub enum Dialog {
     Series { series: Series, error: Option<String> },
     Csv(Box<CsvDialog>),
     Log { entries: Vec<log::Entry>, query: String },
+    /// izvoz za tiskarno; `true` = cela stran namesto ene nalepke
+    Shop { whole_page: bool },
 }
 
 impl Dialog {
@@ -181,7 +183,30 @@ impl App {
             Dialog::Series { series, error } => self.series_dialog(ctx, series, error),
             Dialog::Csv(d) => self.csv_dialog(ctx, d),
             Dialog::Log { entries, query } => self.log_dialog(ctx, entries, query),
+            Dialog::Shop { whole_page } => self.shop_dialog(ctx, whole_page),
         };
+    }
+
+    fn shop_dialog(&mut self, ctx: &egui::Context, mut whole_page: bool) -> Option<Dialog> {
+        let (mut save, mut cancel) = (false, false);
+        egui::Window::new("Za tiskarno").collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+            ui.set_width(460.0);
+            ui.label("Če nalepke tiska tiskarna, ji pošlji dve datoteki, ki ju program naredi hkrati:");
+            ui.label("1. PDF z nalepko: barva sega čez rob (preliv), ob vogalih so obrezne oznake.");
+            ui.label("2. PDF z enakim imenom in končnico -rez: samo linija reza v posebni barvi CutContour, za rezalni stroj.");
+            ui.add_space(6.0);
+            ui.radio_value(&mut whole_page, false, "Ena nalepka");
+            ui.radio_value(&mut whole_page, true, "Cela pola (prikazana stran, brez zamikov tiskalnika)");
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                save = ui.add(theme::primary_button("Shrani...")).clicked();
+                cancel = ui.add(theme::button("Prekliči")).clicked();
+            });
+        });
+        if save {
+            self.save_for_shop(ctx, whole_page);
+        }
+        (!save && !cancel).then_some(Dialog::Shop { whole_page })
     }
 
     /// Ime izdelka je na kupljeni poli, zato mora biti v tiskalniku prava.

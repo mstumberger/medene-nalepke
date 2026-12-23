@@ -13,6 +13,7 @@ use crate::reference;
 use crate::model::{english_for, Date, Fields, Product, FRESH, HONEY_TYPES};
 use crate::render::{self, Options, Rendered};
 use crate::rules::{self, Level};
+use crate::shop;
 use crate::sheet::PageStyle;
 use crate::sheet::{self, builtin_sheets, Calibration, LabelShape, RenderedSlot, SheetDef, SlotContent, MAX_PAGES};
 use crate::template::{Shape, Template};
@@ -1294,6 +1295,19 @@ impl AppState {
 
     pub fn print_pages(&self) -> Vec<String> {
         self.all_pages(self.calibration())
+    }
+
+    /// Datoteki za tiskarno: ena nalepka (prva na prikazani strani) ali cela prikazana stran.
+    pub fn shop_files(&self, whole_page: bool) -> Result<shop::Shop, String> {
+        let sheet = self.sheet();
+        let (distinct, slots) = self.page_parts(&sheet, self.page);
+        if !whole_page {
+            let first = distinct.first().ok_or("Na tej strani ni nobene nalepke.")?;
+            return shop::single(&first.1);
+        }
+        let slots: Vec<Option<RenderedSlot>> =
+            slots.into_iter().map(|s| s.map(|key| RenderedSlot { key, rendered: &distinct[key].1 })).collect();
+        shop::page(&slots, &sheet)
     }
 
     pub fn export_pages(&self) -> Vec<String> {

@@ -17,5 +17,6 @@ pub mod render;
 pub mod rules;
 pub mod setup;
 pub mod sheet;
+pub mod shop;
 pub mod template;
 pub mod text;
