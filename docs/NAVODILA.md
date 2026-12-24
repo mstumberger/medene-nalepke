@@ -4,7 +4,8 @@ S tem programom narediš in natisneš nalepke za kozarce medu. Internet ni potre
 
 Na slikah **rdeč okvir** pokaže, kam klikni. **Rdeče številke** povedo vrstni red (1, 2, 3).
 Imena in podatki na slikah so izmišljeni: tvoj tiskalnik in tvoja pola imata drugo ime. Slike so
-narejene v Linuxu; v Windows je program enak, le okvir okna je drugačen.
+narejene v Linuxu; v Windows je program enak, le okvir okna je drugačen. Slike kažejo svetel videz;
+temnega vklopiš pod [Videz programa](#videz-programa).
 
 ## Kazalo
 
@@ -19,6 +20,7 @@ narejene v Linuxu; v Windows je program enak, le okvir okna je drugačen.
 - [Čebelarji](#čebelarji)
 - [Kaj mora biti na nalepki](#kaj-mora-biti-na-nalepki)
 - [Pomoč](#pomoč)
+- [Videz programa](#videz-programa)
 - [Varnostne kopije](#varnostne-kopije)
 - [Nalepka po e-pošti](#nalepka-po-e-pošti)
 - [Že potiskane nalepke](#že-potiskane-nalepke)
@@ -65,7 +67,8 @@ Ob prvem zagonu se odpre začetni vodnik. To narediš samo enkrat.
 
    ![Pozdravno okno z gumbom Začni](img/navodila/01-prvi-zagon.png)
 
-2. Vpiši ime, poln naslov in po želji telefon (1). Klikni »Naprej« (2).
+2. Vpiši ime, poln naslov in po želji telefon (1). Logotip in registrska številka sta pod
+   »Več (ni obvezno)«. Klikni »Naprej« (2).
 
    ![Vpisani podatki o čebelarju in gumb Naprej](img/navodila/02-podatki-cebelarja.png)
 
@@ -73,6 +76,9 @@ Ob prvem zagonu se odpre začetni vodnik. To narediš samo enkrat.
    (2): oznaka je napisana na škatli, na primer L7104REV. Klikni »Naprej« (3).
 
    ![Izbira tiskalnika in pole z nalepkami](img/navodila/03-tiskalnik-in-pola.png)
+
+   Če izbereš »Brez tiskalnika«, si program to zapomni in tiskalnika ne izbere sam. Na zaslonu za
+   tisk je takrat glavni gumb »Shrani PDF«. Tiskalnik lahko tam pozneje izbereš na seznamu.
 
 4. Klikni »Izberi nalepko«.
 
@@ -85,9 +91,17 @@ Vodnik lahko preskočiš z gumbom »Preskoči«. Pozneje ga znova odpreš z »Ve
 Program se odpre v **preprostem načinu**: pokaže samo to, kar potrebuješ za tisk. Na vrhu okna so
 trije koraki: »1 Izberi«, »2 Vpiši podatke« in »3 Natisni«.
 
+Nad nalepkami so gumbi »Vse oblike«, »Okrogle«, »Pravokotne«, »Ovalne« in »Amfore« ter iskanje po
+imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
+
 1. Na kartici nalepke, ki ti je všeč, klikni »Izberi« (ali klikni na sliko).
 
    ![Kartice nalepk, gumb Izberi na prvi kartici](img/navodila/05-izberi-nalepko.png)
+
+Če se pomakneš navzdol, najdeš še več predlog: preproste za laserski tisk, rastlinske, na kraft
+papirju, črno z zlatom, plakatne, poročne in praznične.
+
+![Nekaj predlog v galeriji](img/navodila/43-nove-predloge.png)
 
 ## Vpiši podatke
 
@@ -97,17 +111,21 @@ Slika na desni sproti kaže, kako bo nalepka videti.
 
    ![Vrsta medu, neto količina in gumb Naprej na tisk](img/navodila/06-vpisi-med.png)
 
+   Vrsto medu izbereš z gumbom »Izberi« ali pa drugo ime kar vpišeš v polje.
+
 2. S koleščkom miške se na levi pomakni navzdol. Preveri »Uporabno najmanj do« (1),
    »Lot (številka serije)« (2) in »Država porekla« (3).
 
    ![Rok uporabe, lot in država porekla](img/navodila/07-rok-in-lot.png)
 
-- **Datum polnjenja:** če ga vpišeš in pri »Uporabno še« izbereš čas, program sam izračuna rok.
+- **Datum polnjenja:** če ga vpišeš in pri »Rok uporabe od polnjenja« izbereš čas, program sam izračuna rok.
   Datum polnjenja se ne natisne. Če rok popraviš ročno, velja tvoj.
 - **Lot:** pri »Zaporedni« se številka po uspešnem tisku nalepk sama poveča (po preizkusni strani in
   po shranjevanju datoteke ne). Če želiš ponoviti isto serijo, preveri lot pred tiskom. Pri
   »Iz datuma« je lot sestavljen iz datuma, na primer za 1. 8. 2026 `L 0182026`, in ostane enak.
 - **Pokrajina** (na primer gorenjski) ni obvezna in države ne nadomesti.
+- Če je napačen samo datum (na primer 31. 2.), ima datum rdeč rob in spodaj piše »Najprej popravi:
+  Uporabno najmanj do.«
 - Dolgo ime medu program zoži, višina črk ostane enaka. Pisavo pomanjša šele, ko to ni dovolj.
 
 ## Natisni
@@ -115,6 +133,9 @@ Slika na desni sproti kaže, kako bo nalepka videti.
 1. Preveri polo (1) in tiskalnik (2). Vstavi polo z nalepkami in klikni »Natisni« (3).
 
    ![Zaslon za tisk: pola, tiskalnik in gumb Natisni](img/navodila/08-zaslon-za-tisk.png)
+
+2. Program vpraša še enkrat. V oknu piše, koliko nalepk in na kateri tiskalnik, pod tem pa v
+   vrstici »Na nalepki: ...« vrsta medu, količina, lot in rok. Preberi, preden potrdiš.
 
 ### Preizkusna stran
 
@@ -129,7 +150,8 @@ Pred prvim tiskanjem na nalepke natisni preizkusno stran na **navaden papir**.
    ![Potrditev tiska preizkusne strani](img/navodila/10-preizkusna-stran-potrditev.png)
 
 3. Natisnjeni list položi na polo z nalepkami in ju poglej proti oknu. Črta na vrhu mora meriti
-   točno 100 mm (1). Rob nalepke mora biti pri »0« na rdeči (2) in modri (3) lestvici.
+   točno 100 mm (1). Rob nalepke mora biti pri »0« na rdeči (2) in modri (3) lestvici. Stolpci pole
+   so označeni s številkami (1, 2, 3), vrstice s črkami (A, B, C, ...).
 
    ![Natisnjena preizkusna stran s črto 100 mm in lestvicami](img/navodila/11-preizkusna-stran.png)
 
@@ -141,7 +163,7 @@ drugega programa (na primer iz datoteke PDF), izberi **dejansko velikost (100 %)
 
 - »Vsa prazna mesta na poli« napolni celo polo.
 - »Število:« natisne toliko, kot vpišeš. Za večje število program doda strani.
-- »Skupaj kilogramov«: vpiši, koliko medu imaš, in program izračuna, koliko nalepk potrebuješ.
+- »Ali vpiši kilograme«: vpiši, koliko medu imaš, in program izračuna, koliko nalepk potrebuješ.
 - Za drugo polo klikni na ime pole. Brez tiskalnika klikni »Shrani PDF«.
 
 ### Načeta pola
@@ -150,6 +172,16 @@ drugega programa (na primer iz datoteke PDF), izberi **dejansko velikost (100 %)
    klikni prvo prazno mesto. Prazna mesta so oštevilčena (2).
 
    ![Preskočena prva tri mesta na poli](img/navodila/12-nacetna-pola.png)
+
+Po tisku se »Preskoči prvih« sam premakne na prvo prosto mesto in program pove, koliko praznih mest
+je še na poli. Ko vstaviš novo polo, nastavi »Preskoči prvih« na 0. Če je pola porabljena, se vrne
+na 0 sam in program pove, da vstavi novo.
+
+### Brez tiskalnika: shrani PDF
+
+»Shrani PDF« pove, kam je datoteko shranil, in ima gumb »Odpri mapo«. Datoteko natisni v pravi
+velikosti (100 %). Po shranjevanju nalepk program vpraša, ali jih boš natisnil: z »Da, nov lot«
+se lot poveča, z »Ne« ostane enak.
 
 ### Preliv pri tisku
 
@@ -173,29 +205,36 @@ Dizajn se s tem ne spremeni. Program si nastavitev zapomni za vsak tiskalnik in 
 
 Vsak tiskalnik vleče papir malo drugače. To urediš enkrat za vsak tiskalnik in vsako polo.
 
-1. Na zaslonu za tisk klikni »Nastavi položaj...« (v naprednem načinu »Kalibracija...«).
+1. Na zaslonu za tisk klikni **Nastavi položaj...** (v naprednem načinu **Kalibracija...**).
 
    ![Gumb Nastavi položaj](img/navodila/14-nastavi-polozaj.png)
 
-2. Klikni »Natisni preizkusno stran« (1), na navaden papir. Ko jo izmeriš, klikni »Čarovnik...« (2).
+   Nato klikni **Preizkusna stran...** (1) in jo natisni na navaden papir.
 
-   ![Okno Kalibracija z gumboma za preizkusno stran in čarovnika](img/navodila/15-kalibracija.png)
+   ![Zaslon Kalibracija s poljem za vsak stolpec in vrstico](img/navodila/15-kalibracija.png)
 
-3. Z ravnilom najprej izmeri črto na vrhu: meriti mora točno 100 mm. Če ne, v nastavitvah
-   tiskalnika izklopi prilagajanje strani. Nato izmeri štiri razdalje od roba lista do križcev, kot
-   kaže slika: 1 in 2 do prvega križca (levo zgoraj), 3 in 4 do zadnjega (desno spodaj).
+2. Z ravnilom izmeri črto na vrhu lista. Meriti mora točno 100 mm. Če ne, v nastavitvah
+   tiskalnika izklopi prilagajanje strani.
+3. List položi na polo z nalepkami in ju poglej proti svetlobi. Na lestvici odčitaj, pri kateri
+   številki je pravi rob nalepke: rdeča lestvica (1) je za vrstico, modra (2) za stolpec.
 
-   ![Kaj izmeriti: razdalje od roba lista do prvega in zadnjega križca](img/navodila/16-kaj-izmeriti.png)
+   ![Lestvici na preizkusni strani: rdeča za vrstico A, modra za stolpec 1](img/navodila/16-kaj-izmeriti.png)
 
-4. Štiri izmerjene številke vpiši v polja z isto številko (1 do 4). Klikni »Uporabi« (5).
+4. Številko prepiši v polje: modro nad stolpcem (1, 2, 3) (1), rdeče ob vrstici (A, B, C) (2).
+   Prepiši tudi minus. Če so vsi stolpci enako zamaknjeni, vpiši enega in klikni **Enako za vse
+   stolpce**; enako velja za vrstice.
+5. Klikni **Uporabi** (3). Program premakne tisk v nasprotno smer. Ob polju piše skupni popravek,
+   npr. »1 levo«.
 
-   ![Čarovnik za kalibracijo z vpisanimi meritvami](img/navodila/17-carovnik-za-kalibracijo.png)
+   ![Vpisane številke in gumb Uporabi](img/navodila/17-carovnik-za-kalibracijo.png)
 
-5. Še enkrat natisni preizkusno stran in preveri.
+6. Natisni novo preizkusno stran. Če še ni prav, vpiši nova branja; prištejejo se prejšnjim.
 
-Namesto križcev lahko v čarovniku izbereš »Napake v štirih vogalih« in vpišeš, za koliko je natis
-zamaknjen. Ročno: »Dodatni zamik X« premakne vse desno (z minusom levo), »Dodatni zamik Y« pa dol
-(z minusom gor). »Vrednosti proizvajalca« povrne prvotne mere pole.
+**Ponastavi** in nato **Uporabi** odstrani popravke stolpcev in vrstic. Pod **Napredno** so štiri
+številke za celo polo, dodatni zamik, čarovnik in **Poenostavi**, ki enakomerne popravke prenese v
+rob in korak.
+
+Preizkusnih strani iz starejše različice ne uporabljaj: lestvica ima zdaj obrnjen predznak.
 
 ## Več vrst medu na eni poli
 
@@ -204,10 +243,12 @@ zamaknjen. Ročno: »Dodatni zamik X« premakne vse desno (z minusom levo), »Do
 
    ![Napredni način: izbrana tri mesta in druga vrsta medu](img/navodila/18-vec-vrst-medu.png)
 
-2. Ko se vrneš v preprosti način (odstraniš kljukico »Napredno«), mešana pola **ostane**, tudi če
-   potem izbereš drugo nalepko. Če želiš spet same enake nalepke, klikni »Zapolni z izbrano nalepko«.
+2. Ko se vrneš v preprosti način (odstraniš kljukico »Napredno«), program odpre okno »Na poli so še
+   nalepke od prej«. »Natisni izbrano nalepko« (1) da na vsa mesta izbrano nalepko; prejšnjo polo
+   lahko še vrneš z gumbom »Razveljavi«, ki se pokaže spodaj. »Obdrži prejšnjo polo« (2) vklopi
+   »Napredno«, kjer polo vidiš in jo lahko natisneš.
 
-   ![Obvestilo o različnih nalepkah in gumb Zapolni z izbrano nalepko](img/navodila/19-mesana-pola.png)
+   ![Okno Na poli so še nalepke od prej z dvema gumboma](img/navodila/19-mesana-pola.png)
 
 V naprednem načinu »Zapolni vse« napolni celo polo, »Zapolni prazne« samo prazna mesta. Stran dodaš
 z »Dodaj«. V meniju »Polnjenje...« so »Zapolni število...«, »Serija...« in »Uvoz CSV...«.
@@ -252,6 +293,12 @@ nisi prepričan, vprašaj pri čebelarski zvezi ali pristojnem uradu.
 1. Zgoraj desno klikni »Pomoč«. Klikni vprašanje, da se pokaže odgovor.
 
    ![Okno Pomoč s koraki in vprašanji](img/navodila/23-pomoc.png)
+
+## Videz programa
+
+Klikni »Več«, nato »Videz...«, in izberi »Svetel« (tako je ob prvem zagonu), »Temen« ali »Kot
+sistem« (kot ga ima nastavljen računalnik). Nalepke so v obeh videzih enake. S kljukico »Manj
+animacij« izklopiš gibanje na zaslonu.
 
 ## Varnostne kopije
 
@@ -301,7 +348,7 @@ datoteko pripneš k e-pošti.
 
 Če imaš kupljene pole, na katerih je nalepka že natisnjena (pole ČZS), program dotisne samo besedilo.
 
-1. Na začetnem zaslonu se pomakni na dno do skupine »Predtiskane nalepke ČZS« in pri svoji klikni
+1. Na začetnem zaslonu se pomakni navzdol do skupine »Predtiskane nalepke ČZS« in pri svoji klikni
    »Izberi«.
 
    ![Predtiskane nalepke na dnu začetnega zaslona](img/navodila/30-predtiskane-izbira.png)
@@ -336,9 +383,10 @@ znak zaščitene geografske označbe in prelepke za pokrov dobiš samo pri zvezi
 
 Če imaš nalepko že narisano (SVG, AI ali PDF):
 
-1. Na začetnem zaslonu klikni »Uvozi SVG, AI ali PDF...« in izberi datoteko.
+1. Na začetnem zaslonu klikni »Datoteke...« (1), nato »Uvozi SVG, AI ali PDF...« (2), in izberi
+   datoteko. V naprednem načinu je gumb »Uvozi SVG, AI ali PDF...« tudi na začetnem zaslonu.
 
-   ![Gumb Uvozi SVG, AI ali PDF](img/navodila/34-uvoz-risbe-gumb.png)
+   ![Meni Datoteke z izbiro Uvozi SVG, AI ali PDF](img/navodila/34-uvoz-risbe-gumb.png)
 
 2. Preveri ime, obliko in velikost. Izberi »Razstavi na plasti« (like in barve lahko urejaš) ali
    »Ena slika« (videti natanko tako kot v datoteki) in klikni »Uvozi«.
@@ -377,7 +425,7 @@ shrani kot nova.
 
    ![Premaknjeno besedilo in gumb za razveljavitev](img/navodila/39-urejevalnik-premik.png)
 
-4. Sliko ali logotip dodaš s »+ Dodaj« (1), »Slika ali logotip« (2), »Iz datoteke...« (3).
+4. Sliko ali logotip dodaš s »+ Dodaj«, nato »Slika ali logotip« (1) in »Iz datoteke...« (2).
 
    ![Meni Dodaj, Slika ali logotip, Iz datoteke](img/navodila/40-dodaj-sliko.png)
 
@@ -392,6 +440,8 @@ venci, trakovi, ločila in okvirji. Ni ti jih treba iskati po spletu in ne potre
 
 1. Pri vpisu podatkov klikni »Uredi oblikovanje«.
 2. Klikni »+ Dodaj« in nato »Slika iz galerije...«.
+   ![Galerija sličic z iskalnikom in skupinami](img/navodila/44-galerija-slicic.png)
+
 3. V iskalno polje vpiši, kaj iščeš, na primer `čebela`, `lipa` ali `okvir` (deluje tudi brez
    šumnikov), ali izberi skupino: Čebele, Satje, Panji, Med in posoda, Rastline, Okraski in okvirji.
 4. Klikni sličico (ali pritisni Enter za prvo najdeno). Doda se na sredino nalepke.
@@ -441,17 +491,19 @@ gumb »Naprej na tisk« siv.
 
    ![Sporočilo o premajhnih številkah in gumb Povečaj številke](img/navodila/52-premajhne-stevilke.png)
 
-2. Preglej sliko. Povečane številke lahko pokrijejo besedilo nad njimi, kot na tej sliki. Takrat
-   izberi drugo nalepko ali besedilo premakni z »Uredi oblikovanje«.
+2. Program številke poveča tako, da se ne dotikajo drugega besedila. Preglej sliko. Če na tej
+   nalepki za to ni prostora, ostane, kakršna je, in odpre se okno »Na tej nalepki ni dovolj
+   prostora«. Izberi eno od ponujenih nalepk (1); vpisani podatki ostanejo. Če ni ponujena nobena,
+   vpiši manjšo količino ali klikni »Uredi oblikovanje«.
 
-   ![Povečane številke in obvestilo](img/navodila/53-povecane-stevilke.png)
+   ![Okno Na tej nalepki ni dovolj prostora s seznamom drugih nalepk](img/navodila/53-povecane-stevilke.png)
 
-### Gumb Natisni je siv, ni tiskalnika
+### Ni tiskalnika
 
 Vklopi tiskalnik, klikni »Osveži« in ga izberi (1). Če ga še vedno ni, klikni »Shrani PDF« in
-datoteko natisni drugje (2 pove, zakaj je gumb siv).
+datoteko natisni drugje (2 pove, da tiskalnik ni izbran).
 
-![Tiskalnik ni izbran](img/navodila/54-ni-tiskalnika.png)
+![Tiskalnik ni izbran, glavni gumb je Shrani PDF](img/navodila/54-ni-tiskalnika.png)
 
 ### Datoteke ni mogoče odpreti
 
@@ -473,9 +525,8 @@ datoteko natisni drugje (2 pove, zakaj je gumb siv).
 
 ### Dizajni
 
-- Vgrajeni so: Klasična okrogla 60 mm, Klasična amfora, Klasična pravokotna, Klasična ovalna,
-  Okrogla rumena, Okrogla oranžna, Podjetniško darilo, Dvojezična in Z vpisom količine (vse 60 mm).
-  Ne moreš jih pokvariti: spremenjen dizajn se shrani kot nov.
+- Vgrajenih je 33 predlog za prazne nalepke (okrogle, ovalne, pravokotne in amfora) in 5 za že
+  potiskane pole ČZS. Ne moreš jih pokvariti: spremenjen dizajn se shrani kot nov.
 - **Podjetniško darilo** ima prostor za logotip. Vanj pride logotip izbranega čebelarja
   (**Čebelarji**); brez njega se na tem mestu ne natisne nič.
 - **Dvojezična** ima napise v slovenščini in angleščini. Angleško ime medu se pri znanih vrstah
