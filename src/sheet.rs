@@ -701,7 +701,11 @@ pub fn sheet_svg(t: &Template, r: &Rendered, sheet: &SheetDef, cal: &Calibration
 }
 
 fn label(txt: &str, x: f64, y: f64, size: f64, anchor_middle: bool) -> String {
-    let run = [Run { text: txt.into(), family: "barlow".into(), weight: 500, italic: false, size, tracking: 0.0, color: "#000000".into(), xscale: 1.0 }];
+    tinted(txt, x, y, size, anchor_middle, "#000000")
+}
+
+fn tinted(txt: &str, x: f64, y: f64, size: f64, anchor_middle: bool, color: &str) -> String {
+    let run = [Run { text: txt.into(), family: "barlow".into(), weight: 500, italic: false, size, tracking: 0.0, color: color.into(), xscale: 1.0 }];
     let w = text::width(&run);
     let cx = if anchor_middle { x } else { x + w / 2.0 };
     // bela obroba: napis ostane berljiv tudi čez obris nalepke
@@ -718,18 +722,45 @@ fn fitted(txt: &str, x: f64, y: f64, size: f64, max: f64) -> String {
 
 const FOOTER_MM: f64 = 2.2;
 
-/// Noga testne strani: v eni vrstici bi bila širša od lista.
-fn footer_lines(sheet: &SheetDef, cal: &Calibration) -> [String; 2] {
+/// Noga testne strani, po vrsticah od zgoraj: mere, navodilo in sedanji popravki.
+fn footer_lines(sheet: &SheetDef, cal: &Calibration) -> Vec<String> {
     let f = |v: f64| format!("{v:.2}").replace('.', ",");
-    [
+    let list = |values: &[f64], name: &dyn Fn(usize) -> String, words: [&str; 2]| {
+        let some: Vec<String> =
+            values.iter().enumerate().filter(|(_, v)| **v != 0.0).map(|(i, v)| format!("{} ({})", name(i), correction_text(*v, words))).collect();
+        some.join(", ")
+    };
+    let cal = cal.fitted(sheet);
+    let mut lines = vec![
         format!("{}: levo {} / zgoraj {} / korak {} × {} mm.", sheet.name, f(cal.left), f(cal.top), f(cal.pitch_x), f(cal.pitch_y)),
-        "Natisni 100 %, položi na polo in poglej proti svetlobi: rob nalepke mora biti pri »0« na rdeči (zgoraj) in modri (levo) lestvici.".into(),
-    ]
+        "Natisni 100 %, položi na polo in poglej proti svetlobi. Odčitaj, kje je rob nalepke: modra lestvica za stolpec, rdeča za vrstico.".into(),
+    ];
+    if !cal.col_dx.is_empty() {
+        lines.push(format!("Popravki stolpcev (mm): {}.", list(&cal.col_dx, &|i| (i + 1).to_string(), ["levo", "desno"])));
+    }
+    if !cal.row_dy.is_empty() {
+        lines.push(format!("Popravki vrstic (mm): {}.", list(&cal.row_dy, &row_name, ["gor", "dol"])));
+    }
+    if lines.len() == 2 {
+        lines.push("Popravkov po stolpcih in vrsticah ni.".into());
+    }
+    lines
+}
+
+/// Levi rob reza na polovici višine (od leve stranice okvirja nalepke): pri amfori je stranica poševna.
+fn left_edge(shape: &LabelShape) -> f64 {
+    let LabelShape::Amphora { width } = *shape else { return 0.0 };
+    let g = Amph::new(width, 0.0);
+    let ((x1, y1), (x2, y2)) = (g.pt(g.r_out, -g.half), g.pt(g.r_in, -g.half));
+    x1 + (x2 - x1) * ((g.page_h / 2.0 - y1) / (y2 - y1)).clamp(0.0, 1.0)
 }
 
 /// Testna stran za poravnavo: rob vsake nalepke,
 /// križec v središču, rdeča lestvica v mm na zgornjem robu, modra na levem, črta 100 mm za merilo.
-/// Pri majhnih nalepkah sta lestvici samo v robnih vrsticah in stolpcih, da se ne prekrivata.
+/// Ob modri je številka stolpca, ob rdeči črka vrstice. Pri majhnih nalepkah je modra samo v prvi in
+/// zadnji vrstici, rdeča pa v prvem in zadnjem stolpcu, tako da ima vsak stolpec in vrstica svojo.
+/// Lestvica pove, za koliko je TISK zamaknjen: če je pravi rob nalepke levo od natisnjenega, je tisk
+/// preveč desno, zato je + na levi oziroma zgornji strani ničle.
 pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
     let cal = &cal.finite();
     let (pw, ph) = sheet.page();
@@ -742,11 +773,14 @@ pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
     let n = ((small / 3.0).floor() as i32).clamp(1, 5);
     let everywhere = small >= 30.0;
     let cross = 3f64.min(small / 4.0);
+    let side = left_edge(&sheet.label);
+    let name_size = (small / 6.0).clamp(1.8, 4.5);
     for (i, (left, top)) in sheet.slot_origins(cal).into_iter().enumerate() {
         let (x, y) = (left + w / 2.0, top + h / 2.0);
         let (col, row) = (i as u32 % sheet.cols, i as u32 / sheet.cols);
-        let red = everywhere || row == 0 || row + 1 == sheet.rows;
-        let blue = everywhere || col == 0 || col + 1 == sheet.cols;
+        let red = everywhere || col == 0 || col + 1 == sheet.cols;
+        let blue = everywhere || row == 0 || row + 1 == sheet.rows;
+        let edge = left + side;
         let _ = writeln!(s, r##"<path transform="translate({left:.3},{top:.3})" d="{outline}" fill="none" stroke="#000" stroke-width="0.2"/>"##);
         let _ = writeln!(s, r##"<path d="M{:.2},{y:.2} H{:.2} M{x:.2},{:.2} V{:.2}" stroke="#000" stroke-width="0.2"/>"##, x - cross, x + cross, y - cross, y + cross);
         for k in -n..=n {
@@ -758,16 +792,26 @@ pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
             }
             if blue {
                 // navpične črtice okrog levega roba nalepke
-                let _ = writeln!(s, r##"<path d="M{:.2},{:.2} V{:.2}" stroke="#00c" stroke-width="0.15"/>"##, left + kk, y - half, y + half);
+                let _ = writeln!(s, r##"<path d="M{:.2},{:.2} V{:.2}" stroke="#00c" stroke-width="0.15"/>"##, edge + kk, y - half, y + half);
             }
         }
-        for (k, t) in [(-n, format!("-{n}")), (0, "0".into()), (n, format!("+{n}"))] {
+        for (k, t) in [(-n, format!("+{n}")), (0, "0".into()), (n, format!("-{n}"))] {
             if red {
                 s.push_str(&label(&t, x + 3.2, top + k as f64 + 0.6, 1.9, false));
             }
             if blue {
-                s.push_str(&label(&t, left + k as f64, y + 4.2, 1.9, true));
+                s.push_str(&label(&t, edge + k as f64, y + 4.2, 1.9, true));
             }
+        }
+        if blue {
+            let name = (col + 1).to_string();
+            let text = tinted(&name, edge + f64::from(n) + 0.4, y - 0.7, name_size, false, "#0000cc");
+            let _ = writeln!(s, r#"<g class="stolpec" aria-label="{name}">{text}</g>"#);
+        }
+        if red {
+            let name = row_name(row as usize);
+            let text = tinted(&name, x - 2.6 - name_size * 0.35, top + 0.6 + name_size * 0.7, name_size, true, "#cc0000");
+            let _ = writeln!(s, r#"<g class="vrstica" aria-label="{name}">{text}</g>"#);
         }
     }
     // merilna črta: 100 mm, na ožjih listih krajša
@@ -775,7 +819,9 @@ pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
     let (mid, a, b) = (pw / 2.0, pw / 2.0 - len / 2.0, pw / 2.0 + len / 2.0);
     let _ = writeln!(s, r##"<path d="M{a},8 H{b} M{a},6 V10 M{b},6 V10 M{mid},7 V9" stroke="#000" stroke-width="0.3"/>"##);
     s.push_str(&fitted(&format!("ta črta mora meriti točno {len} mm (sicer tiskalnik pomanjšuje)"), mid, 5.0, 2.8, pw - 10.0_f64.min(pw / 2.0)));
-    for (line, y) in footer_lines(sheet, cal).iter().zip([ph - 8.5, ph - 5.0]) {
+    let lines = footer_lines(sheet, cal);
+    for (i, line) in lines.iter().enumerate() {
+        let y = ph - 5.0 - 3.5 * (lines.len() - 1 - i) as f64;
         s.push_str(&fitted(line, mid, y, FOOTER_MM, pw - 10.0_f64.min(pw / 2.0)));
     }
     s.push_str("</svg>\n");

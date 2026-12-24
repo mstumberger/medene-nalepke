@@ -214,3 +214,51 @@ fn wizard_keeps_the_corrections_and_still_hits_the_corners() {
         assert!((p.0 - want[i].0).abs() < 0.03 && (p.1 - want[i].1).abs() < 0.03, "{p:?} {:?}", want[i]);
     }
 }
+
+// ---------- preizkusna stran ----------
+
+/// Imena na strani po vrsti: `class` je "stolpec" ali "vrstica".
+fn names(svg: &str, class: &str) -> Vec<String> {
+    let start = format!("<g class=\"{class}\" aria-label=\"");
+    svg.split(&start).skip(1).map(|p| p.split('"').next().unwrap().to_string()).collect()
+}
+
+#[test]
+fn test_page_names_every_column_and_row_at_its_scale() {
+    let amphora = SheetDef::auto_for(&builtin("klasicna-amfora").unwrap().shape);
+    let all: Vec<SheetDef> = builtin_sheets().into_iter().chain([amphora]).collect();
+    for s in &all {
+        let svg = sheet::test_page_svg(s, &s.default_calibration());
+        let (cols, rows) = (names(&svg, "stolpec"), names(&svg, "vrstica"));
+        for c in 1..=s.cols {
+            assert!(cols.contains(&c.to_string()), "{}: stolpec {c}", s.id);
+        }
+        for r in 0..s.rows as usize {
+            assert!(rows.contains(&sheet::row_name(r)), "{}: vrstica {r}", s.id);
+        }
+        assert!(!cols.contains(&(s.cols + 1).to_string()) && !rows.contains(&sheet::row_name(s.rows as usize)), "{}", s.id);
+    }
+    assert_eq!([0, 13, 25, 26, 49].map(sheet::row_name), ["A", "N", "Z", "AA", "AX"]);
+}
+
+#[test]
+fn small_labels_have_a_scale_for_every_column_and_row() {
+    let s = builtin_sheets().into_iter().find(|s| s.cols >= 3 && s.rows >= 5 && s.label.size().1 < 30.0).unwrap();
+    let cal = s.default_calibration();
+    let pm = medene_nalepke::output::rasterize(&sheet::test_page_svg(&s, &cal), 8.0, true).unwrap();
+    let (w, h) = s.label.size();
+    let at = s.slot_origins(&cal);
+    // ali je v kvadratu okrog točke (mm) izbrana barva
+    let has_ink = |(x, y): (f64, f64), half: f64, want: &dyn Fn(u8, u8, u8) -> bool| {
+        let px = |mm: f64| (mm * 8.0).round() as u32;
+        (px(y - half)..px(y + half))
+            .any(|j| (px(x - half)..px(x + half)).any(|i| pm.pixel(i, j).is_some_and(|p| want(p.red(), p.green(), p.blue()))))
+    };
+    for c in 0..s.cols as usize {
+        assert!(has_ink((at[c].0, at[c].1 + h / 2.0), 0.6, &|r, g, b| b > 150 && r < 160 && g < 160), "stolpec {c}");
+    }
+    for r in 0..s.rows as usize {
+        let (x, y) = at[r * s.cols as usize];
+        assert!(has_ink((x + w / 2.0 + 1.5, y), 0.4, &|r, g, b| r > 150 && g < 160 && b < 160), "vrstica {r}");
+    }
+}
