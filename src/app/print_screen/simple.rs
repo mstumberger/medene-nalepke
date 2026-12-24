@@ -164,7 +164,8 @@ impl App {
             ui.add(egui::Label::new(text).wrap());
         }
         let name = self.state.sheet().name;
-        if ui.add(theme::button(&name)).on_hover_text("Klikni za izbiro druge pole.").clicked() {
+        let wide = egui::vec2(ui.available_width(), 40.0);
+        if ui.add(theme::button(&name).picker().min_size(wide)).on_hover_text("Klikni za izbiro druge pole.").clicked() {
             self.dialog = Some(Dialog::Sheets { query: String::new() });
         }
 
@@ -262,7 +263,12 @@ impl App {
                     if !ready && blockers.is_empty() {
                         theme::status(ui, Tone::Warn, "Tiskalnik ni izbran. Shraniš lahko PDF.");
                     } else if blockers.is_empty() {
-                        theme::status(ui, Tone::Good, &format!("Pripravljeno: {}", labels_phrase(self.state.filled_count())));
+                        let mut text = format!("Pripravljeno: {}", labels_phrase(self.state.filled_count()));
+                        // tiskalnik je v ozkem oknu pod robom; pred klikom mora biti viden
+                        if ui.available_width() >= 420.0 {
+                            text = format!("{text}, tiskalnik {}", shorten(&self.state.cfg.printer, 24));
+                        }
+                        theme::status(ui, Tone::Good, &text);
                     }
                 });
             });

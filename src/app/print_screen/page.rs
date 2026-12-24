@@ -1,6 +1,7 @@
 //! Sredina zaslona: orodna vrstica in velika, povečljiva stran s klikljivimi mesti.
 use super::state::AppState;
 use super::{theme, App};
+use theme::{icons, Icon};
 use crate::output;
 use crate::render::Amph;
 use crate::sheet::{Calibration, LabelShape};
@@ -154,24 +155,6 @@ impl App {
                 let content = self.state.current_content();
                 self.state.fill_empty(content);
             }
-            if ui.button("Izberi vse").on_hover_text("Izbere vsa mesta te strani.").clicked() {
-                self.state.select_all();
-            }
-            if ui.add_enabled(any_selected, egui::Button::new("Počisti izbrane")).on_hover_text("Odstrani nalepke z izbranih mest.").clicked() {
-                self.state.clear_selected();
-            }
-            if ui.add_enabled(filled, egui::Button::new("Počisti vse")).on_hover_text("Odstrani nalepke z vseh strani.").clicked() {
-                self.dialog = Some(super::dialogs::Dialog::Clear(false));
-            }
-            let source = self.state.copy_source().filter(|_| self.state.selected.len() > 1);
-            let copy = ui.add_enabled(source.is_some(), egui::Button::new("Kopiraj v izbrane"));
-            let copy = match source {
-                Some(i) => copy.on_hover_text(format!("Vsebino mesta {} kopira na vsa izbrana mesta.", i + 1)),
-                None => copy.on_disabled_hover_text("Klikni zapolnjeno mesto, nato s Ctrl ali Shift še druga."),
-            };
-            if copy.clicked() {
-                self.state.copy_to_selected();
-            }
             let mut tool = None;
             ui.menu_button("Polnjenje...", |ui| {
                 if ui.add_enabled(can_fill, egui::Button::new("Zapolni število...")).on_hover_text("Trenutno vsebino da na izbrano število mest.").clicked() {
@@ -193,12 +176,6 @@ impl App {
                 Some(_) => self.open_csv(),
                 None => {}
             }
-            if ui.add_enabled(self.state.can_undo(), egui::Button::new("Razveljavi")).on_hover_text("Ctrl+Z").clicked() {
-                self.state.undo();
-            }
-            if ui.add_enabled(self.state.can_redo(), egui::Button::new("Ponovi")).on_hover_text("Ctrl+Y").clicked() {
-                self.state.redo();
-            }
             if ui
                 .add_enabled(filled, egui::Button::new("Številči lot"))
                 .on_hover_text(format!(
@@ -208,6 +185,32 @@ impl App {
                 .clicked()
             {
                 self.state.number_lots();
+            }
+            ui.separator();
+            if ui.button("Izberi vse").on_hover_text("Izbere vsa mesta te strani.").clicked() {
+                self.state.select_all();
+            }
+            let source = self.state.copy_source().filter(|_| self.state.selected.len() > 1);
+            let copy = ui.add_enabled(source.is_some(), egui::Button::new("Kopiraj v izbrane"));
+            let copy = match source {
+                Some(i) => copy.on_hover_text(format!("Vsebino mesta {} kopira na vsa izbrana mesta.", i + 1)),
+                None => copy.on_disabled_hover_text("Klikni zapolnjeno mesto, nato s Ctrl ali Shift še druga."),
+            };
+            if copy.clicked() {
+                self.state.copy_to_selected();
+            }
+            if ui.add_enabled(any_selected, egui::Button::new("Počisti izbrane")).on_hover_text("Odstrani nalepke z izbranih mest.").clicked() {
+                self.state.clear_selected();
+            }
+            if ui.add_enabled(filled, egui::Button::new("Počisti vse")).on_hover_text("Odstrani nalepke z vseh strani.").clicked() {
+                self.dialog = Some(super::dialogs::Dialog::Clear(false));
+            }
+            ui.separator();
+            if icons::button(ui, Icon::Undo, "Razveljavi (Ctrl+Z)", self.state.can_undo()).clicked() {
+                self.state.undo();
+            }
+            if icons::button(ui, Icon::Redo, "Ponovi (Ctrl+Y)", self.state.can_redo()).clicked() {
+                self.state.redo();
             }
         });
     }
@@ -253,6 +256,7 @@ impl App {
             if !super::narrow(ui.ctx()) || (self.page.zoom - 1.0).abs() > 0.005 {
                 ui.label(theme::muted(format!("{:.0} %", self.page.zoom * 100.0)));
             }
+            ui.separator();
             let total = self.state.pages() * self.state.capacity();
             ui.label(theme::muted(format!("{} od {total} mest", self.state.filled_count())));
         });

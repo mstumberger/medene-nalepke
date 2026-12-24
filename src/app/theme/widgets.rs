@@ -27,11 +27,13 @@ pub struct Btn {
     min: Vec2,
     icon: Option<Icon>,
     font: Option<FontId>,
+    /// napis na levi in puščica na desni: gumb odpre izbiro
+    drop: bool,
 }
 
 impl Btn {
     fn new(text: impl Into<String>, kind: Kind, min: Vec2) -> Btn {
-        Btn { text: text.into(), kind, min, icon: None, font: None }
+        Btn { text: text.into(), kind, min, icon: None, font: None, drop: false }
     }
 
     pub fn min_size(mut self, min: Vec2) -> Btn {
@@ -42,6 +44,12 @@ impl Btn {
     /// Ikona pred napisom.
     pub fn icon(mut self, icon: Icon) -> Btn {
         self.icon = Some(icon);
+        self
+    }
+
+    /// Videz izbirnika (za izbiro, ki se odpre v oknu).
+    pub fn picker(mut self) -> Btn {
+        self.drop = true;
         self
     }
 
@@ -65,7 +73,7 @@ fn focus_ring(ui: &Ui, resp: &Response, rect: Rect, radius: f32) {
 
 impl Widget for Btn {
     fn ui(self, ui: &mut Ui) -> Response {
-        let Btn { text, kind, min, icon, font } = self;
+        let Btn { text, kind, min, icon, font, drop } = self;
         let strong = matches!(kind, Kind::Primary | Kind::Danger);
         let font = font.unwrap_or_else(|| if strong { bold(LABEL) } else { TextStyle::Button.resolve(ui.style()) });
         let on = ui.is_enabled();
@@ -81,10 +89,12 @@ impl Widget for Btn {
         let pad = if strong { ui.spacing().button_padding.max(vec2(18.0, 8.0)) } else { ui.spacing().button_padding };
         let side = (font.size * 0.95).round();
         let extra = icon.map_or(0.0, |_| side + 8.0);
+        // puščica: 15 px, 14 px od desnega roba, spredaj 8 px razmika
+        let arrow = if drop { (15.0 + 14.0 + 8.0 - pad.x).max(0.0) } else { 0.0 };
         // v navpični postavitvi gre dolg napis v novo vrstico
-        let room = if ui.layout().is_vertical() { (ui.available_width() - 2.0 * pad.x - extra).max(40.0) } else { f32::INFINITY };
+        let room = if ui.layout().is_vertical() { (ui.available_width() - 2.0 * pad.x - extra - arrow).max(40.0) } else { f32::INFINITY };
         let galley = ui.painter().layout(text.clone(), font, color, room);
-        let content = vec2(galley.size().x + extra, galley.size().y);
+        let content = vec2(galley.size().x + extra + arrow, galley.size().y);
         let (rect, resp) = ui.allocate_exact_size((content + 2.0 * pad).max(min), Sense::click());
         resp.widget_info(|| WidgetInfo::labeled(WidgetType::Button, on, &text));
         if !ui.is_rect_visible(rect) {
@@ -118,7 +128,12 @@ impl Widget for Btn {
                 p.rect(rect, radius, mix(Token::Header, Token::HeaderRaised, lerp(0.7..=1.0, over)), Stroke::new(1.0_f32, mix(Token::HeaderLine, PRIMARY, over)), StrokeKind::Inside);
             }
         }
-        let start = face.center() - content / 2.0;
+        let mut start = face.center() - content / 2.0;
+        if drop {
+            start.x = face.left() + pad.x;
+            let at = pos2(face.right() - 14.0 - 7.5, face.center().y);
+            icons::paint(p, Rect::from_center_size(at, Vec2::splat(15.0)), Icon::Down, color);
+        }
         if let Some(icon) = icon {
             icons::paint(p, Rect::from_center_size(pos2(start.x + side / 2.0, face.center().y), Vec2::splat(side)), icon, color);
         }

@@ -318,8 +318,8 @@ impl StartScreen {
                 if ui.add(new).on_hover_text("Naredi svojo nalepko od začetka ali iz kopije.").clicked() {
                     self.new_design();
                 }
-                if ui.add(theme::button("Uvozi SVG, AI ali PDF...")).on_hover_text("Iz risbe (SVG, AI ali PDF) naredi nov dizajn, ki ga lahko urejaš.").clicked() {
-                    crate::app::import_dialog::pick(s);
+                if s.cfg.advanced {
+                    import_drawing_button(ui, s, false);
                 }
                 ui.menu_button("Datoteke...", |ui| self.files_menu(ui, s));
                 let room = ui.available_width() - 20.0;
@@ -352,6 +352,9 @@ impl StartScreen {
         if ui.button("Uvozi dizajn...").on_hover_text("Doda dizajn iz datoteke.").clicked() {
             ui.close_menu();
             import_design(s);
+        }
+        if !s.cfg.advanced {
+            import_drawing_button(ui, s, true);
         }
         ui.separator();
         if ui.button("Varnostna kopija...").on_hover_text("Vse podatke shrani v eno datoteko, npr. na ključek USB.").clicked() {
@@ -402,12 +405,18 @@ impl StartScreen {
         }
         let (preprinted, builtin): (Vec<&TemplateEntry>, Vec<&TemplateEntry>) = builtin.into_iter().partition(|d| d.template.overprint.is_some());
         let empty_own = "Nimaš še svojih dizajnov. Klikni »+ Nov dizajn« ali na kartici predloge izberi »Več - Podvoji...«.";
-        let sections = [
+        let no_own = own.is_empty();
+        let mut sections = vec![
             ("Nazadnje", recent, None),
             ("Moji dizajni", own, Some(empty_own)),
             ("Predloge", builtin, None),
             (PREPRINTED_TITLE, preprinted, None),
         ];
+        // brez svojih dizajnov gredo predloge pred prazen razdelek, da jih najmanjše okno pokaže
+        if no_own {
+            let empty = sections.remove(1);
+            sections.push(empty);
+        }
         for (title, list, empty) in sections {
             if list.is_empty() && (empty.is_none() || filtering) {
                 continue;
@@ -737,6 +746,18 @@ pub(super) fn sheet_row(ui: &mut egui::Ui, x: &SheetDef, selected: bool) -> egui
         );
     }
     response.on_hover_text(&x.name)
+}
+
+/// Uvoz risbe: v naprednem načinu gumb na zaslonu, v preprostem v meniju »Datoteke...«.
+fn import_drawing_button(ui: &mut egui::Ui, s: &mut Session, menu: bool) {
+    const TEXT: &str = "Uvozi SVG, AI ali PDF...";
+    let button = if menu { ui.button(TEXT) } else { ui.add(theme::button(TEXT)) };
+    if button.on_hover_text("Iz risbe (SVG, AI ali PDF) naredi nov dizajn, ki ga lahko urejaš.").clicked() {
+        if menu {
+            ui.close_menu();
+        }
+        crate::app::import_dialog::pick(s);
+    }
 }
 
 fn name_dialog(ctx: &egui::Context, s: &mut Session, action: NameAction, id: String, mut name: String, mut error: Option<String>) -> Option<Dialog> {

@@ -9,6 +9,8 @@ use std::ops::RangeInclusive;
 
 const WIDTH: f32 = 290.0;
 const NARROW_WIDTH: f32 = 260.0;
+/// Širina izbirnika z besedo ob polju s predlogi.
+const CHOOSE_W: f32 = 90.0;
 
 pub fn text_field(ui: &mut egui::Ui, text: &mut String, hint: &str) -> egui::Response {
     ui.add(egui::TextEdit::singleline(text).hint_text(hint).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)))
@@ -19,7 +21,10 @@ pub fn text_field(ui: &mut egui::Ui, text: &mut String, hint: &str) -> egui::Res
 pub fn field_with_choices(ui: &mut egui::Ui, id: &str, value: &mut String, choices: &[&str]) -> egui::Response {
     let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
     ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
-        theme::combo(id).width(16.0).selected_text("").show_ui(ui, |ui| {
+        // beseda pove, kaj puščica ponuja; v ozki plošči bi polje postalo premajhno
+        let named = row.x - CHOOSE_W - ui.spacing().item_spacing.x >= 140.0;
+        let (width, text) = if named { (CHOOSE_W, "Izberi") } else { (16.0, "") };
+        theme::combo(id).width(width).selected_text(text).show_ui(ui, |ui| {
             for choice in choices {
                 ui.selectable_value(value, choice.to_string(), *choice);
             }

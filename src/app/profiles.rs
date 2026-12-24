@@ -19,6 +19,21 @@ fn field(ui: &mut egui::Ui, label: &str, text: &mut String, hint: &str) -> egui:
 
 /// Izbira čebelarja za eno nalepko; `current` je oznaka zdajšnjega.
 pub fn picker(ui: &mut egui::Ui, id: &str, cfg: &Config, current: &str) -> Option<Pick> {
+    let pick = choice(ui, id, cfg, current);
+    if cfg.profiles.is_empty() {
+        return pick;
+    }
+    pick.or(edit_button(ui))
+}
+
+/// Gumb, ki odpre seznam čebelarjev.
+pub fn edit_button(ui: &mut egui::Ui) -> Option<Pick> {
+    let button = ui.add(theme::quiet_button("Uredi čebelarje...").icon(theme::Icon::Pencil));
+    button.on_hover_text("Popravi podatke ali dodaj novega čebelarja.").clicked().then_some(Pick::Open(Window::Profiles))
+}
+
+/// Samo izbirnik (brez gumba za urejanje).
+pub fn choice(ui: &mut egui::Ui, id: &str, cfg: &Config, current: &str) -> Option<Pick> {
     let mut pick = None;
     if cfg.profiles.is_empty() {
         let add = ui.add(theme::button("Vpiši čebelarja..."));
@@ -34,9 +49,6 @@ pub fn picker(ui: &mut egui::Ui, id: &str, cfg: &Config, current: &str) -> Optio
             }
         }
     });
-    if ui.add(theme::quiet_button("Uredi čebelarje...").icon(theme::Icon::Pencil)).on_hover_text("Popravi podatke ali dodaj novega čebelarja.").clicked() {
-        pick = Some(Pick::Open(Window::Profiles));
-    }
     pick
 }
 

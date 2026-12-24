@@ -421,7 +421,7 @@ impl App {
         ui.label("Pola");
         let name = self.state.sheet().name;
         let room = if narrow(ui.ctx()) { 26 } else { 44 };
-        let pick = egui::Button::new(shorten(&name, room)).min_size(egui::vec2(200.0, 32.0));
+        let pick = theme::button(shorten(&name, room)).picker().min_size(egui::vec2(200.0, 37.0));
         if ui.add(pick).on_hover_text(format!("{name}\nKlikni za izbiro druge pole.")).clicked() {
             self.dialog = Some(Dialog::Sheets { query: String::new() });
         }
@@ -461,10 +461,6 @@ impl App {
         let ctx = ui.ctx().clone();
         let idle = self.job.is_none();
         let ready = self.printer_ready();
-        let print = ui.add_enabled(allowed && idle && ready, theme::primary_button("Natisni").icon(theme::Icon::Printer));
-        if print.clicked() {
-            self.ask_print();
-        }
         let enabled = allowed && idle;
         for (format, text) in [(Format::Pdf, "Shrani PDF"), (Format::Png, "Shrani PNG"), (Format::Svg, "Shrani SVG")] {
             if ui.add_enabled(enabled, theme::button(text)).clicked() {
@@ -500,6 +496,17 @@ impl App {
             ui.checkbox(&mut self.state.cfg.style.crop_marks, "Obrezne oznake");
         }
         ui.checkbox(&mut self.state.cfg.style.mirror, "Zrcali stran");
+        // glavni gumb je tako kot povsod spodaj desno
+        if ui.available_size_before_wrap().x < 200.0 {
+            ui.end_row();
+        }
+        let room = egui::vec2(ui.available_size_before_wrap().x, 43.0);
+        ui.allocate_ui_with_layout(room, egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let button = theme::primary_button("Natisni").icon(theme::Icon::Printer).min_size(egui::vec2(180.0, 43.0));
+            if ui.add_enabled(allowed && idle && ready, button).clicked() {
+                self.ask_print();
+            }
+        });
     }
 }
 

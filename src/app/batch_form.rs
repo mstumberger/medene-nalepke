@@ -31,7 +31,7 @@ pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
     let now = cfg.shelf_life();
     let mut months = now;
     ui.horizontal(|ui| {
-        ui.label("Uporabno še");
+        ui.label("Rok uporabe od polnjenja");
         let text = lives.iter().find(|(m, _)| *m == now).map_or("izberi", |(_, t)| *t);
         theme::combo(format!("uporabnost-{form}")).width(170.0).selected_text(text).show_ui(ui, |ui| {
             for (m, name) in lives {
@@ -83,7 +83,7 @@ pub fn calculator(ui: &mut egui::Ui, labels: usize, quantity: &str, group: Group
     let mut amount = kept.map_or(sum, |(a, _)| a);
     let mut new = None;
     ui.horizontal(|ui| {
-        ui.label(if group == Group::Spirits { "Skupaj litrov" } else { "Skupaj kilogramov" });
+        ui.label(if group == Group::Spirits { "Ali vpiši litre:" } else { "Ali vpiši kilograme:" });
         let field = egui::DragValue::new(&mut amount)
             .range(0.0..=100_000.0)
             .speed(0.1)

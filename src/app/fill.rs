@@ -193,8 +193,15 @@ fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
     theme::title(ui, "Kaj naj piše na nalepki?");
     ui.add_space(4.0);
     theme::card(ui, |ui| {
-        theme::field_label(ui, "Čebelar");
-        match profiles::picker(ui, "cebelar-podatki", &s.cfg, &s.cfg.fields.profile) {
+        // gumb za urejanje je v vrstici z naslovom polja, da kartica ni previsoka
+        let mut edit = None;
+        ui.horizontal(|ui| {
+            ui.vertical(|ui| theme::field_label(ui, "Čebelar"));
+            if !s.cfg.profiles.is_empty() {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| edit = profiles::edit_button(ui));
+            }
+        });
+        match edit.or(profiles::choice(ui, "cebelar-podatki", &s.cfg, &s.cfg.fields.profile)) {
             Some(Pick::Use(id)) => s.cfg.assign_profile(design, &id),
             Some(Pick::Open(window)) => s.window = Some(window),
             None => {}
@@ -251,18 +258,20 @@ fn contents(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
 }
 
 fn dates_and_lot(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
-    theme::field_label(ui, if needs.group == Group::Pollen { "Datum pobiranja (ni obvezno)" } else { "Datum polnjenja (ni obvezno)" });
-    batch_form::filling(ui, "podatki", &mut s.cfg);
-    let year = s.cfg.lot_year;
-    let f = &mut s.cfg.fields;
-
+    // najprej obvezni rok, nato neobvezni datum polnjenja
     if needs.date {
+        let f = &mut s.cfg.fields;
         theme::field_label(ui, "Uporabno najmanj do");
         date_row(ui, &number_combo_ids("podatki"), &mut f.best_before);
         if needs.group == Group::Honey && ui.button("31. 12. čez dve leti").on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
             f.best_before = Date { day: 31, month: 12, year: Date::today().year + 2 };
         }
     }
+
+    theme::field_label(ui, if needs.group == Group::Pollen { "Datum pobiranja (ni obvezno)" } else { "Datum polnjenja (ni obvezno)" });
+    batch_form::filling(ui, "podatki", &mut s.cfg);
+    let year = s.cfg.lot_year;
+    let f = &mut s.cfg.fields;
 
     theme::field_label(ui, "Lot (številka serije)");
     text_field(ui, &mut f.lot, &format!("npr. L/1/{year}")).on_hover_text("Po lotu prepoznaš, iz katere serije je izdelek.");
