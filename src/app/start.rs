@@ -321,7 +321,11 @@ impl StartScreen {
                 if s.cfg.advanced {
                     import_drawing_button(ui, s, false);
                 }
+                // menijski gumb enako visok kot veliki gumbi ob njem
+                let normal = ui.spacing().interact_size.y;
+                ui.spacing_mut().interact_size.y = theme::HIT;
                 ui.menu_button("Datoteke...", |ui| self.files_menu(ui, s));
+                ui.spacing_mut().interact_size.y = normal;
                 let room = ui.available_width() - 20.0;
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     ui.add_space(14.0);
@@ -487,13 +491,17 @@ impl StartScreen {
         ui.add(egui::Label::new(name).selectable(false)).on_hover_text(&d.name);
         ui.add(egui::Label::new(shape).selectable(false));
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
-            ui.horizontal(|ui| {
+            let row = egui::vec2(ui.available_width(), theme::HIT);
+            ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                ui.spacing_mut().interact_size.y = theme::HIT;
+                ui.menu_button(RichText::new("Več...").size(theme::BODY), |ui| self.card_menu(ui, s, d, request));
                 let text = if s.cfg.advanced { "Odpri" } else { "Izberi" };
                 let button = if hovered { theme::primary_button(text) } else { theme::button(text) };
-                if ui.add(button.min_size(egui::vec2(116.0, 38.0)).font(theme::bold(theme::BODY))).on_hover_text("Uporabi to nalepko.").clicked() {
+                let wide = egui::vec2(ui.available_width(), theme::HIT);
+                if ui.add(button.min_size(wide).font(theme::bold(theme::BODY))).on_hover_text("Uporabi to nalepko.").clicked() {
                     *request = Some(Request::Open(d.id.clone()));
                 }
-                ui.menu_button("Več...", |ui| self.card_menu(ui, s, d, request));
             });
         });
     }

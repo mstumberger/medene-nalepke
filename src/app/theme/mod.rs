@@ -133,7 +133,8 @@ fn style(style: &mut egui::Style, dark: bool) {
         (&mut v.widgets.open, ACCENT_SOFT, Token::PrimaryDeep),
     ];
     for (w, fill, edge) in looks {
-        w.corner_radius = CornerRadius::same(RADIUS_SMALL);
+        // enako kot veliki gumbi (`Btn`), da imajo gumbi, polja in izbirniki en sam radij
+        w.corner_radius = CornerRadius::same(RADIUS_SMALL + 2);
         w.weak_bg_fill = c(fill);
         w.bg_fill = c(fill);
         w.bg_stroke = Stroke::new(1.0_f32, c(edge));

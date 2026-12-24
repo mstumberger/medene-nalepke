@@ -11,7 +11,7 @@ fn text(ui: &mut egui::Ui, s: &str) {
 
 /// Naslov vprašanja in odgovor.
 fn answer(ui: &mut egui::Ui, question: &str, reply: &str) {
-    egui::CollapsingHeader::new(RichText::new(question).font(theme::bold(theme::BODY))).show(ui, |ui| text(ui, reply));
+    theme::question(ui, question, |ui| text(ui, reply));
 }
 
 /// Okno s premikajočo se vsebino in gumbom »Zapri«. `false`, ko ga uporabnik zapre.

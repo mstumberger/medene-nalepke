@@ -82,7 +82,7 @@ pub fn kind(ui: &mut egui::Ui, id: &str, f: &mut Fields, needs: &Needs) -> egui:
 
 pub fn alcohol(ui: &mut egui::Ui, f: &mut Fields) {
     ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut f.alcohol).hint_text("npr. 18").desired_width(90.0).margin(egui::vec2(10.0, 8.0)));
+        ui.add(egui::TextEdit::singleline(&mut f.alcohol).hint_text(theme::placeholder("npr. 18")).desired_width(90.0).margin(egui::vec2(10.0, 8.0)));
         ui.label("% vol");
     });
 }

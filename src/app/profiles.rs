@@ -40,8 +40,7 @@ pub fn choice(ui: &mut egui::Ui, id: &str, cfg: &Config, current: &str) -> Optio
         return add.on_hover_text("Ime in naslov sta na nalepki obvezna.").clicked().then_some(Pick::Open(Window::NewProfile));
     }
     let shown = cfg.profile(current).map_or("(drugi podatki)", |p| p.name.as_str());
-    let width = (ui.available_width() - 8.0).min(420.0);
-    theme::combo(id).width(width).truncate().selected_text(shown).show_ui(ui, |ui| {
+    theme::combo(id).width(ui.available_width()).truncate().selected_text(shown).show_ui(ui, |ui| {
         for p in &cfg.profiles {
             let item = ui.selectable_label(p.id == current, format!("{}, {}", p.name, p.address));
             if item.clicked() && p.id != current {
@@ -71,7 +70,7 @@ pub fn form(ui: &mut egui::Ui, store: &Store, p: &mut Profile) -> Option<String>
     ui.horizontal(|ui| {
         ui.label("Logotip (ni obvezen)");
         let text = if p.logo.is_empty() { "Izberi sliko..." } else { "Zamenjaj sliko..." };
-        if ui.button(text).on_hover_text("Slika SVG, PNG ali JPG. Pokaže se na dizajnih, ki imajo prostor za logotip čebelarja.").clicked() {
+        if ui.add(theme::button(text)).on_hover_text("Slika SVG, PNG ali JPG. Pokaže se na dizajnih, ki imajo prostor za logotip čebelarja.").clicked() {
             let dialog = rfd::FileDialog::new().set_title("Izberi logotip").add_filter("Slike", &["svg", "png", "jpg", "jpeg"]);
             if let Some(path) = dialog.pick_file() {
                 match store.import_logo(&path) {
@@ -82,7 +81,7 @@ pub fn form(ui: &mut egui::Ui, store: &Store, p: &mut Profile) -> Option<String>
         }
         if !p.logo.is_empty() {
             ui.add(egui::Label::new(theme::muted(&p.logo)).truncate());
-            if ui.button("Odstrani").on_hover_text("Na nalepkah tega čebelarja ne bo logotipa.").clicked() {
+            if ui.add(theme::quiet_button("Odstrani")).on_hover_text("Na nalepkah tega čebelarja ne bo logotipa.").clicked() {
                 p.logo.clear();
             }
         }

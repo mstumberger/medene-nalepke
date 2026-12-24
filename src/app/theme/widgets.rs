@@ -223,7 +223,7 @@ pub fn icon_chip(ui: &mut Ui, selected: bool, icon: Option<Icon>, text: impl Int
         let (fill, edge) = if selected {
             (ACCENT_SOFT.get(), Stroke::new(1.5_f32, Token::PrimaryDeep))
         } else {
-            (mix(CARD_BG, ACCENT_SOFT, over * 0.6), Stroke::new(1.0_f32, mix(BORDER, Token::PrimaryDeep, over)))
+            (mix(CARD_BG, ACCENT_SOFT, over * 0.6), Stroke::new(1.0_f32, mix(EDGE, Token::PrimaryDeep, over)))
         };
         let radius = height / 2.0;
         ui.painter().rect(rect, radius, fill, edge, StrokeKind::Inside);
@@ -374,9 +374,45 @@ pub fn field_label(ui: &mut Ui, text: &str) {
     ui.add(Label::new(RichText::new(text).font(bold(LABEL))).wrap());
 }
 
+/// Namig v praznem polju: egui ga sicer riše preblede (v svetlem videzu 3,3 : 1).
+pub fn placeholder(text: &str) -> RichText {
+    RichText::new(text).color(MUTED)
+}
+
+/// Vrstica z vprašanjem, ki se ob kliku ali s tipkovnico odpre; odgovor je v istem okvirju.
+pub fn question(ui: &mut Ui, title: &str, body: impl FnOnce(&mut Ui)) {
+    let id = ui.make_persistent_id(("vprasanje", title));
+    let row = id.with("vrstica");
+    let mut open = ui.data_mut(|d| d.get_temp::<bool>(id).unwrap_or(false));
+    let hovered = ui.ctx().read_response(row).is_some_and(|r| r.hovered());
+    let fill = if hovered { mix(CARD_BG, ACCENT_SOFT, 0.6) } else { CARD_BG.get() };
+    card_frame(false).fill(fill).inner_margin(Margin::symmetric(14, 0)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        let galley = ui.painter().layout(title.to_string(), bold(BODY), TEXT.get(), ui.available_width() - 30.0);
+        let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), (galley.size().y + 16.0).max(44.0)), Sense::hover());
+        let area = rect.expand2(vec2(14.0, 0.0));
+        let resp = ui.interact(area, row, Sense::click());
+        resp.widget_info(|| WidgetInfo::labeled(WidgetType::CollapsingHeader, ui.is_enabled(), title));
+        if resp.clicked() {
+            open = !open;
+            ui.data_mut(|d| d.insert_temp(id, open));
+        }
+        ui.painter().galley(pos2(rect.left(), rect.center().y - galley.size().y / 2.0), galley, TEXT.get());
+        let at = Rect::from_center_size(pos2(rect.right() - 7.5, rect.center().y), Vec2::splat(15.0));
+        icons::paint(ui.painter(), at, if open { Icon::Up } else { Icon::Down }, ACCENT);
+        if resp.has_focus() {
+            ui.painter().rect_stroke(area, f32::from(RADIUS), Stroke::new(2.0_f32, ACCENT), StrokeKind::Inside);
+        }
+        if open {
+            body(ui);
+            ui.add_space(12.0);
+        }
+    });
+}
+
 /// Vrstica za vpis z zračnim robom.
 pub fn input<'a>(text: &'a mut String, hint: &str) -> egui::TextEdit<'a> {
-    egui::TextEdit::singleline(text).hint_text(hint.to_string()).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0))
+    egui::TextEdit::singleline(text).hint_text(placeholder(hint)).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0))
 }
 
 /// Spustni seznam s puščico iz iste družine ikon.
@@ -391,7 +427,7 @@ pub fn combo(id: impl std::hash::Hash) -> egui::ComboBox {
 pub fn search(ui: &mut Ui, text: &mut String, hint: &str, width: f32) -> Response {
     let margin = Margin { left: 38, right: 10, top: 8, bottom: 8 };
     let width = if width.is_finite() { width } else { ui.available_width() };
-    let resp = ui.add(egui::TextEdit::singleline(text).hint_text(hint.to_string()).desired_width(width - 48.0).margin(margin));
+    let resp = ui.add(egui::TextEdit::singleline(text).hint_text(placeholder(hint)).desired_width(width - 48.0).margin(margin));
     let at = pos2(resp.rect.left() - 18.0, resp.rect.center().y);
     icons::paint(ui.painter(), Rect::from_center_size(at, Vec2::splat(17.0)), Icon::Search, MUTED);
     resp
@@ -518,6 +554,25 @@ pub fn actions<R>(ui: &mut Ui, body: impl FnOnce(&mut Ui) -> R) -> R {
     ui.allocate_ui_with_layout(vec2(ui.available_width(), HIT + LIP), Layout::right_to_left(Align::Center), body).inner
 }
 
+/// Preliv na dnu drsnega območja, dokler je spodaj še vsebina: sicer je videti kot napaka v risanju.
+/// Samo nariše, klikov ne jemlje. `under` je barva podlage.
+pub fn scroll_fade<R>(ui: &Ui, out: &egui::scroll_area::ScrollAreaOutput<R>, under: Token) {
+    let r = out.inner_rect;
+    if out.content_size.y - out.state.offset.y <= r.height() + 1.0 {
+        return;
+    }
+    // drsnik na desni ostane viden
+    let (left, right, top) = (r.left(), r.right() - 12.0, r.bottom() - 28.0);
+    let clear = Color32::TRANSPARENT;
+    let mut mesh = egui::Mesh::default();
+    for (x, y, color) in [(left, top, clear), (right, top, clear), (right, r.bottom(), under.get()), (left, r.bottom(), under.get())] {
+        mesh.colored_vertex(pos2(x, y), color);
+    }
+    mesh.add_triangle(0, 1, 2);
+    mesh.add_triangle(0, 2, 3);
+    ui.painter().add(egui::Shape::mesh(mesh));
+}
+
 /// Drsno območje v oknu: drsnik stoji v desnem robu okna, vsebina pa je široka kot okno.
 pub fn dialog_scroll(ui: &mut Ui, max_height: f32, body: impl FnOnce(&mut Ui)) {
     const BAR: f32 = 14.0;
@@ -528,6 +583,7 @@ pub fn dialog_scroll(ui: &mut Ui, max_height: f32, body: impl FnOnce(&mut Ui)) {
         ui.set_width(width);
         body(ui);
     });
+    scroll_fade(&child, &out, CARD_BG);
     ui.advance_cursor_after_rect(Rect::from_min_size(rect.min, vec2(width, out.inner_rect.height())));
 }
 

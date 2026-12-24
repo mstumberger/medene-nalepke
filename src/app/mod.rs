@@ -463,6 +463,8 @@ impl App {
         if ui.add(theme::header_button("Pomoč")).on_hover_text("Navodila po korakih in rešitve težav.").clicked() {
             self.session.window = Some(Window::Help);
         }
+        let normal = ui.spacing().interact_size.y;
+        ui.spacing_mut().interact_size.y = theme::HIT;
         ui.menu_button(RichText::new("Več").color(theme::Token::OnHeader), |ui| {
             ui.set_min_width(250.0);
             for (text, window) in [
@@ -485,8 +487,13 @@ impl App {
         })
         .response
         .on_hover_text("Čebelarji, pravila, varnostne kopije, začetni vodnik in videz.");
+        ui.spacing_mut().interact_size.y = normal;
+        // 21: rob kvadratka se mora videti na temnem vrhu
+        let edge = ui.visuals().widgets.inactive.bg_stroke;
+        ui.visuals_mut().widgets.inactive.bg_stroke = egui::Stroke::new(1.0_f32, theme::Token::OnHeaderMuted);
         let text = RichText::new("Napredno").color(theme::Token::OnHeader);
         let advanced = ui.add_enabled(!self.print.busy(), egui::Checkbox::new(&mut self.session.cfg.advanced, text));
+        ui.visuals_mut().widgets.inactive.bg_stroke = edge;
         if advanced.on_hover_text("Vsa orodja: urejanje oblike, mešane pole, serije in uvoz seznamov. Brez kljukice je program preprost.").changed()
             && self.session.cfg.advanced
             && self.view == View::Fill

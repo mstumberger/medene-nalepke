@@ -69,21 +69,22 @@ impl App {
     pub(super) fn simple_panels(&mut self, ctx: &egui::Context) {
         self.simple_buttons(ctx);
         egui::SidePanel::left("preprosti-tisk").frame(theme::panel_frame()).exact_width(WIDTH).resizable(false).show_separator_line(false).show(ctx, |ui| {
-            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            let out = egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 14.0);
                 self.simple_form(ui);
             });
+            theme::scroll_fade(ui, &out, theme::PAGE_BG);
         });
         let frame = egui::Frame::new().fill(theme::CANVAS_BG.get()).inner_margin(egui::Margin { left: 16, right: 8, top: 12, bottom: 8 });
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 let pages = self.state.pages();
                 if pages > 1 {
-                    if ui.add_enabled(self.state.page > 0, egui::Button::new("Prejšnja stran")).on_hover_text("Pokaže prejšnjo stran.").clicked() {
+                    if ui.add_enabled(self.state.page > 0, theme::button("Prejšnja stran")).on_hover_text("Pokaže prejšnjo stran.").clicked() {
                         self.state.set_page(self.state.page - 1);
                     }
                     ui.label(format!("Stran {} od {pages}", self.state.page + 1));
-                    if ui.add_enabled(self.state.page + 1 < pages, egui::Button::new("Naslednja stran")).on_hover_text("Pokaže naslednjo stran.").clicked() {
+                    if ui.add_enabled(self.state.page + 1 < pages, theme::button("Naslednja stran")).on_hover_text("Pokaže naslednjo stran.").clicked() {
                         self.state.set_page(self.state.page + 1);
                     }
                 } else {
@@ -174,18 +175,18 @@ impl App {
             "" => "ni izbran".to_string(),
             p => shorten(p, 34),
         };
-        theme::combo("tiskalnik-preprosto").width(ui.available_width() - 8.0).selected_text(selected).show_ui(ui, |ui| {
+        theme::combo("tiskalnik-preprosto").width(ui.available_width()).selected_text(selected).show_ui(ui, |ui| {
             for p in &self.printers {
                 ui.selectable_value(&mut self.state.cfg.printer, p.clone(), p);
             }
         });
         ui.horizontal(|ui| {
             let idle = self.printer_list.is_none();
-            if ui.add_enabled(idle, egui::Button::new("Osveži")).on_hover_text("Še enkrat poišče priključene tiskalnike.").clicked() {
+            if ui.add_enabled(idle, theme::button("Osveži")).on_hover_text("Še enkrat poišče priključene tiskalnike.").clicked() {
                 self.refresh_printers(ui.ctx());
             }
             if crate::print::HAS_DRIVER_DIALOG
-                && ui.add_enabled(self.printer_ready(), egui::Button::new("Nastavitve tiskalnika...")).on_hover_text("Odpre okno tiskalnika (papir, kakovost).").clicked()
+                && ui.add_enabled(self.printer_ready(), theme::button("Nastavitve tiskalnika...")).on_hover_text("Odpre okno tiskalnika (papir, kakovost).").clicked()
             {
                 self.printer_settings();
             }
@@ -199,10 +200,10 @@ impl App {
     fn place_form(&mut self, ui: &mut egui::Ui) {
         theme::field_label(ui, "Ali se nalepke natisnejo na pravo mesto?");
         ui.horizontal_wrapped(|ui| {
-            if ui.button("Preizkusna stran...").on_hover_text("Natisne obrise nalepk na navaden papir, da jih primerjaš s polo.").clicked() {
+            if ui.add(theme::button("Preizkusna stran...")).on_hover_text("Natisne obrise nalepk na navaden papir, da jih primerjaš s polo.").clicked() {
                 self.dialog = Some(Dialog::TestPage);
             }
-            if ui.button("Nastavi položaj...").on_hover_text("Če je tisk zamaknjen, tukaj popraviš zamik.").clicked() {
+            if ui.add(theme::button("Nastavi položaj...")).on_hover_text("Če je tisk zamaknjen, tukaj popraviš zamik.").clicked() {
                 self.dialog = Some(Dialog::calibration());
             }
         });
@@ -214,7 +215,7 @@ impl App {
         }
         if self.state.design_bleed() > 0.0 {
             theme::field_label(ui, "Preliv pri tisku");
-            self.bleed_picker(ui, ui.available_width() - 8.0);
+            self.bleed_picker(ui, ui.available_width());
             ui.add(egui::Label::new(theme::muted(BLEED_HELP)).wrap());
         }
     }

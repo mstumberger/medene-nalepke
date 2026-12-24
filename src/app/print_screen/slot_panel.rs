@@ -13,7 +13,7 @@ const NARROW_WIDTH: f32 = 260.0;
 const CHOOSE_W: f32 = 90.0;
 
 pub fn text_field(ui: &mut egui::Ui, text: &mut String, hint: &str) -> egui::Response {
-    ui.add(egui::TextEdit::singleline(text).hint_text(hint).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)))
+    ui.add(egui::TextEdit::singleline(text).hint_text(theme::placeholder(hint)).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)))
 }
 
 /// Vnosno polje s spustnim seznamom predlogov na desni, oboje znotraj širine plošče.

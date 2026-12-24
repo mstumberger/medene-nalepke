@@ -40,11 +40,12 @@ impl FillScreen {
         let mut nav = None;
         self.buttons(ctx, s, &id, &mut nav);
         egui::SidePanel::left("podatki").frame(theme::panel_frame()).exact_width(FORM_W).resizable(false).show_separator_line(false).show(ctx, |ui| {
-            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            let out = egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 14.0);
                 form(ui, s, &id);
                 ui.add_space(14.0);
             });
+            theme::scroll_fade(ui, &out, theme::PAGE_BG);
         });
         egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get())).show(ctx, |ui| self.preview(ui, s));
         self.no_room_dialog(ctx, s, &mut nav);
@@ -219,16 +220,12 @@ fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
     if !needs.extras || needs.group != Group::Honey {
         return;
     }
-    theme::card(ui, |ui| {
-        ui.add_space(4.0);
-        let f = &mut s.cfg.fields;
-        let title = RichText::new("Dodatno: angleško ime in navodilo").font(theme::bold(theme::LABEL));
-        egui::CollapsingHeader::new(title).show(ui, |ui| {
-            ui.checkbox(&mut f.subtitle_on, "Izpiši angleško ime");
-            ui.add_enabled_ui(f.subtitle_on, |ui| text_field(ui, &mut f.subtitle, "npr. FOREST HONEY"));
-            ui.label("Navodilo o kristalizaciji (ni obvezno)");
-            ui.add(egui::TextEdit::multiline(&mut f.note).desired_rows(2).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)));
-        });
+    let f = &mut s.cfg.fields;
+    theme::question(ui, "Dodatno: angleško ime in navodilo", |ui| {
+        ui.checkbox(&mut f.subtitle_on, "Izpiši angleško ime");
+        ui.add_enabled_ui(f.subtitle_on, |ui| text_field(ui, &mut f.subtitle, "npr. FOREST HONEY"));
+        ui.label("Navodilo o kristalizaciji (ni obvezno)");
+        ui.add(egui::TextEdit::multiline(&mut f.note).desired_rows(2).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)));
     });
 }
 
@@ -263,7 +260,7 @@ fn dates_and_lot(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
         let f = &mut s.cfg.fields;
         theme::field_label(ui, "Uporabno najmanj do");
         date_row(ui, &number_combo_ids("podatki"), &mut f.best_before);
-        if needs.group == Group::Honey && ui.button("31. 12. čez dve leti").on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
+        if needs.group == Group::Honey && ui.add(theme::button("31. 12. čez dve leti")).on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
             f.best_before = Date { day: 31, month: 12, year: Date::today().year + 2 };
         }
     }
