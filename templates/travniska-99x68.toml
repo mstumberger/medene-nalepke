@@ -1,0 +1,116 @@
+name = "Travniška 99 x 68 mm"
+description = "Nebesno ozadje, narisan travnik in ime v temno zeleni barvi"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 67.7
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#EAF4F6"
+stops = [
+  { offset = 0.0, color = "#FFFDF3" },
+  { offset = 0.55, color = "#FBF7E4" },
+  { offset = 1.0, color = "#D5EAF0" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 36.0
+y = -21.0
+rx = 7.5
+ry = 7.5
+fill = "#FBD468"
+
+[[element]]
+type = "ellipse_shape"
+x = 36.0
+y = -21.0
+rx = 9.6
+ry = 9.6
+stroke = "#FBD468"
+stroke_width = 0.5
+style = { dash = [1.2, 1.2] }
+
+[[element]]
+type = "ornament"
+kind = "meadow"
+color = "#4E7A28"
+color2 = "#E4683C"
+layer_opacity = 0.9
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -16.0
+x = -9.0
+max_width = 66.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.5, color = "#4E7A28", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -10.2
+x = -6.0
+max_width = 60.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.7, color = "#E4683C", tracking = 0.35 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -1.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.8, color = "#1F3319" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.2, color = "#1F3319" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 5.4
+max_width = 82.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#1F3319", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 8.9
+max_width = 82.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#1F3319", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 12.4
+max_width = 82.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.6, color = "#1F3319" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#1F3319" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 16.6
+max_width = 82.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#4E7A28", tracking = 0.0 },
+]

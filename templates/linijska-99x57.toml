@@ -1,0 +1,109 @@
+name = "Črtna za laserski tisk 99 x 57 mm"
+description = "Samo tanke črne črte, skoraj nič tonerja"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 57.0
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+
+[[element]]
+type = "ornament"
+kind = "line_blooms"
+color = "#1A1A1A"
+color2 = "#555555"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -16.4
+max_width = 84.0
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 600, size = 7.6, color = "#1A1A1A", tracking = 0.14 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -12.0
+max_width = 60.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 500, size = 2.4, color = "#555555", tracking = 0.45 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -12.0
+y1 = -9.6
+x2 = 12.0
+y2 = -9.6
+stroke = "#1A1A1A"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -2.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.6, color = "#1A1A1A" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.0, color = "#1A1A1A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 3.2
+max_width = 62.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.4, color = "#1A1A1A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 6.4
+max_width = 62.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.4, color = "#1A1A1A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 9.6
+max_width = 62.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.4, color = "#1A1A1A" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#1A1A1A" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 14.4
+max_width = 48.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#555555", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo2"
+place = "line"
+y = 17.0
+max_width = 48.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#555555", tracking = 0.0 },
+]

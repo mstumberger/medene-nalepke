@@ -1,0 +1,227 @@
+name = "Plakat 99 x 139 mm"
+description = "Tipografski plakat z ogromnim imenom na gorčično rumeni"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 139.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F2B630"
+stops = [
+  { offset = 0.0, color = "#F6BF3D" },
+  { offset = 1.0, color = "#EDA92A" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 49.0
+w = 104.0
+h = 45.0
+fill = "#FFF6DE"
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -61.0
+w = 104.0
+h = 21.0
+fill = "#1E1710"
+
+[[element]]
+type = "text"
+id = "pl-zgoraj"
+place = "line"
+y = -58.0
+max_width = 86.0
+runs = [
+  { text = "ČISTO IZ SATJA", font = "barlow", weight = 800, size = 4.6, color = "#FFF6DE", tracking = 0.5 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -30.0
+x = -43.0
+max_width = 86.0
+align = "left"
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 900, size = 19.0, color = "#1E1710", tracking = 0.0, italic = true },
+]
+wrap_width = 80.0
+line_spacing = 0.95
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 20.0
+x = -43.0
+max_width = 56.0
+align = "left"
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 4.0, color = "#B9361B", tracking = 0.2 },
+]
+
+[[element]]
+type = "path"
+x = 27.0
+y = 14.6
+w = 7.967
+h = 9.2
+fill = "#B9361B"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 35.4
+y = 14.6
+w = 7.967
+h = 9.2
+fill = "#FFF6DE"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 31.2
+y = 21.6
+w = 7.967
+h = 9.2
+fill = "#1E1710"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 39.6
+y = 21.6
+w = 7.967
+h = 9.2
+fill = "#B9361B"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 35.0
+x = -43.0
+align = "left"
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.8, color = "#1E1710" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 11.0, color = "#1E1710" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -43.0
+y1 = 38.4
+x2 = 43.0
+y2 = 38.4
+stroke = "#1E1710"
+stroke_width = 0.6
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 44.2
+x = -43.0
+max_width = 86.0
+align = "left"
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 3.4, color = "#1E1710", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 48.6
+x = -43.0
+max_width = 86.0
+align = "left"
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 3.4, color = "#1E1710", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 53.0
+x = -43.0
+max_width = 86.0
+align = "left"
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 3.4, color = "#1E1710" },
+  { text = "{ime}", font = "barlow-condensed", weight = 600, size = 3.4, color = "#1E1710" },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 57.4
+x = -43.0
+max_width = 86.0
+align = "left"
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 600, size = 3.4, color = "#1E1710", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "telefon"
+place = "line"
+y = 61.8
+x = -43.0
+max_width = 86.0
+align = "left"
+runs = [
+  { text = "{telefon}", font = "barlow-condensed", weight = 600, size = 3.4, color = "#1E1710", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 66.2
+x = -43.0
+max_width = 86.0
+align = "left"
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#B9361B", tracking = 0.0 },
+]

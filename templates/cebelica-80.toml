@@ -1,0 +1,111 @@
+name = "Prijazna čebelica 80 mm"
+description = "Vesela velika čebelica za otroke in darila"
+
+[shape]
+kind = "rect"
+width = 80.0
+height = 80.0
+corner_r = 8.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#E3F5FC"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#CDEBF8" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 49.0
+rx = 66.0
+ry = 27.0
+fill = "#FFF3CC"
+
+[[element]]
+type = "ornament"
+kind = "bee"
+color = "#3A2A12"
+color2 = "#FFC93C"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.0
+max_width = 72.0
+runs = [
+  { text = "{VRSTA}", font = "nunito", weight = 900, size = 8.4, color = "#3A2A12", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 5.4
+max_width = 60.0
+runs = [
+  { text = "{podnaslov}", font = "nunito", weight = 800, size = 2.7, color = "#C7690F", tracking = 0.24 },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 13.2
+w = 50.0
+h = 10.4
+corner_r = 5.2
+fill = "#FFC93C"
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 15.6
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.8, color = "#3A2A12" },
+  { text = "{kolicina}", font = "nunito", weight = 800, size = 6.4, color = "#3A2A12" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 24.0
+max_width = 70.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#3A2A12", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 27.4
+max_width = 70.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#3A2A12", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 30.8
+max_width = 70.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.5, color = "#3A2A12" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#3A2A12" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 35.8
+max_width = 62.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#3A2A12", tracking = 0.0 },
+]

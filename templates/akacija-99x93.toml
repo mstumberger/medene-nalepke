@@ -1,0 +1,104 @@
+name = "Akacijeva 99 x 93 mm"
+description = "Viseči beli grozdi akacije na nežno zeleni podlagi"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 93.1
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#E4EFC9"
+stops = [
+  { offset = 0.0, color = "#FBFCEB" },
+  { offset = 0.6, color = "#EEF4D6" },
+  { offset = 1.0, color = "#D6E6B4" },
+]
+
+[[element]]
+type = "ornament"
+kind = "acacia"
+color = "#66853A"
+color2 = "#FFFDF2"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.0
+max_width = 74.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 9.6, color = "#20361F", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 6.8
+max_width = 70.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 3.0, color = "#66853A", tracking = 0.42 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -24.0
+y1 = 10.4
+x2 = 24.0
+y2 = 10.4
+stroke = "#66853A"
+stroke_width = 0.35
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 20.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.1, color = "#20361F" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 7.0, color = "#20361F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 27.4
+max_width = 88.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#20361F", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 31.3
+max_width = 88.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#20361F", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 35.2
+max_width = 88.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.8, color = "#20361F" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#20361F" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 41.4
+max_width = 88.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#66853A", tracking = 0.0 },
+]
