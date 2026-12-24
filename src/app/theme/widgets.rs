@@ -518,6 +518,19 @@ pub fn actions<R>(ui: &mut Ui, body: impl FnOnce(&mut Ui) -> R) -> R {
     ui.allocate_ui_with_layout(vec2(ui.available_width(), HIT + LIP), Layout::right_to_left(Align::Center), body).inner
 }
 
+/// Drsno območje v oknu: drsnik stoji v desnem robu okna, vsebina pa je široka kot okno.
+pub fn dialog_scroll(ui: &mut Ui, max_height: f32, body: impl FnOnce(&mut Ui)) {
+    const BAR: f32 = 14.0;
+    let width = ui.available_width();
+    let rect = Rect::from_min_size(ui.cursor().min, vec2(width + BAR, max_height));
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(Layout::top_down(Align::Min)));
+    let out = egui::ScrollArea::vertical().max_height(max_height).auto_shrink([false, true]).show(&mut child, |ui| {
+        ui.set_width(width);
+        body(ui);
+    });
+    ui.advance_cursor_after_rect(Rect::from_min_size(rect.min, vec2(width, out.inner_rect.height())));
+}
+
 /// Okno nad zaslonom z naslovom. Vrne `true`, ko ga uporabnik zapre z Esc ali klikom ob njem.
 pub fn modal(ctx: &egui::Context, id: &str, title: &str, width: f32, body: impl FnOnce(&mut Ui)) -> bool {
     let frame = egui::Frame::popup(&ctx.style()).corner_radius(RADIUS_LARGE).inner_margin(22.0).shadow(ctx.style().visuals.window_shadow);

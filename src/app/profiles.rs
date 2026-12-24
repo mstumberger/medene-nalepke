@@ -91,6 +91,17 @@ pub fn form(ui: &mut egui::Ui, store: &Store, p: &mut Profile) -> Option<String>
     error
 }
 
+/// Višina vsebine vrstice v seznamu čebelarjev.
+const ROW_H: f32 = 52.0;
+
+/// Celica satovja z začetnicama imena.
+fn initials(ui: &mut egui::Ui, name: &str) {
+    let text: String = name.split_whitespace().filter_map(|w| w.chars().next()).take(2).flat_map(char::to_uppercase).collect();
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(44.0, 44.0), egui::Sense::hover());
+    ui.painter().add(egui::Shape::convex_polygon(theme::art::hexagon(rect.center(), 21.0), theme::ACCENT_SOFT.get(), egui::Stroke::NONE));
+    ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, text, theme::bold(theme::BODY), theme::ACCENT.get());
+}
+
 /// Okno s seznamom čebelarjev.
 #[derive(Default)]
 pub struct ProfilesWindow {
@@ -124,23 +135,26 @@ impl ProfilesWindow {
         let closed = theme::modal(ctx, "cebelarji", "Čebelarji", 640.0, |ui| {
             ui.add(egui::Label::new("Podatke vpišeš enkrat, uporabijo se na vseh nalepkah čebelarja. Na eni nalepki je vedno samo en čebelar.").wrap());
             let height = (ctx.screen_rect().height() - 330.0).max(160.0);
-            egui::ScrollArea::vertical().max_height(height).auto_shrink([false, true]).show(ui, |ui| {
-                ui.set_max_width(ui.available_width() - 14.0);
+            theme::dialog_scroll(ui, height, |ui| {
                 if s.cfg.profiles.is_empty() {
                     theme::empty_state(ui, "Na seznamu ni še nikogar.");
                 }
                 for p in &s.cfg.profiles {
                     theme::card_frame(false).show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.horizontal(|ui| {
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                if ui.add(theme::button("Odstrani")).on_hover_text("Odstrani čebelarja s seznama.").clicked() {
-                                    self.delete = Some(p.id.clone());
-                                }
-                                if ui.add(theme::button("Uredi")).on_hover_text("Popravi ime, naslov, telefon ali logotip.").clicked() {
-                                    self.edit = Some(p.clone());
-                                }
-                                ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                        let row = egui::vec2(ui.available_width(), ROW_H);
+                        ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.set_min_height(ROW_H);
+                            if ui.add(theme::quiet_button("Odstrani")).on_hover_text("Odstrani čebelarja s seznama.").clicked() {
+                                self.delete = Some(p.id.clone());
+                            }
+                            if ui.add(theme::button("Uredi")).on_hover_text("Popravi ime, naslov, telefon ali logotip.").clicked() {
+                                self.edit = Some(p.clone());
+                            }
+                            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                                initials(ui, &p.name);
+                                let text = egui::vec2(ui.available_width(), 46.0);
+                                ui.allocate_ui_with_layout(text, egui::Layout::top_down(egui::Align::Min), |ui| {
+                                    ui.spacing_mut().item_spacing.y = 2.0;
                                     ui.add(egui::Label::new(RichText::new(&p.name).font(theme::bold(theme::LABEL))).truncate());
                                     let phone = if p.phone.is_empty() { String::new() } else { format!(", {}", p.phone) };
                                     ui.add(egui::Label::new(theme::muted(format!("{}{phone}", p.address))).truncate());

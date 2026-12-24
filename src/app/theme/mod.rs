@@ -52,11 +52,13 @@ pub fn display(size: f32) -> FontId {
 pub fn lift_shadow(lift: f32) -> Shadow {
     let mix = |a: f32, b: f32| a + (b - a) * lift;
     let strength = if is_dark() { 2.2 } else { 1.0 };
-    Shadow { offset: [0, mix(2.0, 9.0) as i8], blur: mix(8.0, 24.0) as u8, spread: 0, color: shade((mix(22.0, 52.0) * strength) as u8) }
+    Shadow { offset: [0, mix(2.0, 9.0) as i8], blur: mix(8.0, 24.0) as u8, spread: 0, color: shade((mix(22.0, 52.0) * strength) as u8, is_dark()) }
 }
 
-fn shade(alpha: u8) -> Color32 {
-    Color32::from_rgba_unmultiplied(46, 27, 14, alpha)
+/// Barva sence: rjava v svetlem videzu; v temnem črna, ker bi bila rjava svetlejša od zatemnjene podlage.
+fn shade(alpha: u8, dark: bool) -> Color32 {
+    let (r, g, b) = if dark { (0, 0, 0) } else { (46, 27, 14) };
+    Color32::from_rgba_unmultiplied(r, g, b, alpha)
 }
 
 fn install_fonts(ctx: &egui::Context) {
@@ -111,8 +113,8 @@ fn style(style: &mut egui::Style, dark: bool) {
     v.window_corner_radius = CornerRadius::same(RADIUS);
     v.menu_corner_radius = CornerRadius::same(12);
     let deep = if dark { 150 } else { 60 };
-    v.window_shadow = Shadow { offset: [0, 14], blur: 44, spread: 0, color: shade(deep + 20) };
-    v.popup_shadow = Shadow { offset: [0, 6], blur: 20, spread: 0, color: shade(deep) };
+    v.window_shadow = Shadow { offset: [0, 14], blur: 44, spread: 0, color: shade(deep + 20, dark) };
+    v.popup_shadow = Shadow { offset: [0, 6], blur: 20, spread: 0, color: shade(deep, dark) };
     v.extreme_bg_color = if dark { c(SUNK) } else { Color32::WHITE };
     v.faint_bg_color = c(SUNK);
     v.code_bg_color = c(SUNK);

@@ -19,10 +19,7 @@ fn page(ctx: &egui::Context, id: &str, title: &str, body: impl FnOnce(&mut egui:
     let mut close = false;
     let closed = theme::modal(ctx, id, title, 760.0, |ui| {
         let height = (ctx.screen_rect().height() - 224.0).max(200.0);
-        egui::ScrollArea::vertical().max_height(height).auto_shrink([false, true]).show(ui, |ui| {
-            ui.set_max_width(ui.available_width() - 14.0);
-            body(ui);
-        });
+        theme::dialog_scroll(ui, height, body);
         ui.add_space(8.0);
         theme::actions(ui, |ui| close = ui.add(theme::button("Zapri")).clicked());
     });
@@ -179,13 +176,17 @@ impl BackupsWindow {
                 theme::empty_state(ui, "Ni še nobene kopije. Prva nastane ob naslednjem zagonu.");
             }
             for b in &self.list {
-                theme::card_frame(false).show(ui, |ui| ui.horizontal(|ui| {
-                    ui.set_min_width(ui.available_width());
-                    if ui.add(theme::button("Obnovi...")).on_hover_text("Vrne podatke na to stanje.").clicked() {
-                        self.chosen = Some(b.clone());
-                    }
-                    ui.label(&b.label);
-                }));
+                theme::card_frame(false).show(ui, |ui| {
+                    let row = egui::vec2(ui.available_width(), theme::HIT);
+                    ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.add(theme::button("Obnovi...")).on_hover_text("Vrne podatke na to stanje.").clicked() {
+                            self.chosen = Some(b.clone());
+                        }
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.label(RichText::new(&b.label).font(theme::bold(theme::LABEL)));
+                        });
+                    });
+                });
             }
             ui.add_space(6.0);
             ui.label(theme::muted("Kopijo na ključek USB narediš na začetnem zaslonu: »Datoteke...« - »Varnostna kopija...«."));
