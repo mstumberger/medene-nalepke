@@ -1,5 +1,6 @@
 //! Okna nad zaslonom: sporočila, tisk, kalibracija, izbira in pola po meri, vsebine.
-use super::state::{Series, AUTO_SHEET, MAX_OFFSET_MM};
+use super::calibrate::CalibrationForm;
+use super::state::{Series, AUTO_SHEET};
 use super::tools::{CsvDialog, Wizard};
 use crate::app::product_form::Needs;
 use super::{labels_phrase, theme, App, JobKind, Sent};
@@ -17,9 +18,9 @@ pub enum Dialog {
     ConfirmPrint,
     /// datoteka je shranjena; `next_lot`: vprašaj, ali gre lot naprej
     Saved { kind: &'static str, text: String, folder: PathBuf, next_lot: Option<String> },
-    TestPage,
-    /// dodatni zamik, ki se ob zaprtju prišteje k robovoma
-    Calibration { dx: f64, dy: f64 },
+    /// `calibrating`: potem se spet odpre kalibracija, kamor gredo številke s papirja
+    TestPage { calibrating: bool },
+    Calibration(Box<CalibrationForm>),
     /// zamik besedila glede na sliko predtiskane nalepke
     TextOffset,
     Sheets { query: String },
@@ -41,16 +42,9 @@ pub enum Dialog {
 
 impl Dialog {
     pub fn calibration() -> Dialog {
-        Dialog::Calibration { dx: 0.0, dy: 0.0 }
+        Dialog::Calibration(Box::new(CalibrationForm::new()))
     }
 }
-
-const CALIBRATION_HELP: &str = "Natisni preizkusno stran na navaden papir in jo proti svetlobi položi na polo nalepk. \
-Na rdeči (zgoraj) in modri (levo) lestvici odčitaj, kje je pravi rob nalepke, in to število prištej k \
-»Zgornji rob« oziroma »Levi rob«.";
-
-const PITCH_HELP: &str = "Če je zgornja leva nalepka na mestu, spodnje ali desne pa vse bolj uhajajo, \
-popravi še »Korak navpično« ali »Korak vodoravno«. Tiskaj vedno v velikosti 100 %.";
 
 fn big(text: &str) -> theme::Btn {
     theme::button(text)
@@ -182,8 +176,8 @@ impl App {
         self.dialog = match dialog {
             Dialog::ConfirmPrint => self.print_dialog(ctx),
             Dialog::Saved { kind, text, folder, next_lot } => self.saved_dialog(ctx, kind, text, folder, next_lot),
-            Dialog::TestPage => self.test_page_dialog(ctx),
-            Dialog::Calibration { dx, dy } => self.calibration_dialog(ctx, dx, dy),
+            Dialog::TestPage { calibrating } => self.test_page_dialog(ctx, calibrating),
+            Dialog::Calibration(form) => self.calibration_dialog(ctx, form),
             Dialog::TextOffset => self.text_offset_dialog(ctx),
             Dialog::Sheets { query } => self.sheets_dialog(ctx, query),
             Dialog::CustomSheet { sheet, error } => self.custom_sheet_dialog(ctx, sheet, error),
@@ -361,7 +355,7 @@ impl App {
             });
         });
         if test {
-            return Some(Dialog::TestPage);
+            return Some(Dialog::TestPage { calibrating: false });
         }
         // še enkrat preverimo: tisk brez obveznih podatkov ni dovoljen
         if ok && self.state.blockers().is_empty() {
@@ -375,7 +369,7 @@ impl App {
         (!cancel).then_some(Dialog::ConfirmPrint)
     }
 
-    fn test_page_dialog(&mut self, ctx: &egui::Context) -> Option<Dialog> {
+    fn test_page_dialog(&mut self, ctx: &egui::Context, calibrating: bool) -> Option<Dialog> {
         let paper = self.state.paper_note();
         let ready = self.printer_ready();
         let (mut print, mut pdf, mut cancel) = (false, false, false);
@@ -407,7 +401,10 @@ impl App {
             let svg = self.state.test_page_svg();
             self.save_file(ctx, Format::Pdf, "Preizkusna stran.pdf", vec![svg], true);
         }
-        (!print && !pdf && !cancel).then_some(Dialog::TestPage)
+        if print || pdf || cancel {
+            return calibrating.then(Dialog::calibration);
+        }
+        Some(Dialog::TestPage { calibrating })
     }
 
     /// Zamik besedila na predtiskani nalepki in stran z okvirji zanj.
@@ -480,74 +477,6 @@ impl App {
             return Some(Dialog::calibration());
         }
         (!ok && !closed).then_some(Dialog::TextOffset)
-    }
-
-    fn calibration_dialog(&mut self, ctx: &egui::Context, mut dx: f64, mut dy: f64) -> Option<Dialog> {
-        let printer = self.state.cfg.printer.clone();
-        let sheet = self.state.sheet();
-        let auto = sheet.id == AUTO_SHEET;
-        let old = self.state.calibration();
-        let mut new = old.clone();
-        let (mut measured, mut nominal, mut add, mut test, mut ok) = (false, false, false, false, false);
-        let mut wizard = false;
-        let can = self.can_calibrate();
-        let closed = theme::modal(ctx, "kalibracija", "Kalibracija", 560.0, |ui| {
-            egui::ScrollArea::vertical().max_height(room(ctx, 200.0)).show(ui, |ui| {
-                let name = if printer.is_empty() { "ni izbran" } else { &printer };
-                ui.label(format!("Tiskalnik: {name}"));
-                ui.add(egui::Label::new(format!("Pola: {}", sheet.name)).wrap());
-                if auto {
-                    ui.colored_label(theme::RED, "Navaden list se ne kalibrira: izreže se po natisnjeni črti.");
-                }
-                ui.add(egui::Label::new(theme::muted(CALIBRATION_HELP)).wrap());
-                ui.add(egui::Label::new(theme::muted(PITCH_HELP)).wrap());
-                ui.add_enabled_ui(!auto, |ui| {
-                    egui::Grid::new("mere").num_columns(2).spacing([16.0, 6.0]).show(ui, |ui| {
-                        let Calibration { left, top, pitch_x, pitch_y, .. } = &mut new;
-                        millimetres(ui, "Levi rob", left, -60.0..=300.0);
-                        millimetres(ui, "Zgornji rob", top, -60.0..=400.0);
-                        millimetres(ui, "Korak vodoravno", pitch_x, 1.0..=300.0);
-                        millimetres(ui, "Korak navpično", pitch_y, 1.0..=400.0);
-                        millimetres(ui, "Dodatni zamik X", &mut dx, -MAX_OFFSET_MM..=MAX_OFFSET_MM);
-                        millimetres(ui, "Dodatni zamik Y", &mut dy, -MAX_OFFSET_MM..=MAX_OFFSET_MM);
-                    });
-                    ui.add(egui::Label::new(theme::muted(
-                        "Dodatni zamik se prišteje k levemu in zgornjemu robu (plus = desno in dol).",
-                    ))
-                    .wrap());
-                    ui.horizontal_wrapped(|ui| {
-                        add = ui.button("Prištej zamik").on_hover_text("Vpisani zamik prišteje sedanjemu.").clicked();
-                        measured = ui.button("Izmerjene privzete vrednosti").on_hover_text("Vrednosti, izmerjene na pravi poli.").clicked();
-                        nominal = ui.button("Vrednosti proizvajalca").on_hover_text("Vrednosti iz načrta proizvajalca pole.").clicked();
-                    });
-                });
-            });
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                test = ui.add(big("Natisni preizkusno stran")).on_hover_text("Natisne obrise nalepk na navaden papir.").clicked();
-                wizard = ui.add_enabled(can, big("Čarovnik...")).on_hover_text("Iz meritev na preizkusni strani sam izračuna zamik.").clicked();
-                ok = ui.add(big("Zapri")).clicked();
-            });
-        });
-        let closing = ok || closed || test || wizard;
-        if measured {
-            self.state.reset_calibration();
-        } else if nominal {
-            self.state.nominal_calibration();
-        } else if new != old {
-            self.state.set_calibration(new);
-        }
-        if add || closing {
-            self.state.add_offset(dx, dy);
-            (dx, dy) = (0.0, 0.0);
-        }
-        if test {
-            return Some(Dialog::TestPage);
-        }
-        if wizard {
-            return Some(self.open_wizard());
-        }
-        (!closing).then_some(Dialog::Calibration { dx, dy })
     }
 
     fn sheets_dialog(&mut self, ctx: &egui::Context, mut query: String) -> Option<Dialog> {

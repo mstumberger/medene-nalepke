@@ -25,6 +25,22 @@ pub const MAX_CORRECTION_MM: f64 = 20.0;
 /// Do tu (mm) popravki še veljajo za enakomerne in gredo v štiri številke.
 const LINEAR_MM: f64 = 0.1;
 
+/// Ime vrstice na preizkusni strani in zaslonu: A, B, ... Z, AA, AB ...
+pub fn row_name(row: usize) -> String {
+    let letter = char::from(b'A' + (row % 26) as u8);
+    if row < 26 { letter.to_string() } else { format!("{}{letter}", row_name(row / 26 - 1)) }
+}
+
+/// Popravek z besedo namesto predznaka, npr. "0,5 levo"; `names` sta smeri za minus in plus.
+pub fn correction_text(v: f64, names: [&str; 2]) -> String {
+    let text = format!("{:.2}", v.abs()).replace('.', ",");
+    let text = text.trim_end_matches('0').trim_end_matches(',');
+    if text == "0" || text.is_empty() {
+        return "0".into();
+    }
+    format!("{text} {}", names[usize::from(v > 0.0)])
+}
+
 /// Kam gre tisk: štiri številke za mrežo in popravki po stolpcih in vrsticah.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 pub struct Calibration {

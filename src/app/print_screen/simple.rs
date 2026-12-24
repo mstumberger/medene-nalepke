@@ -201,7 +201,7 @@ impl App {
         theme::field_label(ui, "Ali se nalepke natisnejo na pravo mesto?");
         ui.horizontal_wrapped(|ui| {
             if ui.add(theme::button("Preizkusna stran...")).on_hover_text("Natisne obrise nalepk na navaden papir, da jih primerjaš s polo.").clicked() {
-                self.dialog = Some(Dialog::TestPage);
+                self.dialog = Some(Dialog::TestPage { calibrating: false });
             }
             if ui.add(theme::button("Nastavi položaj...")).on_hover_text("Če je tisk zamaknjen, tukaj popraviš zamik.").clicked() {
                 self.dialog = Some(Dialog::calibration());

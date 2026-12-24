@@ -1,4 +1,5 @@
 //! Zaslon "Natisni": sestavljanje pole po mestih, kalibracija, tisk in izvoz v ozadju.
+mod calibrate;
 mod dialogs;
 mod history;
 mod library;
