@@ -213,7 +213,7 @@ impl App {
         }
         let advice = self.state.advice();
         let paper = self.state.paper_note();
-        egui::TopBottomPanel::bottom("preprosti-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG).inner_margin(12.0)).show(ctx, |ui| {
+        egui::TopBottomPanel::bottom("preprosti-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(12.0)).show(ctx, |ui| {
             egui::ScrollArea::vertical().max_height(110.0).min_scrolled_height(110.0).auto_shrink([false, true]).show(ui, |ui| {
                 let lines = blockers.iter().map(|b| (b, theme::RED)).chain(advice.iter().chain(&paper).map(|a| (a, theme::ORANGE)));
                 for (text, color) in lines {

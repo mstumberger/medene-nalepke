@@ -221,7 +221,7 @@ impl Props {
         let (mut remove, mut swap, mut copy_style) = (None, None, None);
         for i in 0..te.runs.len() {
             let last = i + 1 == te.runs.len();
-            egui::Frame::new().fill(theme::PAGE_BG).corner_radius(6.0).inner_margin(8.0).show(ui, |ui| {
+            egui::Frame::new().fill(theme::PAGE_BG.get()).corner_radius(6.0).inner_margin(8.0).show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
                 if many {
                     ui.horizontal(|ui| {

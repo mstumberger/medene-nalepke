@@ -887,7 +887,7 @@ impl Canvas {
         }
         if let (Some(Drag::Area { start, .. }), Some(at)) = (&self.drag, ui.input(|i| i.pointer.latest_pos())) {
             let r = Rect::from_two_pos(self.to_screen(*start), at);
-            p.rect(r, 0.0, theme::ACCENT.gamma_multiply(0.12), Stroke::new(1.0_f32, theme::ACCENT), egui::StrokeKind::Middle);
+            p.rect(r, 0.0, theme::SELECT.get().gamma_multiply(0.12), Stroke::new(1.0_f32, theme::SELECT), egui::StrokeKind::Middle);
         }
         if ed.view.rulers {
             self.rulers(&all, full, origin);
@@ -898,13 +898,13 @@ impl Canvas {
         if self.drag.is_none() {
             if let Some((x, y)) = self.pointer {
                 if let Some(i) = ops::hit_test(self.items(), &t.elements, x, y).filter(|i| !ed.selected.contains(i)) {
-                    self.selection(p, i, Stroke::new(1.0_f32, theme::ACCENT));
+                    self.selection(p, i, Stroke::new(1.0_f32, theme::SELECT));
                 }
             }
         }
         for &i in &ed.selected {
             let locked = t.elements.get(i).is_some_and(|l| l.locked);
-            let color = if locked { theme::MUTED } else { theme::ACCENT };
+            let color = if locked { theme::MUTED } else { theme::SELECT };
             self.selection(p, i, Stroke::new(1.5_f32, color));
         }
         if matches!(self.drag, Some(Drag::Move { .. } | Drag::Area { .. })) {
@@ -914,7 +914,7 @@ impl Canvas {
             Some((b, handles)) => {
                 let pad = HANDLE as f64 / self.scale() * 2.0;
                 let r = Rect::from_two_pos(self.to_screen((b.x0 - pad, b.y0 - pad)), self.to_screen((b.x1 + pad, b.y1 + pad)));
-                let edge = Stroke::new(1.5_f32, theme::ACCENT);
+                let edge = Stroke::new(1.5_f32, theme::SELECT);
                 p.extend(Shape::dashed_line(&[r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()], edge, 5.0, 4.0));
                 for (h, pos) in handles {
                     if h == Handle::Rotate {
@@ -930,7 +930,7 @@ impl Canvas {
     }
 
     fn paint_path(&self, p: &egui::Painter, path: &PathEdit, selected: Option<usize>) {
-        let line = Stroke::new(1.5_f32, theme::ACCENT);
+        let line = Stroke::new(1.5_f32, theme::SELECT);
         // prejšnji obrisi sestavljenega lika se narišejo vsak posebej
         let mut parts: Vec<PathEdit> = path.nodes.chunk_by(|_, b| !b.start).map(|c| PathEdit { nodes: c.to_vec(), closed: path.closed }).collect();
         let tail = parts.pop().unwrap_or_default();
@@ -955,11 +955,11 @@ impl Canvas {
             if selected == Some(i) {
                 for h in [n.hin, n.hout].into_iter().flatten() {
                     let h = self.to_screen((h[0], h[1]));
-                    p.line_segment([at, h], Stroke::new(1.0_f32, theme::ACCENT));
+                    p.line_segment([at, h], Stroke::new(1.0_f32, theme::SELECT));
                     p.circle(h, HANDLE, Color32::WHITE, line);
                 }
             }
-            let fill = if selected == Some(i) { theme::ACCENT } else { Color32::WHITE };
+            let fill = if selected == Some(i) { theme::SELECT.get() } else { Color32::WHITE };
             p.rect(Rect::from_center_size(at, vec2(HANDLE, HANDLE) * 2.0), 1.0, fill, line, egui::StrokeKind::Middle);
         }
     }
@@ -1020,11 +1020,11 @@ impl Canvas {
 
     fn paint_handles(&self, p: &egui::Painter, t: &Template, selected: &[usize]) {
         let handles = self.handles(t, selected);
-        let edge = Stroke::new(1.5_f32, theme::ACCENT);
+        let edge = Stroke::new(1.5_f32, theme::SELECT);
         let at = |h: Handle| handles.iter().find(|x| x.0 == h).map(|x| x.1);
         // krog, po katerem teče besedilo
         if let (Some(c), Some(Some(Geom::Arc { r, .. }))) = (at(Handle::Centre), selected.first().and_then(|&i| self.items().get(i))) {
-            p.circle_stroke(c, (r * self.scale()) as f32, Stroke::new(1.0_f32, theme::ACCENT.gamma_multiply(0.45)));
+            p.circle_stroke(c, (r * self.scale()) as f32, Stroke::new(1.0_f32, theme::SELECT.get().gamma_multiply(0.45)));
         }
         if let (Some(r), Some(Some(Geom::Box { cx, cy, .. }))) = (at(Handle::Rotate), selected.first().and_then(|&i| self.items().get(i))) {
             let c = self.to_screen((*cx, *cy));
@@ -1092,7 +1092,7 @@ impl Canvas {
             let big = (v / major - (v / major).round()).abs() < 1e-6;
             numbers.vline(x, top.bottom() - if big { RULER } else { 5.0 }..=top.bottom(), tick);
             if big {
-                numbers.text(pos2(x + 2.0, top.top()), egui::Align2::LEFT_TOP, format!("{v:.0}"), font.clone(), theme::MUTED);
+                numbers.text(pos2(x + 2.0, top.top()), egui::Align2::LEFT_TOP, format!("{v:.0}"), font.clone(), theme::MUTED.get());
             }
         }
         let numbers = p.with_clip_rect(Rect::from_min_max(pos2(full.left(), top.bottom()), left.max));
@@ -1102,7 +1102,7 @@ impl Canvas {
             let big = (v / major - (v / major).round()).abs() < 1e-6;
             numbers.hline(left.right() - if big { RULER } else { 5.0 }..=left.right(), y, tick);
             if big {
-                numbers.text(pos2(left.left() + 1.0, y + 1.0), egui::Align2::LEFT_TOP, format!("{v:.0}"), font.clone(), theme::MUTED);
+                numbers.text(pos2(left.left() + 1.0, y + 1.0), egui::Align2::LEFT_TOP, format!("{v:.0}"), font.clone(), theme::MUTED.get());
             }
         }
         // kje je kazalec

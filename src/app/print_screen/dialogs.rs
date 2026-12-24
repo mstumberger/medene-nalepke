@@ -48,7 +48,7 @@ Na rdeči (zgoraj) in modri (levo) lestvici odčitaj, kje je pravi rob nalepke, 
 const PITCH_HELP: &str = "Če je zgornja leva nalepka na mestu, spodnje ali desne pa vse bolj uhajajo, \
 popravi še »Korak navpično« ali »Korak vodoravno«. Tiskaj vedno v velikosti 100 %.";
 
-fn big(text: &str) -> egui::Button<'static> {
+fn big(text: &str) -> theme::Btn {
     theme::button(text)
 }
 

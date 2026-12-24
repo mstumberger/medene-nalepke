@@ -52,7 +52,7 @@ impl SetupScreen {
             self.printers = Some(list);
         }
         let mut stays = true;
-        egui::TopBottomPanel::bottom("vodnik-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG).inner_margin(14.0)).show(ctx, |ui| {
+        egui::TopBottomPanel::bottom("vodnik-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(14.0)).show(ctx, |ui| {
             if let Some(e) = &self.setup.error {
                 ui.vertical_centered(|ui| ui.label(RichText::new(e).color(theme::RED).size(18.0)));
                 ui.add_space(6.0);

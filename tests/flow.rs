@@ -2,7 +2,7 @@
 mod common;
 
 use common::Temp;
-use eframe::egui::{self, pos2, vec2, Color32, Event, Pos2, Rect, Shape};
+use eframe::egui::{self, pos2, vec2, Event, Pos2, Rect, Shape};
 use medene_nalepke::app::{theme, App, Session};
 use medene_nalepke::config::Config;
 use medene_nalepke::data::safety;
@@ -324,7 +324,7 @@ fn selection_rings_are_only_in_advanced_mode() {
     let rings = |ui: &Ui| {
         let mut list = Vec::new();
         ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));
-        let ring = |s: &&&Shape| matches!(s, Shape::Path(p) if p.closed && p.points.len() == 90 && p.stroke.width >= 2.5 && p.stroke.color == egui::epaint::ColorMode::Solid(theme::ACCENT));
+        let ring = |s: &&&Shape| matches!(s, Shape::Path(p) if p.closed && p.points.len() == 90 && p.stroke.width >= 2.5 && p.stroke.color == egui::epaint::ColorMode::Solid(theme::SELECT.get()));
         list.iter().filter(ring).count()
     };
     let mut ui = Ui::new("tisk", |c| {
@@ -367,18 +367,18 @@ fn editor_shows_where_the_user_is_and_has_one_add_button() {
         let mut ui = Ui::sized(&format!("podatki:{ROUND}"), size, |_| {});
         assert!(!ui.sees("1 Izberi") || !ui.at("Uredi oblikovanje").intersects(Rect::from_min_size(Pos2::ZERO, vec2(size.x, 60.0))));
         ui.click("Uredi oblikovanje");
-        // bel napis ima samo poudarjeni gumb
-        let white = |ui: &Ui, text: &str| {
+        // temen napis na medeni podlagi ima samo zdajšnji korak
+        let current = |ui: &Ui, text: &str| {
             let mut list = Vec::new();
             ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));
-            list.iter().any(|s| matches!(s, Shape::Text(t) if t.galley.text() == text && t.pos.y < 60.0 && t.galley.job.sections[0].format.color == Color32::WHITE))
+            list.iter().any(|s| matches!(s, Shape::Text(t) if t.galley.text() == text && t.pos.y < 60.0 && t.galley.job.sections[0].format.color == theme::ON_PRIMARY.get()))
         };
-        assert!(white(&ui, "Uredi oblikovanje") && !white(&ui, "2 Vpiši podatke") && !white(&ui, "3 Natisni"));
+        assert!(current(&ui, "Uredi oblikovanje") && !current(&ui, "2 Vpiši podatke") && !current(&ui, "3 Natisni"));
         // med napisoma sta še rob gumba in kvadratek
         assert!(ui.at("3 Natisni").right() + 40.0 < ui.at("Napredno").left(), "{size:?}");
         assert_eq!(ui.texts().iter().filter(|(t, _)| t.trim_start_matches("+ ") == "Dodaj").count(), 1);
         ui.click("2 Vpiši podatke");
-        assert!(ui.sees("Kaj naj piše na nalepki?") && white(&ui, "2 Vpiši podatke"));
+        assert!(ui.sees("Kaj naj piše na nalepki?") && current(&ui, "2 Vpiši podatke"));
     }
 }
 

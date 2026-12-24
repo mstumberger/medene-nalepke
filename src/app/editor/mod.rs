@@ -366,7 +366,7 @@ impl EditorScreen {
 
         self.toolbar(ctx, s, &mut nav);
         let frame = |fill| egui::Frame::new().fill(fill).inner_margin(egui::Margin::symmetric(8, 8));
-        egui::SidePanel::left("urejevalnik-plasti").frame(frame(theme::PAGE_BG)).resizable(true).default_width(244.0).width_range(200.0..=360.0).show(ctx, |ui| {
+        egui::SidePanel::left("urejevalnik-plasti").frame(frame(theme::PAGE_BG.get())).resizable(true).default_width(244.0).width_range(200.0..=360.0).show(ctx, |ui| {
             compact(ui);
             reference::panel(ui, s, &mut self.ed);
             layers::panel(ui, s, &mut self.ed);
@@ -377,7 +377,7 @@ impl EditorScreen {
             let fields = self.ed.fields(s);
             self.canvas.refresh(s, &t, &fields);
         }
-        egui::SidePanel::right("urejevalnik-lastnosti").frame(frame(theme::CARD_BG)).resizable(true).default_width(334.0).width_range(310.0..=480.0).show(ctx, |ui| {
+        egui::SidePanel::right("urejevalnik-lastnosti").frame(frame(theme::CARD_BG.get())).resizable(true).default_width(334.0).width_range(310.0..=480.0).show(ctx, |ui| {
             compact(ui);
             if let Some(r) = self.canvas.rendered() {
                 if self.props.ui(ui, s, &mut self.ed, r) {
@@ -387,7 +387,7 @@ impl EditorScreen {
         });
         self.tidy(s);
         self.status(ctx, s);
-        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG)).show(ctx, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get())).show(ctx, |ui| {
             self.canvas.ui(ui, s, &mut self.ed, layers::layer_menu);
         });
         self.tidy(s);
@@ -480,7 +480,7 @@ impl EditorScreen {
     }
 
     fn toolbar(&mut self, ctx: &egui::Context, s: &mut Session, nav: &mut Option<Nav>) {
-        let frame = egui::Frame::new().fill(theme::PAGE_BG).inner_margin(egui::Margin::symmetric(8, 6));
+        let frame = egui::Frame::new().fill(theme::PAGE_BG.get()).inner_margin(egui::Margin::symmetric(8, 6));
         egui::TopBottomPanel::top("urejevalnik-orodja").frame(frame).show(ctx, |ui| {
             compact(ui);
             // na ozkem oknu ime ostane samo v vrstici programa
@@ -551,7 +551,7 @@ impl EditorScreen {
                     self.canvas.set_zoom(1.0);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let next = egui::Button::new(RichText::new("Naprej na tisk").color(egui::Color32::WHITE).font(theme::bold(16.0))).fill(theme::ACCENT);
+                    let next = egui::Button::new(RichText::new("Naprej na tisk").color(egui::Color32::WHITE).font(theme::bold(16.0))).fill(theme::ACCENT.get());
                     if ui.add(next).clicked() {
                         *nav = Some(Nav::Print);
                     }
@@ -567,7 +567,7 @@ impl EditorScreen {
     }
 
     fn status(&mut self, ctx: &egui::Context, s: &Session) {
-        let frame = egui::Frame::new().fill(theme::CARD_BG).inner_margin(egui::Margin::symmetric(8, 3));
+        let frame = egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(egui::Margin::symmetric(8, 3));
         egui::TopBottomPanel::bottom("urejevalnik-stanje").frame(frame).show(ctx, |ui| {
             let (Some(c), Some(r)) = (&s.current, self.canvas.rendered()) else { return };
             let count = props::messages(&c.template, &self.ed.fields(s), r).len();

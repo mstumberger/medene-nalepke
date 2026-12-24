@@ -353,7 +353,7 @@ impl App {
         let mut nav = None;
         let has_design = self.session.current.is_some();
         let free = !self.print.busy();
-        egui::TopBottomPanel::top("vrh").frame(egui::Frame::new().fill(theme::CARD_BG).inner_margin(10.0)).show(ctx, |ui| {
+        egui::TopBottomPanel::top("vrh").frame(egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(10.0)).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 // v preprostem načinu to ni korak, ampak stranska pot iz 2. koraka
                 let aside = self.view == View::Edit && !self.session.cfg.advanced;

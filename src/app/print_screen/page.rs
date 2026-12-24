@@ -53,7 +53,7 @@ impl PageView {
             }
             Some(Err(e)) => {
                 let text = format!("Predogleda ni mogoče pokazati. {e}");
-                painter.text(rect.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(16.0), theme::RED);
+                painter.text(rect.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(16.0), theme::RED.get());
             }
             None => {}
         }
@@ -287,28 +287,30 @@ impl App {
             }
         }
         let painter = ui.painter().with_clip_rect(ui.clip_rect());
+        // papir je bel v obeh videzih
+        let (ink, red) = (theme::MUTED.of(false), theme::RED.of(false));
         for (i, r) in rects.iter().enumerate() {
             let content = self.state.slot(base + i);
             // linija reza: kje se nalepka res konča (preliv sega čeznjo); dvobarvna, da se vidi
             // na svetlih in temnih nalepkah
-            for line in [Stroke::new(2.5_f32, Color32::from_white_alpha(210)), Stroke::new(1.0_f32, theme::MUTED)] {
+            for line in [Stroke::new(2.5_f32, Color32::from_white_alpha(210)), Stroke::new(1.0_f32, ink)] {
                 painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), line));
             }
             if content.is_none() {
                 let size = (r.height().min(r.width()) * 0.25).clamp(9.0, 28.0);
                 let number = (i + 1).to_string();
-                painter.text(r.center(), egui::Align2::CENTER_CENTER, number, egui::FontId::proportional(size), theme::MUTED);
+                painter.text(r.center(), egui::Align2::CENTER_CENTER, number, egui::FontId::proportional(size), ink);
             }
             if !blocked[i].is_empty() {
-                painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), Stroke::new(3.0_f32, theme::RED)));
+                painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), Stroke::new(3.0_f32, red)));
                 let badge = egui::pos2(r.center().x, r.top() + r.height() * 0.5);
-                painter.circle_filled(badge, 11.0, theme::RED);
+                painter.circle_filled(badge, 11.0, red);
                 painter.text(badge, egui::Align2::CENTER_CENTER, "!", theme::bold(16.0), Color32::WHITE);
             }
             if !self.simple() && self.state.selected.contains(&(base + i)) {
                 let width = if self.state.primary == Some(base + i) { 4.0_f32 } else { 2.5 };
                 let grow = if blocked[i].is_empty() { 1.0 } else { 4.0 };
-                painter.add(egui::Shape::closed_line(outline(sheet.label, *r, grow), Stroke::new(width, theme::ACCENT)));
+                painter.add(egui::Shape::closed_line(outline(sheet.label, *r, grow), Stroke::new(width, theme::SELECT)));
             }
         }
         let under = |pos: Pos2| {

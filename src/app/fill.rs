@@ -103,7 +103,7 @@ impl FillScreen {
 
     fn buttons(&mut self, ctx: &egui::Context, s: &mut Session, id: &str, nav: &mut Option<Nav>) {
         let blocked = self.findings(Level::Block).next().is_some();
-        egui::TopBottomPanel::bottom("podatki-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG).inner_margin(12.0)).show(ctx, |ui| {
+        egui::TopBottomPanel::bottom("podatki-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(12.0)).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 if ui.add(theme::button("Nazaj")).on_hover_text("Izberi drugo nalepko. Vpisani podatki ostanejo.").clicked() {
                     *nav = Some(Nav::Start);
@@ -153,7 +153,7 @@ impl FillScreen {
                 });
             });
         }
-        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG).inner_margin(20.0)).show_inside(ui, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get()).inner_margin(20.0)).show_inside(ui, |ui| {
             let (Some(c), Some((key, _))) = (&s.current, &self.checked) else { return };
             let texture = self.preview.get(ui.ctx(), key, || s.render_design(&c.template, &s.cfg.fields, ""));
             let (space, size) = (ui.available_size(), texture.size_vec2());

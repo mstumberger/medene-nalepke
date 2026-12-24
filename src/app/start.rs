@@ -425,8 +425,8 @@ impl StartScreen {
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(text).layout(egui::Layout::top_down(egui::Align::Min)));
         let ui = &mut child;
         ui.spacing_mut().item_spacing.y = 4.0;
-        two_lines(ui, &d.name, theme::bold(17.0), theme::TEXT).on_hover_text(&d.name);
-        two_lines(ui, &design_text(&d.template), egui::FontId::proportional(15.0), theme::MUTED);
+        two_lines(ui, &d.name, theme::bold(17.0), theme::TEXT.get()).on_hover_text(&d.name);
+        two_lines(ui, &design_text(&d.template), egui::FontId::proportional(15.0), theme::MUTED.get());
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
             ui.horizontal(|ui| {
                 if ui.add(egui::Button::new(if s.cfg.advanced { "Odpri" } else { "Izberi" }).min_size(egui::vec2(100.0, 34.0))).on_hover_text("Uporabi to nalepko.").clicked() {
@@ -687,7 +687,7 @@ pub(super) fn sheet_row(ui: &mut egui::Ui, x: &SheetDef, selected: bool) -> egui
             egui::Align2::LEFT_CENTER,
             text,
             font,
-            theme::TEXT,
+            theme::TEXT.get(),
         );
     }
     response.on_hover_text(&x.name)
