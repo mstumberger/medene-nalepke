@@ -3,7 +3,7 @@ use super::session::Session;
 use super::theme;
 use crate::import::{self, Art};
 use crate::template::Shape;
-use eframe::egui::{self, RichText};
+use eframe::egui;
 use std::path::Path;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -84,14 +84,14 @@ pub(crate) fn show(ctx: &egui::Context, s: &mut Session) -> Option<String> {
     let mut open = None;
     let dismissed = theme::modal(ctx, "uvoz-svg", "Uvoz risbe", 520.0, |ui| {
         if let Some((id, report)) = &d.done {
-            ui.label("Nov dizajn je shranjen med tvoje dizajne.");
+            theme::notice(ui, theme::Tone::Good, "Nov dizajn je shranjen med tvoje dizajne.");
             ui.label("Besedilo iz datoteke je risba. Pred tiskom dodaj polja s podatki (+ Dodaj - Polje s podatkom).");
             ui.add_space(6.0);
             for line in report {
-                ui.add(egui::Label::new(RichText::new(line).color(theme::ORANGE)).wrap());
+                theme::notice(ui, theme::Tone::Warn, line);
             }
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 if ui.add(theme::primary_button("Odpri v urejevalniku")).clicked() {
                     open = Some(id.clone());
                 }
@@ -107,7 +107,7 @@ pub(crate) fn show(ctx: &egui::Context, s: &mut Session) -> Option<String> {
         ui.add_space(8.0);
         egui::Grid::new("uvoz-mere").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
             ui.label("Ime");
-            ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(300.0));
+            ui.add(theme::input(&mut d.name, "").desired_width(300.0));
             ui.end_row();
             ui.label("Oblika");
             ui.horizontal(|ui| {
@@ -138,10 +138,10 @@ pub(crate) fn show(ctx: &egui::Context, s: &mut Session) -> Option<String> {
         ui.radio_value(&mut d.split, true, "Razstavi na plasti (like in barve lahko urejaš)");
         ui.radio_value(&mut d.split, false, "Ena slika čez vso nalepko (videti natanko tako kot v datoteki)");
         if let Some(e) = &d.error {
-            ui.add(egui::Label::new(RichText::new(e).color(theme::RED)).wrap());
+            theme::notice(ui, theme::Tone::Error, e);
         }
         ui.add_space(10.0);
-        ui.horizontal(|ui| {
+        theme::actions(ui, |ui| {
             if ui.add(theme::primary_button("Uvozi")).clicked() {
                 d.create(s);
             }

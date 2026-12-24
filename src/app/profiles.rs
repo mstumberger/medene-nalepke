@@ -115,7 +115,7 @@ impl ProfilesWindow {
             egui::ScrollArea::vertical().max_height(height).auto_shrink([false, true]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 14.0);
                 if s.cfg.profiles.is_empty() {
-                    ui.label(theme::muted("Na seznamu ni še nikogar."));
+                    theme::empty_state(ui, "Na seznamu ni še nikogar.");
                 }
                 for p in &s.cfg.profiles {
                     theme::card_frame(false).show(ui, |ui| {
@@ -129,7 +129,7 @@ impl ProfilesWindow {
                                     self.edit = Some(p.clone());
                                 }
                                 ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                                    ui.add(egui::Label::new(RichText::new(&p.name).font(theme::bold(18.0))).truncate());
+                                    ui.add(egui::Label::new(RichText::new(&p.name).font(theme::bold(theme::LABEL))).truncate());
                                     let phone = if p.phone.is_empty() { String::new() } else { format!(", {}", p.phone) };
                                     ui.add(egui::Label::new(theme::muted(format!("{}{phone}", p.address))).truncate());
                                 });
@@ -139,7 +139,7 @@ impl ProfilesWindow {
                 }
             });
             ui.add_space(8.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 if ui.add(theme::primary_button("+ Dodaj čebelarja")).on_hover_text("Vpiši podatke še enega čebelarja.").clicked() {
                     self.edit = Some(Profile::default());
                 }
@@ -157,17 +157,17 @@ impl ProfilesWindow {
         // klik ob oknu ga ne zapre: vpisani podatki bi se izgubili
         theme::modal(ctx, "cebelar", title, 560.0, |ui| {
             let height = (ctx.screen_rect().height() - 220.0).max(200.0);
-            egui::ScrollArea::vertical().max_height(height).show(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(height).auto_shrink([false, true]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 14.0);
                 if let Some(e) = form(ui, &s.store, p) {
                     self.error = Some(e);
                 }
             });
             if let Some(e) = &self.error {
-                ui.add(egui::Label::new(RichText::new(e).color(theme::RED)).wrap());
+                theme::notice(ui, theme::Tone::Error, e);
             }
             ui.add_space(8.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 save = ui.add(theme::primary_button("Shrani")).clicked();
                 cancel = ui.add(theme::button("Prekliči")).clicked();
             });
@@ -207,14 +207,14 @@ impl ProfilesWindow {
                     ui.add(egui::Label::new(format!("Odstranim čebelarja »{name}«?")).wrap());
                     if uses > 0 {
                         let text = format!("Je na {} na poli. Te nalepke dobijo podatke čebelarja »{heir}«.", super::labels_count(uses));
-                        ui.add(egui::Label::new(RichText::new(text).color(theme::ORANGE)).wrap());
+                        theme::notice(ui, theme::Tone::Warn, &text);
                     }
                 }
             }
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 if heir.is_some() {
-                    ok = ui.add(theme::primary_button("Odstrani")).clicked();
+                    ok = ui.add(theme::danger_button("Odstrani")).clicked();
                 }
                 cancel |= ui.add(theme::button(if heir.is_some() { "Prekliči" } else { "V redu" })).clicked();
             });

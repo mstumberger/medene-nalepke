@@ -11,20 +11,20 @@ fn text(ui: &mut egui::Ui, s: &str) {
 
 /// Naslov vprašanja in odgovor.
 fn answer(ui: &mut egui::Ui, question: &str, reply: &str) {
-    egui::CollapsingHeader::new(RichText::new(question).font(theme::bold(17.0))).show(ui, |ui| text(ui, reply));
+    egui::CollapsingHeader::new(RichText::new(question).font(theme::bold(theme::BODY))).show(ui, |ui| text(ui, reply));
 }
 
 /// Okno s premikajočo se vsebino in gumbom »Zapri«. `false`, ko ga uporabnik zapre.
 fn page(ctx: &egui::Context, id: &str, title: &str, body: impl FnOnce(&mut egui::Ui)) -> bool {
     let mut close = false;
     let closed = theme::modal(ctx, id, title, 760.0, |ui| {
-        let height = (ctx.screen_rect().height() - 200.0).max(200.0);
+        let height = (ctx.screen_rect().height() - 224.0).max(200.0);
         egui::ScrollArea::vertical().max_height(height).auto_shrink([false, true]).show(ui, |ui| {
             ui.set_max_width(ui.available_width() - 14.0);
             body(ui);
         });
         ui.add_space(8.0);
-        close = ui.add(theme::primary_button("Zapri")).clicked();
+        theme::actions(ui, |ui| close = ui.add(theme::button("Zapri")).clicked());
     });
     !(close || closed)
 }
@@ -39,9 +39,20 @@ pub fn help(ctx: &egui::Context, s: &mut Session) -> bool {
     let mut stays = true;
     let open = page(ctx, "pomoc", "Pomoč", |ui| {
         theme::section_header(ui, "Do nalepke v treh korakih");
-        for (title, body) in STEPS {
-            ui.label(RichText::new(title).font(theme::bold(17.0)));
-            text(ui, body);
+        for (number, (title, body)) in STEPS.iter().enumerate() {
+            theme::card(ui, |ui| {
+                ui.horizontal_top(|ui| {
+                    // ista celica kot v vrstici s koraki; številka je že v naslovu
+                    let (rect, _) = ui.allocate_exact_size(egui::vec2(44.0, 44.0), egui::Sense::hover());
+                    let icon = [theme::Icon::Search, theme::Icon::Pencil, theme::Icon::Printer][number];
+                    ui.painter().add(egui::Shape::convex_polygon(theme::art::hexagon(rect.center(), 21.0), theme::ACCENT_SOFT.get(), egui::Stroke::NONE));
+                    theme::icons::paint(ui.painter(), rect.shrink(12.0), icon, theme::ACCENT);
+                    ui.vertical(|ui| {
+                        ui.label(RichText::new(*title).font(theme::bold(theme::LABEL)));
+                        text(ui, body);
+                    });
+                });
+            });
         }
         theme::section_header(ui, "Če gre kaj narobe");
         text(ui, "Klikni vprašanje, da se pokaže odgovor.");
@@ -98,16 +109,21 @@ pub fn rules(ctx: &egui::Context) -> bool {
     page(ctx, "pravila", "Kaj mora biti na nalepki", |ui| {
         text(ui, "Program te podatke preveri sam. Kar je obvezno, mora biti urejeno pred tiskom; pri nasvetih se odločiš sam.");
         theme::section_header(ui, "Obvezno");
-        for (title, body) in MANDATORY {
-            ui.label(RichText::new(title).font(theme::bold(17.0)));
-            text(ui, body);
-        }
+        theme::card(ui, |ui| {
+            for (title, body) in MANDATORY {
+                ui.label(RichText::new(title).font(theme::bold(theme::LABEL)));
+                text(ui, body);
+                ui.add_space(4.0);
+            }
+        });
         theme::section_header(ui, "Velikost črk");
         text(ui, "Male črke obveznih podatkov morajo biti visoke vsaj 1,2 mm (kot črka x). Če je največja površina manjša od 80 cm², zadošča 0,9 mm. Program za to površino vzame površino nalepke, ker predpisi, ki smo jih prebrali, ne povedo, kako se meri.");
         theme::section_header(ui, "Tega ne piši");
-        for line in FORBIDDEN {
-            text(ui, &format!("•  {line}"));
-        }
+        theme::notice_box(ui, theme::Tone::Error, |ui| {
+            for line in FORBIDDEN {
+                text(ui, &format!("•  {line}"));
+            }
+        });
         theme::section_header(ui, "Že potiskane nalepke");
         text(ui, "Na kupljenih polah je del podatkov že natisnjen, npr. ime, država porekla in besede »neto količina«. Program dotisne ostalo in preveri, ali kaj manjka. Vrsta medu na poli se mora ujemati z medom v kozarcu; tega program ne vidi.");
         text(ui, "Znake in emblem Čebelarske zveze Slovenije, evropski znak zaščitene geografske označbe in prelepke za pokrov dobiš samo pri zvezi in samo, če izpolnjuješ njene pogoje. Program jih ne riše in jih ne smeš dodati sam.");
@@ -140,7 +156,7 @@ impl BackupsWindow {
                 text(ui, &format!("Vrnem vse podatke na stanje {}?", b.label));
                 text(ui, "Zamenjajo se čebelarji, vsebine, nastavitve in dizajni z enakim imenom. Zdajšnje stanje se prej shrani kot nova kopija, zato se lahko premisliš.");
                 ui.add_space(10.0);
-                ui.horizontal(|ui| {
+                theme::actions(ui, |ui| {
                     ok = ui.add(theme::primary_button("Obnovi")).clicked();
                     cancel = ui.add(theme::button("Prekliči")).clicked();
                 });
@@ -160,15 +176,16 @@ impl BackupsWindow {
             text(ui, "Program vsak dan sam shrani kopijo vseh podatkov in obdrži zadnjih 10. Izberi dan, na katerega se želiš vrniti.");
             ui.add_space(6.0);
             if self.list.is_empty() {
-                ui.label(theme::muted("Ni še nobene kopije. Prva nastane ob naslednjem zagonu."));
+                theme::empty_state(ui, "Ni še nobene kopije. Prva nastane ob naslednjem zagonu.");
             }
             for b in &self.list {
-                ui.horizontal(|ui| {
+                theme::card_frame(false).show(ui, |ui| ui.horizontal(|ui| {
+                    ui.set_min_width(ui.available_width());
                     if ui.add(theme::button("Obnovi...")).on_hover_text("Vrne podatke na to stanje.").clicked() {
                         self.chosen = Some(b.clone());
                     }
                     ui.label(&b.label);
-                });
+                }));
             }
             ui.add_space(6.0);
             ui.label(theme::muted("Kopijo na ključek USB narediš na začetnem zaslonu: »Datoteke...« - »Varnostna kopija...«."));
