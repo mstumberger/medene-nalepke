@@ -25,9 +25,15 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 | **Editor** | **Print sheet** |
 | <img src="docs/img/oblikovanje.png" alt="Editor with a round label" width="420"> | <img src="docs/img/tisk.png" alt="Print screen with a filled sheet" width="420"> |
 | **Calibration** | **Label rules** |
-| <img src="docs/img/kalibracija.png" alt="Calibration wizard" width="420"> | <img src="docs/img/pravila.png" alt="Screen explaining what must be on a label" width="420"> |
+| <img src="docs/img/kalibracija.png" alt="Calibration with a field for every column and row" width="420"> | <img src="docs/img/pravila.png" alt="Screen explaining what must be on a label" width="420"> |
 | **Pre-printed sheet, text only** | **Import a drawing** |
 | <img src="docs/img/predtiskane.png" alt="Data form and preview of a label for a pre-printed sheet, with a neutral placeholder instead of the artwork" width="420"> | <img src="docs/img/uvoz.png" alt="Dialog that imports an SVG drawing as a label design" width="420"> |
+| **Dark theme** | |
+| <img src="docs/img/temno.png" alt="Data entry in the dark theme" width="420"> | |
+
+New in 1.0.1: a new look (light by default, dark optional, or as the system), calibration per column
+and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed sheets) and a gallery of
+73 public domain (CC0) clip-art pictures.
 
 ## Features
 
