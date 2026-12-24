@@ -41,8 +41,8 @@ enum Sent {
 #[derive(Clone, PartialEq)]
 enum JobKind {
     Print(Sent),
-    /// vrsta datoteke za sporočilo ("PDF", "PNG", "SVG")
-    Save(&'static str),
+    /// vrsta datoteke za sporočilo ("PDF", "PNG", "SVG"); `true`, če so v njej prave nalepke
+    Save(&'static str, bool),
 }
 
 struct Job {
@@ -295,7 +295,7 @@ impl App {
             entry.sheet = format!("{} (preizkusna stran)", entry.sheet);
             entry.row.clear();
         }
-        self.start_job(ctx, JobKind::Save(kind), entry, move || {
+        self.start_job(ctx, JobKind::Save(kind, !test), entry, move || {
             output::write_export(format, &pages, dpi, &path).map(|_| ())
         });
     }
@@ -321,7 +321,7 @@ impl App {
         }
         let target = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
         let entry = self.state.log_entry("PDF", &target, 1);
-        self.start_job(ctx, JobKind::Save("PDF"), entry, move || shop::write(&files, &path));
+        self.start_job(ctx, JobKind::Save("PDF", false), entry, move || shop::write(&files, &path));
     }
 
     fn poll_job(&mut self) {
@@ -353,13 +353,30 @@ impl App {
                         Ok(()) => text = format!("{text}\nNaslednji lot je {}.", self.state.cfg.lot_string()),
                         Err(e) => text = format!("{text}\n{e}"),
                     }
+                    if let Some(note) = self.sheet_used() {
+                        text = format!("{text}\n{note}");
+                    }
                 }
                 self.message("Tiskanje", text);
             }
             (JobKind::Print(_), Err(e)) => self.message("Tiskanje ni uspelo", e),
-            (JobKind::Save(kind), Ok(())) => self.message(kind, format!("{kind} je shranjen.")),
-            (JobKind::Save(kind), Err(e)) => self.message(&format!("{kind} ni shranjen"), e),
+            (JobKind::Save(kind, labels), Ok(())) => {
+                let mut text = format!("{kind} je shranjen.");
+                if let Some(note) = labels.then(|| self.sheet_used()).flatten() {
+                    text = format!("{text}\n{note}");
+                }
+                self.message(kind, text);
+            }
+            (JobKind::Save(kind, _), Err(e)) => self.message(&format!("{kind} ni shranjen"), e),
         }
+    }
+
+    /// Preprosti način: natisnjena ali shranjena mesta na poli so porabljena.
+    fn sheet_used(&mut self) -> Option<String> {
+        if !self.simple() {
+            return None;
+        }
+        self.state.use_up_sheet().unwrap_or_else(Some)
     }
 
     fn printer_settings(&mut self) {

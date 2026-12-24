@@ -133,7 +133,7 @@ impl App {
             // okno samo pokaže, da delo poteka; zapre se, ko je delo končano
             let (title, text) = match &job.kind {
                 JobKind::Print(_) => ("Tiskanje", "Pripravljam tisk..."),
-                JobKind::Save(_) => ("Shranjevanje", "Pripravljam datoteko..."),
+                JobKind::Save(..) => ("Shranjevanje", "Pripravljam datoteko..."),
             };
             theme::modal(ctx, "delo", title, 320.0, |ui| {
                 ui.horizontal(|ui| {
