@@ -375,7 +375,7 @@ impl App {
         let (mut print, mut pdf, mut cancel) = (false, false, false);
         cancel |= theme::modal(ctx, "testna", "Preizkusna stran", 520.0, |ui| {
             if let Some(paper) = &paper {
-                ui.add(egui::Label::new(RichText::new(paper).color(theme::ORANGE)).wrap());
+                theme::notice(ui, theme::Tone::Warn, paper);
             }
             if ready {
                 ui.label(format!("Natisnem preizkusno stran na {}?", self.state.cfg.printer));

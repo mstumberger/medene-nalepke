@@ -48,6 +48,8 @@ pub enum Token {
     OnHeader,
     OnHeaderMuted,
     Select,
+    Column,
+    Row,
 }
 
 const fn rgb(hex: u32) -> Color32 {
@@ -87,6 +89,8 @@ impl Token {
             Token::OnHeader => (0xFFF4DC, 0xFFF4DC),
             Token::OnHeaderMuted => (0xD8BD97, 0xCDB28C),
             Token::Select => (0x1F62B0, 0x3E8BE0),
+            Token::Column => (0x0000CC, 0x9DB4FF),
+            Token::Row => (0xCC0000, 0xFF918A),
         }
     }
 
@@ -134,3 +138,6 @@ pub const PRIMARY: Token = Token::Primary;
 pub const ON_PRIMARY: Token = Token::OnPrimary;
 /// Izbira na platnu in poli; medena črta se na medeni nalepki ne bi videla.
 pub const SELECT: Token = Token::Select;
+/// Kalibracija: modri stolpci in rdeče vrstice kot na preizkusni strani; v temnem videzu svetlejši.
+pub const COLUMN: Token = Token::Column;
+pub const ROW: Token = Token::Row;

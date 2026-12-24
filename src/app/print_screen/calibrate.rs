@@ -10,9 +10,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 /// Največje branje z lestvice (mm).
 const READING_MM: f64 = 5.0;
-/// Barvi lestvic na preizkusni strani: modra za stolpce, rdeča za vrstice.
-const BLUE: Color32 = Color32::from_rgb(0, 0, 204);
-const RED: Color32 = Color32::from_rgb(204, 0, 0);
+/// Sivi obrisi pole na sliki strani; papir je bel v obeh videzih.
+const NOMINAL: Color32 = Color32::from_gray(170);
 
 const FIELD: egui::Vec2 = egui::vec2(52.0, 32.0);
 /// Najmanjša razdalja med sosednjima poljema.
@@ -136,9 +135,10 @@ fn reading(ui: &mut egui::Ui, centre: Pos2, value: &mut f64, colour: Color32, ho
 
 /// Slika, ki razloži branje: siva črta je pravi rob nalepke pri +1.
 fn legend(ui: &mut egui::Ui) {
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(HELP_WIDTH - 12.0, 104.0), egui::Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(HELP_WIDTH - 14.0, 104.0), egui::Sense::hover());
     let p = ui.painter();
-    p.rect_filled(rect, 6.0, Color32::from_gray(248));
+    p.rect_filled(rect, f32::from(theme::RADIUS_SMALL), theme::SUNK);
+    let (blue, red, ink) = (theme::COLUMN.get(), theme::ROW.get(), theme::TEXT.get());
     let small = FontId::proportional(14.0);
     let step = 20.0;
     let across = egui::pos2(rect.left() + 58.0, rect.top() + 30.0);
@@ -148,22 +148,22 @@ fn legend(ui: &mut egui::Ui) {
         let name = if k > 0 { format!("+{k}") } else { k.to_string() };
         // + je na lestvici levo oziroma zgoraj
         let x = across.x - k as f32 * step;
-        p.line_segment([egui::pos2(x, across.y - half), egui::pos2(x, across.y + half)], Stroke::new(1.5_f32, BLUE));
-        p.text(egui::pos2(x, across.y + 19.0), Align2::CENTER_CENTER, &name, small.clone(), BLUE);
+        p.line_segment([egui::pos2(x, across.y - half), egui::pos2(x, across.y + half)], Stroke::new(1.5_f32, blue));
+        p.text(egui::pos2(x, across.y + 19.0), Align2::CENTER_CENTER, &name, small.clone(), blue);
         let y = down.y - k as f32 * (step - 1.0);
-        p.line_segment([egui::pos2(down.x - half, y), egui::pos2(down.x + half, y)], Stroke::new(1.5_f32, RED));
-        p.text(egui::pos2(down.x + 22.0, y), Align2::CENTER_CENTER, &name, small.clone(), RED);
+        p.line_segment([egui::pos2(down.x - half, y), egui::pos2(down.x + half, y)], Stroke::new(1.5_f32, red));
+        p.text(egui::pos2(down.x + 22.0, y), Align2::CENTER_CENTER, &name, small.clone(), red);
     }
-    let edge = Stroke::new(5.0_f32, Color32::from_gray(150));
+    let edge = Stroke::new(5.0_f32, theme::FAINT);
     let x = across.x - step;
     p.line_segment([egui::pos2(x, rect.top() + 5.0), egui::pos2(x, across.y + 9.0)], edge);
     let y = down.y - step + 1.0;
     p.line_segment([egui::pos2(down.x - 22.0, y), egui::pos2(down.x + 9.0, y)], edge);
-    p.text(egui::pos2(rect.left() + 8.0, rect.bottom() - 26.0), Align2::LEFT_CENTER, "vpišeš 1:", small.clone(), theme::TEXT);
-    p.text(egui::pos2(rect.left() + 8.0, rect.bottom() - 10.0), Align2::LEFT_CENTER, "tisk gre 1 mm levo", small.clone(), theme::TEXT);
-    p.text(egui::pos2(rect.left() + 224.0, down.y - 16.0), Align2::LEFT_CENTER, "vpišeš 1:", small.clone(), theme::TEXT);
-    p.text(egui::pos2(rect.left() + 224.0, down.y), Align2::LEFT_CENTER, "tisk gre", small.clone(), theme::TEXT);
-    p.text(egui::pos2(rect.left() + 224.0, down.y + 16.0), Align2::LEFT_CENTER, "1 mm gor", small, theme::TEXT);
+    p.text(egui::pos2(rect.left() + 8.0, rect.bottom() - 26.0), Align2::LEFT_CENTER, "vpišeš 1:", small.clone(), ink);
+    p.text(egui::pos2(rect.left() + 8.0, rect.bottom() - 10.0), Align2::LEFT_CENTER, "tisk gre 1 mm levo", small.clone(), ink);
+    p.text(egui::pos2(rect.left() + 224.0, down.y - 16.0), Align2::LEFT_CENTER, "vpišeš 1:", small.clone(), ink);
+    p.text(egui::pos2(rect.left() + 224.0, down.y), Align2::LEFT_CENTER, "tisk gre", small.clone(), ink);
+    p.text(egui::pos2(rect.left() + 224.0, down.y + 16.0), Align2::LEFT_CENTER, "1 mm gor", small, ink);
 }
 
 /// Slika preizkusne strani s polji nad stolpci in ob vrsticah.
@@ -199,10 +199,10 @@ fn picture(ui: &mut egui::Ui, form: &mut CalibrationForm, sheet: &SheetDef, new:
     let painter = ui.painter().clone();
     painter.rect_stroke(page, 0.0, Stroke::new(1.0_f32, theme::BORDER), egui::StrokeKind::Outside);
     for r in &real {
-        painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), Stroke::new(3.0_f32, Color32::from_gray(170))));
+        painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), Stroke::new(3.0_f32, NOMINAL)));
     }
     for r in &print {
-        painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), Stroke::new(1.5_f32, theme::ACCENT)));
+        painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), Stroke::new(1.5_f32, theme::SELECT.of(false))));
     }
 
     let at = |i: usize| real.get(i).map_or(page.center(), |r| r.center());
@@ -210,20 +210,22 @@ fn picture(ui: &mut egui::Ui, form: &mut CalibrationForm, sheet: &SheetDef, new:
     let row_centres: Vec<f32> = (0..n_rows).map(|r| at(r * n_cols).y).collect();
     let small = FontId::proportional(15.0);
     let faint = |c: Color32| Stroke::new(1.0_f32, c.gamma_multiply(0.5));
+    // napisi in polja so na podlagi okna, pasova ob izbranem polju pa na belem papirju
+    let (blue, red, ink) = (theme::COLUMN.get(), theme::ROW.get(), theme::TEXT.get());
     ui.add_enabled_ui(enabled, |ui| {
         let columns = spread(&col_centres, COL_GAP);
         let tight = columns.windows(2).any(|w| w[1] - w[0] < WIDE_GAP);
         for (i, x) in columns.into_iter().enumerate() {
             let top = canvas.top();
-            painter.text(egui::pos2(x, top + 11.0), Align2::CENTER_CENTER, (i + 1).to_string(), theme::bold(18.0), BLUE);
+            painter.text(egui::pos2(x, top + 11.0), Align2::CENTER_CENTER, (i + 1).to_string(), theme::bold(18.0), blue);
             let hover = format!("Stolpec {}: številka na modri lestvici ob levem robu nalepke (mm).", i + 1);
-            let r = reading(ui, egui::pos2(x, top + 39.0), &mut form.cols[i], BLUE, &hover);
+            let r = reading(ui, egui::pos2(x, top + 39.0), &mut form.cols[i], blue, &hover);
             let total = correction_text(new.col(i), ["levo", "desno"]);
             let total = if tight { total.replace(' ', "\n") } else { total };
             for (line, text) in total.lines().enumerate() {
-                painter.text(egui::pos2(x, top + 59.0 + 16.0 * line as f32), Align2::CENTER_TOP, text, small.clone(), theme::TEXT);
+                painter.text(egui::pos2(x, top + 59.0 + 16.0 * line as f32), Align2::CENTER_TOP, text, small.clone(), ink);
             }
-            painter.line_segment([egui::pos2(x, top + 95.0), egui::pos2(col_centres[i], page.top())], faint(BLUE));
+            painter.line_segment([egui::pos2(x, top + 95.0), egui::pos2(col_centres[i], page.top())], faint(blue));
             if r.changed() {
                 form.last_col = i;
                 form.note = None;
@@ -233,16 +235,16 @@ fn picture(ui: &mut egui::Ui, form: &mut CalibrationForm, sheet: &SheetDef, new:
             }
             if r.has_focus() {
                 let band = Rect::from_x_y_ranges(col_centres[i] - w / 2.0..=col_centres[i] + w / 2.0, page.y_range());
-                painter.rect_filled(band, 0.0, BLUE.gamma_multiply(0.10));
+                painter.rect_filled(band, 0.0, theme::COLUMN.of(false).gamma_multiply(0.10));
             }
         }
         for (j, y) in spread(&row_centres, ROW_GAP).into_iter().enumerate() {
             let left = canvas.left();
-            painter.text(egui::pos2(left + 13.0, y), Align2::CENTER_CENTER, row_name(j), theme::bold(18.0), RED);
+            painter.text(egui::pos2(left + 13.0, y), Align2::CENTER_CENTER, row_name(j), theme::bold(18.0), red);
             let hover = format!("Vrstica {}: številka na rdeči lestvici ob zgornjem robu nalepke (mm).", row_name(j));
-            let r = reading(ui, egui::pos2(left + 54.0, y), &mut form.rows[j], RED, &hover);
-            painter.text(egui::pos2(left + 84.0, y), Align2::LEFT_CENTER, correction_text(new.row(j), ["gor", "dol"]), small.clone(), theme::TEXT);
-            painter.line_segment([egui::pos2(left + 136.0, y), egui::pos2(page.left(), row_centres[j])], faint(RED));
+            let r = reading(ui, egui::pos2(left + 54.0, y), &mut form.rows[j], red, &hover);
+            painter.text(egui::pos2(left + 84.0, y), Align2::LEFT_CENTER, correction_text(new.row(j), ["gor", "dol"]), small.clone(), ink);
+            painter.line_segment([egui::pos2(left + 136.0, y), egui::pos2(page.left(), row_centres[j])], faint(red));
             if r.changed() {
                 form.last_row = j;
                 form.note = None;
@@ -252,7 +254,7 @@ fn picture(ui: &mut egui::Ui, form: &mut CalibrationForm, sheet: &SheetDef, new:
             }
             if r.has_focus() {
                 let band = Rect::from_x_y_ranges(page.x_range(), row_centres[j] - h / 2.0..=row_centres[j] + h / 2.0);
-                painter.rect_filled(band, 0.0, RED.gamma_multiply(0.10));
+                painter.rect_filled(band, 0.0, theme::ROW.of(false).gamma_multiply(0.10));
             }
         }
     });
@@ -274,32 +276,43 @@ impl App {
         close |= theme::modal(ctx, "kalibracija", "Kalibracija", width, |ui| {
             ui.add(egui::Label::new(head).truncate());
             ui.horizontal_top(|ui| {
-                let space = egui::vec2(width - HELP_WIDTH - 14.0, height);
+                let space = egui::vec2(width - HELP_WIDTH - 6.0, height);
                 ui.allocate_ui(space, |ui| {
-                    egui::ScrollArea::both().id_salt("slika-kalibracije").auto_shrink([false, false]).max_height(height).show(ui, |ui| {
-                        picture(ui, &mut form, &sheet, &new, space, can);
+                    let sheet_view = egui::ScrollArea::both().id_salt("slika-kalibracije").auto_shrink([false, true]).max_height(height).show(ui, |ui| {
+                        // desno ostane prostor, da se drsnik ne dotakne polj
+                        picture(ui, &mut form, &sheet, &new, space - egui::vec2(14.0, 0.0), can);
                     });
+                    theme::scroll_fade(ui, &sheet_view, theme::CARD_BG);
                 });
-                egui::ScrollArea::vertical().id_salt("navodila-kalibracije").auto_shrink([false, false]).max_height(height).show(ui, |ui| {
+                let help = egui::ScrollArea::vertical().id_salt("navodila-kalibracije").auto_shrink([false, true]).max_height(height).show(ui, |ui| {
                     ui.vertical(|ui| {
-                        ui.set_width(HELP_WIDTH - 12.0);
+                        // ožji razmiki, da je »Napredno« vidno tudi v nizkem oknu
+                        theme::dense(ui);
+                        ui.spacing_mut().button_padding.y = 3.0;
+                        ui.spacing_mut().item_spacing.y = 4.0;
+                        // desno ostane prostor za drsnik
+                        ui.set_width(HELP_WIDTH - 14.0);
                         self.calibration_help(ui, &mut form, &sheet, can, &mut wizard);
                     });
                 });
+                theme::scroll_fade(ui, &help, theme::CARD_BG);
             });
             ui.add_space(4.0);
-            ui.horizontal(|ui| {
+            // glavni gumb skrajno desno; sporočilo dobi prostor, ki ostane na levi
+            theme::actions(ui, |ui| {
+                apply = ui.add_enabled(can && new != old, theme::primary_button("Uporabi")).clicked();
+                close |= ui.add(theme::quiet_button("Zapri")).clicked();
                 test = ui
                     .add(theme::button("Preizkusna stran..."))
                     .on_hover_text("Natisne to stran na navaden papir. Vpisane številke se prej uporabijo.")
                     .clicked();
-                apply = ui.add_enabled(can && new != old, theme::primary_button("Uporabi")).clicked();
-                close |= ui.add(theme::button("Zapri")).clicked();
-                if new != old {
-                    ui.colored_label(theme::ORANGE, "Vpisano še ni shranjeno: klikni »Uporabi«.");
-                } else if let Some(note) = form.note {
-                    ui.add(egui::Label::new(note).truncate());
-                }
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    if new != old {
+                        ui.add(egui::Label::new(RichText::new("Vpisano še ni shranjeno: klikni »Uporabi«.").color(theme::ORANGE)).truncate());
+                    } else if let Some(note) = form.note {
+                        ui.add(egui::Label::new(note).truncate());
+                    }
+                });
             });
         });
         // uporabnik je medtem lahko spremenil tudi štiri številke pod »Napredno«
@@ -322,7 +335,7 @@ impl App {
 
     fn calibration_help(&mut self, ui: &mut egui::Ui, form: &mut CalibrationForm, sheet: &SheetDef, can: bool, wizard: &mut bool) {
         if !can {
-            ui.add(egui::Label::new(RichText::new("Navaden list se ne kalibrira: izreže se po natisnjeni črti.").color(theme::RED)).wrap());
+            theme::notice(ui, theme::Tone::Error, "Navaden list se ne kalibrira: izreže se po natisnjeni črti.");
         }
         ui.add(egui::Label::new(STEPS).wrap());
         legend(ui);
@@ -330,20 +343,20 @@ impl App {
         ui.add(egui::Label::new(theme::muted("Sivo: mere pole. Modro: kam gre tisk.")).wrap());
         ui.add_enabled_ui(can, |ui| {
             let hover = "Številko, ki si jo nazadnje vpisal, prepiše v vsa polja.";
-            if ui.button("Enako za vse stolpce").on_hover_text(hover).clicked() {
+            if ui.add(theme::button("Enako za vse stolpce")).on_hover_text(hover).clicked() {
                 form.same_cols();
                 form.note = None;
             }
-            if ui.button("Enako za vse vrstice").on_hover_text(hover).clicked() {
+            if ui.add(theme::button("Enako za vse vrstice")).on_hover_text(hover).clicked() {
                 form.same_rows();
                 form.note = None;
             }
-            if ui.button("Ponastavi").on_hover_text("Izprazni polja in odstrani vse popravke stolpcev in vrstic.").clicked() {
+            if ui.add(theme::quiet_button("Ponastavi")).on_hover_text("Izprazni polja in odstrani vse popravke stolpcev in vrstic.").clicked() {
                 form.empty();
                 form.cleared = true;
                 form.note = Some("Popravkov stolpcev in vrstic ni.");
             }
-            ui.collapsing("Napredno", |ui| self.four_numbers(ui, form, sheet, wizard));
+            theme::question(ui, "Napredno", |ui| self.four_numbers(ui, form, sheet, wizard));
         });
     }
 
@@ -366,7 +379,7 @@ impl App {
             self.state.set_calibration(new);
         }
         let simple = self.state.calibration().simplified(sheet);
-        let button = ui.add_enabled(simple.is_some(), egui::Button::new("Poenostavi"));
+        let button = ui.add_enabled(simple.is_some(), theme::button("Poenostavi"));
         let button = button
             .on_hover_text("Enakomerne popravke stolpcev in vrstic prenese v rob in korak.")
             .on_disabled_hover_text("Popravkov ni ali pa niso enakomerni (do 0,1 mm), zato ostanejo po stolpcih in vrsticah.");
@@ -376,12 +389,12 @@ impl App {
                 form.note = Some("Enakomerni popravki so zdaj v robu in koraku.");
             }
         }
-        *wizard = ui.button("Čarovnik...").on_hover_text("Iz meritev z ravnilom izračuna štiri številke.").clicked();
-        if ui.button("Izmerjene privzete vrednosti").on_hover_text("Vrednosti, izmerjene na pravi poli; popravki se izbrišejo.").clicked() {
+        *wizard = ui.add(theme::button("Čarovnik...")).on_hover_text("Iz meritev z ravnilom izračuna štiri številke.").clicked();
+        if ui.add(theme::button("Izmerjene privzete vrednosti")).on_hover_text("Vrednosti, izmerjene na pravi poli; popravki se izbrišejo.").clicked() {
             self.state.reset_calibration();
             form.empty();
         }
-        if ui.button("Vrednosti proizvajalca").on_hover_text("Vrednosti iz načrta proizvajalca pole; popravki se izbrišejo.").clicked() {
+        if ui.add(theme::button("Vrednosti proizvajalca")).on_hover_text("Vrednosti iz načrta proizvajalca pole; popravki se izbrišejo.").clicked() {
             self.state.nominal_calibration();
             form.empty();
         }
