@@ -362,6 +362,14 @@ pub fn input<'a>(text: &'a mut String, hint: &str) -> egui::TextEdit<'a> {
     egui::TextEdit::singleline(text).hint_text(hint.to_string()).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0))
 }
 
+/// Spustni seznam s puščico iz iste družine ikon.
+pub fn combo(id: impl std::hash::Hash) -> egui::ComboBox {
+    egui::ComboBox::from_id_salt(id).icon(|ui, rect, _, open, _| {
+        let icon = if open { Icon::Up } else { Icon::Down };
+        icons::paint(ui.painter(), Rect::from_center_size(rect.center(), Vec2::splat(15.0)), icon, if ui.is_enabled() { TEXT } else { FAINT });
+    })
+}
+
 /// Polje za iskanje z lupo.
 pub fn search(ui: &mut Ui, text: &mut String, hint: &str, width: f32) -> Response {
     let margin = Margin { left: 38, right: 10, top: 8, bottom: 8 };
@@ -414,6 +422,11 @@ pub enum Tone {
 }
 
 impl Tone {
+    /// Barva besedila tega pomena.
+    pub fn ink(self) -> Token {
+        self.look().0
+    }
+
     fn look(self) -> (Token, Token, Icon) {
         match self {
             Tone::Error => (RED, Token::ErrorSoft, Icon::Warn),

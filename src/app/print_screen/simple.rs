@@ -1,18 +1,14 @@
 //! Preprosti način, 3. korak: koliko nalepk, katera pola in tiskalnik; pola se zapolni sama.
 use super::dialogs::Dialog;
 use crate::app::batch_form;
+use super::theme::{Icon, Tone};
 use super::{labels_phrase, shorten, theme, App, Nav};
 use crate::output::Format;
 use eframe::egui::{self, RichText};
 
-const WIDTH: f32 = 400.0;
+const WIDTH: f32 = 424.0;
 /// Razlaga izbire preliva pri tisku.
 const BLEED_HELP: &str = "Manjši preliv porabi manj črnila. Pri 0 mm se ob majhnem zamiku pokaže bel rob; po nastavitvi položaja je dobra vrednost okrog 1 mm.";
-
-fn label(ui: &mut egui::Ui, text: &str) {
-    ui.add_space(10.0);
-    ui.label(RichText::new(text).font(theme::bold(18.0)));
-}
 
 impl App {
     pub(super) fn simple(&self) -> bool {
@@ -56,7 +52,7 @@ impl App {
         let current = self.state.print_bleed().filter(|b| *b < most);
         let mut chosen = current;
         let shown = current.map_or_else(|| as_design.clone(), mm);
-        let combo = egui::ComboBox::from_id_salt("preliv-pri-tisku").width(width).selected_text(shown).show_ui(ui, |ui| {
+        let combo = theme::combo("preliv-pri-tisku").width(width).selected_text(shown).show_ui(ui, |ui| {
             ui.selectable_value(&mut chosen, None, as_design);
             let mut v = ((most * 2.0).ceil() - 1.0) / 2.0;
             while v >= 0.0 {
@@ -72,14 +68,14 @@ impl App {
 
     pub(super) fn simple_panels(&mut self, ctx: &egui::Context) {
         self.simple_buttons(ctx);
-        egui::SidePanel::left("preprosti-tisk").exact_width(WIDTH).resizable(false).show(ctx, |ui| {
-            ui.add_space(6.0);
+        egui::SidePanel::left("preprosti-tisk").frame(theme::panel_frame()).exact_width(WIDTH).resizable(false).show_separator_line(false).show(ctx, |ui| {
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 14.0);
                 self.simple_form(ui);
             });
         });
-        egui::CentralPanel::default().show(ctx, |ui| {
+        let frame = egui::Frame::new().fill(theme::CANVAS_BG.get()).inner_margin(egui::Margin { left: 16, right: 8, top: 12, bottom: 8 });
+        egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 let pages = self.state.pages();
                 if pages > 1 {
@@ -91,7 +87,7 @@ impl App {
                         self.state.set_page(self.state.page + 1);
                     }
                 } else {
-                    ui.label("Tako bo videti natisnjena pola.");
+                    ui.label(RichText::new("Tako bo videti natisnjena pola.").color(theme::MUTED));
                 }
             });
             self.page_area(ui);
@@ -99,8 +95,18 @@ impl App {
     }
 
     fn simple_form(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("Tiskanje").font(theme::bold(24.0)));
-        label(ui, "Koliko nalepk?");
+        theme::title(ui, "Tiskanje");
+        ui.add_space(4.0);
+        theme::card(ui, |ui| self.count_form(ui));
+        theme::card(ui, |ui| self.start_form(ui));
+        theme::card(ui, |ui| self.paper_form(ui));
+        theme::card(ui, |ui| self.place_form(ui));
+        ui.add_space(8.0);
+    }
+
+    /// Koliko nalepk, tudi izračunano iz kilogramov.
+    fn count_form(&mut self, ui: &mut egui::Ui) {
+        theme::field_label(ui, "Koliko nalepk?");
         let capacity = self.state.capacity();
         let whole = capacity - self.state.cfg.start_slot.min(capacity - 1);
         let mut count = self.state.cfg.count;
@@ -111,7 +117,7 @@ impl App {
             if ui.radio(count > 0, RichText::new("Število:").size(18.0)).clicked() && count == 0 {
                 count = whole;
             }
-            if ui.add_enabled(count > 1, theme::button("-").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Ena manj").clicked() {
+            if ui.add_enabled(count > 1, theme::step_button(Icon::Minus).named("Manj")).on_hover_text("Ena manj").clicked() {
                 count -= 1;
             }
             let mut shown = if count == 0 { whole } else { count };
@@ -119,7 +125,7 @@ impl App {
             if ui.add_sized([70.0, 40.0], field).on_hover_text("Klikni in vpiši število.").changed() {
                 count = shown;
             }
-            if ui.add(theme::button("+").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Ena več").clicked() {
+            if ui.add(theme::step_button(Icon::Plus).named("Več")).on_hover_text("Ena več").clicked() {
                 count = (shown + 1).min(self.state.max_labels());
             }
         });
@@ -129,24 +135,31 @@ impl App {
             count = n;
         }
         self.state.cfg.count = count;
+    }
 
-        label(ui, "Je pola že načeta?");
+    /// Koliko mest na poli je že porabljenih.
+    fn start_form(&mut self, ui: &mut egui::Ui) {
+        theme::field_label(ui, "Je pola že načeta?");
+        let capacity = self.state.capacity();
         let mut skip = self.state.cfg.start_slot.min(capacity - 1);
         ui.horizontal(|ui| {
             ui.label("Preskoči prvih");
-            if ui.add_enabled(skip > 0, theme::button("-").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Eno mesto manj").clicked() {
+            if ui.add_enabled(skip > 0, theme::step_button(Icon::Minus).named("Manj")).on_hover_text("Eno mesto manj").clicked() {
                 skip -= 1;
             }
             ui.add_sized([60.0, 40.0], egui::DragValue::new(&mut skip).range(0..=capacity - 1).speed(0.1)).on_hover_text("Koliko nalepk na začetku pole je že porabljenih.");
-            if ui.add_enabled(skip + 1 < capacity, theme::button("+").min_size(egui::vec2(40.0, 40.0))).on_hover_text("Eno mesto več").clicked() {
+            if ui.add_enabled(skip + 1 < capacity, theme::step_button(Icon::Plus).named("Več")).on_hover_text("Eno mesto več").clicked() {
                 skip += 1;
             }
             ui.label("mest");
         });
         self.state.cfg.start_slot = skip;
         ui.add(egui::Label::new(theme::muted(if skip == 0 { "Pola je cela. Pri načeti poli lahko tudi klikneš na sliki prvo prazno mesto." } else { "Štej od leve proti desni, od zgoraj navzdol. Za celo polo nastavi 0." })).wrap());
+    }
 
-        label(ui, "Pola z nalepkami");
+    /// Pola in tiskalnik.
+    fn paper_form(&mut self, ui: &mut egui::Ui) {
+        theme::field_label(ui, "Pola z nalepkami");
         if let Some(text) = self.sheet_reminder() {
             ui.add(egui::Label::new(text).wrap());
         }
@@ -155,12 +168,12 @@ impl App {
             self.dialog = Some(Dialog::Sheets { query: String::new() });
         }
 
-        label(ui, "Tiskalnik");
+        theme::field_label(ui, "Tiskalnik");
         let selected = match self.state.cfg.printer.as_str() {
             "" => "ni izbran".to_string(),
             p => shorten(p, 34),
         };
-        egui::ComboBox::from_id_salt("tiskalnik-preprosto").width(ui.available_width() - 8.0).selected_text(selected).show_ui(ui, |ui| {
+        theme::combo("tiskalnik-preprosto").width(ui.available_width() - 8.0).selected_text(selected).show_ui(ui, |ui| {
             for p in &self.printers {
                 ui.selectable_value(&mut self.state.cfg.printer, p.clone(), p);
             }
@@ -177,10 +190,13 @@ impl App {
             }
         });
         if let Some(e) = &self.printer_error {
-            ui.add(egui::Label::new(RichText::new(e).color(theme::ORANGE)).wrap());
+            theme::notice(ui, Tone::Warn, e);
         }
+    }
 
-        label(ui, "Ali se nalepke natisnejo na pravo mesto?");
+    /// Položaj tiska in preliv.
+    fn place_form(&mut self, ui: &mut egui::Ui) {
+        theme::field_label(ui, "Ali se nalepke natisnejo na pravo mesto?");
         ui.horizontal_wrapped(|ui| {
             if ui.button("Preizkusna stran...").on_hover_text("Natisne obrise nalepk na navaden papir, da jih primerjaš s polo.").clicked() {
                 self.dialog = Some(Dialog::TestPage);
@@ -196,11 +212,10 @@ impl App {
             }
         }
         if self.state.design_bleed() > 0.0 {
-            label(ui, "Preliv pri tisku");
+            theme::field_label(ui, "Preliv pri tisku");
             self.bleed_picker(ui, ui.available_width() - 8.0);
             ui.add(egui::Label::new(theme::muted(BLEED_HELP)).wrap());
         }
-        ui.add_space(14.0);
     }
 
     fn simple_buttons(&mut self, ctx: &egui::Context) {
@@ -213,15 +228,21 @@ impl App {
         }
         let advice = self.state.advice();
         let paper = self.state.paper_note();
-        egui::TopBottomPanel::bottom("preprosti-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(12.0)).show(ctx, |ui| {
+        egui::TopBottomPanel::bottom("preprosti-gumbi").frame(theme::footer_frame()).show(ctx, |ui| {
             egui::ScrollArea::vertical().max_height(110.0).min_scrolled_height(110.0).auto_shrink([false, true]).show(ui, |ui| {
-                let lines = blockers.iter().map(|b| (b, theme::RED)).chain(advice.iter().chain(&paper).map(|a| (a, theme::ORANGE)));
-                for (text, color) in lines {
-                    ui.add(egui::Label::new(RichText::new(text).color(color)).wrap());
+                let hints: Vec<String> = advice.iter().chain(&paper).cloned().collect();
+                for (tone, lines) in [(Tone::Error, &blockers), (Tone::Warn, &hints)] {
+                    if !lines.is_empty() {
+                        theme::notice_box(ui, tone, |ui| {
+                            for text in lines {
+                                ui.add(egui::Label::new(RichText::new(text).color(tone.ink())).wrap());
+                            }
+                        });
+                    }
                 }
             });
             ui.horizontal(|ui| {
-                if ui.add(theme::button("Nazaj na podatke")).on_hover_text("Popravi, kar piše na nalepki.").clicked() {
+                if ui.add(theme::button("Nazaj na podatke").icon(Icon::Back)).on_hover_text("Popravi, kar piše na nalepki.").clicked() {
                     self.nav = Some(Nav::Fill);
                 }
                 let idle = self.job.is_none();
@@ -233,15 +254,15 @@ impl App {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let ready = self.printer_ready();
-                    let print = ui.add_enabled(ok && ready, theme::primary_button("Natisni").min_size(egui::vec2(180.0, 46.0)));
+                    let print = ui.add_enabled(ok && ready, theme::primary_button("Natisni").icon(Icon::Printer).min_size(egui::vec2(180.0, 46.0)));
                     let why = if ready { "Najprej popravi, kar piše z rdečo." } else { "Izberi tiskalnik ali shrani PDF." };
                     if print.on_disabled_hover_text(why).clicked() {
                         self.ask_print();
                     }
                     if !ready && blockers.is_empty() {
-                        ui.label(RichText::new("Tiskalnik ni izbran. Shraniš lahko PDF.").color(theme::ORANGE));
+                        theme::status(ui, Tone::Warn, "Tiskalnik ni izbran. Shraniš lahko PDF.");
                     } else if blockers.is_empty() {
-                        ui.label(theme::muted(format!("Pripravljeno: {}", labels_phrase(self.state.filled_count()))));
+                        theme::status(ui, Tone::Good, &format!("Pripravljeno: {}", labels_phrase(self.state.filled_count())));
                     }
                 });
             });

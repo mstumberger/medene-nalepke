@@ -14,7 +14,7 @@ pub enum Pick {
 
 fn field(ui: &mut egui::Ui, label: &str, text: &mut String, hint: &str) -> egui::Response {
     ui.label(label);
-    ui.add(egui::TextEdit::singleline(text).hint_text(hint).desired_width(f32::INFINITY).margin(egui::vec2(8.0, 7.0)))
+    ui.add(theme::input(text, hint))
 }
 
 /// Izbira čebelarja za eno nalepko; `current` je oznaka zdajšnjega.
@@ -26,7 +26,7 @@ pub fn picker(ui: &mut egui::Ui, id: &str, cfg: &Config, current: &str) -> Optio
     }
     let shown = cfg.profile(current).map_or("(drugi podatki)", |p| p.name.as_str());
     let width = (ui.available_width() - 8.0).min(420.0);
-    egui::ComboBox::from_id_salt(id).width(width).truncate().selected_text(shown).show_ui(ui, |ui| {
+    theme::combo(id).width(width).truncate().selected_text(shown).show_ui(ui, |ui| {
         for p in &cfg.profiles {
             let item = ui.selectable_label(p.id == current, format!("{}, {}", p.name, p.address));
             if item.clicked() && p.id != current {
@@ -34,7 +34,7 @@ pub fn picker(ui: &mut egui::Ui, id: &str, cfg: &Config, current: &str) -> Optio
             }
         }
     });
-    if ui.button("Uredi čebelarje...").on_hover_text("Popravi podatke ali dodaj novega čebelarja.").clicked() {
+    if ui.add(theme::quiet_button("Uredi čebelarje...").icon(theme::Icon::Pencil)).on_hover_text("Popravi podatke ali dodaj novega čebelarja.").clicked() {
         pick = Some(Pick::Open(Window::Profiles));
     }
     pick
@@ -46,13 +46,13 @@ pub fn form(ui: &mut egui::Ui, store: &Store, p: &mut Profile) -> Option<String>
     field(ui, "Ime in priimek ali ime kmetije (obvezno)", &mut p.name, "npr. Janez Novak");
     field(ui, "Poln naslov (obvezno)", &mut p.address, "npr. Glavna ulica 1, 1000 Ljubljana");
     if let Some(hint) = p.address_hint() {
-        ui.add(egui::Label::new(RichText::new(hint).color(theme::ORANGE)).wrap());
+        theme::notice(ui, theme::Tone::Warn, hint);
     }
     field(ui, "Telefon (ni obvezen)", &mut p.phone, "npr. 01 234 56 78");
     ui.label("Pred imenom na nalepki piše");
     ui.horizontal(|ui| {
         for label in PACKER_LABELS {
-            ui.selectable_value(&mut p.label, label.to_string(), *label);
+            theme::choice(ui, &mut p.label, label.to_string(), *label);
         }
     });
     field(ui, "Od kod je tvoj med (država porekla)", &mut p.country, "npr. Slovenija");

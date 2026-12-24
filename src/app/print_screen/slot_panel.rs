@@ -11,7 +11,7 @@ const WIDTH: f32 = 290.0;
 const NARROW_WIDTH: f32 = 260.0;
 
 pub fn text_field(ui: &mut egui::Ui, text: &mut String, hint: &str) -> egui::Response {
-    ui.add(egui::TextEdit::singleline(text).hint_text(hint).desired_width(f32::INFINITY).margin(egui::vec2(8.0, 6.0)))
+    ui.add(egui::TextEdit::singleline(text).hint_text(hint).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)))
 }
 
 /// Vnosno polje s spustnim seznamom predlogov na desni, oboje znotraj širine plošče.
@@ -19,7 +19,7 @@ pub fn text_field(ui: &mut egui::Ui, text: &mut String, hint: &str) -> egui::Res
 pub fn field_with_choices(ui: &mut egui::Ui, id: &str, value: &mut String, choices: &[&str]) -> egui::Response {
     let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
     ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
-        egui::ComboBox::from_id_salt(id).width(16.0).selected_text("").show_ui(ui, |ui| {
+        theme::combo(id).width(16.0).selected_text("").show_ui(ui, |ui| {
             for choice in choices {
                 ui.selectable_value(value, choice.to_string(), *choice);
             }
@@ -35,7 +35,7 @@ pub fn number_combo_ids(form: &str) -> [String; 3] {
 }
 
 fn number_combo(ui: &mut egui::Ui, id: &str, value: &mut u32, range: RangeInclusive<u32>) {
-    egui::ComboBox::from_id_salt(id).width(28.0).selected_text(value.to_string()).show_ui(ui, |ui| {
+    theme::combo(id).width(28.0).selected_text(value.to_string()).show_ui(ui, |ui| {
         for v in range {
             ui.selectable_value(value, v, v.to_string());
         }
@@ -48,7 +48,7 @@ pub fn full_date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
     ui.spacing_mut().button_padding.x = 6.0;
     number_combo(ui, &ids[0], &mut date.day, 1..=31);
     number_combo(ui, &ids[1], &mut date.month, 1..=12);
-    egui::ComboBox::from_id_salt(&ids[2]).width(48.0).selected_text(date.year.to_string()).show_ui(ui, |ui| {
+    theme::combo(&ids[2]).width(48.0).selected_text(date.year.to_string()).show_ui(ui, |ui| {
         let now = Date::today().year;
         for year in now - 3..=now + 1 {
             ui.selectable_value(&mut date.year, year, year.to_string());
@@ -59,7 +59,7 @@ pub fn full_date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
 /// Izbira datuma "uporabno najmanj do".
 pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
     ui.horizontal(|ui| {
-        ui.set_min_height(38.0);
+        ui.set_min_height(40.0);
         // trije seznami morajo iti tudi v ožjo desno ploščo
         ui.spacing_mut().item_spacing.x = 4.0;
         ui.spacing_mut().button_padding.x = 6.0;
@@ -69,31 +69,30 @@ pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
         if date.month > 0 {
             number_combo(ui, &ids[1], &mut date.month, 1..=12);
         }
-        egui::ComboBox::from_id_salt(&ids[2]).width(48.0).selected_text(if date.year == 0 { "leto".to_string() } else { date.year.to_string() }).show_ui(ui, |ui| {
+        theme::combo(&ids[2]).width(48.0).selected_text(if date.year == 0 { "leto".to_string() } else { date.year.to_string() }).show_ui(ui, |ui| {
             for year in years() {
                 ui.selectable_value(&mut date.year, year, year.to_string());
             }
         });
     });
     ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing.x = 4.0;
-        ui.spacing_mut().button_padding.x = 6.0;
+        ui.spacing_mut().item_spacing = egui::vec2(4.0, 6.0);
         let shown = (date.day > 0, date.month > 0);
-        if ui.selectable_label(shown.0, "z dnem").on_hover_text("Uporabno najmanj do 31. 12. 2028").clicked() && !shown.0 {
+        if theme::chip(ui, shown.0, "z dnem").on_hover_text("Uporabno najmanj do 31. 12. 2028").clicked() && !shown.0 {
             date.month = if shown.1 { date.month } else { 12 };
             date.day = Date::days_in_month(date.month, date.year);
         }
-        if ui.selectable_label(!shown.0 && shown.1, "samo mesec").on_hover_text("Uporabno najmanj do konca decembra 2028; lot je obvezen").clicked() {
+        if theme::chip(ui, !shown.0 && shown.1, "samo mesec").on_hover_text("Uporabno najmanj do konca decembra 2028; lot je obvezen").clicked() {
             (date.day, date.month) = (0, if shown.1 { date.month } else { 12 });
         }
-        if ui.selectable_label(!shown.1, "samo leto").on_hover_text("Uporabno najmanj do konca 2028; lot je obvezen").clicked() {
+        if theme::chip(ui, !shown.1, "samo leto").on_hover_text("Uporabno najmanj do konca 2028; lot je obvezen").clicked() {
             (date.day, date.month) = (0, 0);
         }
     });
     if date.year == 0 {
-        ui.colored_label(theme::RED, "Izberi rok uporabe.");
+        theme::notice(ui, theme::Tone::Error, "Izberi rok uporabe.");
     } else if !date.is_valid() {
-        ui.colored_label(theme::RED, "Ta datum ne obstaja. Popravi dan ali mesec.");
+        theme::notice(ui, theme::Tone::Error, "Ta datum ne obstaja. Popravi dan ali mesec.");
     }
 }
 
@@ -158,7 +157,7 @@ impl App {
         ui.label("Dizajn");
         let mut design = content.design_id.clone();
         let name = self.state.design(&design).map_or_else(|| "(ni več)".to_string(), |d| d.name.clone());
-        egui::ComboBox::from_id_salt("dizajn-mesta").width(ui.available_width() - 8.0).truncate().selected_text(name).show_ui(
+        theme::combo("dizajn-mesta").width(ui.available_width() - 8.0).truncate().selected_text(name).show_ui(
             ui,
             |ui| {
                 for (id, reason) in self.state.design_list() {

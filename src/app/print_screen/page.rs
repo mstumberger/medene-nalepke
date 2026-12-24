@@ -256,6 +256,9 @@ impl App {
             ui.horizontal_top(|ui| {
                 ui.add_space(pad);
                 let cal = self.state.calibration();
+                // papir leži na podlagi; senca je samo ob njem
+                let sheet = Rect::from_min_size(ui.cursor().min, size);
+                ui.painter().add(theme::lift_shadow(0.5).as_shape(sheet, 0));
                 let (response, rect) = self.page.show(ui, &self.state, &cal, size);
                 self.slots(ui, response, rect, &cal);
             });

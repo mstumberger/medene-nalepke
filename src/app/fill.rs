@@ -4,7 +4,7 @@ use super::print_screen::{date_row, number_combo_ids, text_field};
 use super::product_form::{self, Needs};
 use super::profiles::{self, Pick};
 use super::session::{Nav, Session, Window};
-use super::theme;
+use super::theme::{self, Icon, Tone};
 use super::thumbs::Thumbs;
 use crate::enlarge;
 use crate::model::{Date, Group};
@@ -29,11 +29,6 @@ impl Default for FillScreen {
     }
 }
 
-fn label(ui: &mut egui::Ui, text: &str) {
-    ui.add_space(8.0);
-    ui.label(RichText::new(text).font(theme::bold(18.0)));
-}
-
 impl FillScreen {
     pub fn ui(&mut self, ctx: &egui::Context, s: &mut Session) -> Option<Nav> {
         let Some(id) = s.current.as_ref().map(|c| c.id.clone()) else { return Some(Nav::Start) };
@@ -44,15 +39,14 @@ impl FillScreen {
         self.check(s);
         let mut nav = None;
         self.buttons(ctx, s, &id, &mut nav);
-        egui::SidePanel::left("podatki").exact_width(FORM_W).resizable(false).show(ctx, |ui| {
-            ui.add_space(6.0);
+        egui::SidePanel::left("podatki").frame(theme::panel_frame()).exact_width(FORM_W).resizable(false).show_separator_line(false).show(ctx, |ui| {
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 14.0);
                 form(ui, s, &id);
                 ui.add_space(14.0);
             });
         });
-        egui::CentralPanel::default().show(ctx, |ui| self.preview(ui, s));
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get())).show(ctx, |ui| self.preview(ui, s));
         self.no_room_dialog(ctx, s, &mut nav);
         nav
     }
@@ -76,8 +70,7 @@ impl FillScreen {
                     }
                 }
             }
-            ui.add_space(8.0);
-            stay = ui.add(theme::button("Prekliči")).clicked();
+            theme::actions(ui, |ui| stay = ui.add(theme::button("Prekliči")).clicked());
         });
         if closed || stay || nav.is_some() {
             self.no_room = None;
@@ -103,16 +96,16 @@ impl FillScreen {
 
     fn buttons(&mut self, ctx: &egui::Context, s: &mut Session, id: &str, nav: &mut Option<Nav>) {
         let blocked = self.findings(Level::Block).next().is_some();
-        egui::TopBottomPanel::bottom("podatki-gumbi").frame(egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(12.0)).show(ctx, |ui| {
+        egui::TopBottomPanel::bottom("podatki-gumbi").frame(theme::footer_frame()).show(ctx, |ui| {
             ui.horizontal(|ui| {
-                if ui.add(theme::button("Nazaj")).on_hover_text("Izberi drugo nalepko. Vpisani podatki ostanejo.").clicked() {
+                if ui.add(theme::button("Nazaj").icon(Icon::Back)).on_hover_text("Izberi drugo nalepko. Vpisani podatki ostanejo.").clicked() {
                     *nav = Some(Nav::Start);
                 }
-                let edit = ui.add(theme::button("Uredi oblikovanje"));
+                let edit = ui.add(theme::button("Uredi oblikovanje").icon(Icon::Pencil));
                 if edit.on_hover_text("Spremeni barve, pisave, slike in postavitev nalepke.").clicked() {
                     *nav = Some(Nav::Edit(id.to_string()));
                 }
-                if ui.add(theme::button("Kaj mora biti na nalepki")).on_hover_text("Pravila v preprostih besedah.").clicked() {
+                if ui.add(theme::quiet_button("Kaj mora biti na nalepki")).on_hover_text("Pravila v preprostih besedah.").clicked() {
                     s.window = Some(Window::Rules);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -121,7 +114,9 @@ impl FillScreen {
                         *nav = Some(Nav::Print);
                     }
                     if blocked {
-                        ui.label(RichText::new("Najprej popravi rdeče označeno.").color(theme::RED));
+                        theme::status(ui, Tone::Error, "Najprej popravi rdeče označeno.");
+                    } else if ui.available_width() > 240.0 {
+                        theme::status(ui, Tone::Good, "Obvezni podatki so vpisani.");
                     }
                 });
             });
@@ -133,27 +128,33 @@ impl FillScreen {
         let hints: Vec<String> = self.findings(Level::Warn).map(|f| f.text.clone()).collect();
         let mut enlarge = false;
         if !blocks.is_empty() || !hints.is_empty() {
-            egui::TopBottomPanel::bottom("ugotovitve").frame(egui::Frame::new().inner_margin(8.0)).show_inside(ui, |ui| {
+            let frame = egui::Frame::new().fill(theme::PAGE_BG.get()).inner_margin(egui::Margin { left: 16, right: 8, top: 12, bottom: 12 });
+            egui::TopBottomPanel::bottom("ugotovitve").frame(frame).show_separator_line(false).show_inside(ui, |ui| {
                 egui::ScrollArea::vertical().max_height(230.0).min_scrolled_height(130.0).auto_shrink([false, true]).show(ui, |ui| {
+                    ui.set_max_width(ui.available_width() - 14.0);
                     if !blocks.is_empty() {
-                        ui.label(RichText::new("To je treba popraviti").font(theme::bold(18.0)).color(theme::RED));
-                    }
-                    for f in &blocks {
-                        ui.add(egui::Label::new(RichText::new(format!("•  {}", f.text)).color(theme::RED)).wrap());
-                        if f.topic == Topic::Size {
-                            enlarge |= ui.add(theme::button("Povečaj številke")).on_hover_text("Program sam poveča številke neto količine.").clicked();
-                        }
+                        theme::notice_box(ui, Tone::Error, |ui| {
+                            ui.label(RichText::new("To je treba popraviti").font(theme::bold(theme::LABEL)).color(theme::RED));
+                            for f in &blocks {
+                                ui.add(egui::Label::new(RichText::new(format!("•  {}", f.text))).wrap());
+                                if f.topic == Topic::Size {
+                                    enlarge |= ui.add(theme::button("Povečaj številke")).on_hover_text("Program sam poveča številke neto količine.").clicked();
+                                }
+                            }
+                        });
                     }
                     if !hints.is_empty() {
-                        ui.label(RichText::new("Preveri še").font(theme::bold(18.0)).color(theme::ORANGE));
-                    }
-                    for text in &hints {
-                        ui.add(egui::Label::new(RichText::new(format!("•  {text}")).color(theme::ORANGE)).wrap());
+                        theme::notice_box(ui, Tone::Warn, |ui| {
+                            ui.label(RichText::new("Preveri še").font(theme::bold(theme::LABEL)).color(theme::ORANGE));
+                            for text in &hints {
+                                ui.add(egui::Label::new(RichText::new(format!("•  {text}"))).wrap());
+                            }
+                        });
                     }
                 });
             });
         }
-        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get()).inner_margin(20.0)).show_inside(ui, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get()).inner_margin(28.0)).show_inside(ui, |ui| {
             let (Some(c), Some((key, _))) = (&s.current, &self.checked) else { return };
             let texture = self.preview.get(ui.ctx(), key, || s.render_design(&c.template, &s.cfg.fields, ""));
             let (space, size) = (ui.available_size(), texture.size_vec2());
@@ -189,24 +190,51 @@ fn name_outline(ui: &mut egui::Ui, s: &mut Session) {
 }
 
 fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
-    ui.label(RichText::new("Kaj naj piše na nalepki?").font(theme::bold(24.0)));
-    label(ui, "Čebelar");
-    match profiles::picker(ui, "cebelar-podatki", &s.cfg, &s.cfg.fields.profile) {
-        Some(Pick::Use(id)) => s.cfg.assign_profile(design, &id),
-        Some(Pick::Open(window)) => s.window = Some(window),
-        None => {}
-    }
-
+    theme::title(ui, "Kaj naj piše na nalepki?");
+    ui.add_space(4.0);
+    theme::card(ui, |ui| {
+        theme::field_label(ui, "Čebelar");
+        match profiles::picker(ui, "cebelar-podatki", &s.cfg, &s.cfg.fields.profile) {
+            Some(Pick::Use(id)) => s.cfg.assign_profile(design, &id),
+            Some(Pick::Open(window)) => s.window = Some(window),
+            None => {}
+        }
+    });
     let Some(needs) = s.current.as_ref().map(|c| Needs::of(&c.template)) else { return };
-    let year = s.cfg.lot_year;
+    theme::card(ui, |ui| contents(ui, s, &needs));
+    theme::card(ui, |ui| dates_and_lot(ui, s, &needs));
+    if needs.country || needs.group != Group::Spirits {
+        theme::card(ui, |ui| {
+            theme::field_label(ui, "Država porekla");
+            product_form::origin(ui, "pokrajina-podatki", &mut s.cfg.fields, &needs);
+        });
+    }
+    if !needs.extras || needs.group != Group::Honey {
+        return;
+    }
+    theme::card(ui, |ui| {
+        ui.add_space(4.0);
+        let f = &mut s.cfg.fields;
+        let title = RichText::new("Dodatno: angleško ime in navodilo").font(theme::bold(theme::LABEL));
+        egui::CollapsingHeader::new(title).show(ui, |ui| {
+            ui.checkbox(&mut f.subtitle_on, "Izpiši angleško ime");
+            ui.add_enabled_ui(f.subtitle_on, |ui| text_field(ui, &mut f.subtitle, "npr. FOREST HONEY"));
+            ui.label("Navodilo o kristalizaciji (ni obvezno)");
+            ui.add(egui::TextEdit::multiline(&mut f.note).desired_rows(2).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)));
+        });
+    });
+}
+
+/// Kaj je v kozarcu in koliko.
+fn contents(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
     let f = &mut s.cfg.fields;
-    label(ui, product_form::kind_title(needs.group));
-    product_form::kind(ui, "med-podatki", f, &needs);
-    product_form::cold(ui, f, &needs);
+    theme::field_label(ui, product_form::kind_title(needs.group));
+    product_form::kind(ui, "med-podatki", f, needs);
+    product_form::cold(ui, f, needs);
     name_outline(ui, s);
     let f = &mut s.cfg.fields;
 
-    label(ui, product_form::quantity_title(needs.group));
+    theme::field_label(ui, product_form::quantity_title(needs.group));
     if product_form::quantity(ui, f).on_hover_text("Druga količina: število, presledek in enota.").lost_focus() {
         // »450gr« postane »450 g«, brez spraševanja
         if let Some(right) = rules::normal_for(f.product, &f.quantity) {
@@ -216,42 +244,27 @@ fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
     if s.current.as_ref().is_some_and(|c| c.template.quantity_by_hand()) {
         ui.add(egui::Label::new(theme::muted("Na tem dizajnu je okvir prazen: količino na nalepko vpišeš s pisalom.")).wrap());
     }
-    let f = &mut s.cfg.fields;
     if needs.group == Group::Spirits {
-        label(ui, "Alkohol");
-        product_form::alcohol(ui, f);
+        theme::field_label(ui, "Alkohol");
+        product_form::alcohol(ui, &mut s.cfg.fields);
     }
+}
 
-    label(ui, if needs.group == Group::Pollen { "Datum pobiranja (ni obvezno)" } else { "Datum polnjenja (ni obvezno)" });
+fn dates_and_lot(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
+    theme::field_label(ui, if needs.group == Group::Pollen { "Datum pobiranja (ni obvezno)" } else { "Datum polnjenja (ni obvezno)" });
     batch_form::filling(ui, "podatki", &mut s.cfg);
+    let year = s.cfg.lot_year;
     let f = &mut s.cfg.fields;
 
     if needs.date {
-        label(ui, "Uporabno najmanj do");
+        theme::field_label(ui, "Uporabno najmanj do");
         date_row(ui, &number_combo_ids("podatki"), &mut f.best_before);
         if needs.group == Group::Honey && ui.button("31. 12. čez dve leti").on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
             f.best_before = Date { day: 31, month: 12, year: Date::today().year + 2 };
         }
     }
 
-    label(ui, "Lot (številka serije)");
+    theme::field_label(ui, "Lot (številka serije)");
     text_field(ui, &mut f.lot, &format!("npr. L/1/{year}")).on_hover_text("Po lotu prepoznaš, iz katere serije je izdelek.");
     batch_form::lot_options(ui, &mut s.cfg);
-    let f = &mut s.cfg.fields;
-
-    if needs.country || needs.group != Group::Spirits {
-        label(ui, "Država porekla");
-        product_form::origin(ui, "pokrajina-podatki", f, &needs);
-    }
-
-    if !needs.extras || needs.group != Group::Honey {
-        return;
-    }
-    ui.add_space(12.0);
-    egui::CollapsingHeader::new("Dodatno: angleško ime in navodilo").show(ui, |ui| {
-        ui.checkbox(&mut f.subtitle_on, "Izpiši angleško ime");
-        ui.add_enabled_ui(f.subtitle_on, |ui| text_field(ui, &mut f.subtitle, "npr. FOREST HONEY"));
-        ui.label("Navodilo o kristalizaciji (ni obvezno)");
-        ui.add(egui::TextEdit::multiline(&mut f.note).desired_rows(2).desired_width(f32::INFINITY));
-    });
 }

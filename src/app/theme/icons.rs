@@ -39,6 +39,7 @@ pub enum Icon {
     Back,
     Next,
     Plus,
+    Minus,
     Printer,
     Pencil,
     Folder,
@@ -169,6 +170,7 @@ pub fn paint(p: &egui::Painter, r: Rect, icon: Icon, color: impl Into<Color32>) 
             line(&[(0.5, 0.12), (0.5, 0.88)]);
             line(&[(0.12, 0.5), (0.88, 0.5)]);
         }
+        Icon::Minus => line(&[(0.12, 0.5), (0.88, 0.5)]),
         Icon::Printer => {
             line(&[(0.26, 0.34), (0.26, 0.08), (0.74, 0.08), (0.74, 0.34)]);
             line(&[(0.26, 0.74), (0.08, 0.74), (0.08, 0.34), (0.92, 0.34), (0.92, 0.74), (0.74, 0.74)]);
