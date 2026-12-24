@@ -102,7 +102,7 @@ impl Widget for Btn {
         }
         let over = ui.ctx().animate_bool_with_easing(resp.id.with("nad"), resp.hovered() || resp.has_focus(), egui::emath::easing::cubic_out);
         let down = resp.is_pointer_button_down_on();
-        let radius = CornerRadius::same(RADIUS_SMALL + 2);
+        let radius = CornerRadius::same(RADIUS_SMALL);
         let p = ui.painter();
         let mut face = rect;
         match kind {
@@ -138,7 +138,7 @@ impl Widget for Btn {
             icons::paint(p, Rect::from_center_size(pos2(start.x + side / 2.0, face.center().y), Vec2::splat(side)), icon, color);
         }
         p.galley(pos2(start.x + extra, start.y), galley, color);
-        focus_ring(ui, &resp, rect, f32::from(RADIUS_SMALL + 2));
+        focus_ring(ui, &resp, rect, f32::from(RADIUS_SMALL));
         resp
     }
 }
@@ -192,9 +192,9 @@ impl Widget for IconBtn {
         let on = ui.is_enabled();
         let over = ui.ctx().animate_bool(resp.id.with("nad"), resp.hovered());
         let (fill, edge) = if on { (mix(CARD_BG, ACCENT_SOFT, over), mix(EDGE, Token::PrimaryDeep, over)) } else { (SUNK.get(), BORDER.get()) };
-        ui.painter().rect(rect, f32::from(RADIUS_SMALL + 2), fill, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+        ui.painter().rect(rect, f32::from(RADIUS_SMALL), fill, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
         icons::paint(ui.painter(), Rect::from_center_size(rect.center(), Vec2::splat(16.0)), self.icon, if on { TEXT } else { FAINT });
-        focus_ring(ui, &resp, rect, f32::from(RADIUS_SMALL + 2));
+        focus_ring(ui, &resp, rect, f32::from(RADIUS_SMALL));
         resp
     }
 }
@@ -309,7 +309,7 @@ pub fn step(ui: &mut Ui, text: &str, state: StepState, enabled: bool) -> Respons
     // en sam napis »1 Izberi«, da ga bralnik zaslona prebere v celoti
     let mut job = egui::text::LayoutJob::default();
     if !number.is_empty() {
-        let digit: Color32 = if state == StepState::Done { ON_PRIMARY.into() } else { ink };
+        let digit: Color32 = if state == StepState::Done && enabled { ON_PRIMARY.into() } else { ink };
         job.append(number, 0.0, format(digit));
         job.append(" ", 10.0, format(ink));
     }
@@ -330,7 +330,9 @@ pub fn step(ui: &mut Ui, text: &str, state: StepState, enabled: bool) -> Respons
     let centre = pos2(rect.left() + 10.0 + CELL, rect.center().y);
     let (fill, edge) = match state {
         StepState::Current => (Token::PrimaryHover.get(), ON_PRIMARY.get()),
-        StepState::Done => (PRIMARY.get(), PRIMARY.get()),
+        StepState::Done if enabled => (PRIMARY.get(), PRIMARY.get()),
+        // opravljen, a zdaj nedosegljiv korak ni videti kot gumb
+        StepState::Done => (Token::HeaderRaised.get(), Token::HeaderLine.get()),
         StepState::Next => (Token::HeaderRaised.get(), if enabled { Token::OnHeaderMuted.get() } else { Token::HeaderLine.get() }),
     };
     art::cell(p, centre, CELL, fill, Stroke::new(1.5_f32, edge));
@@ -529,8 +531,10 @@ pub fn status(ui: &mut Ui, tone: Tone, text: &str) {
         ui.label(RichText::new(text).color(ink));
         paint(ui);
     } else {
-        paint(ui);
-        ui.label(RichText::new(text).color(ink));
+        ui.horizontal(|ui| {
+            paint(ui);
+            ui.label(RichText::new(text).color(ink));
+        });
     }
 }
 
@@ -571,6 +575,9 @@ pub fn scroll_fade<R>(ui: &Ui, out: &egui::scroll_area::ScrollAreaOutput<R>, und
     mesh.add_triangle(0, 1, 2);
     mesh.add_triangle(0, 2, 3);
     ui.painter().add(egui::Shape::mesh(mesh));
+    // drsno območje reže šele nekaj pik pod robom; tudi ta pas mora biti prekrit
+    let margin = ui.visuals().clip_rect_margin;
+    ui.painter().rect_filled(Rect::from_min_max(pos2(left, r.bottom()), pos2(right, r.bottom() + margin)), 0.0, under);
 }
 
 /// Drsno območje v oknu: drsnik stoji v desnem robu okna, vsebina pa je široka kot okno.
@@ -584,7 +591,9 @@ pub fn dialog_scroll(ui: &mut Ui, max_height: f32, body: impl FnOnce(&mut Ui)) {
         body(ui);
     });
     scroll_fade(&child, &out, CARD_BG);
-    ui.advance_cursor_after_rect(Rect::from_min_size(rect.min, vec2(width, out.inner_rect.height())));
+    // `inner_rect` je največja višina; okno naj bo visoko toliko kot vsebina
+    let height = out.content_size.y.min(out.inner_rect.height());
+    ui.advance_cursor_after_rect(Rect::from_min_size(rect.min, vec2(width, height)));
 }
 
 /// Okno nad zaslonom z naslovom. Vrne `true`, ko ga uporabnik zapre z Esc ali klikom ob njem.
@@ -643,6 +652,6 @@ pub fn on_header(ui: &mut Ui) {
         look.weak_bg_fill = fill.into();
         look.bg_stroke = Stroke::new(1.0_f32, edge);
         look.fg_stroke = Stroke::new(2.0_f32, Token::OnHeader);
-        look.corner_radius = CornerRadius::same(RADIUS_SMALL + 2);
+        look.corner_radius = CornerRadius::same(RADIUS_SMALL);
     }
 }

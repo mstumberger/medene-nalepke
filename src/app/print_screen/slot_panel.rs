@@ -13,7 +13,17 @@ const NARROW_WIDTH: f32 = 260.0;
 const CHOOSE_W: f32 = 90.0;
 
 pub fn text_field(ui: &mut egui::Ui, text: &mut String, hint: &str) -> egui::Response {
-    ui.add(egui::TextEdit::singleline(text).hint_text(theme::placeholder(hint)).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)))
+    let mut field = egui::TextEdit::singleline(text).hint_text(theme::placeholder(hint)).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0));
+    if roomy(ui) {
+        // enako kot izbirniki ob njih
+        field = field.font(egui::FontId::proportional(theme::LABEL)).margin(egui::vec2(14.0, 8.0));
+    }
+    ui.add(field)
+}
+
+/// Preprosti obrazci imajo zračne mere, plošče naprednega načina (`theme::dense`) pa goste.
+pub fn roomy(ui: &egui::Ui) -> bool {
+    ui.spacing().interact_size.y >= 36.0
 }
 
 /// Vnosno polje s spustnim seznamom predlogov na desni, oboje znotraj širine plošče.
@@ -49,8 +59,14 @@ fn number_combo(ui: &mut egui::Ui, id: &str, value: &mut u32, range: RangeInclus
 
 /// Izbira celega datuma: dan, mesec in leto.
 pub fn full_date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
-    ui.spacing_mut().item_spacing.x = 4.0;
-    ui.spacing_mut().button_padding.x = 6.0;
+    if roomy(ui) {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        ui.spacing_mut().interact_size.y = theme::HIT;
+        ui.spacing_mut().button_padding.x = 10.0;
+    } else {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        ui.spacing_mut().button_padding.x = 6.0;
+    }
     number_combo(ui, &ids[0], &mut date.day, 1..=31);
     number_combo(ui, &ids[1], &mut date.month, 1..=12);
     theme::combo(&ids[2]).width(48.0).selected_text(date.year.to_string()).show_ui(ui, |ui| {
@@ -68,6 +84,10 @@ pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
         // trije seznami morajo iti tudi v ožjo desno ploščo
         ui.spacing_mut().item_spacing.x = 4.0;
         ui.spacing_mut().button_padding.x = 6.0;
+        if roomy(ui) {
+            // višina vrstice, da polja niso za piko zamaknjena
+            ui.spacing_mut().interact_size.y = theme::HIT;
+        }
         if date.day > 0 {
             number_combo(ui, &ids[0], &mut date.day, 1..=31);
         }

@@ -130,6 +130,7 @@ impl SetupScreen {
                         let at = egui::pos2(dots.left() + 13.0 + 26.0 * i as f32, dots.center().y);
                         theme::art::cell(ui.painter(), at, if i == here { 11.0 } else { 8.0 }, fill, egui::Stroke::new(1.5_f32, edge));
                     }
+                    ui.label(RichText::new(format!("Korak {} od 4", here + 1)).size(theme::BODY).color(theme::Token::OnHeaderMuted));
                 });
             });
         });
@@ -144,11 +145,13 @@ impl SetupScreen {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
-                    ui.set_width(ui.available_width() - 230.0);
+                    ui.set_width(ui.available_width() - 244.0);
                     ui.label(RichText::new(title).font(theme::display(38.0)));
                     ui.add_space(8.0);
                     body(ui);
                 });
+                // skupaj z razmikom med stolpcema 24 px do celice s kozarcem
+                ui.add_space(14.0);
                 let (area, _) = ui.allocate_exact_size(egui::vec2(220.0, 270.0), egui::Sense::hover());
                 theme::art::cell(ui.painter(), area.center(), 128.0, theme::ACCENT_SOFT, egui::Stroke::NONE);
                 theme::art::jar(ui.painter(), area.shrink2(egui::vec2(30.0, 30.0)), blank);

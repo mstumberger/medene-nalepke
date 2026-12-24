@@ -8,7 +8,7 @@ mod slot_panel;
 mod state;
 mod tools;
 
-pub(super) use slot_panel::{date_row, field_with_choices, full_date_row, number_combo_ids, text_field};
+pub(super) use slot_panel::{date_row, field_with_choices, full_date_row, number_combo_ids, roomy, text_field};
 pub(super) use state::set_kind;
 pub use state::{labels_phrase, safe_file_name, AppState, RenderKey, Series, SeriesField};
 
@@ -420,7 +420,8 @@ impl App {
         }
         ui.label("Pola");
         let name = self.state.sheet().name;
-        let room = if narrow(ui.ctx()) { 26 } else { 44 };
+        // v ozkem oknu krajše, da puščica izbirnika ne porine kopij v novo vrstico
+        let room = if narrow(ui.ctx()) { 21 } else { 44 };
         let pick = theme::button(shorten(&name, room)).picker().min_size(egui::vec2(200.0, 37.0));
         if ui.add(pick).on_hover_text(format!("{name}\nKlikni za izbiro druge pole.")).clicked() {
             self.dialog = Some(Dialog::Sheets { query: String::new() });

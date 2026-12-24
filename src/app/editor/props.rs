@@ -1,7 +1,7 @@
 //! Plošča z lastnostmi izbranih plasti oziroma celega dizajna.
 use super::add::{self, Preset};
 use super::icons::{self, Icon};
-use super::layers::{image_menu, replace_image};
+use super::layers::{image_menu, replace_image, title_name};
 use super::ops::{self, AlignTo, Axis, ColorRef, Edge, Param, SameSize};
 use super::canvas::{PICKED, PICK_TARGET};
 use super::{Editing, Tool};
@@ -179,7 +179,7 @@ impl Props {
     fn layer(&mut self, ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, t: &mut Template, idx: usize, ch: &mut Change) -> bool {
         let geom = ch.rendered.items.get(idx).copied().flatten();
         let mut fonts_changed = false;
-        ui.add(egui::Label::new(RichText::new(t.elements[idx].display_name()).font(theme::display(theme::BODY + 3.0))).truncate());
+        ui.add(egui::Label::new(RichText::new(title_name(&t.elements[idx], &ed.fields(s).values())).font(theme::display(theme::BODY + 3.0))).truncate());
         layer_basics(ui, t, &[idx], ch);
         if t.elements[idx].locked {
             ui.label(theme::muted("Plast je zaklenjena, zato je ni mogoče premakniti na platnu."));
@@ -412,6 +412,10 @@ impl Props {
         ch.field(&field, "Besedilo");
         if focus {
             field.request_focus();
+        }
+        // koda v oklepajih sama ne pove, kaj se natisne
+        if let Some((name, _)) = add::FIELDS.iter().find(|(_, code)| *code == run.text) {
+            ui.label(theme::muted(format!("Podatek: {name}")));
         }
         ui.menu_button("Vstavi podatek", |ui| {
             ui.set_min_width(240.0);

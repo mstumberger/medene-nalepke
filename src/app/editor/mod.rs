@@ -489,7 +489,7 @@ impl EditorScreen {
             ui.horizontal(|ui| {
                 ui.set_min_height(39.0);
                 ui.spacing_mut().item_spacing.x = 6.0;
-                if ui.button("Nazaj").on_hover_text("Nazaj na izbiro dizajna").clicked() {
+                if ui.add(theme::quiet_button("Nazaj").icon(theme::Icon::Back)).on_hover_text("Nazaj na izbiro dizajna").clicked() {
                     *nav = Some(back(s));
                 }
                 if let (Some(c), true) = (&s.current, wide) {
@@ -532,7 +532,7 @@ impl EditorScreen {
                 });
                 ui.separator();
                 let zoom = self.canvas.zoom();
-                if ui.button("-").on_hover_text("Pomanjšaj (Ctrl+-)").clicked() {
+                if icons::button(ui, Icon::Minus, "Pomanjšaj (Ctrl+-)", true).clicked() {
                     self.canvas.set_zoom(zoom / 1.25);
                 }
                 ui.menu_button(format!("{:.0} %", zoom * 100.0), |ui| {
@@ -543,7 +543,7 @@ impl EditorScreen {
                         }
                     }
                 });
-                if ui.button("+").on_hover_text("Povečaj (Ctrl++)").clicked() {
+                if icons::button(ui, Icon::Plus, "Povečaj (Ctrl++)", true).clicked() {
                     self.canvas.set_zoom(zoom * 1.25);
                 }
                 if ui.button("Prilagodi").on_hover_text("Cela nalepka (Ctrl+0)").clicked() {
@@ -602,7 +602,7 @@ impl EditorScreen {
                         }
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        ui.add(egui::Label::new(small(selection_text(&c.template, r, &self.ed.selected))).truncate());
+                        ui.add(egui::Label::new(small(selection_text(&c.template, r, &self.ed.selected, &self.ed.fields(s).values()))).truncate());
                     });
                 });
             });
@@ -777,7 +777,7 @@ fn compact(ui: &mut egui::Ui) {
 }
 
 /// Opis izbire v vrstici stanja.
-fn selection_text(t: &Template, r: &crate::render::Rendered, selected: &[usize]) -> String {
+fn selection_text(t: &Template, r: &crate::render::Rendered, selected: &[usize], values: &crate::render::Values) -> String {
     use crate::render::Geom;
     let d = |v: f64| props::decimal(v, 1);
     match selected {
@@ -792,7 +792,7 @@ fn selection_text(t: &Template, r: &crate::render::Rendered, selected: &[usize])
                 None if l.visible => "   (ni ničesar za narisati)".into(),
                 None => "   (skrito)".into(),
             };
-            format!("{}{size}", l.display_name())
+            format!("{}{size}", layers::title_name(l, values))
         }
         many => format!("Izbranih plasti: {}", many.len()),
     }

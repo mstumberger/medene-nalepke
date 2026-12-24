@@ -231,18 +231,21 @@ impl App {
         let advice = self.state.advice();
         let paper = self.state.paper_note();
         egui::TopBottomPanel::bottom("preprosti-gumbi").frame(theme::footer_frame()).show(ctx, |ui| {
-            egui::ScrollArea::vertical().max_height(110.0).min_scrolled_height(110.0).auto_shrink([false, true]).show(ui, |ui| {
-                let hints: Vec<String> = advice.iter().chain(&paper).cloned().collect();
-                for (tone, lines) in [(Tone::Error, &blockers), (Tone::Warn, &hints)] {
-                    if !lines.is_empty() {
-                        theme::notice_box(ui, tone, |ui| {
-                            for text in lines {
-                                ui.add(egui::Label::new(RichText::new(text).color(tone.ink())).wrap());
-                            }
-                        });
+            let hints: Vec<String> = advice.iter().chain(&paper).cloned().collect();
+            // prazno drsno območje bi vrstico povečalo za razmik in bi med koraki poskočila
+            if !blockers.is_empty() || !hints.is_empty() {
+                egui::ScrollArea::vertical().max_height(110.0).min_scrolled_height(110.0).auto_shrink([false, true]).show(ui, |ui| {
+                    for (tone, lines) in [(Tone::Error, &blockers), (Tone::Warn, &hints)] {
+                        if !lines.is_empty() {
+                            theme::notice_box(ui, tone, |ui| {
+                                for text in lines {
+                                    ui.add(egui::Label::new(RichText::new(text).color(tone.ink())).wrap());
+                                }
+                            });
+                        }
                     }
-                }
-            });
+                });
+            }
             ui.horizontal(|ui| {
                 if ui.add(theme::button("Nazaj na podatke").icon(Icon::Back)).on_hover_text("Popravi, kar piše na nalepki.").clicked() {
                     self.nav = Some(Nav::Fill);

@@ -1,5 +1,5 @@
 //! Pomočniki v obrazcih: datum polnjenja s časom uporabnosti, lot iz datuma in računanje iz kilogramov.
-use super::print_screen::{full_date_row, number_combo_ids};
+use super::print_screen::{full_date_row, number_combo_ids, roomy};
 use super::theme;
 use crate::batch;
 use crate::config::Config;
@@ -11,8 +11,10 @@ pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
     let mut filled = cfg.batch.filled;
     ui.horizontal(|ui| {
         ui.set_min_height(40.0);
+        let roomy = roomy(ui);
         full_date_row(ui, &number_combo_ids(&format!("polnjenje-{form}")), &mut filled);
-        if ui.button("Danes").on_hover_text("Nastavi današnji datum.").clicked() {
+        let today = if roomy { ui.add(theme::button("Danes").min_size(egui::vec2(80.0, theme::HIT))) } else { ui.button("Danes") };
+        if today.on_hover_text("Nastavi današnji datum.").clicked() {
             filled = Date::today();
         }
     });

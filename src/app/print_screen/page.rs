@@ -246,10 +246,10 @@ impl App {
             if ui.button("Prilagodi").on_hover_text("Cela stran v oknu.").clicked() {
                 self.page.zoom = 1.0;
             }
-            if ui.add_sized([34.0, 34.0], egui::Button::new("-")).on_hover_text("Pomanjšaj").clicked() {
+            if icons::sized_button(ui, Icon::Minus, "Pomanjšaj", true, 34.0, true).clicked() {
                 self.page.zoom /= ZOOM_STEP;
             }
-            if ui.add_sized([34.0, 34.0], egui::Button::new("+")).on_hover_text("Povečaj").clicked() {
+            if icons::sized_button(ui, Icon::Plus, "Povečaj", true, 34.0, true).clicked() {
                 self.page.zoom *= ZOOM_STEP;
             }
             // v ozkem oknu je 100 % samoumevno in bi vrstico samo prelomilo

@@ -282,6 +282,16 @@ fn row_name(l: &Layer, values: &Values) -> String {
     l.display_name()
 }
 
+/// Ime plasti za naslov plošče in vrstico stanja: enako kot v seznamu, pri besedilu brez imena z »Besedilo: «.
+pub(super) fn title_name(l: &Layer, values: &Values) -> String {
+    let name = row_name(l, values);
+    if matches!(l.el, Element::Text(_)) && l.name.trim().is_empty() && name != l.display_name() {
+        format!("Besedilo: {name}")
+    } else {
+        name
+    }
+}
+
 fn row(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, idx: usize, values: &Values) -> Rect {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::click_and_drag());
     let Some(layer) = s.current.as_ref().and_then(|c| c.template.elements.get(idx)).cloned() else { return rect };
