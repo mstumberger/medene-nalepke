@@ -141,13 +141,11 @@ impl Props {
         }
         let Some(mut target) = self.format.clone() else { return };
         let (mut apply, mut cancel) = (false, false);
-        let modal = egui::Modal::new(Id::new("format-nalepke")).show(ctx, |ui| {
-            ui.set_width(340.0);
-            ui.label(RichText::new("Format nalepke").font(theme::bold(18.0)));
+        cancel |= theme::modal(ctx, "format-nalepke", "Format nalepke", 460.0, |ui| {
             ui.horizontal_wrapped(|ui| {
                 for (name, shape) in FORMATS {
                     let same = std::mem::discriminant(&target) == std::mem::discriminant(shape);
-                    if ui.selectable_label(same, *name).clicked() && !same {
+                    if theme::chip(ui, same, *name).clicked() && !same {
                         target = if std::mem::discriminant(&t.shape) == std::mem::discriminant(shape) { t.shape.clone() } else { shape.clone() };
                     }
                 }
@@ -159,12 +157,12 @@ impl Props {
             }
             let dropped = convert(t, &target).1;
             if !dropped.is_empty() {
-                ui.add(egui::Label::new(RichText::new(format!("Te plasti bodo odstranjene: {}.", dropped.join(", "))).color(theme::ORANGE)).wrap());
+                theme::notice(ui, theme::Tone::Warn, &format!("Te plasti bodo odstranjene: {}.", dropped.join(", ")));
             }
             ui.add(egui::Label::new(theme::muted("Plasti se premaknejo in povečajo sorazmerno. Spremembo lahko razveljaviš.")).wrap());
-            ui.horizontal(|ui| {
-                apply = ui.button("Pretvori").on_hover_text("Nalepko spremeni v izbrano obliko in velikost.").clicked();
-                cancel = ui.button("Prekliči").clicked();
+            theme::actions(ui, |ui| {
+                apply = ui.add(theme::primary_button("Pretvori")).on_hover_text("Nalepko spremeni v izbrano obliko in velikost.").clicked();
+                cancel = ui.add(theme::button("Prekliči")).clicked();
             });
         });
         if apply {
@@ -175,13 +173,13 @@ impl Props {
             *t = new;
             ch.step("Format nalepke");
         }
-        self.format = (!apply && !cancel && !modal.should_close()).then_some(target);
+        self.format = (!apply && !cancel).then_some(target);
     }
 
     fn layer(&mut self, ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, t: &mut Template, idx: usize, ch: &mut Change) -> bool {
         let geom = ch.rendered.items.get(idx).copied().flatten();
         let mut fonts_changed = false;
-        ui.add(egui::Label::new(RichText::new(t.elements[idx].display_name()).font(theme::bold(18.0))).truncate());
+        ui.add(egui::Label::new(RichText::new(t.elements[idx].display_name()).font(theme::display(theme::BODY + 3.0))).truncate());
         layer_basics(ui, t, &[idx], ch);
         if t.elements[idx].locked {
             ui.label(theme::muted("Plast je zaklenjena, zato je ni mogoče premakniti na platnu."));
@@ -189,7 +187,6 @@ impl Props {
         if geom.is_some_and(|g| g != Geom::Whole) {
             align_buttons(ui, t, &[idx], ch);
         }
-        ui.separator();
         let shape = t.shape.clone();
         if matches!(t.elements[idx].el, Element::Text(_)) {
             fonts_changed = self.text(ui, s, ed, t, idx, ch);
@@ -221,11 +218,11 @@ impl Props {
         let (mut remove, mut swap, mut copy_style) = (None, None, None);
         for i in 0..te.runs.len() {
             let last = i + 1 == te.runs.len();
-            egui::Frame::new().fill(theme::PAGE_BG.get()).corner_radius(6.0).inner_margin(8.0).show(ui, |ui| {
+            egui::Frame::new().fill(theme::PAGE_BG.get()).corner_radius(theme::RADIUS_SMALL + 2).inner_margin(10.0).show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
                 if many {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(format!("{}. del", i + 1)).font(theme::bold(15.0)));
+                        ui.label(RichText::new(format!("{}. del", i + 1)).font(theme::bold(theme::HINT)));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             if icons::sized_button(ui, Icon::Close, "Odstrani ta del", true, 26.0, true).clicked() {
@@ -293,9 +290,10 @@ impl Props {
             let now = if ops::is_line(te) { Place::Line } else { te.place };
             let mut chosen = now;
             ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing.x = 3.0;
                 let straight = if shape.is_centred() { "Ravno" } else { "Ob robu" };
                 for (place, name) in [(Place::Line, straight), (Place::ArcTop, "Krog zgoraj"), (Place::ArcBottom, "Krog spodaj")] {
-                    ui.selectable_value(&mut chosen, place, name);
+                    theme::choice(ui, &mut chosen, place, name);
                 }
             });
             if chosen != now {
@@ -330,7 +328,7 @@ impl Props {
                 ] {
                     let resp = icons::button(ui, icon, hint, true);
                     if te.align == a {
-                        ui.painter().rect_stroke(resp.rect, 5.0, Stroke::new(2.0_f32, theme::ACCENT), egui::StrokeKind::Inside);
+                        ui.painter().rect_stroke(resp.rect, f32::from(theme::RADIUS_SMALL), Stroke::new(2.0_f32, theme::ACCENT), egui::StrokeKind::Inside);
                     }
                     if resp.clicked() {
                         align = a;
@@ -437,7 +435,7 @@ impl Props {
         let families = fonts::families();
         let faces = families.iter().find(|f| f.name == run.font).map(|f| f.faces.clone()).unwrap_or_default();
         row(ui, "Pisava", |ui| {
-            egui::ComboBox::from_id_salt("pisava").width(ui.available_width().min(170.0)).selected_text(ops::family_label(&run.font)).show_ui(ui, |ui| {
+            theme::combo("pisava").width(ui.available_width().min(170.0)).selected_text(ops::family_label(&run.font)).show_ui(ui, |ui| {
                 for f in &families {
                     if self.font_row(ui, &f.name, f.name == run.font).clicked() && f.name != run.font {
                         run.font = f.name.clone();
@@ -471,7 +469,7 @@ impl Props {
             row(ui, "Debelina", |ui| {
                 // prikazan je rez, ki se dejansko nariše
                 let now = ops::nearest_face(&faces, run.weight, run.italic).unwrap_or((run.weight, run.italic));
-                egui::ComboBox::from_id_salt("debelina").width(ui.available_width().min(170.0)).selected_text(ops::face_name(now.0, now.1)).show_ui(ui, |ui| {
+                theme::combo("debelina").width(ui.available_width().min(170.0)).selected_text(ops::face_name(now.0, now.1)).show_ui(ui, |ui| {
                     for &(w, i) in &faces {
                         if ui.selectable_label(now == (w, i), ops::face_name(w, i)).clicked() && (run.weight, run.italic) != (w, i) {
                             (run.weight, run.italic) = (w, i);
@@ -500,7 +498,7 @@ impl Props {
         let ctx = ui.ctx().clone();
         let tex = self.samples.entry(family.to_string()).or_insert_with(|| {
             let (w, i) = fonts::families().iter().find(|f| f.name == family).and_then(|f| ops::nearest_face(&f.faces, 600, false)).unwrap_or((600, false));
-            let run = text::Run { text: ops::family_label(family), family: family.into(), weight: w, italic: i, size: 18.0, tracking: 0.0, color: "#141414".into(), xscale: 1.0 };
+            let run = text::Run { text: ops::family_label(family), family: family.into(), weight: w, italic: i, size: 18.0, tracking: 0.0, color: "#FFFFFF".into(), xscale: 1.0 };
             let total = text::width(std::slice::from_ref(&run));
             let width = (total + 4.0).clamp(1.0, MAX_W as f64);
             let body = text::place(&[run], total, |d| (total / 2.0 + 2.0 + d, 20.0, 0.0), None);
@@ -517,7 +515,8 @@ impl Props {
             ui.painter().rect_filled(rect, 4.0, if selected { theme::ACCENT_SOFT } else { theme::PAGE_BG });
         }
         let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
-        ui.painter().image(tex.id(), egui::Rect::from_min_size(rect.min, size), uv, Color32::WHITE);
+        // vzorec je bel in dobi barvo besedila, zato se vidi v svetlem in temnem videzu
+        ui.painter().image(tex.id(), egui::Rect::from_min_size(rect.min, size), uv, theme::TEXT.get());
         resp.on_hover_text(ops::family_label(family))
     }
 }
@@ -529,7 +528,7 @@ fn caps_row(ui: &mut egui::Ui, te: &mut TextEl, i: usize, ch: &mut Change) {
     let mut chosen = now;
     row(ui, "Velike črke", |ui| {
         let shown = names.iter().find(|n| n.0 == now).map_or("", |n| n.1);
-        egui::ComboBox::from_id_salt("velike").width(ui.available_width().min(170.0)).selected_text(shown).show_ui(ui, |ui| {
+        theme::combo("velike").width(ui.available_width().min(170.0)).selected_text(shown).show_ui(ui, |ui| {
             for (c, name) in names {
                 ui.selectable_value(&mut chosen, c, name);
             }
@@ -548,8 +547,11 @@ fn caps_row(ui: &mut egui::Ui, te: &mut TextEl, i: usize, ch: &mut Change) {
 // ---------- gradniki ----------
 
 fn heading(ui: &mut egui::Ui, text: &str) {
+    ui.add_space(10.0);
+    let line = ui.available_rect_before_wrap();
+    ui.painter().hline(line.x_range(), line.top(), Stroke::new(1.0_f32, theme::BORDER));
     ui.add_space(6.0);
-    ui.label(RichText::new(text).font(theme::bold(16.0)));
+    ui.label(RichText::new(text).font(theme::bold(theme::BODY)));
 }
 
 /// Opis levo, polje desno.
@@ -828,7 +830,7 @@ fn align_buttons(ui: &mut egui::Ui, t: &mut Template, idxs: &[usize], ch: &mut C
 
 fn several(ui: &mut egui::Ui, ed: &mut Editing, t: &mut Template, idxs: &[usize], ch: &mut Change) {
     let idxs = ops::clean_selection(idxs, t.elements.len());
-    ui.label(RichText::new(format!("Izbranih plasti: {}", idxs.len())).font(theme::bold(18.0)));
+    ui.label(RichText::new(format!("Izbranih plasti: {}", idxs.len())).font(theme::display(theme::BODY + 3.0)));
     layer_basics(ui, t, &idxs, ch);
     let units = ops::units(t, &idxs).len();
     let grouped = idxs.iter().any(|&i| t.elements[i].group != 0);
@@ -843,8 +845,8 @@ fn several(ui: &mut egui::Ui, ed: &mut Editing, t: &mut Template, idxs: &[usize]
 
     heading(ui, "Poravnava");
     ui.horizontal_wrapped(|ui| {
-        ui.selectable_value(&mut ed.align_to, AlignTo::Selection, "Med izbranimi");
-        ui.selectable_value(&mut ed.align_to, AlignTo::Label, "Na nalepko");
+        theme::choice(ui, &mut ed.align_to, AlignTo::Selection, "Med izbranimi");
+        theme::choice(ui, &mut ed.align_to, AlignTo::Label, "Na nalepko");
     });
     // ena sama enota se nima česa poravnati med sabo
     let to = if units > 1 { ed.align_to } else { AlignTo::Label };
@@ -960,7 +962,7 @@ fn other(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, t: &mut Template,
             let names = [(HoneyMode::Clusters, "Dve gruči"), (HoneyMode::Sides, "Ob straneh"), (HoneyMode::Warm, "Povsod, nekaj celic z medom")];
             let now = names.iter().find(|n| n.0 == *mode).unwrap_or(&names[0]).1;
             row(ui, "Vzorec", |ui| {
-                egui::ComboBox::from_id_salt("satovje").width(170.0).selected_text(now).show_ui(ui, |ui| {
+                theme::combo("satovje").width(170.0).selected_text(now).show_ui(ui, |ui| {
                     for (m, name) in names {
                         if ui.selectable_label(*mode == m, name).clicked() && *mode != m {
                             *mode = m;
@@ -1035,7 +1037,7 @@ fn anchor_combo(ui: &mut egui::Ui, texts: &[(usize, String, String)], anchor: &s
     let now = texts.iter().find(|t| !anchor.is_empty() && t.1 == anchor);
     let mut out = None;
     ui.label("Ob besedilu");
-    egui::ComboBox::from_id_salt("sidro").width(ui.available_width() - 10.0).selected_text(now.map_or("(brez)", |t| t.2.as_str())).truncate().show_ui(ui, |ui| {
+    theme::combo("sidro").width(ui.available_width() - 10.0).selected_text(now.map_or("(brez)", |t| t.2.as_str())).truncate().show_ui(ui, |ui| {
         if ui.selectable_label(now.is_none(), "(brez)").clicked() {
             out = Some(None);
         }
@@ -1058,7 +1060,7 @@ fn gradient_editor(ui: &mut egui::Ui, style: &mut Style, base: &str, ch: &mut Ch
             Some(GradientKind::Linear) => "Raven",
             Some(GradientKind::Radial) => "Krožni",
         };
-        egui::ComboBox::from_id_salt("preliv-lika").width(ui.available_width().min(150.0)).selected_text(name(now)).show_ui(ui, |ui| {
+        theme::combo("preliv-lika").width(ui.available_width().min(150.0)).selected_text(name(now)).show_ui(ui, |ui| {
             for k in [None, Some(GradientKind::Linear), Some(GradientKind::Radial)] {
                 ui.selectable_value(&mut chosen, k, name(k));
             }
@@ -1191,7 +1193,7 @@ fn barcode_editor(ui: &mut egui::Ui, symbology: &mut Symbology, data: &mut Strin
         Symbology::Qr => barcode::qr(&text).err(),
     };
     if let Some(p) = problem {
-        ui.add(egui::Label::new(RichText::new(p).color(theme::RED)).wrap());
+        theme::notice(ui, theme::Tone::Error, &p);
     }
     if *symbology != Symbology::Qr {
         ui.add(egui::Label::new(theme::muted("Vpiši vse števke ali brez zadnje (kontrolna se izračuna).")).wrap());
@@ -1206,12 +1208,12 @@ fn barcode_editor(ui: &mut egui::Ui, symbology: &mut Symbology, data: &mut Strin
 // ---------- dizajn ----------
 
 fn document(ui: &mut egui::Ui, s: &Session, ed: &mut Editing, t: &mut Template, r: &Rendered, ch: &mut Change) {
-    ui.label(RichText::new("Dizajn").font(theme::bold(18.0)));
+    ui.label(RichText::new("Dizajn").font(theme::display(theme::BODY + 3.0)));
     ui.label("Ime");
     let f = ui.add(TextEdit::singleline(&mut t.name).id_salt("ime-dizajna").desired_width(f32::INFINITY).margin(vec2(6.0, 5.0)).char_limit(80));
     ch.field(&f, "Ime dizajna");
     if t.name.trim().is_empty() {
-        ui.colored_label(theme::RED, "Dizajn potrebuje ime.");
+        theme::notice(ui, theme::Tone::Error, "Dizajn potrebuje ime.");
     }
 
     heading(ui, "Nalepka");
@@ -1236,11 +1238,10 @@ fn document(ui: &mut egui::Ui, s: &Session, ed: &mut Editing, t: &mut Template, 
     heading(ui, "Opozorila");
     let list = messages(t, &fields, r);
     if list.is_empty() {
-        ui.label(theme::muted("Vse je v redu."));
+        theme::status(ui, theme::Tone::Good, "Vse je v redu.");
     }
     for (text, serious) in list {
-        let color = if serious { theme::RED } else { theme::ORANGE };
-        ui.add(egui::Label::new(RichText::new(text).color(color)).wrap());
+        theme::notice(ui, if serious { theme::Tone::Error } else { theme::Tone::Warn }, &text);
     }
 }
 
@@ -1254,7 +1255,7 @@ fn overprint(ui: &mut egui::Ui, t: &mut Template, ch: &mut Change) {
     }
     let Some(o) = &mut t.overprint else { return };
     ui.label("Izdelek");
-    egui::ComboBox::from_id_salt("skupina-izdelkov").selected_text(o.group.label()).show_ui(ui, |ui| {
+    theme::combo("skupina-izdelkov").selected_text(o.group.label()).show_ui(ui, |ui| {
         for g in Group::ALL {
             if ui.selectable_value(&mut o.group, g, g.label()).changed() {
                 ch.step("Izdelek na nalepki");

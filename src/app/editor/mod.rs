@@ -350,7 +350,7 @@ impl EditorScreen {
         let mut nav = None;
         let Some(c) = &s.current else {
             egui::CentralPanel::default().show(ctx, |ui| {
-                ui.label("Noben dizajn ni odprt.");
+                theme::empty_state(ui, "Noben dizajn ni odprt.");
                 if ui.add(theme::button("Nazaj na izbiro")).on_hover_text("Izberi drugo nalepko.").clicked() {
                     nav = Some(back(s));
                 }
@@ -365,7 +365,7 @@ impl EditorScreen {
         self.tidy(s);
 
         self.toolbar(ctx, s, &mut nav);
-        let frame = |fill| egui::Frame::new().fill(fill).inner_margin(egui::Margin::symmetric(8, 8));
+        let frame = |fill| egui::Frame::new().fill(fill).inner_margin(egui::Margin::symmetric(10, 10));
         egui::SidePanel::left("urejevalnik-plasti").frame(frame(theme::PAGE_BG.get())).resizable(true).default_width(244.0).width_range(200.0..=360.0).show(ctx, |ui| {
             compact(ui);
             reference::panel(ui, s, &mut self.ed);
@@ -448,16 +448,16 @@ impl EditorScreen {
                 ui.add_space(6.0);
             }
             ui.label("Ime");
-            let field = ui.add(egui::TextEdit::singleline(&mut name).desired_width(f32::INFINITY).margin(egui::vec2(8.0, 8.0)));
+            let field = ui.add(theme::input(&mut name, ""));
             if focus {
                 field.request_focus();
             }
             let enter = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
             if let Some(e) = &error {
-                ui.colored_label(theme::RED, e);
+                theme::notice(ui, theme::Tone::Error, e);
             }
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 let filled = !name.trim().is_empty();
                 save = ui.add_enabled(filled, theme::primary_button("Shrani")).clicked() || (enter && filled);
                 cancel = ui.add(theme::button("Prekliči")).clicked();
@@ -480,12 +480,14 @@ impl EditorScreen {
     }
 
     fn toolbar(&mut self, ctx: &egui::Context, s: &mut Session, nav: &mut Option<Nav>) {
-        let frame = egui::Frame::new().fill(theme::PAGE_BG.get()).inner_margin(egui::Margin::symmetric(8, 6));
+        let frame = egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(egui::Margin::symmetric(10, 7));
         egui::TopBottomPanel::top("urejevalnik-orodja").frame(frame).show(ctx, |ui| {
             compact(ui);
+            theme::quiet_look(ui);
             // na ozkem oknu ime ostane samo v vrstici programa
             let wide = ui.available_width() > 1240.0;
             ui.horizontal(|ui| {
+                ui.set_min_height(39.0);
                 ui.spacing_mut().item_spacing.x = 6.0;
                 if ui.button("Nazaj").on_hover_text("Nazaj na izbiro dizajna").clicked() {
                     *nav = Some(back(s));
@@ -493,7 +495,7 @@ impl EditorScreen {
                 if let (Some(c), true) = (&s.current, wide) {
                     ui.scope(|ui| {
                         ui.set_max_width(220.0);
-                        ui.add(egui::Label::new(RichText::new(&c.template.name).font(theme::bold(17.0))).truncate());
+                        ui.add(egui::Label::new(RichText::new(&c.template.name).font(theme::bold(theme::BODY))).truncate());
                     });
                 }
                 ui.separator();
@@ -551,7 +553,7 @@ impl EditorScreen {
                     self.canvas.set_zoom(1.0);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let next = egui::Button::new(RichText::new("Naprej na tisk").color(egui::Color32::WHITE).font(theme::bold(16.0))).fill(theme::ACCENT.get());
+                    let next = theme::primary_button("Naprej na tisk").min_size(egui::vec2(0.0, 34.0)).font(theme::bold(theme::BODY));
                     if ui.add(next).clicked() {
                         *nav = Some(Nav::Print);
                     }

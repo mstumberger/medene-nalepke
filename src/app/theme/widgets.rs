@@ -199,7 +199,9 @@ pub fn icon_chip(ui: &mut Ui, selected: bool, icon: Option<Icon>, text: impl Int
     let galley = if selected { wide.clone() } else { ui.painter().layout_no_wrap(text.clone(), FontId::proportional(size), color) };
     let extra = icon.map_or(0.0, |_| 25.0);
     let height = ui.spacing().interact_size.y.max(32.0);
-    let (rect, resp) = ui.allocate_exact_size(vec2(wide.size().x + extra + 26.0, height), Sense::click());
+    // v gostih ploščah urejevalnika je ploščica ožja
+    let pad = if ui.spacing().interact_size.y < 30.0 { 19.0 } else { 26.0 };
+    let (rect, resp) = ui.allocate_exact_size(vec2(wide.size().x + extra + pad, height), Sense::click());
     resp.widget_info(|| WidgetInfo::selected(WidgetType::SelectableLabel, on, selected, &text));
     if ui.is_rect_visible(rect) {
         let over = ui.ctx().animate_bool(resp.id.with("nad"), resp.hovered());

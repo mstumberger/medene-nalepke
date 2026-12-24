@@ -996,7 +996,7 @@ impl Canvas {
         for &(i, badge) in &d.badges {
             let Some(r) = d.rendered.items.get(i).copied().flatten().and_then(|g| ops::geom_rect(&g)) else { continue };
             let at = self.to_screen((r.x1, r.y0));
-            p.circle(at, 8.0, theme::ORANGE, Stroke::new(1.5_f32, Color32::WHITE));
+            p.circle(at, 8.0, theme::ORANGE.of(false), Stroke::new(1.5_f32, Color32::WHITE));
             p.text(at, egui::Align2::CENTER_CENTER, "!", theme::bold(13.0), Color32::WHITE);
             if ui.input(|i| i.pointer.hover_pos()).is_some_and(|h| h.distance(at) <= 10.0) {
                 let text = match badge {

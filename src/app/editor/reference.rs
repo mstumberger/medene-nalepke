@@ -49,7 +49,7 @@ pub(super) fn panel(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing) {
     let height = (ui.available_height() * 0.55).min(330.0);
     egui::TopBottomPanel::bottom("predloge-za-poravnavo").resizable(false).exact_height(height).show_inside(ui, |ui| {
         ui.add_space(4.0);
-        ui.label(RichText::new("Predloga za poravnavo").font(theme::bold(16.0)));
+        ui.label(RichText::new("Predloga za poravnavo").font(theme::bold(theme::BODY)));
         ui.add(egui::Label::new(theme::muted("Samo na zaslonu, nikoli se ne natisne.")).wrap());
         egui::ScrollArea::vertical().id_salt("predloge").auto_shrink([false, false]).show(ui, |ui| {
             for (i, r) in t.references.iter_mut().enumerate() {
