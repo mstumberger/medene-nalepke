@@ -1,7 +1,7 @@
 //! Začetni zaslon: galerija dizajnov in čarovnik "Nov dizajn".
 use super::session::Session;
 use super::profiles::{self, Pick};
-use super::theme;
+use super::theme::{self, Icon};
 use super::thumbs::Thumbs;
 use crate::config::{read_limited, write_atomic, TemplateEntry};
 use crate::data::package;
@@ -9,10 +9,12 @@ use crate::sheet::{LabelShape, SheetDef};
 use crate::template::{blank, blank_overprint, Shape, Template};
 use eframe::egui::{self, RichText};
 
+/// Najmanjša širina kartice; kartice se raztegnejo čez vso vrstico.
 const CARD_W: f32 = 236.0;
-const CARD_H: f32 = 324.0;
-const CARD_GAP: f32 = 14.0;
-const THUMB_H: f32 = 164.0;
+/// Višina kartice brez napisov (slika, gumba in robovi).
+const CARD_H: f32 = 266.0;
+const CARD_GAP: f32 = 16.0;
+const THUMB_H: f32 = 182.0;
 /// Preliv nalepke, narejene z novim dizajnom (mm).
 const NEW_BLEED: f64 = 2.0;
 
@@ -103,6 +105,16 @@ impl ShapeFilter {
         }
     }
 
+    fn icon(self) -> Icon {
+        match self {
+            ShapeFilter::All => Icon::Decor,
+            ShapeFilter::Round => Icon::Circle,
+            ShapeFilter::Rect => Icon::Rect,
+            ShapeFilter::Ellipse => Icon::Ellipse,
+            ShapeFilter::Amphora => Icon::Amphora,
+        }
+    }
+
     pub fn matches(self, shape: &Shape) -> bool {
         match self {
             ShapeFilter::All => true,
@@ -123,12 +135,19 @@ pub fn design_text(t: &Template) -> String {
     if t.overprint.is_some() { format!("Predtiskana: {}", shape.to_lowercase()) } else { shape }
 }
 
-/// Besedilo na kartici: dolgo ime gre v drugo vrstico, šele nato se skrajša.
-fn two_lines(ui: &mut egui::Ui, text: &str, font: egui::FontId, color: egui::Color32) -> egui::Response {
-    let mut job = egui::text::LayoutJob::simple(text.to_string(), font, color, ui.available_width());
+/// Napis na kartici: dolgo ime gre v drugo vrstico, šele nato se skrajša.
+fn two_lines(ui: &egui::Ui, text: &str, font: egui::FontId, color: theme::Token, width: f32) -> std::sync::Arc<egui::Galley> {
+    let mut job = egui::text::LayoutJob::simple(text.to_string(), font, color.get(), width);
     job.wrap.max_rows = 2;
-    let galley = ui.fonts(|f| f.layout_job(job));
-    ui.add(egui::Label::new(galley).selectable(false))
+    ui.fonts(|f| f.layout_job(job))
+}
+
+/// Ime dizajna in njegova oblika.
+fn captions(ui: &egui::Ui, d: &TemplateEntry, width: f32) -> [std::sync::Arc<egui::Galley>; 2] {
+    [
+        two_lines(ui, &d.name, theme::bold(theme::LABEL), theme::TEXT, width),
+        two_lines(ui, &design_text(&d.template), egui::FontId::proportional(theme::HINT), theme::MUTED, width),
+    ]
 }
 
 /// Dizajni, ki ustrezajo iskanju in obliki, po imenu ali (`by_recent`) po zadnji uporabi;
@@ -276,56 +295,9 @@ impl StartScreen {
 
     pub fn ui(&mut self, ctx: &egui::Context, s: &mut Session) -> Option<Request> {
         let mut request = None;
-        egui::CentralPanel::default().show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(RichText::new(if s.cfg.advanced { "Izberi dizajn" } else { "Izberi nalepko" }).font(theme::bold(26.0)));
-                ui.add_space(16.0);
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.search)
-                        .hint_text("Išči po imenu")
-                        .desired_width(260.0)
-                        .margin(egui::vec2(8.0, 8.0)),
-                );
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.add(theme::primary_button("+ Nov dizajn")).on_hover_text("Naredi svojo nalepko od začetka ali iz kopije.").clicked() {
-                        self.new_design();
-                    }
-                    if ui.add(theme::button("Uvozi SVG, AI ali PDF...")).on_hover_text("Iz risbe (SVG, AI ali PDF) naredi nov dizajn, ki ga lahko urejaš.").clicked() {
-                        crate::app::import_dialog::pick(s);
-                    }
-                    ui.menu_button("Datoteke...", |ui| {
-                        if ui.button("Uvozi dizajn...").on_hover_text("Doda dizajn iz datoteke.").clicked() {
-                            ui.close_menu();
-                            import_design(s);
-                        }
-                        ui.separator();
-                        if ui.button("Varnostna kopija...").on_hover_text("Vse podatke shrani v eno datoteko, npr. na ključek USB.").clicked() {
-                            ui.close_menu();
-                            export_backup(s);
-                        }
-                        if ui.button("Obnovi iz kopije...").on_hover_text("Vrne podatke iz datoteke s kopijo.").clicked() {
-                            ui.close_menu();
-                            if let Some(path) = rfd::FileDialog::new()
-                                .set_title("Izberi varnostno kopijo")
-                                .add_filter("Varnostna kopija", &[package::BACKUP_EXT])
-                                .pick_file()
-                            {
-                                self.dialog = Some(Dialog::Restore(path));
-                            }
-                        }
-                    });
-                });
-            });
-            ui.horizontal(|ui| {
-                egui::ComboBox::from_id_salt("filter-oblik").selected_text(self.filter.label()).show_ui(ui, |ui| {
-                    for f in ShapeFilter::ALL {
-                        ui.selectable_value(&mut self.filter, f, f.label());
-                    }
-                });
-                ui.label("Razvrsti:");
-                ui.selectable_value(&mut s.cfg.sort_recent, false, "po imenu");
-                ui.selectable_value(&mut s.cfg.sort_recent, true, "po zadnji uporabi");
-            });
+        let frame = egui::Frame::new().fill(theme::PAGE_BG.get()).inner_margin(egui::Margin { left: 24, right: 10, top: 16, bottom: 0 });
+        egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
+            self.gallery_head(ui, s);
             ui.add_space(4.0);
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 self.gallery(ui, s, &mut request);
@@ -335,10 +307,75 @@ impl StartScreen {
         request
     }
 
+    /// Naslov, iskanje, gumbi in ploščice z oblikami.
+    fn gallery_head(&mut self, ui: &mut egui::Ui, s: &mut Session) {
+        ui.horizontal(|ui| {
+            theme::title(ui, if s.cfg.advanced { "Izberi dizajn" } else { "Izberi nalepko" });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.add_space(14.0);
+                // v preprostem načinu je naslednji korak klik na kartico, zato ta gumb ni glavni
+                let new = if s.cfg.advanced { theme::primary_button("+ Nov dizajn") } else { theme::button("+ Nov dizajn") };
+                if ui.add(new).on_hover_text("Naredi svojo nalepko od začetka ali iz kopije.").clicked() {
+                    self.new_design();
+                }
+                if ui.add(theme::button("Uvozi SVG, AI ali PDF...")).on_hover_text("Iz risbe (SVG, AI ali PDF) naredi nov dizajn, ki ga lahko urejaš.").clicked() {
+                    crate::app::import_dialog::pick(s);
+                }
+                ui.menu_button("Datoteke...", |ui| self.files_menu(ui, s));
+                let room = ui.available_width() - 20.0;
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.add_space(14.0);
+                    theme::search(ui, &mut self.search, "Išči po imenu", room.min(300.0));
+                });
+            });
+        });
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            for f in ShapeFilter::ALL {
+                if theme::icon_chip(ui, self.filter == f, Some(f.icon()), f.label()).clicked() {
+                    self.filter = f;
+                }
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.add_space(14.0);
+                theme::segmented(ui, &mut s.cfg.sort_recent, &[(false, "po imenu"), (true, "po zadnji uporabi")]);
+                if ui.available_width() > 90.0 {
+                    ui.label(theme::muted("Razvrsti:"));
+                }
+            });
+        });
+    }
+
+    fn files_menu(&mut self, ui: &mut egui::Ui, s: &mut Session) {
+        ui.set_min_width(210.0);
+        if ui.button("Uvozi dizajn...").on_hover_text("Doda dizajn iz datoteke.").clicked() {
+            ui.close_menu();
+            import_design(s);
+        }
+        ui.separator();
+        if ui.button("Varnostna kopija...").on_hover_text("Vse podatke shrani v eno datoteko, npr. na ključek USB.").clicked() {
+            ui.close_menu();
+            export_backup(s);
+        }
+        if ui.button("Obnovi iz kopije...").on_hover_text("Vrne podatke iz datoteke s kopijo.").clicked() {
+            ui.close_menu();
+            if let Some(path) = rfd::FileDialog::new()
+                .set_title("Izberi varnostno kopijo")
+                .add_filter("Varnostna kopija", &[package::BACKUP_EXT])
+                .pick_file()
+            {
+                self.dialog = Some(Dialog::Restore(path));
+            }
+        }
+    }
+
     fn gallery(&mut self, ui: &mut egui::Ui, s: &mut Session, request: &mut Option<Request>) {
         let filtering = !self.search.trim().is_empty() || self.filter != ShapeFilter::All;
         // prostor za drsnik na desni
-        let columns = (((ui.available_width() - 14.0 + CARD_GAP) / (CARD_W + CARD_GAP)).floor() as usize).max(1);
+        let room = ui.available_width() - 14.0;
+        let columns = (((room + CARD_GAP) / (CARD_W + CARD_GAP)).floor() as usize).max(1);
+        let width = (room + CARD_GAP) / columns as f32 - CARD_GAP;
         // zaradi izposoje: kartice lahko med risanjem odprejo okna
         let designs = s.designs.clone();
         let ordered = gallery_order(&designs, &s.cfg.recent, &self.search, self.filter, s.cfg.sort_recent);
@@ -359,7 +396,8 @@ impl StartScreen {
 
         if filtering && own.is_empty() && builtin.is_empty() {
             ui.add_space(20.0);
-            ui.label("Noben dizajn se ne ujema z iskanjem in izbrano obliko.");
+            ui.set_max_width(room.min(640.0));
+            theme::empty_state(ui, "Noben dizajn se ne ujema z iskanjem in izbrano obliko.");
             return;
         }
         let (preprinted, builtin): (Vec<&TemplateEntry>, Vec<&TemplateEntry>) = builtin.into_iter().partition(|d| d.template.overprint.is_some());
@@ -381,13 +419,19 @@ impl StartScreen {
                 ui.add_space(4.0);
             }
             if let (true, Some(text)) = (list.is_empty(), empty) {
-                ui.label(theme::muted(text));
+                ui.scope(|ui| {
+                    ui.set_max_width(room.min(760.0));
+                    theme::empty_state(ui, text);
+                });
             }
             for row in list.chunks(columns) {
+                // vrsta je visoka toliko, kot potrebuje najdaljše ime v njej
+                let text = |d: &&TemplateEntry| captions(ui, d, width - 20.0).iter().map(|g| g.size().y).sum::<f32>();
+                let card = egui::vec2(width, CARD_H + row.iter().map(text).fold(0.0, f32::max));
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = CARD_GAP;
                     for d in row {
-                        ui.push_id((title, &d.id), |ui| self.card(ui, s, d, request));
+                        ui.push_id((title, &d.id), |ui| self.card(ui, card, s, d, request));
                     }
                 });
                 ui.add_space(CARD_GAP - ui.spacing().item_spacing.y);
@@ -396,14 +440,19 @@ impl StartScreen {
         ui.add_space(12.0);
     }
 
-    fn card(&mut self, ui: &mut egui::Ui, s: &mut Session, d: &TemplateEntry, request: &mut Option<Request>) {
-        let (rect, response) = ui.allocate_exact_size(egui::vec2(CARD_W, CARD_H), egui::Sense::click());
+    fn card(&mut self, ui: &mut egui::Ui, size: egui::Vec2, s: &mut Session, d: &TemplateEntry, request: &mut Option<Request>) {
+        let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
         if !ui.is_rect_visible(rect) {
             return;
         }
+        // kartica se ob miški nekoliko dvigne, gumb na njej pa postane glavni
         let hovered = ui.rect_contains_pointer(rect);
-        let stroke = if hovered { egui::Stroke::new(2.0_f32, theme::ACCENT) } else { egui::Stroke::new(1.0_f32, theme::BORDER) };
-        ui.painter().rect(rect, theme::RADIUS, theme::CARD_BG, stroke, egui::StrokeKind::Inside);
+        let lift = ui.ctx().animate_bool_with_easing(response.id.with("dvig"), hovered, egui::emath::easing::cubic_out);
+        let rect = rect.translate(egui::vec2(0.0, -3.0 * lift));
+        let radius = f32::from(theme::RADIUS);
+        ui.painter().add(theme::lift_shadow(lift).as_shape(rect, theme::RADIUS));
+        let stroke = if hovered { egui::Stroke::new(2.0_f32, theme::PRIMARY) } else { egui::Stroke::new(1.0_f32, theme::BORDER) };
+        ui.painter().rect(rect, radius, theme::CARD_BG, stroke, egui::StrokeKind::Inside);
         if response.clicked() {
             *request = Some(Request::Open(d.id.clone()));
         }
@@ -413,23 +462,26 @@ impl StartScreen {
 
         let inner = rect.shrink(10.0);
         let picture = egui::Rect::from_min_size(inner.min, egui::vec2(inner.width(), THUMB_H));
-        ui.painter().rect_filled(picture, 4.0, theme::CANVAS_BG);
+        ui.painter().rect_filled(picture, f32::from(theme::RADIUS_SMALL), theme::CANVAS_BG);
         let fields = s.card_fields(d);
         let texture = self.thumbs.get(ui.ctx(), &Thumbs::key(&d.template, &fields), || s.render_design(&d.template, &fields, ""));
         let size = texture.size_vec2();
-        let space = picture.size() - egui::vec2(8.0, 8.0);
+        let space = picture.size() - egui::vec2(16.0, 16.0);
         let image = egui::Rect::from_center_size(picture.center(), size * (space.x / size.x).min(space.y / size.y));
         egui::Image::new(egui::load::SizedTexture::new(texture.id(), image.size())).paint_at(ui, image);
 
-        let text = egui::Rect::from_min_max(egui::pos2(inner.left(), picture.bottom() + 6.0), inner.max);
+        let text = egui::Rect::from_min_max(egui::pos2(inner.left(), picture.bottom() + 8.0), inner.max - egui::vec2(0.0, 2.0));
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(text).layout(egui::Layout::top_down(egui::Align::Min)));
         let ui = &mut child;
         ui.spacing_mut().item_spacing.y = 4.0;
-        two_lines(ui, &d.name, theme::bold(17.0), theme::TEXT.get()).on_hover_text(&d.name);
-        two_lines(ui, &design_text(&d.template), egui::FontId::proportional(15.0), theme::MUTED.get());
+        let [name, shape] = captions(ui, d, inner.width());
+        ui.add(egui::Label::new(name).selectable(false)).on_hover_text(&d.name);
+        ui.add(egui::Label::new(shape).selectable(false));
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
             ui.horizontal(|ui| {
-                if ui.add(egui::Button::new(if s.cfg.advanced { "Odpri" } else { "Izberi" }).min_size(egui::vec2(100.0, 34.0))).on_hover_text("Uporabi to nalepko.").clicked() {
+                let text = if s.cfg.advanced { "Odpri" } else { "Izberi" };
+                let button = if hovered { theme::primary_button(text) } else { theme::button(text) };
+                if ui.add(button.min_size(egui::vec2(116.0, 38.0)).font(theme::bold(theme::BODY))).on_hover_text("Uporabi to nalepko.").clicked() {
                     *request = Some(Request::Open(d.id.clone()));
                 }
                 ui.menu_button("Več...", |ui| self.card_menu(ui, s, d, request));
@@ -531,7 +583,7 @@ impl StartScreen {
                 Step::Name => {
                     ui.label(shape_text(&shape));
                     ui.label("Ime dizajna");
-                    let field = ui.add(egui::TextEdit::singleline(&mut w.name).desired_width(f32::INFINITY).margin(egui::vec2(8.0, 8.0)));
+                    let field = ui.add(theme::input(&mut w.name, ""));
                     if std::mem::take(&mut w.focus_name) {
                         field.request_focus();
                     }
@@ -548,11 +600,11 @@ impl StartScreen {
                 }
             }
             if let Some(e) = &w.error {
-                ui.colored_label(theme::RED, e);
+                theme::notice(ui, theme::Tone::Error, e);
             }
             ui.add_space(10.0);
             ui.horizontal(|ui| {
-                cancel = ui.add(theme::button("Prekliči")).clicked();
+                cancel = ui.add(theme::quiet_button("Prekliči")).clicked();
                 if w.step != Step::Format {
                     back = ui.add(theme::button("Nazaj")).clicked();
                 }
@@ -606,18 +658,17 @@ impl StartScreen {
 /// Prvi korak čarovnika: seznam pol z iskanjem ali lastne mere.
 fn format_step(ui: &mut egui::Ui, s: &Session, w: &mut Wizard, height: f32) {
     ui.horizontal(|ui| {
-        ui.selectable_value(&mut w.custom_on, false, "Pole z nalepkami");
-        ui.selectable_value(&mut w.custom_on, true, "Po meri");
+        theme::segmented(ui, &mut w.custom_on, &[(false, "Pole z nalepkami"), (true, "Po meri")]);
     });
     if w.custom_on {
         // enaka višina kot seznam pol, da gumbi pri preklopu ne skačejo
         let top = ui.cursor().top();
         let c = &mut w.custom;
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut c.kind, CustomKind::Round, "Okrogla");
-            ui.selectable_value(&mut c.kind, CustomKind::Rect, "Pravokotna");
-            ui.selectable_value(&mut c.kind, CustomKind::Ellipse, "Ovalna");
-            ui.selectable_value(&mut c.kind, CustomKind::Amphora, "Amfora");
+            theme::choice(ui, &mut c.kind, CustomKind::Round, "Okrogla");
+            theme::choice(ui, &mut c.kind, CustomKind::Rect, "Pravokotna");
+            theme::choice(ui, &mut c.kind, CustomKind::Ellipse, "Ovalna");
+            theme::choice(ui, &mut c.kind, CustomKind::Amphora, "Amfora");
         });
         egui::Grid::new("mere-nalepke").num_columns(2).spacing([16.0, 8.0]).show(ui, |ui| match c.kind {
             CustomKind::Round => {
@@ -637,14 +688,9 @@ fn format_step(ui: &mut egui::Ui, s: &Session, w: &mut Wizard, height: f32) {
         ui.add_space((height - (ui.cursor().top() - top)).max(0.0));
         return;
     }
-    ui.add(
-        egui::TextEdit::singleline(&mut w.query)
-            .hint_text("Išči po kodi, proizvajalcu ali velikosti, npr. L7160 ali 60")
-            .desired_width(f32::INFINITY)
-            .margin(egui::vec2(8.0, 8.0)),
-    );
+    theme::search(ui, &mut w.query, "Išči po kodi, proizvajalcu ali velikosti, npr. L7160 ali 60", f32::INFINITY);
     let found = filter_sheets(&s.sheets, &w.query);
-    egui::ScrollArea::vertical().min_scrolled_height(height - 50.0).max_height(height - 50.0).auto_shrink([false, false]).show(ui, |ui| {
+    egui::ScrollArea::vertical().min_scrolled_height(height - 62.0).max_height(height - 62.0).auto_shrink([false, false]).show(ui, |ui| {
         if found.is_empty() {
             ui.label("Nobena pola se ne ujema. Izberi »Po meri«.");
         }
@@ -670,10 +716,10 @@ fn format_step(ui: &mut egui::Ui, s: &Session, w: &mut Wizard, height: f32) {
 }
 
 pub(super) fn sheet_row(ui: &mut egui::Ui, x: &SheetDef, selected: bool) -> egui::Response {
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width() - 4.0, 30.0), egui::Sense::click());
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width() - 14.0, 34.0), egui::Sense::click());
     if selected || response.hovered() {
-        let fill = if selected { theme::ACCENT_SOFT } else { theme::PAGE_BG };
-        ui.painter().rect_filled(rect, 4.0, fill);
+        let fill = if selected { theme::ACCENT_SOFT } else { theme::SUNK };
+        ui.painter().rect_filled(rect, f32::from(theme::RADIUS_SMALL), fill);
     }
     let (w, h) = x.label.size();
     let size = if matches!(x.label, LabelShape::Round { .. }) { format!("Ø{} mm", mm(w)) } else { format!("{} x {} mm", mm(w), mm(h)) };
@@ -681,7 +727,7 @@ pub(super) fn sheet_row(ui: &mut egui::Ui, x: &SheetDef, selected: bool) -> egui
     let columns = [(8.0, code.as_str(), 160.0), (176.0, &size, 150.0), (334.0, &format!("{} na list", x.capacity()), 100.0), (442.0, &x.vendor, 170.0)];
     for (left, text, width) in columns {
         let cell = egui::Rect::from_min_size(rect.min + egui::vec2(left, 0.0), egui::vec2(width, rect.height()));
-        let font = egui::FontId::proportional(16.0);
+        let font = if selected { theme::bold(16.0) } else { egui::FontId::proportional(16.0) };
         ui.painter().with_clip_rect(cell.intersect(ui.clip_rect())).text(
             cell.left_center(),
             egui::Align2::LEFT_CENTER,
@@ -698,13 +744,12 @@ fn name_dialog(ctx: &egui::Context, s: &mut Session, action: NameAction, id: Str
     let (mut save, mut cancel) = (false, false);
     cancel |= theme::modal(ctx, "ime-dizajna", title, 460.0, |ui| {
         ui.label("Ime");
-        let field = ui.add(egui::TextEdit::singleline(&mut name).desired_width(f32::INFINITY).margin(egui::vec2(8.0, 8.0)));
+        let field = ui.add(theme::input(&mut name, ""));
         let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         if let Some(e) = &error {
-            ui.colored_label(theme::RED, e);
+            theme::notice(ui, theme::Tone::Error, e);
         }
-        ui.add_space(10.0);
-        ui.horizontal(|ui| {
+        theme::actions(ui, |ui| {
             let filled = !name.trim().is_empty();
             save = ui.add_enabled(filled, theme::primary_button("Shrani")).clicked() || (enter && filled);
             cancel = ui.add(theme::button("Prekliči")).clicked();
@@ -730,9 +775,8 @@ fn delete_dialog(ctx: &egui::Context, s: &mut Session, id: String, name: String)
     let (mut ok, mut cancel) = (false, false);
     cancel |= theme::modal(ctx, "izbris-dizajna", "Izbriši dizajn", 460.0, |ui| {
         ui.add(egui::Label::new(format!("Izbrišem dizajn »{name}«? Takoj po izbrisu ga lahko še vrneš z gumbom »Razveljavi«.")).wrap());
-        ui.add_space(10.0);
-        ui.horizontal(|ui| {
-            ok = ui.add(theme::primary_button("Izbriši")).clicked();
+        theme::actions(ui, |ui| {
+            ok = ui.add(theme::danger_button("Izbriši")).clicked();
             cancel = ui.add(theme::button("Prekliči")).clicked();
         });
     });
@@ -801,8 +845,7 @@ fn restore_dialog(ctx: &egui::Context, s: &mut Session, path: std::path::PathBuf
     let (mut ok, mut cancel) = (false, false);
     cancel |= theme::modal(ctx, "obnovi", "Obnovi iz kopije", 480.0, |ui| {
         ui.add(egui::Label::new("Nastavitve, vsebine in dnevnik se zamenjajo s tistimi iz kopije, dizajni z enakim imenom se prepišejo. Odprt dizajn se zapre. Zdajšnje stanje se prej shrani med samodejne kopije.").wrap());
-        ui.add_space(10.0);
-        ui.horizontal(|ui| {
+        theme::actions(ui, |ui| {
             ok = ui.add(theme::primary_button("Obnovi")).clicked();
             cancel = ui.add(theme::button("Prekliči")).clicked();
         });

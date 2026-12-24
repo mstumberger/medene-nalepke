@@ -5,6 +5,7 @@ mod import_dialog;
 mod help;
 mod print_screen;
 mod product_form;
+mod appearance;
 mod batch_form;
 pub mod profiles;
 mod session;
@@ -125,6 +126,7 @@ enum Open {
     Help,
     Rules,
     Backups(BackupsWindow),
+    Appearance,
     /// čez celo okno
     Setup(Box<SetupScreen>),
     /// sporočilo (naslov, besedilo)
@@ -188,6 +190,7 @@ impl App {
             Some("cebelarji") => app.session.window = Some(Window::Profiles),
             Some("pomoc") => app.session.window = Some(Window::Help),
             Some("pravila") => app.session.window = Some(Window::Rules),
+            Some("videz") => app.session.window = Some(Window::Appearance),
             Some("kopije") => app.session.window = Some(Window::Backups),
             Some(other) => match other.strip_prefix("uredi:") {
                 Some(id) => app.go(Nav::Edit(id.to_string())),
@@ -353,15 +356,23 @@ impl App {
         let mut nav = None;
         let has_design = self.session.current.is_some();
         let free = !self.print.busy();
-        egui::TopBottomPanel::top("vrh").frame(egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(10.0)).show(ctx, |ui| {
+        let frame = egui::Frame::new().fill(theme::Token::Header.get()).inner_margin(egui::Margin::symmetric(16, 10));
+        egui::TopBottomPanel::top("vrh").frame(frame).show_separator_line(false).show(ctx, |ui| {
+            let area = ui.max_rect().expand2(egui::vec2(16.0, 10.0));
+            theme::art::honeycomb(ui.painter(), egui::Rect::from_min_max(egui::pos2(area.center().x, area.top()), egui::pos2(area.right(), area.top() + 64.0)), 17.0, theme::Token::HeaderRaised.get());
+            theme::on_header(ui);
             ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
                 // v preprostem načinu to ni korak, ampak stranska pot iz 2. koraka
                 let aside = self.view == View::Edit && !self.session.cfg.advanced;
+                let (logo, _) = ui.allocate_exact_size(egui::vec2(40.0, 44.0), egui::Sense::hover());
+                theme::art::mark(ui.painter(), logo.center(), 18.0);
                 // z dodatnim gumbom bi v ozkem oknu zmanjkalo prostora; ime programa je tudi na vrhu okna
-                if !aside || ui.available_width() >= 1200.0 {
-                    ui.label(RichText::new(TITLE).font(theme::bold(22.0)).color(theme::ACCENT));
-                    ui.add_space(30.0);
+                if ui.available_width() >= if aside { 1200.0 } else { 1040.0 } {
+                    ui.add_space(8.0);
+                    ui.label(RichText::new(TITLE).font(theme::display(25.0)).color(theme::Token::OnHeader));
                 }
+                ui.add_space(if ui.available_width() > 1000.0 { 28.0 } else { 12.0 });
                 let mut steps = if self.session.cfg.advanced {
                     vec![
                         ("1 Izberi", View::Start, Nav::Start, free),
@@ -378,39 +389,35 @@ impl App {
                 if aside {
                     steps.insert(2, ("Uredi oblikovanje", View::Edit, Nav::Edit(String::new()), has_design));
                 }
-                for (i, (text, view, target, enabled)) in steps.into_iter().enumerate() {
+                let here = steps.iter().position(|s| s.1 == self.view).unwrap_or(0);
+                for (i, (text, _, target, enabled)) in steps.into_iter().enumerate() {
                     if i > 0 {
-                        ui.label(theme::muted("-"));
+                        theme::step_line(ui, i <= here);
                     }
-                    let button = if self.view == view { theme::primary_button(text) } else { theme::button(text) };
-                    let response = ui.add_enabled(enabled, button).on_disabled_hover_text("Najprej izberi nalepko.");
+                    let state = match i.cmp(&here) {
+                        std::cmp::Ordering::Less => theme::StepState::Done,
+                        std::cmp::Ordering::Equal => theme::StepState::Current,
+                        std::cmp::Ordering::Greater => theme::StepState::Next,
+                    };
+                    let mut response = theme::step(ui, text, state, enabled);
+                    if !enabled {
+                        response = response.on_hover_text("Najprej izberi nalepko.");
+                    }
                     if response.clicked() {
                         nav = Some(target);
                     }
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.spacing_mut().item_spacing.x = 10.0;
                     self.menu(ui);
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         ui.add_space(12.0);
-                        ui.add(egui::Label::new(theme::muted(self.title())).truncate());
+                        ui.add(egui::Label::new(RichText::new(self.title()).size(theme::HINT).color(theme::Token::OnHeaderMuted)).truncate());
                     });
                 });
             });
-            if let Some(e) = self.session.error.clone() {
-                ui.add_space(6.0);
-                ui.horizontal_top(|ui| {
-                    if ui.button("Zapri").clicked() {
-                        self.session.error = None;
-                    }
-                    if ui.button("Odpri mapo z dnevnikom").on_hover_text("V datoteki dnevnik-napak.txt so podrobnosti za tistega, ki ti pomaga.").clicked() {
-                        help::open_data_folder(&mut self.session);
-                    }
-                    egui::ScrollArea::vertical().id_salt("napaka").max_height(80.0).show(ui, |ui| {
-                        ui.add(egui::Label::new(RichText::new(e).color(theme::RED)).wrap());
-                    });
-                });
-            }
         });
+        self.error_bar(ctx);
         match nav {
             // korak "Oblikuj" se vrne k odprtemu dizajnu
             Some(Nav::Edit(_)) => self.view = View::Edit,
@@ -419,17 +426,43 @@ impl App {
         }
     }
 
+    /// Napaka pod vrhom okna, z gumbom za zapiranje in potjo do podrobnosti.
+    fn error_bar(&mut self, ctx: &egui::Context) {
+        let Some(e) = self.session.error.clone() else { return };
+        let frame = egui::Frame::new().fill(theme::PAGE_BG.get()).inner_margin(egui::Margin { left: 16, right: 16, top: 10, bottom: 4 });
+        egui::TopBottomPanel::top("napaka-vrstica").frame(frame).show_separator_line(false).show(ctx, |ui| {
+            theme::notice_box(ui, theme::Tone::Error, |ui| {
+                ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), 40.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.add(theme::button("Zapri").min_size(egui::vec2(80.0, 36.0))).clicked() {
+                        self.session.error = None;
+                    }
+                    let folder = ui.add(theme::quiet_button("Odpri mapo z dnevnikom"));
+                    if folder.on_hover_text("V datoteki dnevnik-napak.txt so podrobnosti za tistega, ki ti pomaga.").clicked() {
+                        help::open_data_folder(&mut self.session);
+                    }
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        egui::ScrollArea::vertical().id_salt("napaka").max_height(80.0).show(ui, |ui| {
+                            ui.add(egui::Label::new(RichText::new(e).color(theme::RED)).wrap());
+                        });
+                    });
+                });
+            });
+        });
+    }
+
     /// Gumbi na desni strani vrha (od desne proti levi).
     fn menu(&mut self, ui: &mut egui::Ui) {
-        if ui.add(theme::button("Pomoč").min_size(egui::vec2(80.0, 40.0))).on_hover_text("Navodila po korakih in rešitve težav.").clicked() {
+        if ui.add(theme::header_button("Pomoč")).on_hover_text("Navodila po korakih in rešitve težav.").clicked() {
             self.session.window = Some(Window::Help);
         }
-        ui.menu_button("Več", |ui| {
+        ui.menu_button(RichText::new("Več").color(theme::Token::OnHeader), |ui| {
+            ui.set_min_width(250.0);
             for (text, window) in [
                 ("Čebelarji...", Window::Profiles),
                 ("Kaj mora biti na nalepki...", Window::Rules),
                 ("Varnostne kopije...", Window::Backups),
                 ("Začetni vodnik...", Window::Setup),
+                ("Videz...", Window::Appearance),
             ] {
                 if ui.button(text).clicked() {
                     self.session.window = Some(window);
@@ -443,8 +476,9 @@ impl App {
             }
         })
         .response
-        .on_hover_text("Čebelarji, pravila, varnostne kopije in začetni vodnik.");
-        let advanced = ui.add_enabled(!self.print.busy(), egui::Checkbox::new(&mut self.session.cfg.advanced, "Napredno"));
+        .on_hover_text("Čebelarji, pravila, varnostne kopije, začetni vodnik in videz.");
+        let text = RichText::new("Napredno").color(theme::Token::OnHeader);
+        let advanced = ui.add_enabled(!self.print.busy(), egui::Checkbox::new(&mut self.session.cfg.advanced, text));
         if advanced.on_hover_text("Vsa orodja: urejanje oblike, mešane pole, serije in uvoz seznamov. Brez kljukice je program preprost.").changed()
             && self.session.cfg.advanced
             && self.view == View::Fill
@@ -464,16 +498,7 @@ impl App {
             self.session.undo = None;
             return;
         };
-        let mut clicked = false;
-        egui::Area::new(egui::Id::new("obvestilo")).anchor(egui::Align2::CENTER_BOTTOM, [0.0, -24.0]).show(ctx, |ui| {
-            theme::card_frame(true).show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(text);
-                    clicked = undo && ui.button("Razveljavi").on_hover_text("Vrne, kar je bilo pravkar izbrisano.").clicked();
-                });
-            });
-        });
-        if clicked {
+        if theme::toast(ctx, text, undo.then_some(("Razveljavi", "Vrne, kar je bilo pravkar izbrisano."))) {
             if let Err(e) = self.session.undo_delete() {
                 self.session.error = Some(e);
             }
@@ -493,6 +518,7 @@ impl App {
                 Window::Help => Open::Help,
                 Window::Rules => Open::Rules,
                 Window::Backups => Open::Backups(BackupsWindow::new(&self.session)),
+                Window::Appearance => Open::Appearance,
                 Window::Setup => Open::Setup(Box::new(SetupScreen::new(ctx, &self.session))),
             });
         }
@@ -501,6 +527,7 @@ impl App {
             Some(Open::Profiles(w)) => w.ui(ctx, &mut self.session),
             Some(Open::Help) => help::help(ctx, &mut self.session),
             Some(Open::Rules) => help::rules(ctx),
+            Some(Open::Appearance) => appearance::ui(ctx, &mut self.session.cfg),
             Some(Open::Backups(w)) => w.ui(ctx, &mut self.session),
             // nariše se namesto zaslona (`update`)
             Some(Open::Setup(_)) => true,
@@ -508,8 +535,7 @@ impl App {
                 let mut ok = false;
                 let closed = theme::modal(ctx, "obvestilo-okno", title, 520.0, |ui| {
                     ui.add(egui::Label::new(text.as_str()).wrap());
-                    ui.add_space(10.0);
-                    ok = ui.add(theme::primary_button("V redu")).clicked();
+                    theme::actions(ui, |ui| ok = ui.add(theme::primary_button("V redu")).clicked());
                 });
                 !(ok || closed)
             }
@@ -530,17 +556,16 @@ impl App {
             if matches!(pending, Pending::Print) {
                 ui.add(egui::Label::new("Na tisk gre shranjeni dizajn. Če spremembe zavržeš, se natisne brez njih.").wrap());
             }
-            ui.add_space(10.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 let save = if builtin { "Shrani kot..." } else { "Shrani" };
                 if ui.add(theme::primary_button(save)).clicked() {
                     answer = Some(Answer::Save);
                 }
-                if ui.add(theme::button("Zavrzi")).on_hover_text("Spremembe se izgubijo, ostane prej shranjeni dizajn.").clicked() {
-                    answer = Some(Answer::Discard);
-                }
                 if ui.add(theme::button("Prekliči")).clicked() {
                     answer = Some(Answer::Cancel);
+                }
+                if ui.add(theme::quiet_button("Zavrzi")).on_hover_text("Spremembe se izgubijo, ostane prej shranjeni dizajn.").clicked() {
+                    answer = Some(Answer::Discard);
                 }
             });
         });
@@ -641,6 +666,7 @@ impl App {
     }
 
     pub fn frame(&mut self, ctx: &egui::Context) {
+        theme::sync(ctx, self.session.cfg.appearance, self.session.cfg.less_motion);
         if ctx.input(|i| i.viewport().close_requested()) {
             if self.print.busy() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);

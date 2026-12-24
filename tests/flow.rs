@@ -367,11 +367,11 @@ fn editor_shows_where_the_user_is_and_has_one_add_button() {
         let mut ui = Ui::sized(&format!("podatki:{ROUND}"), size, |_| {});
         assert!(!ui.sees("1 Izberi") || !ui.at("Uredi oblikovanje").intersects(Rect::from_min_size(Pos2::ZERO, vec2(size.x, 60.0))));
         ui.click("Uredi oblikovanje");
-        // temen napis na medeni podlagi ima samo zdajšnji korak
+        // temen napis na medeni podlagi ima samo zdajšnji korak (številka pred imenom je lahko drugačna)
         let current = |ui: &Ui, text: &str| {
             let mut list = Vec::new();
             ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));
-            list.iter().any(|s| matches!(s, Shape::Text(t) if t.galley.text() == text && t.pos.y < 60.0 && t.galley.job.sections[0].format.color == theme::ON_PRIMARY.get()))
+            list.iter().any(|s| matches!(s, Shape::Text(t) if t.galley.text() == text && t.pos.y < 60.0 && t.galley.job.sections.last().is_some_and(|x| x.format.color == theme::ON_PRIMARY.get())))
         };
         assert!(current(&ui, "Uredi oblikovanje") && !current(&ui, "2 Vpiši podatke") && !current(&ui, "3 Natisni"));
         // med napisoma sta še rob gumba in kvadratek

@@ -42,6 +42,8 @@ pub enum Window {
     Backups,
     /// začetni vodnik
     Setup,
+    /// svetel ali temen videz
+    Appearance,
 }
 
 /// Zadnji izbris, dokler ga je še mogoče razveljaviti.
