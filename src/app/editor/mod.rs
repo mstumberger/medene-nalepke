@@ -2,6 +2,7 @@
 mod add;
 mod assets;
 mod canvas;
+mod gallery;
 mod help;
 pub mod history;
 mod icons;
@@ -59,6 +60,8 @@ pub(crate) struct Editing {
     /// okno z bližnjicami
     pub help: bool,
     pub assets: Option<assets::Window>,
+    /// okno s knjižnico slik in že narisane sličice
+    gallery: gallery::Gallery,
     /// vzorčna vsebina samo za predogled; shranjeni podatki se ne spremenijo
     pub kind: Option<String>,
     pub quantity: Option<String>,
@@ -326,6 +329,7 @@ impl EditorScreen {
                 align_to: AlignTo::Selection,
                 help: false,
                 assets: None,
+                gallery: Default::default(),
                 kind: None,
                 quantity: None,
                 lock_aspect: true,
@@ -393,6 +397,7 @@ impl EditorScreen {
         self.tidy(s);
         help::show(ctx, &mut self.ed.help);
         assets::show(ctx, s, &mut self.ed);
+        gallery::show(ctx, s, &mut self.ed);
         self.tidy(s);
         self.ed.history.set_held(ctx.input(|i| i.pointer.any_down()));
         nav

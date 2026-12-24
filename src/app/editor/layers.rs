@@ -37,6 +37,10 @@ pub fn add_menu(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing) {
     } else {
         ui.separator();
         ui.menu_button("Slika ali logotip", |ui| image = image_menu(ui, s));
+        if ui.button("Slika iz galerije...").on_hover_text("Čebele, panji, rože, okvirji in druge risbe, ki so priložene programu.").clicked() {
+            ed.gallery.show_window();
+            ui.close_menu();
+        }
         ui.separator();
         item(ui, "Pravokotnik", NewLayer::Rect);
         item(ui, "Elipsa", NewLayer::Ellipse);

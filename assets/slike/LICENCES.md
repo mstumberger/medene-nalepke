@@ -8,6 +8,7 @@ sliko naložil; prvotnih virov, ki jih nekatere strani omenjajo, nismo preverjal
 
 Spremembe: odstranjeni metapodatki, komentarji in podatki urejevalnikov, poti zaokrožene in
 poenostavljene. Pri sliki sivka je ohranjena samo ena vejica, ozadje je odstranjeno.
+Pri sliki vzorec-sestkotniki je risalna površina (viewBox) povečana, da zajame ves vzorec.
 
 | datoteka | ime | vir | avtor | licenca |
 |---|---|---|---|---|
