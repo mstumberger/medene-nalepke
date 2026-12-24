@@ -705,7 +705,7 @@ fn format_step(ui: &mut egui::Ui, s: &Session, w: &mut Wizard, height: f32) {
             if rows.is_empty() {
                 continue;
             }
-            ui.label(RichText::new(*title).font(theme::bold(17.0)));
+            ui.label(RichText::new(*title).font(theme::bold(theme::BODY)));
             for x in rows {
                 if sheet_row(ui, x, w.sheet.as_deref() == Some(x.id.as_str())).clicked() {
                     w.sheet = Some(x.id.clone());

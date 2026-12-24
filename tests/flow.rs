@@ -4,7 +4,7 @@ mod common;
 use common::Temp;
 use eframe::egui::{self, pos2, vec2, Event, Pos2, Rect, Shape};
 use medene_nalepke::app::{theme, App, Session};
-use medene_nalepke::config::Config;
+use medene_nalepke::config::{Appearance, Config};
 use medene_nalepke::data::safety;
 use medene_nalepke::model::Fields;
 use medene_nalepke::profile::Profile;
@@ -405,4 +405,27 @@ fn label_without_room_for_larger_digits_offers_another() {
     assert_eq!((now.id.as_str(), now.dirty), (RECT, false));
     assert_eq!(ui.cfg().fields.quantity, "1500 g");
     assert!(!ui.sees("Na tej nalepki ni dovolj prostora") && ui.sees("Kaj naj piše na nalepki?"));
+}
+
+/// »Videz« je v meniju, izbira velja takoj, »Manj animacij« ustavi prehode, nalepka na poli pa je enaka.
+#[test]
+fn appearance_window_changes_only_the_look() {
+    let mut ui = Ui::new("tisk", |c| {
+        c.setup_done = true;
+        c.template_id = ROUND.into();
+    });
+    let sheet = ui.on_sheet();
+    ui.click("Več");
+    ui.click("Videz...");
+    assert!(ui.sees("Svetel") && ui.sees("Kot sistem"));
+    let light = ui.ctx.style().visuals.panel_fill;
+    ui.click("Temen");
+    ui.click("Manj animacij");
+    assert_eq!(ui.cfg().appearance, Appearance::Dark);
+    assert!(ui.cfg().less_motion);
+    assert_ne!(ui.ctx.style().visuals.panel_fill, light);
+    assert_eq!(ui.ctx.style().animation_time, 0.0);
+    ui.click("Končano");
+    assert!(!ui.sees("Kot sistem"));
+    assert_eq!(ui.on_sheet(), sheet);
 }

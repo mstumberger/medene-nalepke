@@ -110,11 +110,11 @@ impl App {
         let capacity = self.state.capacity();
         let whole = capacity - self.state.cfg.start_slot.min(capacity - 1);
         let mut count = self.state.cfg.count;
-        if ui.radio(count == 0, RichText::new(format!("Vsa prazna mesta na poli ({whole})")).size(18.0)).clicked() {
+        if ui.radio(count == 0, RichText::new(format!("Vsa prazna mesta na poli ({whole})")).size(theme::LABEL)).clicked() {
             count = 0;
         }
         ui.horizontal(|ui| {
-            if ui.radio(count > 0, RichText::new("Število:").size(18.0)).clicked() && count == 0 {
+            if ui.radio(count > 0, RichText::new("Število:").size(theme::LABEL)).clicked() && count == 0 {
                 count = whole;
             }
             if ui.add_enabled(count > 1, theme::step_button(Icon::Minus).named("Manj")).on_hover_text("Ena manj").clicked() {

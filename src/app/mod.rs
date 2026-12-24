@@ -431,7 +431,8 @@ impl App {
         let Some(e) = self.session.error.clone() else { return };
         let frame = egui::Frame::new().fill(theme::PAGE_BG.get()).inner_margin(egui::Margin { left: 16, right: 16, top: 10, bottom: 4 });
         egui::TopBottomPanel::top("napaka-vrstica").frame(frame).show_separator_line(false).show(ctx, |ui| {
-            theme::notice_box(ui, theme::Tone::Error, |ui| {
+            let bar = egui::Frame::new().fill(theme::Token::ErrorSoft.get()).corner_radius(theme::RADIUS_SMALL + 2).inner_margin(egui::Margin::symmetric(12, 6));
+            bar.show(ui, |ui| {
                 ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), 40.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.add(theme::button("Zapri").min_size(egui::vec2(80.0, 36.0))).clicked() {
                         self.session.error = None;
@@ -441,9 +442,16 @@ impl App {
                         help::open_data_folder(&mut self.session);
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        egui::ScrollArea::vertical().id_salt("napaka").max_height(80.0).show(ui, |ui| {
-                            ui.add(egui::Label::new(RichText::new(e).color(theme::RED)).wrap());
-                        });
+                        let (icon, _) = ui.allocate_exact_size(egui::Vec2::splat(20.0), egui::Sense::hover());
+                        theme::icons::paint(ui.painter(), icon, theme::Icon::Warn, theme::RED);
+                        let font = egui::TextStyle::Body.resolve(ui.style());
+                        let lines = ui.painter().layout(e.clone(), font, theme::RED.get(), ui.available_width()).rows.len();
+                        let text = egui::Label::new(RichText::new(e).color(theme::RED)).wrap();
+                        if lines > 3 {
+                            egui::ScrollArea::vertical().id_salt("napaka").max_height(80.0).show(ui, |ui| ui.add(text));
+                        } else {
+                            ui.add(text);
+                        }
                     });
                 });
             });

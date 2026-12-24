@@ -101,8 +101,8 @@ pub(super) fn show(ctx: &egui::Context, s: &mut Session, ed: &mut Editing) {
             });
             return;
         }
-        egui::ScrollArea::vertical().max_height(ui.ctx().screen_rect().height() - 220.0).show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
+        egui::ScrollArea::vertical().max_height(ui.ctx().screen_rect().height() - 220.0).auto_shrink([false, true]).show(ui, |ui| {
+            ui.set_max_width(ui.available_width() - 14.0);
             theme::section_header(ui, "Slike in logotipi");
             let images = s.store.assets();
             if images.is_empty() {

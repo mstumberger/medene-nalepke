@@ -22,7 +22,7 @@ pub struct SetupScreen {
 }
 
 fn text(ui: &mut egui::Ui, s: &str) {
-    ui.add(egui::Label::new(RichText::new(s).size(18.0)).wrap());
+    ui.add(egui::Label::new(RichText::new(s).size(theme::LABEL)).wrap());
 }
 
 impl SetupScreen {
@@ -222,9 +222,9 @@ impl SetupScreen {
                 }
                 Some(Ok(list)) if !list.is_empty() => {
                     for p in list {
-                        ui.radio_value(&mut self.setup.printer, p.clone(), RichText::new(p).size(18.0));
+                        ui.radio_value(&mut self.setup.printer, p.clone(), RichText::new(p).size(theme::LABEL));
                     }
-                    ui.radio_value(&mut self.setup.printer, String::new(), RichText::new("Brez tiskalnika, nalepke shranim kot PDF").size(18.0));
+                    ui.radio_value(&mut self.setup.printer, String::new(), RichText::new("Brez tiskalnika, nalepke shranim kot PDF").size(theme::LABEL));
                 }
                 Some(_) => {
                     theme::notice(ui, Tone::Warn, "Noben tiskalnik ni najden. Prižgi ga in klikni »Poišči znova« ali pa nadaljuj brez njega.");
