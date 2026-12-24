@@ -2,6 +2,7 @@
 pub mod app;
 pub mod barcode;
 pub mod batch;
+pub mod clipart;
 pub mod config;
 pub mod data;
 pub mod enlarge;

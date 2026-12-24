@@ -35,6 +35,8 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 - Round, rectangular, oval and amphora labels, with a generic starting design for each
 - Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
 - Your own logo (SVG, PNG, JPG) and your own fonts (TTF, OTF)
+- Built-in clip-art library ("Slike"): 73 drawings of bees, honeycomb, hives, jars, forage plants and
+  frames, with search and categories, in the editor under "+ Dodaj"
 - EAN-13, EAN-8 and QR codes
 - 22 ornaments ("Okraski") that follow the outline of any label shape, each in your colours: honeycomb,
   meadows, blossoms per honey type, fir, folk border, gold frame, winter, a friendly bee and more
@@ -176,6 +178,10 @@ The program is licensed under [GPL-3.0-or-later](LICENSE).
 The built-in fonts Barlow, Barlow Condensed, Nunito, Rokkitt and JetBrains Mono are under the
 SIL Open Font License, each with its own `LICENSE` file in [`fonts/`](fonts). Releases carry
 these files as `licence-pisav.zip`; keep them with the program when you pass it on.
+
+The built-in clip art comes from [Openclipart](https://openclipart.org/share) and is released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain dedication). The source
+and author of every file are listed in [`assets/slike/LICENCES.md`](assets/slike/LICENCES.md).
 
 ## Slovensko
 
