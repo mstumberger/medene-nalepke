@@ -52,10 +52,23 @@ pub fn choice(ui: &mut egui::Ui, id: &str, cfg: &Config, current: &str) -> Optio
 }
 
 /// Polja s podatki čebelarja. Vrne napako, če logotipa ni mogoče uvoziti.
-pub fn form(ui: &mut egui::Ui, store: &Store, p: &mut Profile) -> Option<String> {
+/// `missing`: po neuspelem shranjevanju dobi prazno obvezno polje rdeč rob, ob `true` še kazalec.
+pub fn form(ui: &mut egui::Ui, store: &Store, p: &mut Profile, missing: Option<bool>) -> Option<String> {
     let mut error = None;
-    field(ui, "Ime in priimek ali ime kmetije (obvezno)", &mut p.name, "npr. Janez Novak");
-    field(ui, "Poln naslov (obvezno)", &mut p.address, "npr. Glavna ulica 1, 1000 Ljubljana");
+    let name_empty = p.name.trim().is_empty();
+    let name = field(ui, "Ime in priimek ali ime kmetije (obvezno)", &mut p.name, "npr. Janez Novak");
+    let address = field(ui, "Poln naslov (obvezno)", &mut p.address, "npr. Glavna ulica 1, 1000 Ljubljana");
+    if let Some(focus) = missing {
+        let empty = [(name, name_empty), (address, p.address.trim().is_empty())];
+        for (i, (r, _)) in empty.iter().filter(|(_, empty)| *empty).enumerate() {
+            // odziv meri samo besedilo, rob polja je za toliko širši (`theme::input`)
+            let frame = r.rect.expand2(egui::vec2(10.0, 8.0));
+            ui.painter().rect_stroke(frame, 6.0, egui::Stroke::new(2.0_f32, theme::RED), egui::StrokeKind::Inside);
+            if focus && i == 0 {
+                r.request_focus();
+            }
+        }
+    }
     if let Some(hint) = p.address_hint() {
         theme::notice(ui, theme::Tone::Warn, hint);
     }
@@ -67,6 +80,17 @@ pub fn form(ui: &mut egui::Ui, store: &Store, p: &mut Profile) -> Option<String>
         }
     });
     field(ui, "Od kod je tvoj med (država porekla)", &mut p.country, "npr. Slovenija");
+    // neobvezno je zloženo, dokler ni nič vpisano
+    if p.logo.is_empty() && p.registration.is_empty() {
+        theme::question(ui, "Več (ni obvezno)", |ui| extras(ui, store, p, &mut error));
+    } else {
+        extras(ui, store, p, &mut error);
+    }
+    error
+}
+
+/// Logotip in registrska številka.
+fn extras(ui: &mut egui::Ui, store: &Store, p: &mut Profile, error: &mut Option<String>) {
     ui.horizontal(|ui| {
         ui.label("Logotip (ni obvezen)");
         let text = if p.logo.is_empty() { "Izberi sliko..." } else { "Zamenjaj sliko..." };
@@ -75,7 +99,7 @@ pub fn form(ui: &mut egui::Ui, store: &Store, p: &mut Profile) -> Option<String>
             if let Some(path) = dialog.pick_file() {
                 match store.import_logo(&path) {
                     Ok(saved) => p.logo = saved.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-                    Err(e) => error = Some(e),
+                    Err(e) => *error = Some(e),
                 }
             }
         }
@@ -87,7 +111,6 @@ pub fn form(ui: &mut egui::Ui, store: &Store, p: &mut Profile) -> Option<String>
         }
     });
     field(ui, "Registrska številka (ni obvezna, na nalepki samo, če jo dodaš v dizajn)", &mut p.registration, "");
-    error
 }
 
 /// Višina vsebine vrstice v seznamu čebelarjev.
@@ -179,12 +202,14 @@ impl ProfilesWindow {
         let new = p.id.is_empty();
         let (mut save, mut cancel) = (false, false);
         let title = if new { "Nov čebelar" } else { "Podatki čebelarja" };
+        // okno ob zapiranju tipko porabi, zato jo preberemo prej
+        let esc = ctx.input(|i| i.key_pressed(egui::Key::Escape));
         // klik ob oknu ga ne zapre: vpisani podatki bi se izgubili
         theme::modal(ctx, "cebelar", title, 560.0, |ui| {
             let height = (ctx.screen_rect().height() - 220.0).max(200.0);
             egui::ScrollArea::vertical().max_height(height).auto_shrink([false, true]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 14.0);
-                if let Some(e) = form(ui, &s.store, p) {
+                if let Some(e) = form(ui, &s.store, p, None) {
                     self.error = Some(e);
                 }
             });
@@ -197,6 +222,8 @@ impl ProfilesWindow {
                 cancel = ui.add(theme::button("Prekliči")).clicked();
             });
         });
+        // Esc zapre samo še prazen obrazec, da se vpisano ne izgubi
+        cancel |= esc && new && *p == Profile::default();
         if save {
             let result = if new { s.cfg.add_profile(p.clone()).map(Some) } else { s.cfg.update_profile(p.clone()).map(|_| None) };
             match result {

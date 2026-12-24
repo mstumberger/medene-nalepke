@@ -49,12 +49,34 @@ pub fn number_combo_ids(form: &str) -> [String; 3] {
     ["dan", "mesec", "leto"].map(|part| format!("{form}-{part}"))
 }
 
-fn number_combo(ui: &mut egui::Ui, id: &str, value: &mut u32, range: RangeInclusive<u32>) {
-    theme::combo(id).width(28.0).selected_text(value.to_string()).show_ui(ui, |ui| {
-        for v in range {
-            ui.selectable_value(value, v, v.to_string());
+const MONTH_NAMES: [&str; 12] =
+    ["januar", "februar", "marec", "april", "maj", "junij", "julij", "avgust", "september", "oktober", "november", "december"];
+
+fn number_combo(ui: &mut egui::Ui, id: &str, value: &mut u32, range: RangeInclusive<u32>) -> egui::Response {
+    let months = *range.end() == 12;
+    // dovolj visoko za vseh 12 mesecev
+    let combo = theme::combo(id).width(28.0).height(560.0).selected_text(value.to_string());
+    combo.show_ui(ui, |ui| {
+        if months {
+            // nižje vrstice (pisava ostane), da je vseh 12 vidnih tudi v nizkem oknu
+            ui.spacing_mut().interact_size.y = 28.0;
+            ui.spacing_mut().button_padding.y = 2.0;
+            ui.spacing_mut().item_spacing.y = 2.0;
         }
-    });
+        // ob odprtju se seznam zapelje na izbrano vrednost
+        let (key, pass) = (egui::Id::new(("odprt-seznam", id)), ui.ctx().cumulative_pass_nr());
+        let before = ui.data(|d| d.get_temp::<u64>(key));
+        let opened = before.is_none_or(|p| p + 2 < pass);
+        ui.data_mut(|d| d.insert_temp(key, pass));
+        for v in range {
+            let name = if months { format!("{v} - {}", MONTH_NAMES[v as usize - 1]) } else { v.to_string() };
+            let item = ui.selectable_value(value, v, name);
+            if opened && v == *value {
+                item.scroll_to_me(Some(egui::Align::Center));
+            }
+        }
+    })
+    .response
 }
 
 /// Izbira celega datuma: dan, mesec in leto.
@@ -79,6 +101,14 @@ pub fn full_date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
 
 /// Izbira datuma "uporabno najmanj do".
 pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
+    // napačen datum je označen na samih seznamih
+    let wrong = date.year == 0 || !date.is_valid();
+    let frame = |ui: &egui::Ui, r: &egui::Response| {
+        if wrong {
+            let stroke = egui::Stroke::new(2.0_f32, theme::RED);
+            ui.painter().rect_stroke(r.rect.expand(1.0), 6.0, stroke, egui::StrokeKind::Outside);
+        }
+    };
     ui.horizontal(|ui| {
         ui.set_min_height(40.0);
         // trije seznami morajo iti tudi v ožjo desno ploščo
@@ -89,17 +119,26 @@ pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
             ui.spacing_mut().interact_size.y = theme::HIT;
         }
         if date.day > 0 {
-            number_combo(ui, &ids[0], &mut date.day, 1..=31);
+            let r = number_combo(ui, &ids[0], &mut date.day, 1..=31);
+            frame(ui, &r);
         }
         if date.month > 0 {
-            number_combo(ui, &ids[1], &mut date.month, 1..=12);
+            let r = number_combo(ui, &ids[1], &mut date.month, 1..=12);
+            frame(ui, &r);
         }
-        theme::combo(&ids[2]).width(48.0).selected_text(if date.year == 0 { "leto".to_string() } else { date.year.to_string() }).show_ui(ui, |ui| {
+        let year = theme::combo(&ids[2]).width(48.0).selected_text(if date.year == 0 { "leto".to_string() } else { date.year.to_string() }).show_ui(ui, |ui| {
             for year in years() {
                 ui.selectable_value(&mut date.year, year, year.to_string());
             }
         });
+        frame(ui, &year.response);
     });
+    // obvestilo je pred ploščicami, da je vidno brez drsenja
+    if date.year == 0 {
+        theme::notice(ui, theme::Tone::Error, "Izberi rok uporabe.");
+    } else if !date.is_valid() {
+        theme::notice(ui, theme::Tone::Error, "Ta datum ne obstaja. Popravi dan ali mesec.");
+    }
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(4.0, 6.0);
         let shown = (date.day > 0, date.month > 0);
@@ -114,11 +153,6 @@ pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
             (date.day, date.month) = (0, 0);
         }
     });
-    if date.year == 0 {
-        theme::notice(ui, theme::Tone::Error, "Izberi rok uporabe.");
-    } else if !date.is_valid() {
-        theme::notice(ui, theme::Tone::Error, "Ta datum ne obstaja. Popravi dan ali mesec.");
-    }
 }
 
 impl App {

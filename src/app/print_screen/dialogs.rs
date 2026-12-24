@@ -1,6 +1,7 @@
 //! Okna nad zaslonom: sporočila, tisk, kalibracija, izbira in pola po meri, vsebine.
 use super::state::{Series, AUTO_SHEET, MAX_OFFSET_MM};
 use super::tools::{CsvDialog, Wizard};
+use crate::app::product_form::Needs;
 use super::{labels_phrase, theme, App, JobKind, Sent};
 use crate::config::MAX_TEXT_OFFSET_MM;
 use crate::data::log;
@@ -10,9 +11,12 @@ use crate::sheet::{Calibration, LabelShape, SheetDef, A4_H, A4_W};
 use crate::template::Fixed;
 use eframe::egui::{self, RichText};
 use std::ops::RangeInclusive;
+use std::path::PathBuf;
 
 pub enum Dialog {
     ConfirmPrint,
+    /// datoteka je shranjena; `next_lot`: vprašaj, ali gre lot naprej
+    Saved { kind: &'static str, text: String, folder: PathBuf, next_lot: Option<String> },
     TestPage,
     /// dodatni zamik, ki se ob zaprtju prišteje k robovoma
     Calibration { dx: f64, dy: f64 },
@@ -70,6 +74,24 @@ pub(super) fn millimetres(ui: &mut egui::Ui, label: &str, value: &mut f64, range
 /// Višina, ki v oknu ostane za drsljivo vsebino.
 pub(super) fn room(ctx: &egui::Context, others: f32) -> f32 {
     (ctx.screen_rect().height() - others).max(160.0)
+}
+
+/// Koliko pol gre v tiskalnik, kadar tisk ne gre na eno.
+fn sheets_to_insert(pages: usize, used: bool) -> String {
+    let (two, few) = (pages % 100 == 2, matches!(pages % 100, 3 | 4));
+    if !used {
+        let word = if two { "poli" } else if few { "pole" } else { "pol" };
+        return format!("V tiskalnik vstavi {pages} {word} z nalepkami.");
+    }
+    let rest = pages - 1;
+    let whole = match rest % 100 {
+        _ if rest == 1 => "celo".to_string(),
+        2 => format!("{rest} celi"),
+        3 | 4 => format!("{rest} cele"),
+        _ => format!("{rest} celih"),
+    };
+    let word = if two { "poli" } else if few { "pole" } else { "pol" };
+    format!("V tiskalnik vstavi {pages} {word}: najprej načeto, nato {whole}.")
 }
 
 /// Prazna pola za obrazec "po meri".
@@ -159,6 +181,7 @@ impl App {
         // `Some`: okno ostane odprto
         self.dialog = match dialog {
             Dialog::ConfirmPrint => self.print_dialog(ctx),
+            Dialog::Saved { kind, text, folder, next_lot } => self.saved_dialog(ctx, kind, text, folder, next_lot),
             Dialog::TestPage => self.test_page_dialog(ctx),
             Dialog::Calibration { dx, dy } => self.calibration_dialog(ctx, dx, dy),
             Dialog::TextOffset => self.text_offset_dialog(ctx),
@@ -187,6 +210,40 @@ impl App {
         };
     }
 
+    fn saved_dialog(&mut self, ctx: &egui::Context, kind: &'static str, text: String, folder: PathBuf, next_lot: Option<String>) -> Option<Dialog> {
+        let (mut open, mut yes, mut close) = (false, false, false);
+        let closed = theme::modal(ctx, "shranjeno", kind, 520.0, |ui| {
+            ui.add(egui::Label::new(&text).wrap());
+            if let Some(lot) = &next_lot {
+                ui.add_space(8.0);
+                ui.add(egui::Label::new(RichText::new(format!("Ali boš te nalepke natisnil? Naslednji lot bo {lot}.")).font(theme::bold(theme::LABEL))).wrap());
+            }
+            ui.add_space(10.0);
+            theme::actions(ui, |ui| {
+                if next_lot.is_some() {
+                    yes = ui.add(theme::primary_button("Da, nov lot")).clicked();
+                    close = ui.add(big("Ne")).clicked();
+                } else {
+                    close = ui.add(theme::primary_button("V redu")).clicked();
+                }
+                open = ui.add(big("Odpri mapo")).clicked();
+            });
+        });
+        if open {
+            if let Err(e) = crate::data::safety::open_folder(&folder) {
+                self.message("Mapa", e);
+            }
+        }
+        if yes {
+            if let Err(e) = self.state.after_print() {
+                self.message("Lot", e);
+            }
+        }
+        // klik ob oknu ne odgovori na vprašanje o lotu
+        let done = yes || close || (closed && next_lot.is_none());
+        (!done).then_some(Dialog::Saved { kind, text, folder, next_lot })
+    }
+
     fn shop_dialog(&mut self, ctx: &egui::Context, mut whole_page: bool) -> Option<Dialog> {
         let (mut save, mut cancel) = (false, false);
         cancel |= theme::modal(ctx, "za-tiskarno", "Za tiskarno", 520.0, |ui| {
@@ -206,6 +263,25 @@ impl App {
             self.save_for_shop(ctx, whole_page);
         }
         (!save && !cancel).then_some(Dialog::Shop { whole_page })
+    }
+
+    /// "Na nalepki: ..." za potrditev tiska.
+    fn on_label(&self) -> Option<String> {
+        let c = self.state.cfg.job.slots.iter().flatten().next()?;
+        let design = &self.state.design(&c.design_id)?.template;
+        let f = &c.fields;
+        let kind = f.kind.trim();
+        let mut parts = vec![if kind.is_empty() { f.product.label().to_string() } else { kind.to_string() }];
+        if !design.quantity_by_hand() && !f.quantity.trim().is_empty() {
+            parts.push(f.quantity.trim().to_string());
+        }
+        if !f.lot.trim().is_empty() {
+            parts.push(format!("lot {}", f.lot.trim()));
+        }
+        if Needs::of(design).date && f.best_before.is_valid() {
+            parts.push(format!("uporabno do {}", f.best_before.long()));
+        }
+        Some(format!("Na nalepki: {}", parts.join(", ")))
     }
 
     /// Ime izdelka je na kupljeni poli, zato mora biti v tiskalniku prava.
@@ -232,10 +308,15 @@ impl App {
         cancel |= theme::modal(ctx, "tisk", "Tiskanje", 520.0, |ui| {
             let question = format!("Natisni {} na {}?", labels_phrase(self.state.total_labels()), self.state.cfg.printer);
             ui.add(egui::Label::new(RichText::new(question).font(theme::bold(21.0))).wrap());
+            // v preprostem načinu so vse nalepke enake
+            if let Some(line) = (!copies_shown).then(|| self.on_label()).flatten() {
+                ui.add(egui::Label::new(RichText::new(line).font(theme::bold(theme::LABEL))).wrap());
+            }
             ui.add(egui::Label::new(format!("Pola: {}", self.state.sheet().name)).wrap());
             let pages = self.state.filled_pages().len();
             if pages > 1 {
-                ui.label(format!("Strani: {pages} (natisnejo se po vrsti; prikazana je ena)"));
+                let used = !copies_shown && self.state.cfg.start_slot > 0;
+                ui.add(egui::Label::new(sheets_to_insert(pages, used)).wrap());
             }
             if let Some(note) = self.state.paper_note() {
                 ui.add(egui::Label::new(RichText::new(note).color(theme::ORANGE)).wrap());
@@ -266,7 +347,9 @@ impl App {
             }
             // predogled se prilagodi oknu, da gumba ostaneta vidna
             let (w, h) = self.state.sheet().page();
-            let k = (500.0 / w as f32).min(room(ctx, if first { 470.0 } else { 370.0 }) / h as f32);
+            // vrstica »Na nalepki« vzame nekaj višine
+            let others = if first { 470.0 } else { 370.0 } + if copies_shown { 0.0 } else { 50.0 };
+            let k = (500.0 / w as f32).min(room(ctx, others) / h as f32);
             ui.vertical_centered(|ui| {
                 let cal = self.state.calibration();
                 self.confirm_page.show(ui, &self.state, &cal, egui::vec2(w as f32, h as f32) * k);

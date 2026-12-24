@@ -1179,6 +1179,12 @@ impl AppState {
         })
     }
 
+    /// Lot, ki bi ga nastavil `after_print`; `None`, če na poli ni zaporednega lota.
+    pub fn next_lot(&self) -> Option<String> {
+        let highest = self.cfg.job.slots.iter().flatten().filter_map(|c| lot_number_of(&c.fields.lot, self.cfg.lot_year)).max()?;
+        Some(format!("L/{}/{}", highest.max(self.cfg.lot_number).saturating_add(1), self.cfg.lot_year))
+    }
+
     // ---------- izris ----------
 
     fn revision(&self, design: &TemplateEntry) -> u64 {

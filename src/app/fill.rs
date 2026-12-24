@@ -88,6 +88,11 @@ impl FillScreen {
         let r = s.render_design(&c.template, &s.cfg.fields, "");
         let mut found = rules::check(&c.template, &s.cfg.fields, &r);
         found.extend(r.problems.iter().map(|p| Finding { level: Level::Block, topic: Topic::Other, text: p.clone() }));
+        // na tem zaslonu je gumb za čebelarja levo zgoraj
+        let button = if s.cfg.profiles.is_empty() { "Vpiši čebelarja..." } else { "Uredi čebelarje..." };
+        for finding in found.iter_mut().filter(|f| f.topic == Topic::Packer) {
+            finding.text = finding.text.replace("Vpiši ga pod »Čebelarji«.", &format!("Levo zgoraj klikni »{button}«."));
+        }
         self.checked = Some((key, found));
     }
 
@@ -97,6 +102,7 @@ impl FillScreen {
 
     fn buttons(&mut self, ctx: &egui::Context, s: &mut Session, id: &str, nav: &mut Option<Nav>) {
         let blocked = self.findings(Level::Block).next().is_some();
+        let only_date = self.findings(Level::Block).all(|f| f.topic == Topic::Date);
         egui::TopBottomPanel::bottom("podatki-gumbi").frame(theme::footer_frame()).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 if ui.add(theme::button("Nazaj").icon(Icon::Back)).on_hover_text("Izberi drugo nalepko. Vpisani podatki ostanejo.").clicked() {
@@ -115,7 +121,8 @@ impl FillScreen {
                         *nav = Some(Nav::Print);
                     }
                     if blocked {
-                        theme::status(ui, Tone::Error, "Najprej popravi rdeče označeno.");
+                        let what = if only_date { "Najprej popravi: Uporabno najmanj do." } else { "Najprej popravi rdeče označeno." };
+                        theme::status(ui, Tone::Error, what);
                     } else if ui.available_width() > 240.0 {
                         theme::status(ui, Tone::Good, "Obvezni podatki so vpisani.");
                     }
@@ -234,6 +241,7 @@ fn contents(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
     let f = &mut s.cfg.fields;
     theme::field_label(ui, product_form::kind_title(needs.group));
     product_form::kind(ui, "med-podatki", f, needs);
+    ui.label(theme::muted("Drugo ime lahko kar vpišeš v polje."));
     product_form::cold(ui, f, needs);
     name_outline(ui, s);
     let f = &mut s.cfg.fields;

@@ -252,17 +252,26 @@ impl App {
                 }
                 let idle = self.job.is_none();
                 let ok = blockers.is_empty() && idle;
-                let save = ui.add_enabled(ok, theme::button("Shrani PDF"));
-                if save.on_hover_text("Shrani polo v datoteko, da jo natisneš drugje.").on_disabled_hover_text("Najprej popravi, kar piše z rdečo.").clicked() {
-                    let (name, pages) = (self.state.file_name(Format::Pdf.extension()), self.state.export_pages());
-                    self.save_file(ctx, Format::Pdf, &name, pages, false);
+                let ready = self.printer_ready();
+                // brez tiskalnika je »Shrani PDF« glavni gumb, na mestu gumba »Natisni«
+                let pdf_first = !ready && self.printer_list.is_none();
+                let mut save = false;
+                let pdf_help = "Shrani polo v datoteko, da jo natisneš drugje.";
+                let fix = "Najprej popravi, kar piše z rdečo.";
+                if !pdf_first {
+                    let button = ui.add_enabled(ok, theme::button("Shrani PDF"));
+                    save = button.on_hover_text(pdf_help).on_disabled_hover_text(fix).clicked();
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let ready = self.printer_ready();
-                    let print = ui.add_enabled(ok && ready, theme::primary_button("Natisni").icon(Icon::Printer).min_size(egui::vec2(180.0, 46.0)));
-                    let why = if ready { "Najprej popravi, kar piše z rdečo." } else { "Izberi tiskalnik ali shrani PDF." };
-                    if print.on_disabled_hover_text(why).clicked() {
-                        self.ask_print();
+                    let size = egui::vec2(180.0, 46.0);
+                    if pdf_first {
+                        let button = ui.add_enabled(ok, theme::primary_button("Shrani PDF").min_size(size));
+                        save = button.on_hover_text(pdf_help).on_disabled_hover_text(fix).clicked();
+                    } else {
+                        let print = ui.add_enabled(ok && ready, theme::primary_button("Natisni").icon(Icon::Printer).min_size(size));
+                        if print.on_disabled_hover_text(fix).clicked() {
+                            self.ask_print();
+                        }
                     }
                     if !ready && blockers.is_empty() {
                         theme::status(ui, Tone::Warn, "Tiskalnik ni izbran. Shraniš lahko PDF.");
@@ -275,6 +284,10 @@ impl App {
                         theme::status(ui, Tone::Good, &text);
                     }
                 });
+                if save {
+                    let (name, pages) = (self.state.file_name(Format::Pdf.extension()), self.state.export_pages());
+                    self.save_file(ctx, Format::Pdf, &name, pages, false);
+                }
             });
         });
     }

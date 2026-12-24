@@ -41,8 +41,8 @@ enum Sent {
 #[derive(Clone, PartialEq)]
 enum JobKind {
     Print(Sent),
-    /// vrsta datoteke za sporočilo ("PDF", "PNG", "SVG"); `true`, če so v njej prave nalepke
-    Save(&'static str, bool),
+    /// vrsta datoteke za sporočilo ("PDF", "PNG", "SVG"), kam in `true`, če so v njej prave nalepke
+    Save(&'static str, PathBuf, bool),
 }
 
 struct Job {
@@ -299,7 +299,7 @@ impl App {
             entry.sheet = format!("{} (preizkusna stran)", entry.sheet);
             entry.row.clear();
         }
-        self.start_job(ctx, JobKind::Save(kind, !test), entry, move || {
+        self.start_job(ctx, JobKind::Save(kind, path.clone(), !test), entry, move || {
             output::write_export(format, &pages, dpi, &path).map(|_| ())
         });
     }
@@ -325,7 +325,7 @@ impl App {
         }
         let target = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
         let entry = self.state.log_entry("PDF", &target, 1);
-        self.start_job(ctx, JobKind::Save("PDF", false), entry, move || shop::write(&files, &path));
+        self.start_job(ctx, JobKind::Save("PDF", path.clone(), false), entry, move || shop::write(&files, &path));
     }
 
     fn poll_job(&mut self) {
@@ -345,10 +345,11 @@ impl App {
             (JobKind::Print(what), Ok(())) => {
                 let printer = self.state.cfg.printer.clone();
                 self.state.mark_printed(&printer);
+                let adjust = if self.simple() { "v levem stolpcu spodaj klikni »Nastavi položaj...«" } else { "v spodnji vrstici klikni »Kalibracija...«" };
                 let mut text = match what {
                     Sent::Labels => "Poslano na tiskalnik.".to_string(),
                     Sent::Frames => "Stran z okvirji je poslana na tiskalnik.\n\nPoloži jo na potiskano polo in ju poglej proti svetlobi. Vogali morajo biti na vogalih nalepk, v okvirju pa bo besedilo. Če je treba, ga v tem oknu premakni.".to_string(),
-                    Sent::Outlines => "Preizkusna stran je poslana na tiskalnik.\n\nPoloži jo na polo z nalepkami in ju poglej proti svetlobi. Če se obrisi ujemajo, lahko natisneš nalepke. Če se ne, odpri nastavitev položaja in vpiši zamik.".to_string(),
+                    Sent::Outlines => format!("Preizkusna stran je poslana na tiskalnik.\n\nPoloži jo na polo z nalepkami in ju poglej proti svetlobi. Če se obrisi ujemajo, lahko natisneš nalepke. Če se ne ujemajo, {adjust}."),
                 };
                 if what == Sent::Labels {
                     let number = self.state.cfg.lot_number;
@@ -364,14 +365,19 @@ impl App {
                 self.message("Tiskanje", text);
             }
             (JobKind::Print(_), Err(e)) => self.message("Tiskanje ni uspelo", e),
-            (JobKind::Save(kind, labels), Ok(())) => {
-                let mut text = format!("{kind} je shranjen.");
+            (JobKind::Save(kind, path, labels), Ok(())) => {
+                let mut text = format!("{kind} je shranjen: {}", path.display());
+                if kind == "PDF" {
+                    text.push_str("\nOdpri ga in natisni v pravi velikosti (100 %).");
+                }
+                let next_lot = self.state.next_lot().filter(|_| labels && kind == "PDF");
                 if let Some(note) = labels.then(|| self.sheet_used()).flatten() {
                     text = format!("{text}\n{note}");
                 }
-                self.message(kind, text);
+                let folder = path.parent().map(PathBuf::from).unwrap_or_default();
+                self.dialog = Some(Dialog::Saved { kind, text, folder, next_lot });
             }
-            (JobKind::Save(kind, _), Err(e)) => self.message(&format!("{kind} ni shranjen"), e),
+            (JobKind::Save(kind, ..), Err(e)) => self.message(&format!("{kind} ni shranjen"), e),
         }
     }
 

@@ -19,6 +19,8 @@ pub struct SetupScreen {
     query: String,
     printers: Option<Result<Vec<String>, String>>,
     waiting: Option<Receiver<Found>>,
+    /// po neuspelem »Naprej« gre kazalec v manjkajoče polje
+    focus_missing: bool,
 }
 
 fn text(ui: &mut egui::Ui, s: &str) {
@@ -27,7 +29,7 @@ fn text(ui: &mut egui::Ui, s: &str) {
 
 impl SetupScreen {
     pub fn new(ctx: &egui::Context, s: &Session) -> SetupScreen {
-        let mut screen = SetupScreen { setup: Setup::new(&s.cfg), query: String::new(), printers: None, waiting: None };
+        let mut screen = SetupScreen { setup: Setup::new(&s.cfg), query: String::new(), printers: None, waiting: None, focus_missing: false };
         screen.find_printers(ctx);
         screen
     }
@@ -84,8 +86,11 @@ impl SetupScreen {
                         Step::Done => "Izberi nalepko",
                         _ => "Naprej",
                     };
-                    if ui.add(theme::primary_button(label).min_size(egui::vec2(180.0, 46.0))).clicked() && self.setup.next(&mut s.cfg) {
-                        stays = false;
+                    if ui.add(theme::primary_button(label).min_size(egui::vec2(180.0, 46.0))).clicked() {
+                        if self.setup.next(&mut s.cfg) {
+                            stays = false;
+                        }
+                        self.focus_missing = self.setup.error.is_some();
                     }
                 });
             });
@@ -162,8 +167,8 @@ impl SetupScreen {
     fn step_ui(&mut self, ui: &mut egui::Ui, s: &mut Session) {
         let title = match self.setup.step {
             Step::Welcome => "Pozdrav!",
-            Step::Beekeeper => "1 od 2: Podatki o čebelarju",
-            Step::Printer => "2 od 2: Tiskalnik in pola z nalepkami",
+            Step::Beekeeper => "Podatki o čebelarju",
+            Step::Printer => "Tiskalnik in pola z nalepkami",
             Step::Done => "Vse je pripravljeno",
         };
         if matches!(self.setup.step, Step::Beekeeper | Step::Printer) {
@@ -182,7 +187,8 @@ impl SetupScreen {
                 theme::card_frame(false).inner_margin(18.0).shadow(theme::lift_shadow(0.0)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     let before = self.setup.profile.clone();
-                    if let Some(e) = profiles::form(ui, &s.store, &mut self.setup.profile) {
+                    let mark = self.setup.error.is_some().then(|| std::mem::take(&mut self.focus_missing));
+                    if let Some(e) = profiles::form(ui, &s.store, &mut self.setup.profile, mark) {
                         self.setup.error = Some(e);
                     } else if self.setup.profile != before {
                         // opozorilo izgine, ko uporabnik začne popravljati
