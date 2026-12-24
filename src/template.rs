@@ -1080,6 +1080,12 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("gozdni-pas-192x62", include_str!("../templates/gozdni-pas-192x62.toml")),
     ("cebelica-80", include_str!("../templates/cebelica-80.toml")),
     ("praznicna-80", include_str!("../templates/praznicna-80.toml")),
+    ("hojev-69", include_str!("../templates/hojev-69.toml")),
+    ("ajdova-76", include_str!("../templates/ajdova-76.toml")),
+    ("porocna-80", include_str!("../templates/porocna-80.toml")),
+    ("cvetlicna-ovalna-92x76", include_str!("../templates/cvetlicna-ovalna-92x76.toml")),
+    ("dvojezicna-ovalna-95x53", include_str!("../templates/dvojezicna-ovalna-95x53.toml")),
+    ("svecana-ovalna-90x135", include_str!("../templates/svecana-ovalna-90x135.toml")),
 ];
 
 /// Besedilo za kupljene predtiskane pole: (id, TOML). Lege so iz spletnega orodja, ne izmerjene.

@@ -1,0 +1,114 @@
+name = "Dvojezična ovalna 95 x 53 mm"
+description = "Slovensko in angleško, temno modra z zlatim robom"
+
+[shape]
+kind = "ellipse"
+width = 95.0
+height = 53.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#14293F"
+stops = [
+  { offset = 0.0, color = "#1D3A57" },
+  { offset = 1.0, color = "#102236" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 45.4
+ry = 24.6
+fill = "#FFF9EA"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 44.0
+ry = 23.2
+stroke = "#D6A84A"
+stroke_width = 0.6
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -9.0
+max_width = 66.0
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 800, size = 6.6, color = "#14293F", tracking = 0.06 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -4.4
+max_width = 66.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 3.0, color = "#9A6E14", tracking = 0.3 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -20.0
+y1 = -2.3
+x2 = 20.0
+y2 = -2.3
+stroke = "#D6A84A"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 4.6
+max_width = 72.0
+runs = [
+  { text = "Neto količina / Net weight: ", font = "barlow", weight = 600, size = 2.3, color = "#14293F" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.0, color = "#14293F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 9.0
+max_width = 74.0
+runs = [
+  { text = "Uporabno najmanj do / Best before: {rok}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#14293F", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 12.2
+max_width = 72.0
+runs = [
+  { text = "Država porekla / Origin: {drzava} / {drzava_en}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#14293F", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 15.4
+max_width = 64.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.3, color = "#14293F" },
+  { text = "{ime}, {naslov}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#14293F" },
+]
+
+[[element]]
+type = "text"
+id = "telefon"
+place = "line"
+y = 18.4
+max_width = 30.0
+runs = [
+  { text = "{telefon}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#14293F", tracking = 0.0 },
+]
