@@ -60,6 +60,7 @@ pub fn help(ctx: &egui::Context, s: &mut Session) -> bool {
         answer(ui, "Gumb »Natisni« je siv", "Na nalepki manjka obvezen podatek ali tiskalnik ni izbran. Razlog piše z rdečo na dnu zaslona, skupaj z navodilom.");
         answer(ui, "Nekaj nalepk na poli je že porabljenih", "Na zaslonu »Natisni« nastavi »Preskoči prvih ... mest« ali klikni na sliki pole prvo nalepko, ki je še prazna. Tiskanje se začne tam.");
         answer(ui, "Izbrisano ali pokvarjeno je nekaj, kar še potrebuješ", "Takoj po izbrisu klikni »Razveljavi«. Pozneje odpri »Več« - »Varnostne kopije...« in izberi dan, ko je bilo še vse v redu.");
+        answer(ui, "Kako dodam sličico čebele?", "Sličice se dodajajo v oblikovanju. Pri vpisu podatkov klikni »Uredi oblikovanje«, nato »+ Dodaj« in »Slika iz galerije...«. V iskalno polje vpiši »čebela« in klikni sličico. Doda se na sredino nalepke; z miško jo povleci na pravo mesto, z ročaji ji spremeni velikost. Če ti ni všeč, pritisni Ctrl+Z. Na koncu klikni »Shrani«.");
         answer(ui, "Program se je sam zaprl", "Zaženi ga še enkrat: delo je shranjeno in se odpre tam, kjer si končal. Če se to ponavlja, klikni »Odpri mapo z dnevnikom« in datoteko »dnevnik-napak.txt« pošlji tistemu, ki ti pomaga.");
         ui.add_space(10.0);
         ui.horizontal_wrapped(|ui| {
