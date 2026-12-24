@@ -106,7 +106,7 @@ fn label_fields(ui: &mut egui::Ui, label: &mut LabelShape) {
         ];
         for (text, value) in options {
             let same = std::mem::discriminant(label) == std::mem::discriminant(&value);
-            if ui.selectable_label(same, text).clicked() {
+            if theme::chip(ui, same, text).clicked() {
                 *label = value;
             }
         }
@@ -148,7 +148,7 @@ impl App {
             let closed = theme::modal(ctx, "sporocilo", &title, 460.0, |ui| {
                 ui.add(egui::Label::new(text).wrap());
                 ui.add_space(10.0);
-                ok = ui.add(big("V redu")).clicked();
+                theme::actions(ui, |ui| ok = ui.add(theme::primary_button("V redu")).clicked());
             });
             if ok || closed {
                 self.messages.pop_front();
@@ -189,8 +189,7 @@ impl App {
 
     fn shop_dialog(&mut self, ctx: &egui::Context, mut whole_page: bool) -> Option<Dialog> {
         let (mut save, mut cancel) = (false, false);
-        egui::Window::new("Za tiskarno").collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
-            ui.set_width(460.0);
+        cancel |= theme::modal(ctx, "za-tiskarno", "Za tiskarno", 520.0, |ui| {
             ui.label("Če nalepke tiska tiskarna, ji pošlji dve datoteki, ki ju program naredi hkrati:");
             ui.label("1. PDF z nalepko: barva sega čez rob (preliv), ob vogalih so obrezne oznake.");
             ui.label("2. PDF z enakim imenom in končnico -rez: samo linija reza v posebni barvi CutContour, za rezalni stroj.");
@@ -198,7 +197,7 @@ impl App {
             ui.radio_value(&mut whole_page, false, "Ena nalepka");
             ui.radio_value(&mut whole_page, true, "Cela pola (prikazana stran, brez zamikov tiskalnika)");
             ui.add_space(8.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 save = ui.add(theme::primary_button("Shrani...")).clicked();
                 cancel = ui.add(theme::button("Prekliči")).clicked();
             });
@@ -232,7 +231,7 @@ impl App {
         let copies_shown = !self.simple();
         cancel |= theme::modal(ctx, "tisk", "Tiskanje", 520.0, |ui| {
             let question = format!("Natisni {} na {}?", labels_phrase(self.state.total_labels()), self.state.cfg.printer);
-            ui.add(egui::Label::new(RichText::new(question).size(21.0)).wrap());
+            ui.add(egui::Label::new(RichText::new(question).font(theme::bold(21.0))).wrap());
             ui.add(egui::Label::new(format!("Pola: {}", self.state.sheet().name)).wrap());
             let pages = self.state.filled_pages().len();
             if pages > 1 {
@@ -273,8 +272,8 @@ impl App {
                 self.confirm_page.show(ui, &self.state, &cal, egui::vec2(w as f32, h as f32) * k);
             });
             ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                ok = ui.add_enabled(self.printer_ready(), if first { big("Vseeno natisni nalepke") } else { theme::primary_button("Natisni") }).clicked();
+            theme::actions(ui, |ui| {
+                ok = ui.add_enabled(self.printer_ready(), if first { theme::quiet_button("Vseeno natisni nalepke") } else { theme::primary_button("Natisni") }).clicked();
                 cancel = ui.add(big("Prekliči")).clicked();
             });
         });
@@ -309,8 +308,8 @@ impl App {
             ui.add(egui::Label::new(format!("Pola: {}", self.state.sheet().name)).wrap());
             ui.label("V tiskalnik vstavi navaden papir.");
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                print = ui.add_enabled(ready, big("Natisni")).clicked();
+            theme::actions(ui, |ui| {
+                print = ui.add_enabled(ready, theme::primary_button("Natisni")).clicked();
                 pdf = ui.add(big("Shrani kot PDF")).on_hover_text("Shrani stran v datoteko, da jo natisneš drugje.").clicked();
                 cancel = ui.add(big("Prekliči")).clicked();
             });
@@ -472,12 +471,7 @@ impl App {
         let chosen = self.state.sheet().id;
         let (mut pick, mut delete, mut custom, mut cancel) = (None, None, false, false);
         cancel |= theme::modal(ctx, "pole", "Izberi polo", 640.0, |ui| {
-            ui.add(
-                egui::TextEdit::singleline(&mut query)
-                    .hint_text("Išči po kodi, meri ali obliki, npr. L7160 ali 63x38")
-                    .desired_width(f32::INFINITY)
-                    .margin(egui::vec2(8.0, 6.0)),
-            );
+            theme::search(ui, &mut query, "Išči po kodi, meri ali obliki, npr. L7160 ali 63x38", f32::INFINITY);
             let (fitting, all) = self.state.sheet_choices(&query);
             egui::ScrollArea::vertical().max_height(room(ctx, 260.0)).auto_shrink([false, false]).show(ui, |ui| {
                 let mut row = |ui: &mut egui::Ui, s: &SheetDef| {
@@ -507,9 +501,9 @@ impl App {
                 }
             });
             ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                custom = ui.add(big("Pola po meri...")).on_hover_text("Vpiši mere pole, ki je ni na seznamu.").clicked();
+            theme::actions(ui, |ui| {
                 cancel = ui.add(big("Zapri")).clicked();
+                custom = ui.add(big("Pola po meri...")).on_hover_text("Vpiši mere pole, ki je ni na seznamu.").clicked();
             });
         });
         if let Some(sheet) = delete {
@@ -554,10 +548,10 @@ impl App {
                 ui.checkbox(&mut sheet.preprinted, "Nalepke so že potiskane (natisne se samo besedilo)");
             });
             if let Some(e) = &error {
-                ui.add(egui::Label::new(RichText::new(e).color(theme::RED)).wrap());
+                theme::notice(ui, theme::Tone::Error, e);
             }
             ui.add_space(8.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 save = ui.add(theme::primary_button("Shrani")).clicked();
                 cancel = ui.add(big("Prekliči")).clicked();
             });
@@ -579,8 +573,8 @@ impl App {
         cancel |= theme::modal(ctx, "potrdi", title, 460.0, |ui| {
             ui.add(egui::Label::new(question).wrap());
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                ok = ui.add(big(yes)).clicked();
+            theme::actions(ui, |ui| {
+                ok = ui.add(theme::danger_button(yes)).clicked();
                 cancel = ui.add(big("Prekliči")).clicked();
             });
         });
@@ -609,15 +603,15 @@ impl App {
         let title = if old.is_some() { "Preimenuj vsebino" } else { "Shrani vsebino" };
         cancel |= theme::modal(ctx, "ime-vsebine", title, 460.0, |ui| {
             ui.label("Ime, npr. Gozdni 900 g");
-            let field = ui.add(egui::TextEdit::singleline(&mut name).desired_width(f32::INFINITY));
+            let field = ui.add(theme::input(&mut name, ""));
             let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             if let Some(e) = &error {
-                ui.colored_label(theme::RED, e);
+                theme::notice(ui, theme::Tone::Error, e);
             }
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 let filled = !name.trim().is_empty();
-                save = ui.add_enabled(filled, big("Shrani")).clicked() || (enter && filled);
+                save = ui.add_enabled(filled, theme::primary_button("Shrani")).clicked() || (enter && filled);
                 cancel = ui.add(big("Prekliči")).clicked();
             });
         });

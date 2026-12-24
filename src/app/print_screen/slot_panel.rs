@@ -99,8 +99,8 @@ pub fn date_row(ui: &mut egui::Ui, ids: &[String; 3], date: &mut Date) {
 impl App {
     pub(super) fn slot_panel(&mut self, ctx: &egui::Context) {
         let width = if super::narrow(ctx) { NARROW_WIDTH } else { WIDTH };
-        egui::SidePanel::right("mesto").exact_width(width).resizable(false).show(ctx, |ui| {
-            ui.add_space(6.0);
+        egui::SidePanel::right("mesto").frame(theme::panel_frame().inner_margin(egui::Margin { left: 14, right: 4, top: 10, bottom: 0 })).exact_width(width).resizable(false).show(ctx, |ui| {
+            theme::dense(ui);
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 12.0);
                 self.selection(ui);
@@ -117,7 +117,7 @@ impl App {
             [one] => self.state.slot_name(*one),
             more => format!("Izbranih mest: {}", more.len()),
         };
-        ui.label(RichText::new(title).font(theme::bold(21.0)));
+        ui.label(RichText::new(title).font(theme::display(theme::SECTION)));
         if selected.is_empty() {
             ui.add(egui::Label::new(theme::muted(
                 "Klikni mesto na poli. Ctrl-klik doda mesto, Shift-klik izbere obseg, dvojni klik odpre popravek.",
@@ -148,7 +148,7 @@ impl App {
             let problems = self.state.slot_problems(i);
             if !problems.is_empty() {
                 let text = format!("{}: {}", self.state.slot_name(i), problems.join(" "));
-                ui.add(egui::Label::new(RichText::new(text).color(theme::RED).size(15.0)).wrap());
+                theme::notice(ui, theme::Tone::Error, &text);
                 break;
             }
         }
@@ -286,10 +286,11 @@ impl App {
             return;
         }
         ui.add_space(10.0);
-        ui.separator();
-        ui.label(RichText::new("Težave").font(theme::bold(18.0)));
-        for line in blockers {
-            ui.add(egui::Label::new(RichText::new(line).color(theme::RED).size(15.0)).wrap());
-        }
+        theme::notice_box(ui, theme::Tone::Error, |ui| {
+            ui.label(RichText::new("Težave").font(theme::bold(theme::LABEL)).color(theme::RED));
+            for line in blockers {
+                ui.add(egui::Label::new(RichText::new(line).size(theme::HINT)).wrap());
+            }
+        });
     }
 }

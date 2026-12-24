@@ -13,7 +13,7 @@ pub(super) use state::set_kind;
 pub use state::{labels_phrase, safe_file_name, AppState, RenderKey, Series, SeriesField};
 
 use super::session::{Nav, Session, Window};
-use super::theme;
+use super::theme::{self, Tone};
 use super::thumbs::Thumbs;
 use crate::data::log;
 use crate::shop;
@@ -374,15 +374,16 @@ impl App {
     }
 
     fn bottom_bar(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::bottom("spodaj").show(ctx, |ui| {
-            ui.add_space(6.0);
+        egui::TopBottomPanel::bottom("spodaj").frame(theme::footer_frame().inner_margin(egui::Margin::symmetric(16, 8))).show(ctx, |ui| {
+            theme::dense(ui);
+            ui.spacing_mut().interact_size.y = 37.0;
             ui.horizontal_wrapped(|ui| self.setup_row(ui));
             let blockers = self.state.blockers();
             let allowed = blockers.is_empty();
             let paper = self.state.paper_note();
             ui.horizontal_wrapped(|ui| self.output_row(ui, allowed));
             if let Some(e) = &self.printer_error {
-                ui.add(egui::Label::new(RichText::new(e).color(theme::ORANGE)).wrap());
+                theme::notice(ui, Tone::Warn, e);
             }
             if !allowed {
                 let more = blockers.len().saturating_sub(2);
@@ -390,16 +391,16 @@ impl App {
                 if more > 0 {
                     reason.push_str(&format!(" (in še {more}, glej seznam na desni)"));
                 }
-                ui.add(egui::Label::new(RichText::new(reason).color(theme::RED)).wrap())
-                    .on_hover_text(blockers.join("\n"));
+                theme::notice(ui, Tone::Error, &reason).on_hover_text(blockers.join("\n"));
             }
-            for line in self.state.advice().iter().take(2) {
-                ui.add(egui::Label::new(RichText::new(line).color(theme::ORANGE)).wrap());
+            let hints: Vec<String> = self.state.advice().into_iter().take(2).chain(paper).collect();
+            if !hints.is_empty() {
+                theme::notice_box(ui, Tone::Warn, |ui| {
+                    for line in hints {
+                        ui.add(egui::Label::new(RichText::new(line).color(theme::ORANGE)).wrap());
+                    }
+                });
             }
-            if let Some(paper) = paper {
-                ui.add(egui::Label::new(RichText::new(paper).color(theme::ORANGE)).wrap());
-            }
-            ui.add_space(4.0);
         });
     }
 
@@ -414,10 +415,13 @@ impl App {
     }
 
     fn setup_row(&mut self, ui: &mut egui::Ui) {
+        if narrow(ui.ctx()) {
+            ui.spacing_mut().button_padding.x = 8.0;
+        }
         ui.label("Pola");
         let name = self.state.sheet().name;
-        let room = if narrow(ui.ctx()) { 30 } else { 44 };
-        let pick = egui::Button::new(shorten(&name, room)).min_size(egui::vec2(220.0, 32.0));
+        let room = if narrow(ui.ctx()) { 26 } else { 44 };
+        let pick = egui::Button::new(shorten(&name, room)).min_size(egui::vec2(200.0, 32.0));
         if ui.add(pick).on_hover_text(format!("{name}\nKlikni za izbiro druge pole.")).clicked() {
             self.dialog = Some(Dialog::Sheets { query: String::new() });
         }
@@ -427,7 +431,7 @@ impl App {
             p => shorten(p, 26),
         };
         let width = if narrow(ui.ctx()) { 170.0 } else { 200.0 };
-        egui::ComboBox::from_id_salt("tiskalnik").width(width).selected_text(selected).show_ui(ui, |ui| {
+        theme::combo("tiskalnik").width(width).selected_text(selected).show_ui(ui, |ui| {
             for p in &self.printers {
                 ui.selectable_value(&mut self.state.cfg.printer, p.clone(), p);
             }
@@ -457,7 +461,7 @@ impl App {
         let ctx = ui.ctx().clone();
         let idle = self.job.is_none();
         let ready = self.printer_ready();
-        let print = ui.add_enabled(allowed && idle && ready, theme::primary_button("Natisni"));
+        let print = ui.add_enabled(allowed && idle && ready, theme::primary_button("Natisni").icon(theme::Icon::Printer));
         if print.clicked() {
             self.ask_print();
         }
@@ -473,7 +477,7 @@ impl App {
             self.dialog = Some(Dialog::Shop { whole_page: false });
         }
         ui.label("PNG");
-        egui::ComboBox::from_id_salt("dpi").width(80.0).selected_text(format!("{} dpi", self.state.png_dpi)).show_ui(ui, |ui| {
+        theme::combo("dpi").width(80.0).selected_text(format!("{} dpi", self.state.png_dpi)).show_ui(ui, |ui| {
             for dpi in [300, 600] {
                 ui.selectable_value(&mut self.state.png_dpi, dpi, format!("{dpi} dpi"));
             }

@@ -115,7 +115,7 @@ impl App {
                 ui.label("Preskoči prvih mest");
                 ui.add(egui::DragValue::new(&mut skip).range(0..=self.state.capacity() - 1).speed(0.1)).on_hover_text("Koliko nalepk na začetku te strani je že porabljenih.");
             });
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 ok = ui.add(theme::primary_button("Zapolni")).clicked();
                 cancel = ui.add(theme::button("Prekliči")).clicked();
             });
@@ -162,7 +162,7 @@ impl App {
             ui.add(egui::Label::new("Trenutna vsebina na zaporednih mestih, številka v izbranem polju narašča.").wrap());
             egui::Grid::new("serija-polja").num_columns(2).spacing([16.0, 6.0]).show(ui, |ui| {
                 ui.label("Polje");
-                egui::ComboBox::from_id_salt("serija-polje").selected_text(sr.field.label()).show_ui(ui, |ui| {
+                theme::combo("serija-polje").selected_text(sr.field.label()).show_ui(ui, |ui| {
                     for f in SeriesField::ALL {
                         ui.selectable_value(&mut sr.field, f, f.label());
                     }
@@ -189,7 +189,7 @@ impl App {
             if let Some(e) = &error {
                 ui.add(egui::Label::new(RichText::new(e).color(theme::RED)).wrap());
             }
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 ok = ui.add(theme::primary_button("Zapolni")).clicked();
                 cancel = ui.add(theme::button("Prekliči")).clicked();
             });
@@ -242,7 +242,7 @@ impl App {
                         let now = d.mapping.iter().find(|m| m.0 == target).map(|m| m.1);
                         let mut chosen = now;
                         let text = chosen.and_then(|i| d.table.header.get(i)).map_or("-", String::as_str);
-                        egui::ComboBox::from_id_salt(target.label()).width(220.0).selected_text(text).show_ui(ui, |ui| {
+                        theme::combo(target.label()).width(220.0).selected_text(text).show_ui(ui, |ui| {
                             ui.selectable_value(&mut chosen, None, "-");
                             for (i, h) in d.table.header.iter().enumerate() {
                                 ui.selectable_value(&mut chosen, Some(i), h);
@@ -263,7 +263,7 @@ impl App {
                 }
             });
             ui.label(format!("Uvozi se {}; preskočenih vrstic: {}.", labels_phrase(total), errors.len()));
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 ok = ui.add_enabled(total > 0, theme::primary_button("Uvozi")).clicked();
                 cancel = ui.add(theme::button("Prekliči")).clicked();
             });
@@ -285,11 +285,7 @@ impl App {
     pub(super) fn log_dialog(&mut self, ctx: &egui::Context, entries: Vec<log::Entry>, mut query: String) -> Option<Dialog> {
         let (mut export, mut cancel) = (false, false);
         cancel |= theme::modal(ctx, "dnevnik", "Dnevnik tiska", 720.0, |ui| {
-            ui.add(
-                egui::TextEdit::singleline(&mut query)
-                    .hint_text("Išči po lotu, datumu, vrsti, tiskalniku ...")
-                    .desired_width(f32::INFINITY),
-            );
+            theme::search(ui, &mut query, "Išči po lotu, datumu, vrsti, tiskalniku ...", f32::INFINITY);
             let found = log::search(&entries, &query);
             egui::ScrollArea::vertical().max_height(room(ctx, 240.0)).auto_shrink([false, false]).show(ui, |ui| {
                 if found.is_empty() {
@@ -308,9 +304,9 @@ impl App {
                     }
                 }
             });
-            ui.horizontal(|ui| {
-                export = ui.add_enabled(!found.is_empty(), theme::button("Izvozi CSV...")).on_hover_text("Shrani dnevnik v datoteko za razpredelnico.").clicked();
+            theme::actions(ui, |ui| {
                 cancel = ui.add(theme::button("Zapri")).clicked();
+                export = ui.add_enabled(!found.is_empty(), theme::button("Izvozi CSV...")).on_hover_text("Shrani dnevnik v datoteko za razpredelnico.").clicked();
             });
         });
         if export {

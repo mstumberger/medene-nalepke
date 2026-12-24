@@ -176,3 +176,11 @@ pub fn dense(ui: &mut egui::Ui) {
     s.interact_size.y = 32.0;
     s.icon_width = 22.0;
 }
+
+/// Orodna vrstica: mirni gumbi brez roba, da izstopa samo glavni.
+pub fn toolbar(ui: &mut egui::Ui) {
+    dense(ui);
+    let w = &mut ui.visuals_mut().widgets.inactive;
+    w.weak_bg_fill = SUNK.get();
+    w.bg_stroke = Stroke::new(1.0_f32, SUNK);
+}
