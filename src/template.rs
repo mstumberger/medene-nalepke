@@ -567,11 +567,26 @@ pub enum OrnamentKind {
     Linden,
     Frame,
     Drips,
+    Sprigs,
+    LindenBranch,
+    Chestnut,
+    Acacia,
+    Fir,
+    Buckwheat,
+    RetroSun,
+    HexBand,
+    Folk,
+    Deco,
+    LineBlooms,
+    Winter,
+    Wreath,
+    Bee,
+    Spruces,
 }
 
 impl OrnamentKind {
     /// Vrsta, ime v meniju in privzeti barvi.
-    pub const ALL: [(OrnamentKind, &'static str, &'static str, &'static str); 7] = [
+    pub const ALL: [(OrnamentKind, &'static str, &'static str, &'static str); 22] = [
         (OrnamentKind::Honeycomb, "Satovje, ki zbledi", "#C98A20", "#F6C14A"),
         (OrnamentKind::Meadow, "Travnik s cvetjem", "#5E7F2E", "#E2962B"),
         (OrnamentKind::Garland, "Venec s cvetjem in čebelami", "#5E7F2E", "#F0A81C"),
@@ -579,6 +594,21 @@ impl OrnamentKind {
         (OrnamentKind::Linden, "Lipovi listi", "#6F8F35", "#E9C349"),
         (OrnamentKind::Frame, "Dvojni okvir z vogali", "#7A4E12", "#F0A81C"),
         (OrnamentKind::Drips, "Kaplje medu", "#E99B12", "#FFD97A"),
+        (OrnamentKind::Sprigs, "Vejici v vogalih", "#5E7F4E", "#E8B44A"),
+        (OrnamentKind::LindenBranch, "Cvetoča lipova veja", "#5F8235", "#E2B93B"),
+        (OrnamentKind::Chestnut, "Kostanjevi listi z ježicami", "#4F6B2A", "#7A3B17"),
+        (OrnamentKind::Acacia, "Akacijevi grozdi", "#6E8B3D", "#FFFBE8"),
+        (OrnamentKind::Fir, "Smrekove veje s storži", "#2F4F3A", "#8A5A2B"),
+        (OrnamentKind::Buckwheat, "Cvetoča ajda", "#5B7030", "#E9A0A8"),
+        (OrnamentKind::RetroSun, "Retro sonce in valovi", "#C4501F", "#E8A531"),
+        (OrnamentKind::HexBand, "Pasova satovja", "#B9791A", "#F4C552"),
+        (OrnamentKind::Folk, "Ljudski rob s tulipani", "#9E2B25", "#1F4E6B"),
+        (OrnamentKind::Deco, "Okvir s pahljačami", "#C9A24B", "#1A1A1A"),
+        (OrnamentKind::LineBlooms, "Črtne rože", "#2B2B2B", "#8A8A8A"),
+        (OrnamentKind::Winter, "Snežinke in zvezde", "#FFFFFF", "#E8C66A"),
+        (OrnamentKind::Wreath, "Venec s srčkom", "#7C8F6A", "#D9A0A0"),
+        (OrnamentKind::Bee, "Velika čebelica", "#3A2A12", "#FFC93C"),
+        (OrnamentKind::Spruces, "Smrekov gozd", "#1F3D2F", "#6E8B6A"),
     ];
 
     pub fn name(self) -> &'static str {

@@ -8,6 +8,7 @@ pub mod enlarge;
 pub mod fonts;
 pub mod import;
 mod ornaments;
+mod ornaments_art;
 pub mod model;
 pub mod output;
 pub mod print;

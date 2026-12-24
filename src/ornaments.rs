@@ -4,7 +4,7 @@ use crate::template::OrnamentKind;
 use std::f64::consts::PI;
 use std::fmt::Write;
 
-type Point = (f64, f64);
+pub(crate) type Point = (f64, f64);
 
 /// Nalepka, na katero se riše (mm v koordinatah izrisa).
 pub(crate) struct Frame<'a> {
@@ -20,7 +20,7 @@ pub(crate) struct Frame<'a> {
 }
 
 /// Ponovljivo "naključje" med 0 in 1.
-fn jitter(i: usize, k: u64) -> f64 {
+pub(crate) fn jitter(i: usize, k: u64) -> f64 {
     let mut x = (i as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ k.wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
     x ^= x >> 29;
     x = x.wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -43,7 +43,7 @@ fn edges(outline: &[Point], x: f64) -> Option<(f64, f64)> {
 }
 
 /// `n` mest po obrisu, vsako s smerjo v stopinjah.
-fn around(outline: &[Point], spacing: f64, most: usize) -> Vec<(Point, f64)> {
+pub(crate) fn around(outline: &[Point], spacing: f64, most: usize) -> Vec<(Point, f64)> {
     let mut closed = outline.to_vec();
     let Some(&first) = outline.first() else { return Vec::new() };
     closed.push(first);
@@ -58,12 +58,12 @@ fn around(outline: &[Point], spacing: f64, most: usize) -> Vec<(Point, f64)> {
         .collect()
 }
 
-fn path(points: &[Point]) -> String {
+pub(crate) fn path(points: &[Point]) -> String {
     let parts: Vec<String> = points.iter().map(|(x, y)| format!("{x:.2},{y:.2}")).collect();
     format!("M{} Z", parts.join(" L"))
 }
 
-fn flower(out: &mut String, (x, y): Point, r: f64, petal: &str, heart: &str) {
+pub(crate) fn flower(out: &mut String, (x, y): Point, r: f64, petal: &str, heart: &str) {
     for k in 0..5 {
         let a = 2.0 * PI * f64::from(k) / 5.0 - PI / 2.0;
         let _ = write!(out, r#"<circle cx="{:.2}" cy="{:.2}" r="{:.2}" fill="{petal}"/>"#, x + r * a.cos(), y + r * a.sin(), r * 0.72);
@@ -80,7 +80,7 @@ fn leaf(out: &mut String, (x, y): Point, len: f64, deg: f64, fill: &str, vein: &
     );
 }
 
-fn hex(x: f64, y: f64, a: f64) -> String {
+pub(crate) fn hex(x: f64, y: f64, a: f64) -> String {
     let points: Vec<String> = (0..6)
         .map(|k| {
             let t = PI / 3.0 * f64::from(k) + PI / 6.0;
@@ -245,6 +245,21 @@ pub(crate) fn draw(kind: OrnamentKind, f: &Frame, a: &str, b: &str) -> String {
                 );
             }
         }
+        OrnamentKind::Sprigs
+        | OrnamentKind::LindenBranch
+        | OrnamentKind::Chestnut
+        | OrnamentKind::Acacia
+        | OrnamentKind::Fir
+        | OrnamentKind::Buckwheat
+        | OrnamentKind::RetroSun
+        | OrnamentKind::HexBand
+        | OrnamentKind::Folk
+        | OrnamentKind::Deco
+        | OrnamentKind::LineBlooms
+        | OrnamentKind::Winter
+        | OrnamentKind::Wreath
+        | OrnamentKind::Bee
+        | OrnamentKind::Spruces => out = crate::ornaments_art::draw(kind, f, a, b),
     }
     out
 }
