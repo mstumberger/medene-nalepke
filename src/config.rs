@@ -118,6 +118,9 @@ pub struct Config {
     pub lot_year: i32,
     /// nazadnje uporabljen tiskalnik, "" = noben
     pub printer: String,
+    /// v vodniku izbrano »Brez tiskalnika«: program ga ne izbere sam
+    #[serde(skip_serializing_if = "is_false")]
+    pub no_printer: bool,
     pub printers: BTreeMap<String, PrinterSettings>,
     pub presets: Vec<Preset>,
     pub start_slot: usize,
@@ -171,6 +174,7 @@ impl Default for Config {
             lot_number: 1,
             lot_year,
             printer: String::new(),
+            no_printer: false,
             printers: BTreeMap::new(),
             presets: Vec::new(),
             start_slot: 0,

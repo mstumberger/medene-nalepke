@@ -23,6 +23,8 @@ pub struct Setup {
     pub profile: Profile,
     /// "" = brez tiskalnika
     pub printer: String,
+    /// uporabnik je sam izbral »Brez tiskalnika«
+    pub no_printer: bool,
     pub sheet: String,
     pub error: Option<String>,
 }
@@ -39,6 +41,7 @@ impl Setup {
             step: Step::Welcome,
             profile: cfg.current_profile().or(cfg.profiles.first()).cloned().unwrap_or_default(),
             printer: cfg.printer.clone(),
+            no_printer: cfg.no_printer,
             sheet: cfg.sheet_id.clone(),
             error: None,
         }
@@ -57,6 +60,7 @@ impl Setup {
             }
             Step::Printer => {
                 cfg.printer.clone_from(&self.printer);
+                cfg.no_printer = self.no_printer;
                 cfg.sheet_id.clone_from(&self.sheet);
                 // sestavljene pole vodnik ne spreminja
                 if cfg.job.slots.iter().all(Option::is_none) {

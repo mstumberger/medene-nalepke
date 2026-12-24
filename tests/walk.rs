@@ -73,7 +73,8 @@ impl Ui {
 
     /// Zapre program in ga odpre znova nad isto mapo.
     fn restart(self, screen: &str) -> Ui {
-        let Ui { app, dir, .. } = self;
+        let Ui { mut app, dir, .. } = self;
+        eframe::App::on_exit(&mut app, None);
         drop(app);
         Ui::open(screen, dir)
     }
@@ -123,6 +124,13 @@ impl Ui {
         self.step(vec![Event::PointerMoved(pos)]);
         self.step(vec![button(true)]);
         self.step(vec![button(false)]);
+        self.settle();
+    }
+
+    /// Klikne v prazno polje z namigom in vpiše.
+    fn fill(&mut self, hint: &str, text: &str) {
+        self.click(hint);
+        self.step(vec![Event::Text(text.into())]);
         self.settle();
     }
 
@@ -192,4 +200,42 @@ fn saved_pdf_uses_up_the_sheet_too() {
     assert!(file.exists());
     ui.settle();
     assert_eq!(ui.cfg().start_slot, 0);
+}
+
+#[test]
+fn wizard_choice_of_no_printer_is_kept() {
+    let mut ui = Ui::new("vodnik", |c| {
+        c.setup_done = false;
+        c.printer = String::new();
+        c.printers.clear();
+        c.template_id = ROUND.into();
+    });
+    ui.click("Začni");
+    ui.fill("npr. Janez Novak", "Janez Novak");
+    ui.fill("npr. Glavna ulica 1, 1000 Ljubljana", "Glavna ulica 1, 1000 Ljubljana");
+    ui.click("Naprej");
+    ui.click("Brez tiskalnika, nalepke shranim kot PDF");
+    ui.click("Naprej");
+    ui.click("Izberi nalepko");
+    let mut ui = ui.restart(&format!("podatki:{ROUND}"));
+    ui.click("Naprej na tisk");
+    assert_eq!(ui.cfg().printer, "");
+    assert!(ui.sees("Tiskalnik ni izbran."));
+    // ob ponovnem odprtju vodnika izbira ostane
+    let mut ui = ui.restart("vodnik");
+    ui.click("Začni");
+    ui.click("Naprej");
+    ui.click("Naprej");
+    ui.click("Izberi nalepko");
+    assert_eq!(ui.cfg().printer, "");
+    // pozneje si tiskalnik vseeno izbere, in to se zapomni
+    let mut ui = ui.restart(&format!("podatki:{ROUND}"));
+    ui.click("Naprej na tisk");
+    ui.click("ni izbran");
+    ui.click(PRINTER);
+    assert_eq!(ui.cfg().printer, PRINTER);
+    let mut ui = ui.restart(&format!("podatki:{ROUND}"));
+    ui.click("Naprej na tisk");
+    assert_eq!(ui.cfg().printer, PRINTER);
+    assert!(!ui.sees("Tiskalnik ni izbran."));
 }

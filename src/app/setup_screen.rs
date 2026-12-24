@@ -48,7 +48,7 @@ impl SetupScreen {
         if let Some((list, default)) = self.waiting.as_ref().and_then(|rx| rx.try_recv().ok()) {
             self.waiting = None;
             if let Ok(list) = &list {
-                if !list.contains(&self.setup.printer) {
+                if !self.setup.no_printer && !list.contains(&self.setup.printer) {
                     self.setup.printer = default.filter(|d| list.contains(d)).or(list.first().cloned()).unwrap_or_default();
                 }
             }
@@ -225,9 +225,13 @@ impl SetupScreen {
                 }
                 Some(Ok(list)) if !list.is_empty() => {
                     for p in list {
-                        ui.radio_value(&mut self.setup.printer, p.clone(), RichText::new(p).size(theme::LABEL));
+                        if ui.radio_value(&mut self.setup.printer, p.clone(), RichText::new(p).size(theme::LABEL)).clicked() {
+                            self.setup.no_printer = false;
+                        }
                     }
-                    ui.radio_value(&mut self.setup.printer, String::new(), RichText::new("Brez tiskalnika, nalepke shranim kot PDF").size(theme::LABEL));
+                    if ui.radio_value(&mut self.setup.printer, String::new(), RichText::new("Brez tiskalnika, nalepke shranim kot PDF").size(theme::LABEL)).clicked() {
+                        self.setup.no_printer = true;
+                    }
                 }
                 Some(_) => {
                     theme::notice(ui, Tone::Warn, "Noben tiskalnik ni najden. Prižgi ga in klikni »Poišči znova« ali pa nadaljuj brez njega.");

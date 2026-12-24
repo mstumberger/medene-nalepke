@@ -96,6 +96,10 @@ impl PrintScreen {
             app.page_panel(ctx);
         }
         app.dialogs(ctx);
+        // tiskalnik, izbran na seznamu, velja namesto izbire »Brez tiskalnika«
+        if !app.state.cfg.printer.is_empty() {
+            app.state.cfg.no_printer = false;
+        }
         // korak zgodovine šele, ko je sprememba končana (vlečenje drsnika, tipkanje)
         if !ctx.input(|i| i.pointer.any_down()) && !ctx.wants_keyboard_input() {
             app.state.commit();
@@ -220,7 +224,7 @@ impl App {
         match list {
             Ok(list) => {
                 self.printer_error = list.is_empty().then(|| "Ni najdenega tiskalnika. Lahko shraniš PDF.".to_string());
-                if !list.is_empty() && !list.contains(&self.state.cfg.printer) {
+                if !self.state.cfg.no_printer && !list.is_empty() && !list.contains(&self.state.cfg.printer) {
                     self.state.cfg.printer = default.filter(|d| list.contains(d)).unwrap_or_else(|| list[0].clone());
                 }
                 self.printers = list;
