@@ -348,7 +348,8 @@ fn selection_rings_are_only_in_advanced_mode() {
 #[test]
 fn names_on_design_cards_are_readable() {
     for width in [1100.0, 1360.0] {
-        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(width, 3000.0), |_| {});
+        // kartice pod robom okna se ne rišejo, zato je okno višje od celega seznama
+        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(width, 9000.0), |_| {});
         ui.click("1 Izberi");
         let mut list = Vec::new();
         ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));

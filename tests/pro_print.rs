@@ -633,11 +633,21 @@ fn gallery_sorts_and_filters() {
     };
     // vgrajene predtiskane nalepke so pravokotne
     let czs = ["ČZS cvetni prah", "ČZS likerji (liker, medica, žganje)", "ČZS mala (250 g)", "ČZS srednja (450 g)", "ČZS velika (900 g)"];
-    assert_eq!(names(ShapeFilter::Rect, "", &[], false), [&["Ana"], &czs[..], &["Klasična pravokotna", "Zmaj", "Žaba"]].concat());
-    assert_eq!(names(ShapeFilter::Rect, "", &["zmaj", "zaba"], true), [&["Zmaj", "Žaba", "Ana"], &czs[..], &["Klasična pravokotna"]].concat());
+    // vgrajeni pravokotni dizajni po imenu; "Klasična pravokotna" je edini starejši
+    let before_czs = ["Akacijeva 99 x 93 mm", "Ana", "Črna z zlatom 80 mm", "Črtna za laserski tisk 99 x 57 mm"];
+    let after_czs = [
+        "Gozdni pas okoli kozarca 192 x 62 mm", "Klasična pravokotna", "Kostanjeva 95 mm", "Kraft papir 99 x 68 mm",
+        "Lekarniška pokončna 64 x 72 mm", "Lipova 63,5 x 72 mm", "Ljudska z obrobo 95 mm", "Nordijska kvadratna 80 mm",
+        "Pastelni bloki 80 mm", "Plakat 99 x 139 mm", "Praznična zimska 80 mm", "Prijazna čebelica 80 mm", "Retro sonce 80 mm",
+        "Satje 65 mm", "Trak čez pokrov 145 x 17 mm", "Travniška 99 x 68 mm",
+    ];
+    assert_eq!(names(ShapeFilter::Rect, "", &[], false), [&before_czs[..], &czs[..], &after_czs[..], &["Zmaj", "Žaba"]].concat());
+    let unused_first = ["Akacijeva 99 x 93 mm", "Ana", "Črna z zlatom 80 mm", "Črtna za laserski tisk 99 x 57 mm"];
+    assert_eq!(names(ShapeFilter::Rect, "", &["zmaj", "zaba"], true), [&["Zmaj", "Žaba"], &unused_first[..], &czs[..], &after_czs[..]].concat());
     assert_eq!(names(ShapeFilter::All, "predtiskane", &[], false), czs);
     assert_eq!(names(ShapeFilter::Rect, "zab", &[], false), ["Žaba"]);
-    assert_eq!(names(ShapeFilter::Ellipse, "", &[], false), ["Klasična ovalna"]);
+    let ovals = ["Cvetlična ovalna 92 x 76 mm", "Dvojezična ovalna 95 x 53 mm", "Klasična ovalna", "Svečana ovalna 90 x 135 mm"];
+    assert_eq!(names(ShapeFilter::Ellipse, "", &[], false), ovals);
     assert!(names(ShapeFilter::Ellipse, "zab", &[], false).is_empty());
     assert_eq!(names(ShapeFilter::All, "", &[], false).len(), all.len());
 }
