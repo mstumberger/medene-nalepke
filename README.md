@@ -78,6 +78,7 @@ and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed she
 **Print**
 - Real size (100 %), text converted to curves, so the printer cannot swap the font
 - Direct printing on Windows (GDI) and through CUPS on Linux
+- Printer settings on Linux (media type, tray, quality, colour and more), read from CUPS and saved per printer
 - The bleed can be limited per printer and sheet at print time
 - For a print shop: a PDF with full bleed and crop marks, and a second PDF with only the cut line in a
   spot colour named `CutContour`
