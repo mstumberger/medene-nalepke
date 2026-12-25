@@ -40,7 +40,7 @@ and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed she
 **Design**
 - Round, rectangular, oval and amphora labels, with a generic starting design for each
 - Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
-- 38 built-in font families with a searchable picker, and your own fonts (TTF, OTF)
+- 37 built-in font families with a searchable picker, and your own fonts (TTF, OTF)
 - Your own logo (SVG, PNG, JPG)
 - Built-in clip-art library ("Slike"): 73 drawings of bees, honeycomb, hives, jars, forage plants and
   frames, with search and categories, in the editor under "+ Dodaj"
@@ -187,7 +187,7 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 
 The program is licensed under [GPL-3.0-or-later](LICENSE).
 
-The program carries 38 font families, sorted in the font picker into groups: serif, sans serif,
+The program carries 37 font families, sorted in the font picker into groups: serif, sans serif,
 condensed, display, script, handwritten, vintage and rounded. All of them have the Slovenian
 letters. Barlow, Barlow Condensed, Nunito, Rokkitt, JetBrains Mono and all the others are under the
 SIL Open Font License 1.1, except Special Elite (Apache License 2.0). Each family has its own

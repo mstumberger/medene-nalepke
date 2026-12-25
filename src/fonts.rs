@@ -15,7 +15,27 @@ macro_rules! font {
     };
 }
 
-const RAW: &[(&str, u16, bool, &[u8])] = &[
+// spremenljive pisave: datoteka je v programu enkrat, čeprav ponuja več debelin
+static PLAYFAIR_DISPLAY: &[u8] = include_bytes!("../fonts/playfair-display/playfair-display-wght.ttf");
+static CORMORANT_GARAMOND: &[u8] = include_bytes!("../fonts/cormorant-garamond/cormorant-garamond-wght.ttf");
+static EB_GARAMOND: &[u8] = include_bytes!("../fonts/eb-garamond/eb-garamond-wght.ttf");
+static LORA: &[u8] = include_bytes!("../fonts/lora/lora-wght.ttf");
+static LIBRE_BASKERVILLE: &[u8] = include_bytes!("../fonts/libre-baskerville/libre-baskerville-wght.ttf");
+static BITTER: &[u8] = include_bytes!("../fonts/bitter/bitter-wght.ttf");
+static MONTSERRAT: &[u8] = include_bytes!("../fonts/montserrat/montserrat-wght.ttf");
+static RALEWAY: &[u8] = include_bytes!("../fonts/raleway/raleway-wght.ttf");
+static WORK_SANS: &[u8] = include_bytes!("../fonts/work-sans/work-sans-wght.ttf");
+static SOURCE_SANS_3: &[u8] = include_bytes!("../fonts/source-sans-3/source-sans-3-wght.ttf");
+static OSWALD: &[u8] = include_bytes!("../fonts/oswald/oswald-wght.ttf");
+static ROBOTO_CONDENSED: &[u8] = include_bytes!("../fonts/roboto-condensed/roboto-condensed-wght.ttf");
+static ARCHIVO_NARROW: &[u8] = include_bytes!("../fonts/archivo-narrow/archivo-narrow-wght.ttf");
+static DANCING_SCRIPT: &[u8] = include_bytes!("../fonts/dancing-script/dancing-script-wght.ttf");
+static CAVEAT: &[u8] = include_bytes!("../fonts/caveat/caveat-wght.ttf");
+static QUICKSAND: &[u8] = include_bytes!("../fonts/quicksand/quicksand-wght.ttf");
+static BALOO_2: &[u8] = include_bytes!("../fonts/baloo-2/baloo-2-wght.ttf");
+
+// `static`, ne `const`: sicer prevajalnik podatke pisav v program zapiše dvakrat
+static RAW: &[(&str, u16, bool, &[u8])] = &[
     font!("barlow", 500, false, "barlow/barlow-500-normal.ttf"),
     font!("barlow", 600, false, "barlow/barlow-600-normal.ttf"),
     font!("barlow", 700, false, "barlow/barlow-700-normal.ttf"),
@@ -34,54 +54,52 @@ const RAW: &[(&str, u16, bool, &[u8])] = &[
     font!("jetbrains-mono", 700, false, "jetbrains-mono/jetbrains-mono-700-normal.ttf"),
     // dodane pisave; vir in licence: fonts/seznam-pisav/LICENSE
     // datoteka »-wght« je spremenljiva pisava: ena datoteka, več debelin
-    font!("playfair-display", 400, false, "playfair-display/playfair-display-wght.ttf"),
-    font!("playfair-display", 700, false, "playfair-display/playfair-display-wght.ttf"),
-    font!("playfair-display", 900, false, "playfair-display/playfair-display-wght.ttf"),
-    font!("cormorant-garamond", 500, false, "cormorant-garamond/cormorant-garamond-wght.ttf"),
-    font!("cormorant-garamond", 700, false, "cormorant-garamond/cormorant-garamond-wght.ttf"),
-    font!("eb-garamond", 400, false, "eb-garamond/eb-garamond-wght.ttf"),
-    font!("eb-garamond", 700, false, "eb-garamond/eb-garamond-wght.ttf"),
-    font!("lora", 400, false, "lora/lora-wght.ttf"),
-    font!("lora", 700, false, "lora/lora-wght.ttf"),
-    font!("libre-baskerville", 400, false, "libre-baskerville/libre-baskerville-wght.ttf"),
-    font!("libre-baskerville", 700, false, "libre-baskerville/libre-baskerville-wght.ttf"),
+    ("playfair-display", 400, false, PLAYFAIR_DISPLAY),
+    ("playfair-display", 700, false, PLAYFAIR_DISPLAY),
+    ("playfair-display", 900, false, PLAYFAIR_DISPLAY),
+    ("cormorant-garamond", 500, false, CORMORANT_GARAMOND),
+    ("cormorant-garamond", 700, false, CORMORANT_GARAMOND),
+    ("eb-garamond", 400, false, EB_GARAMOND),
+    ("eb-garamond", 700, false, EB_GARAMOND),
+    ("lora", 400, false, LORA),
+    ("lora", 700, false, LORA),
+    ("libre-baskerville", 400, false, LIBRE_BASKERVILLE),
+    ("libre-baskerville", 700, false, LIBRE_BASKERVILLE),
     font!("zilla-slab", 400, false, "zilla-slab/zilla-slab-400-normal.ttf"),
     font!("zilla-slab", 700, false, "zilla-slab/zilla-slab-700-normal.ttf"),
-    font!("bitter", 400, false, "bitter/bitter-wght.ttf"),
-    font!("bitter", 700, false, "bitter/bitter-wght.ttf"),
-    font!("bitter", 900, false, "bitter/bitter-wght.ttf"),
-    font!("arvo", 400, false, "arvo/arvo-400-normal.ttf"),
-    font!("arvo", 700, false, "arvo/arvo-700-normal.ttf"),
-    font!("montserrat", 400, false, "montserrat/montserrat-wght.ttf"),
-    font!("montserrat", 700, false, "montserrat/montserrat-wght.ttf"),
-    font!("montserrat", 800, false, "montserrat/montserrat-wght.ttf"),
+    ("bitter", 400, false, BITTER),
+    ("bitter", 700, false, BITTER),
+    ("bitter", 900, false, BITTER),
+    ("montserrat", 400, false, MONTSERRAT),
+    ("montserrat", 700, false, MONTSERRAT),
+    ("montserrat", 800, false, MONTSERRAT),
     font!("poppins", 400, false, "poppins/poppins-400-normal.ttf"),
     font!("poppins", 700, false, "poppins/poppins-700-normal.ttf"),
-    font!("raleway", 400, false, "raleway/raleway-wght.ttf"),
-    font!("raleway", 700, false, "raleway/raleway-wght.ttf"),
-    font!("raleway", 800, false, "raleway/raleway-wght.ttf"),
-    font!("work-sans", 400, false, "work-sans/work-sans-wght.ttf"),
-    font!("work-sans", 700, false, "work-sans/work-sans-wght.ttf"),
-    font!("source-sans-3", 400, false, "source-sans-3/source-sans-3-wght.ttf"),
-    font!("source-sans-3", 700, false, "source-sans-3/source-sans-3-wght.ttf"),
-    font!("oswald", 400, false, "oswald/oswald-wght.ttf"),
-    font!("oswald", 700, false, "oswald/oswald-wght.ttf"),
-    font!("roboto-condensed", 400, false, "roboto-condensed/roboto-condensed-wght.ttf"),
-    font!("roboto-condensed", 700, false, "roboto-condensed/roboto-condensed-wght.ttf"),
-    font!("archivo-narrow", 400, false, "archivo-narrow/archivo-narrow-wght.ttf"),
-    font!("archivo-narrow", 700, false, "archivo-narrow/archivo-narrow-wght.ttf"),
+    ("raleway", 400, false, RALEWAY),
+    ("raleway", 700, false, RALEWAY),
+    ("raleway", 800, false, RALEWAY),
+    ("work-sans", 400, false, WORK_SANS),
+    ("work-sans", 700, false, WORK_SANS),
+    ("source-sans-3", 400, false, SOURCE_SANS_3),
+    ("source-sans-3", 700, false, SOURCE_SANS_3),
+    ("oswald", 400, false, OSWALD),
+    ("oswald", 700, false, OSWALD),
+    ("roboto-condensed", 400, false, ROBOTO_CONDENSED),
+    ("roboto-condensed", 700, false, ROBOTO_CONDENSED),
+    ("archivo-narrow", 400, false, ARCHIVO_NARROW),
+    ("archivo-narrow", 700, false, ARCHIVO_NARROW),
     font!("abril-fatface", 400, false, "abril-fatface/abril-fatface-400-normal.ttf"),
     font!("bebas-neue", 400, false, "bebas-neue/bebas-neue-400-normal.ttf"),
     font!("alfa-slab-one", 400, false, "alfa-slab-one/alfa-slab-one-400-normal.ttf"),
     font!("lobster", 400, false, "lobster/lobster-400-normal.ttf"),
     font!("righteous", 400, false, "righteous/righteous-400-normal.ttf"),
-    font!("dancing-script", 400, false, "dancing-script/dancing-script-wght.ttf"),
-    font!("dancing-script", 700, false, "dancing-script/dancing-script-wght.ttf"),
+    ("dancing-script", 400, false, DANCING_SCRIPT),
+    ("dancing-script", 700, false, DANCING_SCRIPT),
     font!("great-vibes", 400, false, "great-vibes/great-vibes-400-normal.ttf"),
     font!("pacifico", 400, false, "pacifico/pacifico-400-normal.ttf"),
     font!("sacramento", 400, false, "sacramento/sacramento-400-normal.ttf"),
-    font!("caveat", 400, false, "caveat/caveat-wght.ttf"),
-    font!("caveat", 700, false, "caveat/caveat-wght.ttf"),
+    ("caveat", 400, false, CAVEAT),
+    ("caveat", 700, false, CAVEAT),
     font!("kalam", 400, false, "kalam/kalam-400-normal.ttf"),
     font!("kalam", 700, false, "kalam/kalam-700-normal.ttf"),
     font!("amatic-sc", 400, false, "amatic-sc/amatic-sc-400-normal.ttf"),
@@ -90,22 +108,23 @@ const RAW: &[(&str, u16, bool, &[u8])] = &[
     font!("courier-prime", 400, false, "courier-prime/courier-prime-400-normal.ttf"),
     font!("courier-prime", 700, false, "courier-prime/courier-prime-700-normal.ttf"),
     font!("im-fell-english", 400, false, "im-fell-english/im-fell-english-400-normal.ttf"),
-    font!("quicksand", 400, false, "quicksand/quicksand-wght.ttf"),
-    font!("quicksand", 700, false, "quicksand/quicksand-wght.ttf"),
-    font!("fredoka", 400, false, "fredoka/fredoka-wght.ttf"),
-    font!("fredoka", 700, false, "fredoka/fredoka-wght.ttf"),
+    ("quicksand", 400, false, QUICKSAND),
+    ("quicksand", 700, false, QUICKSAND),
+    ("baloo-2", 400, false, BALOO_2),
+    ("baloo-2", 700, false, BALOO_2),
+    ("baloo-2", 800, false, BALOO_2),
 ];
 
 /// Skupine pisav za izbirnik, v tem vrstnem redu. Uvožene pisave imajo svojo skupino.
 pub const CATEGORIES: &[(&str, &[&str])] = &[
-    ("Serifne", &["rokkitt", "playfair-display", "cormorant-garamond", "eb-garamond", "lora", "libre-baskerville", "zilla-slab", "bitter", "arvo"]),
+    ("Serifne", &["rokkitt", "playfair-display", "cormorant-garamond", "eb-garamond", "lora", "libre-baskerville", "zilla-slab", "bitter"]),
     ("Brez serifov", &["barlow", "montserrat", "poppins", "raleway", "work-sans", "source-sans-3", "jetbrains-mono"]),
     ("Ozke", &["barlow-condensed", "oswald", "roboto-condensed", "archivo-narrow"]),
     ("Naslovne", &["abril-fatface", "bebas-neue", "alfa-slab-one", "lobster", "righteous"]),
     ("Pisane", &["dancing-script", "great-vibes", "pacifico", "sacramento"]),
     ("Ročne", &["caveat", "kalam", "amatic-sc"]),
     ("Starinske", &["special-elite", "courier-prime", "im-fell-english"]),
-    ("Zaobljene", &["nunito", "quicksand", "fredoka"]),
+    ("Zaobljene", &["nunito", "quicksand", "baloo-2"]),
 ];
 
 /// Surovi podatki pisave (za vmesnik).

@@ -58,20 +58,6 @@ bitter
   licenca: SIL Open Font License 1.1
   SHA-256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
 
-arvo
-  datoteka: arvo/arvo-400-normal.ttf
-  različica: 1.006 2010 beta release
-  vir: https://github.com/google/fonts/raw/main/ofl/arvo/Arvo-Regular.ttf
-  licenca: SIL Open Font License 1.1
-  SHA-256: f41bd41471ec2db7140351bdde614da5341524503598ff7fe79f3c89c13b605e
-
-arvo
-  datoteka: arvo/arvo-700-normal.ttf
-  različica: 1.006 2010 beta release
-  vir: https://github.com/google/fonts/raw/main/ofl/arvo/Arvo-Bold.ttf
-  licenca: SIL Open Font License 1.1
-  SHA-256: 6239b2edee762db0ab99343137c9ba15ae81fc843da2e76a0a395781748cc21f
-
 montserrat
   datoteka: montserrat/montserrat-wght.ttf
   različica: 9.000
@@ -268,9 +254,9 @@ quicksand
   licenca: SIL Open Font License 1.1
   SHA-256: 39c9b64223561f56aaff6062a6f04063c4fc86809ad6768722c06614d977e1cc
 
-fredoka
-  datoteka: fredoka/fredoka-wght.ttf
-  različica: 2.001
-  vir: https://github.com/google/fonts/raw/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf
+baloo-2
+  datoteka: baloo-2/baloo-2-wght.ttf
+  različica: 1.700
+  vir: https://github.com/google/fonts/raw/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf
   licenca: SIL Open Font License 1.1
-  SHA-256: 2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8
+  SHA-256: d47a6852548059b1db49a1319d06d499d546c3fa2237cf9eee9c43c8abb025c2
