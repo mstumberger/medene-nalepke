@@ -4,20 +4,17 @@ use super::icons::{self, Icon};
 use super::layers::{image_menu, replace_image, title_name};
 use super::ops::{self, AlignTo, Axis, ColorRef, Edge, Param, SameSize};
 use super::canvas::{PICKED, PICK_TARGET};
-use super::{Editing, Tool};
+use super::{fontpicker, Editing, Tool};
 use crate::app::session::Session;
 use crate::app::start::shape_text;
 use crate::app::theme;
 use crate::barcode;
 use crate::fonts;
 use crate::model::{Fields, Group, HOME_COUNTRY};
-use crate::output;
 use crate::render::{text_fit, Geom, Rendered, DEFAULT_LINE_SPACING};
 use crate::rules::{self, Level};
 use crate::template::{convert, Align, Caps, Element, Fixed, Gradient, GradientKind, HoneyMode, Layer, Overprint, Place, RunDef, Shape, Stop, Style, Symbology, Template, TextEl, MAX_DATA_CHARS, MAX_GRADIENT_STOPS, MAX_STRETCH, MIN_STRETCH};
-use crate::text;
 use eframe::egui::{self, vec2, Color32, DragValue, Id, Response, RichText, Sense, Stroke, TextEdit};
-use std::collections::HashMap;
 
 /// Širina številskih in izbirnih polj.
 const FIELD_W: f32 = 116.0;
@@ -84,18 +81,27 @@ impl Change<'_> {
 
 #[derive(Default)]
 pub struct Props {
-    /// imena pisav, narisana z lastno pisavo
-    samples: HashMap<String, egui::TextureHandle>,
+    /// odprt izbirnik pisav in njegovi vzorci
+    fonts: fontpicker::State,
+    /// del besedila (plast, del), za katerega se odpre izbirnik
+    wanted: Option<(usize, usize)>,
     /// ciljna oblika, dokler je odprto okno "Format nalepke"
     format: Option<Shape>,
 }
 
 impl Props {
+    /// Izbirnik pisav je odprt in bere tipkovnico.
+    pub fn picking(&self) -> bool {
+        self.fonts.is_open()
+    }
+
     /// Vrne `true`, če se je spremenil seznam pisav.
     pub fn ui(&mut self, ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, r: &Rendered) -> bool {
+        if let Some(changed) = self.fonts.ui(ui, s, ed) {
+            return changed;
+        }
         let Some(mut t) = ed.template(s) else { return false };
         let mut ch = Change::new(r, ops::used_colors(&t));
-        let mut fonts_changed = false;
         egui::ScrollArea::vertical().auto_shrink([false, false]).drag_to_scroll(false).show(ui, |ui| {
             // prostor za drsnik
             ui.set_max_width(ui.available_width() - 10.0);
@@ -106,7 +112,7 @@ impl Props {
                 }
                 [idx] if *idx < t.elements.len() => {
                     self.format = None;
-                    ui.push_id(("lastnosti", *idx), |ui| fonts_changed = self.layer(ui, s, ed, &mut t, *idx, &mut ch));
+                    ui.push_id(("lastnosti", *idx), |ui| self.layer(ui, s, ed, &mut t, *idx, &mut ch));
                 }
                 many => {
                     self.format = None;
@@ -127,10 +133,10 @@ impl Props {
         if let Some(idx) = ch.edit_nodes {
             ed.tool = Tool::Nodes { idx, node: None };
         }
-        if fonts_changed {
-            self.samples.clear();
+        if let Some((layer, run)) = self.wanted.take() {
+            self.fonts.open(ui.ctx(), s, ed, layer, run);
         }
-        fonts_changed
+        false
     }
 
     /// Okno "Format nalepke": druga oblika ali velikost, plasti se preračunajo.
@@ -176,9 +182,8 @@ impl Props {
         self.format = (!apply && !cancel).then_some(target);
     }
 
-    fn layer(&mut self, ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, t: &mut Template, idx: usize, ch: &mut Change) -> bool {
+    fn layer(&mut self, ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, t: &mut Template, idx: usize, ch: &mut Change) {
         let geom = ch.rendered.items.get(idx).copied().flatten();
-        let mut fonts_changed = false;
         ui.add(egui::Label::new(RichText::new(title_name(&t.elements[idx], &ed.fields(s).values())).font(theme::display(theme::BODY + 3.0))).truncate());
         layer_basics(ui, t, &[idx], ch);
         if t.elements[idx].locked {
@@ -189,21 +194,19 @@ impl Props {
         }
         let shape = t.shape.clone();
         if matches!(t.elements[idx].el, Element::Text(_)) {
-            fonts_changed = self.text(ui, s, ed, t, idx, ch);
+            self.text(ui, s, ed, t, idx, ch);
         } else {
             other(ui, s, ed, t, idx, &shape, ch);
         }
-        fonts_changed
     }
 
-    fn text(&mut self, ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, t: &mut Template, idx: usize, ch: &mut Change) -> bool {
+    fn text(&mut self, ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, t: &mut Template, idx: usize, ch: &mut Change) {
         let geom = ch.rendered.items.get(idx).copied().flatten();
         let shape = t.shape.clone();
-        let mut fonts_changed = false;
         // ---- vsebina in slog ----
         let values = ed.fields(s).values_for(t);
         let condense = text_fit(t, idx, &values).map_or(1.0, |f| f.condense);
-        let Element::Text(te) = &mut t.elements[idx].el else { return false };
+        let Element::Text(te) = &mut t.elements[idx].el else { return };
         heading(ui, "Vsebina in slog");
         ui.horizontal(|ui| {
             if ui.button("Kopiraj slog").on_hover_text("Ctrl+Alt+C").clicked() {
@@ -242,7 +245,7 @@ impl Props {
                 }
                 let focus = i == 0 && std::mem::take(&mut ed.focus_text);
                 ui.push_id(("del", i), |ui| {
-                    fonts_changed |= self.run(ui, s, &mut te.runs[i], (idx, i), focus, ch);
+                    self.run(ui, &mut te.runs[i], (idx, i), focus, ch);
                     caps_row(ui, te, i, ch);
                 });
                 if many && ui.button("Uporabi slog za vse dele").on_hover_text("Isti slog za celotno besedilo.").clicked() {
@@ -255,7 +258,7 @@ impl Props {
         if resized || width || height {
             ops::typed_text_size(t, idx, &before, width, &values);
         }
-        let Element::Text(te) = &mut t.elements[idx].el else { return fonts_changed };
+        let Element::Text(te) = &mut t.elements[idx].el else { return };
         if let Some((a, b)) = swap {
             te.caps.resize(te.runs.len(), Caps::Normal);
             te.caps.swap(a, b);
@@ -310,7 +313,7 @@ impl Props {
                 ch.step("Lega besedila");
             }
         }
-        let Element::Text(te) = &mut t.elements[idx].el else { return fonts_changed };
+        let Element::Text(te) = &mut t.elements[idx].el else { return };
         if !shape.is_centred() && ops::is_line(te) {
             let mut below = te.from_bottom;
             if ui.checkbox(&mut below, "Meri od spodnjega roba").changed() {
@@ -425,12 +428,10 @@ impl Props {
         if te.stroke.is_some() {
             number(ui, Param { label: "Debelina obrobe", unit: " mm", lo: 0.0, hi: 10.0, step: 0.02, value: ops::Value::Float(&mut te.stroke_width) }, ch, "Obroba črk");
         }
-        fonts_changed
     }
 
     /// En del besedila: vsebina, pisava, velikost, razmik in barva.
-    fn run(&mut self, ui: &mut egui::Ui, s: &mut Session, run: &mut RunDef, at: (usize, usize), focus: bool, ch: &mut Change) -> bool {
-        let mut fonts_changed = false;
+    fn run(&mut self, ui: &mut egui::Ui, run: &mut RunDef, at: (usize, usize), focus: bool, ch: &mut Change) {
         let id = Id::new(("besedilo-dela", at));
         let field = ui.add(TextEdit::multiline(&mut run.text).id(id).desired_rows(1).desired_width(f32::INFINITY).margin(vec2(6.0, 5.0)));
         ch.field(&field, "Besedilo");
@@ -463,33 +464,10 @@ impl Props {
         let families = fonts::families();
         let faces = families.iter().find(|f| f.name == run.font).map(|f| f.faces.clone()).unwrap_or_default();
         row(ui, "Pisava", |ui| {
-            theme::combo("pisava").width(ui.available_width().min(170.0)).selected_text(ops::family_label(&run.font)).show_ui(ui, |ui| {
-                for f in &families {
-                    if self.font_row(ui, &f.name, f.name == run.font).clicked() && f.name != run.font {
-                        run.font = f.name.clone();
-                        if let Some((w, i)) = ops::nearest_face(&f.faces, run.weight, run.italic) {
-                            (run.weight, run.italic) = (w, i);
-                        }
-                        ch.step("Pisava");
-                        ui.close_menu();
-                    }
-                }
-                ui.separator();
-                if ui.button("Uvozi pisavo...").on_hover_text("Doda pisavo iz datoteke.").clicked() {
-                    let dialog = rfd::FileDialog::new().set_title("Izberi pisavo").add_filter("Pisave", &["ttf", "otf"]);
-                    if let Some(path) = dialog.pick_file() {
-                        match s.store.import_font(&path) {
-                            Ok(info) => {
-                                s.toast = Some(format!("Pisava »{}« je uvožena.", info.family));
-                                (run.font, run.weight, run.italic) = (info.family, info.weight, info.italic);
-                                ch.step("Pisava");
-                                fonts_changed = true;
-                            }
-                            Err(e) => s.error = Some(e),
-                        }
-                    }
-                }
-            });
+            let name = egui::Button::new(ops::family_label(&run.font)).min_size(vec2(ui.available_width().min(170.0), 28.0)).truncate();
+            if ui.add(name).on_hover_text("Odpre izbirnik pisav z vzorci.").clicked() {
+                self.wanted = Some(at);
+            }
         });
         if faces.is_empty() {
             ui.label(RichText::new("Te pisave ni na računalniku, zato je uporabljena Barlow.").color(theme::ORANGE).size(14.0));
@@ -516,36 +494,6 @@ impl Props {
             }
         }
         color(ui, "Barva", &mut run.color, ch);
-        fonts_changed
-    }
-
-    /// Vrstica v seznamu pisav: ime, narisano s to pisavo.
-    fn font_row(&mut self, ui: &mut egui::Ui, family: &str, selected: bool) -> Response {
-        const H: f32 = 28.0;
-        const MAX_W: f32 = 300.0;
-        let ctx = ui.ctx().clone();
-        let tex = self.samples.entry(family.to_string()).or_insert_with(|| {
-            let (w, i) = fonts::families().iter().find(|f| f.name == family).and_then(|f| ops::nearest_face(&f.faces, 600, false)).unwrap_or((600, false));
-            let run = text::Run { text: ops::family_label(family), family: family.into(), weight: w, italic: i, size: 18.0, tracking: 0.0, color: "#FFFFFF".into(), xscale: 1.0 };
-            let total = text::width(std::slice::from_ref(&run));
-            let width = (total + 4.0).clamp(1.0, MAX_W as f64);
-            let body = text::place(&[run], total, |d| (total / 2.0 + 2.0 + d, 20.0, 0.0), None);
-            let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="{width:.1}mm" height="{H}mm" viewBox="0 0 {width:.1} {H}">{body}</svg>"#);
-            let image = match output::rasterize(&svg, ctx.pixels_per_point() as f64, false) {
-                Ok(pm) => egui::ColorImage::from_rgba_premultiplied([pm.width() as usize, pm.height() as usize], pm.data()),
-                Err(_) => egui::ColorImage::new([1, 1], Color32::TRANSPARENT),
-            };
-            ctx.load_texture(format!("pisava-{family}"), image, egui::TextureOptions::LINEAR)
-        });
-        let size = tex.size_vec2() / ctx.pixels_per_point();
-        let (rect, resp) = ui.allocate_exact_size(vec2(size.x.max(ui.available_width()), H), Sense::click());
-        if selected || resp.hovered() {
-            ui.painter().rect_filled(rect, 4.0, if selected { theme::ACCENT_SOFT } else { theme::PAGE_BG });
-        }
-        let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
-        // vzorec je bel in dobi barvo besedila, zato se vidi v svetlem in temnem videzu
-        ui.painter().image(tex.id(), egui::Rect::from_min_size(rect.min, size), uv, theme::TEXT.get());
-        resp.on_hover_text(ops::family_label(family))
     }
 }
 

@@ -38,6 +38,9 @@ const MAX_SLUG_CHARS: usize = 60;
 const MAX_BRIGHTNESS: f64 = 0.30;
 /// Koliko nazadnje odprtih dizajnov si zapomnimo.
 pub const MAX_RECENT: usize = 12;
+/// Koliko nazadnje uporabljenih pisav ponudi izbirnik in največje število priljubljenih.
+pub const MAX_RECENT_FONTS: usize = 5;
+pub const MAX_FAVOURITE_FONTS: usize = 200;
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 #[serde(default)]
@@ -132,6 +135,12 @@ pub struct Config {
     pub job: Job,
     /// oznake nazadnje odprtih dizajnov, najnovejši prvi
     pub recent: Vec<String>,
+    /// nazadnje izbrane pisave, najnovejše prve (največ `MAX_RECENT_FONTS`)
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub font_recent: Vec<String>,
+    /// pisave z zvezdico v izbirniku
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub font_favorites: Vec<String>,
     /// črte in zrcaljenje na strani
     pub style: PageStyle,
     /// začetni zaslon: dizajni po zadnji uporabi namesto po imenu
@@ -183,6 +192,8 @@ impl Default for Config {
             records: Vec::new(),
             job: Job::default(),
             recent: Vec::new(),
+            font_recent: Vec::new(),
+            font_favorites: Vec::new(),
             style: PageStyle::default(),
             sort_recent: false,
             setup_done: false,
@@ -404,6 +415,22 @@ impl Config {
     }
 
     /// Dizajn postane zadnji uporabljeni.
+    pub fn touch_font(&mut self, family: &str) {
+        self.font_recent.retain(|f| f != family);
+        self.font_recent.insert(0, family.to_string());
+        self.font_recent.truncate(MAX_RECENT_FONTS);
+    }
+
+    pub fn toggle_favourite_font(&mut self, family: &str) {
+        match self.font_favorites.iter().position(|f| f == family) {
+            Some(i) => {
+                self.font_favorites.remove(i);
+            }
+            None if self.font_favorites.len() < MAX_FAVOURITE_FONTS => self.font_favorites.push(family.to_string()),
+            None => {}
+        }
+    }
+
     pub fn touch_recent(&mut self, id: &str) {
         self.recent.retain(|r| r != id);
         self.recent.insert(0, id.to_string());
@@ -563,6 +590,8 @@ pub(crate) fn parse_config(bytes: &[u8]) -> Option<Config> {
     let mut seen = std::collections::HashSet::new();
     c.recent.retain(|id| seen.insert(id.clone()));
     c.recent.truncate(MAX_RECENT);
+    c.font_recent.truncate(MAX_RECENT_FONTS);
+    c.font_favorites.truncate(MAX_FAVOURITE_FONTS);
     // Datoteka iz prve različice nima ključa `records`: vsaka prednastavitev postane vsebina v knjižnici.
     // Ključ se odtlej vedno zapiše, zato se izbrisana vsebina ne vrne.
     let keys = text.parse::<toml::Table>().ok()?;
