@@ -1,6 +1,7 @@
 //! Tiskanje v točni fizični velikosti: Windows GDI (`windows.rs`) ali CUPS (`cups.rs`).
 //! Nikoli »prilagodi strani«: 1 mm v SVG je 1 mm na papirju.
 use crate::sheet::{A4_H, A4_W};
+use std::collections::BTreeMap;
 
 #[cfg(not(windows))]
 pub mod cups;
@@ -26,6 +27,8 @@ pub struct PrintJob<'a> {
     pub copies: u32,
     /// Shranjen Windows DEVMODE (drugje se ne upošteva).
     pub devmode: Option<&'a [u8]>,
+    /// Shranjene nastavitve CUPS za ta tiskalnik (v Windows se ne upoštevajo).
+    pub options: &'a BTreeMap<String, String>,
 }
 
 /// Ali sistem pozna gonilnikovo okno z nastavitvami (samo Windows).

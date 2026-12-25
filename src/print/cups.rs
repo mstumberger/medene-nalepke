@@ -1,4 +1,5 @@
 //! Linux in macOS: CUPS prek ukazov `lpstat` in `lp`.
+use super::options::{self, safe_token};
 use super::{is_a4_size, media_name, unsupported_paper, PrintJob, NEDOSEGLJIV};
 use crate::output;
 use std::fs::{self, OpenOptions};
@@ -63,6 +64,21 @@ pub fn job_args(job: &PrintJob, file: &str) -> Vec<String> {
         let at = args.len() - 2;
         args.splice(at..at, ["-o".to_string(), "collate=true".to_string()]);
     }
+    args
+}
+
+/// Doda izbrane nastavitve kot `-o ključ=vrednost` pred `--`. VARNOST: kar ni varen ključ in vrednost
+/// (ali bi spremenilo velikost ali postavitev), se ne pošlje. Ob izbrani kakovosti odpade naša.
+pub fn with_options(mut args: Vec<String>, chosen: &[(String, String)]) -> Vec<String> {
+    let chosen: Vec<&(String, String)> =
+        chosen.iter().filter(|(k, v)| safe_token(k) && safe_token(v) && !options::blocked(k)).collect();
+    if chosen.iter().any(|(k, _)| options::sets_quality(k)) {
+        if let Some(at) = args.iter().position(|a| a == "print-quality=5") {
+            args.drain(at - 1..=at);
+        }
+    }
+    let at = args.iter().position(|a| a == "--").unwrap_or(args.len());
+    args.splice(at..at, chosen.iter().flat_map(|(k, v)| ["-o".to_string(), format!("{k}={v}")]));
     args
 }
 
@@ -149,16 +165,17 @@ pub fn read_options(printer: &str) -> String {
 
 pub fn print(job: &PrintJob) -> Result<(), String> {
     check_printer(job.printer)?;
-    if !is_a4_size(job.paper) {
-        // če `lpoptions` ne dela ali velikosti ne pove, odloči CUPS
-        if paper_supported(&read_options(job.printer), job.paper) == Some(false) {
-            return Err(unsupported_paper(job.paper));
-        }
+    // izpis se prebere znova: velja, kar tiskalnik ponuja zdaj
+    let listed = if is_a4_size(job.paper) && job.options.is_empty() { String::new() } else { read_options(job.printer) };
+    // če `lpoptions` ne dela ali velikosti ne pove, odloči CUPS
+    if !is_a4_size(job.paper) && paper_supported(&listed, job.paper) == Some(false) {
+        return Err(unsupported_paper(job.paper));
     }
+    let chosen = options::accepted(&options::offered(options::parse(&listed)), job.options);
     let tmp = TempPdf::new(&output::pdf_pages(job.pages)?)?;
     let pot = tmp.path().to_str().ok_or("Pot do začasne mape ni veljavna.")?;
     // `lp` se vrne, ko je datoteka že prepisana v čakalno vrsto, zato jo smemo nato izbrisati
-    let out = run("lp", &job_args(job, pot))?;
+    let out = run("lp", &with_options(job_args(job, pot), &chosen))?;
     if !out.status.success() {
         return Err(format!("{NEDOSEGLJIV} ({})", stderr(&out)));
     }

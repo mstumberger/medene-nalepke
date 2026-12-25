@@ -279,8 +279,9 @@ impl App {
         let printer = self.state.cfg.printer.clone();
         let devmode = self.state.cfg.devmode(&printer);
         let paper = self.state.paper();
+        let options = self.state.cfg.printers.get(&printer).map(|p| p.options.clone()).unwrap_or_default();
         self.start_job(ctx, JobKind::Print(what), entry, move || {
-            print::print(&PrintJob { printer: &printer, title: &title, pages: &pages, paper, copies, devmode: devmode.as_deref() })
+            print::print(&PrintJob { printer: &printer, title: &title, pages: &pages, paper, copies, devmode: devmode.as_deref(), options: &options })
         });
     }
 

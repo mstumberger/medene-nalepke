@@ -405,7 +405,8 @@ fn lp_gets_custom_media_and_printer_limits_are_read() {
     assert_eq!(a[a.len() - 2..], ["--", "/tmp/x.pdf"]);
 
     let pages = vec![String::new(), String::new()];
-    let job = PrintJob { printer: "HP", title: "t", pages: &pages, paper: (100.0, 150.0), copies: 2, devmode: None };
+    let none = Default::default();
+    let job = PrintJob { printer: "HP", title: "t", pages: &pages, paper: (100.0, 150.0), copies: 2, devmode: None, options: &none };
     let args = job_args(&job, "f");
     assert!(args.windows(2).any(|w| w == ["-o", "collate=true"]));
     assert_eq!(args[args.len() - 2..], ["--", "f"]);
