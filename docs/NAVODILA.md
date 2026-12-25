@@ -24,6 +24,7 @@ narejene v Linuxu; v Windows je program enak, le okvir okna je drugačen.
 - [Že potiskane nalepke](#že-potiskane-nalepke)
 - [Uvoz risbe](#uvoz-risbe)
 - [Spreminjanje oblike nalepke](#spreminjanje-oblike-nalepke)
+- [Sličice iz galerije](#sličice-iz-galerije)
 - [Za tiskarno](#za-tiskarno)
 - [Če gre kaj narobe](#če-gre-kaj-narobe)
 - [Za napredne](#za-napredne)
@@ -383,6 +384,26 @@ shrani kot nova.
 5. Sliko povleci na pravo mesto in ji na desni nastavi »Širina« (1). Klikni »Shrani« (2).
 
    ![Dodan logotip in gumb Shrani](img/navodila/41-logotip-shrani.png)
+
+## Sličice iz galerije
+
+Programu je priloženih 73 risb: čebele, satje, panji, kozarci in žlice, medonosne rastline,
+venci, trakovi, ločila in okvirji. Ni ti jih treba iskati po spletu in ne potrebuješ interneta.
+
+1. Pri vpisu podatkov klikni »Uredi oblikovanje«.
+2. Klikni »+ Dodaj« in nato »Slika iz galerije...«.
+3. V iskalno polje vpiši, kaj iščeš, na primer `čebela`, `lipa` ali `okvir` (deluje tudi brez
+   šumnikov), ali izberi skupino: Čebele, Satje, Panji, Med in posoda, Rastline, Okraski in okvirji.
+4. Klikni sličico (ali pritisni Enter za prvo najdeno). Doda se na sredino nalepke.
+5. Sličico povleci na pravo mesto, z ročaji ji spremeni velikost. Če se zmotiš, pritisni Ctrl+Z.
+6. Klikni »Shrani«.
+
+Sličica je potem navadna slika: shrani se z dizajnom in gre zraven, ko dizajn izvoziš. Barv ji
+program ne zna spremeniti. Drobne gravure so pri širini okoli 12 mm že zelo nežne, zato pred
+tiskom na pole natisni preizkus na navaden papir.
+
+Na predtiskane nalepke ČZS slik ni mogoče dodati. Vse sličice so v javni lasti (CC0), zato jih
+smeš uporabiti na svojih nalepkah brez navedbe avtorja.
 
 ## Za tiskarno
 

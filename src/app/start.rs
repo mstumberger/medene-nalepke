@@ -43,7 +43,7 @@ pub fn shape_text(shape: &Shape) -> String {
 }
 
 /// Male črke brez šumnikov, decimalna vejica kot pika.
-fn fold(s: &str) -> String {
+pub(crate) fn fold(s: &str) -> String {
     s.to_lowercase()
         .chars()
         .map(|c| match c {

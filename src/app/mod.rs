@@ -11,6 +11,7 @@ pub mod profiles;
 mod session;
 mod setup_screen;
 mod start;
+pub(crate) use start::fold;
 pub mod theme;
 mod thumbs;
 
