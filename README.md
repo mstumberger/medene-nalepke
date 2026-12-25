@@ -36,7 +36,10 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 - Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
 - Your own logo (SVG, PNG, JPG) and your own fonts (TTF, OTF)
 - EAN-13, EAN-8 and QR codes
-- Seven honey themed ornaments ("Okraski") that follow the outline of any label shape, each in your colours
+- 22 ornaments ("Okraski") that follow the outline of any label shape, each in your colours: honeycomb,
+  meadows, blossoms per honey type, fir, folk border, gold frame, winter, a friendly bee and more
+- 24 more ready designs, mostly square and rectangular: from plain line art for laser printers to
+  botanical, kraft paper, black and gold, poster, wedding and holiday labels
 - Built-in designs also include yellow and orange colour variants, a company gift label with a logo
   slot, a Slovenian and English label, and a label with an empty box where you write the quantity by hand
 - Outline around the honey name with one checkbox

@@ -1,0 +1,108 @@
+name = "Kostanjeva 95 mm"
+description = "Kostanjevi listi in ježice v vogalih, topla rjava barva"
+
+[shape]
+kind = "rect"
+width = 95.0
+height = 95.0
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F7EBD3"
+stops = [
+  { offset = 0.0, color = "#FDF6E6" },
+  { offset = 1.0, color = "#EDDAB6" },
+]
+
+[[element]]
+type = "ornament"
+kind = "chestnut"
+color = "#57722A"
+color2 = "#8A4318"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -6.0
+max_width = 82.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 10.0, color = "#8A4318", tracking = 0.01 },
+]
+stroke = "#FFF6E4"
+stroke_width = 0.8
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 0.2
+max_width = 60.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 3.0, color = "#57722A", tracking = 0.35 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 10.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.1, color = "#38200F" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 7.0, color = "#38200F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 16.8
+max_width = 64.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#38200F", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 20.6
+max_width = 64.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#38200F", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 24.4
+max_width = 64.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.8, color = "#38200F" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#38200F" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 29.8
+x = -16.0
+max_width = 46.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#8A4318", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo2"
+place = "line"
+y = 32.8
+x = -16.0
+max_width = 46.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#8A4318", tracking = 0.0 },
+]

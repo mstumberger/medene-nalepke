@@ -1,0 +1,113 @@
+name = "Ajdova okrogla 76 mm"
+description = "Cvetoča ajda na spodnjem robu in topla temna barva"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 3.0
+
+[[element]]
+type = "background"
+color = "#FAEBD7"
+stops = [
+  { offset = 0.0, color = "#FFF8EC" },
+  { offset = 0.75, color = "#FAEBD7" },
+  { offset = 1.0, color = "#EDD2B0" },
+]
+
+[[element]]
+type = "ornament"
+kind = "buckwheat"
+color = "#5B7030"
+color2 = "#E58F9A"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -17.0
+max_width = 57.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.3, color = "#9A3B22", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -12.2
+max_width = 50.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.4, color = "#5B7030", tracking = 0.34 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -3.2
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.7, color = "#3D1F12" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.4, color = "#3D1F12" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 2.0
+max_width = 62.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#3D1F12", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 5.4
+max_width = 62.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#3D1F12", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 8.8
+max_width = 52.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.5, color = "#3D1F12" },
+  { text = "{ime}, {naslov}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#3D1F12" },
+]
+
+[[element]]
+type = "text"
+id = "telefon"
+place = "line"
+y = 12.2
+max_width = 30.0
+runs = [
+  { text = "{telefon}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#3D1F12", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 16.4
+max_width = 46.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 500, size = 2.2, color = "#3D1F12", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo2"
+place = "line"
+y = 19.2
+max_width = 46.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 500, size = 2.2, color = "#3D1F12", tracking = 0.0 },
+]

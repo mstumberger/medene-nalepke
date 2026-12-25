@@ -1,0 +1,215 @@
+name = "Kraft papir 99 x 68 mm"
+description = "Videz rjavega papirja s temno rjavim črnilom in prešitim robom"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 67.7
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#C49A6C"
+stops = [
+  { offset = 0.0, color = "#CFA878" },
+  { offset = 0.6, color = "#C69C6D" },
+  { offset = 1.0, color = "#B3895C" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 93.0
+h = 61.6
+corner_r = 2.5
+stroke = "#3A2212"
+stroke_width = 0.45
+style = { dash = [2.0, 1.3] }
+
+[[element]]
+type = "path"
+x = -41.5
+y = -25.0
+w = 4.33
+h = 5.0
+fill = "#3A2212"
+stroke = "#3A2212"
+stroke_width = 0.4
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = -36.7
+y = -25.0
+w = 4.33
+h = 5.0
+stroke = "#3A2212"
+stroke_width = 0.4
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = -39.1
+y = -20.9
+w = 4.33
+h = 5.0
+fill = "#F1E2C4"
+stroke = "#3A2212"
+stroke_width = 0.4
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 39.1
+y = -25.0
+w = 4.33
+h = 5.0
+fill = "#F1E2C4"
+stroke = "#3A2212"
+stroke_width = 0.4
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 41.5
+y = -20.9
+w = 4.33
+h = 5.0
+stroke = "#3A2212"
+stroke_width = 0.4
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 36.7
+y = -20.9
+w = 4.33
+h = 5.0
+fill = "#3A2212"
+stroke = "#3A2212"
+stroke_width = 0.4
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "text"
+id = "kr-zgoraj"
+place = "line"
+y = -20.0
+max_width = 50.0
+runs = [
+  { text = "IZ NAŠEGA ČEBELNJAKA", font = "barlow", weight = 800, size = 2.8, color = "#3A2212", tracking = 0.2 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -7.0
+max_width = 84.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 11.0, color = "#3A2212", tracking = 0.01 },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.5
+w = 62.0
+h = 6.2
+corner_r = 0.6
+fill = "#3A2212"
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 1.7
+max_width = 56.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 700, size = 3.0, color = "#F1E2C4", tracking = 0.4 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 11.8
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.0, color = "#3A2212" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.4, color = "#3A2212" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 17.6
+max_width = 84.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.7, color = "#3A2212", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 21.2
+max_width = 84.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.7, color = "#3A2212", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 24.8
+max_width = 84.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.7, color = "#3A2212" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.7, color = "#3A2212" },
+]

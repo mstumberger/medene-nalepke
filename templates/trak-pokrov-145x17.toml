@@ -1,0 +1,228 @@
+name = "Trak čez pokrov 145 x 17 mm"
+description = "Ozek zaporni trak čez pokrov z vsemi podatki v eni vrsti"
+
+[shape]
+kind = "rect"
+width = 145.0
+height = 17.0
+corner_r = 0.0
+bleed = 1.0
+
+[[element]]
+type = "background"
+color = "#FFF3D6"
+stops = [
+  { offset = 0.0, color = "#FFF9EA" },
+  { offset = 1.0, color = "#FFE9B8" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -44.0
+y = 0.0
+w = 59.0
+h = 21.0
+fill = "#3B2410"
+
+[[element]]
+type = "path"
+x = -72.5
+y = -4.5
+w = 4.503
+h = 5.2
+fill = "#F2B02E"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = -72.5
+y = 4.5
+w = 4.503
+h = 5.2
+fill = "#F2B02E"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = -69.9
+y = 0.0
+w = 4.503
+h = 5.2
+fill = "#F2B02E"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = -15.0
+y = -4.5
+w = 4.503
+h = 5.2
+fill = "#F2B02E"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = -15.0
+y = 4.5
+w = 4.503
+h = 5.2
+fill = "#F2B02E"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = -17.6
+y = 0.0
+w = 4.503
+h = 5.2
+fill = "#F2B02E"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.6
+x = -43.8
+max_width = 47.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.4, color = "#FFF3D6", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 5.0
+x = -43.8
+max_width = 44.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.1, color = "#F2B02E", tracking = 0.3 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -9.0
+y1 = -6.8
+x2 = -9.0
+y2 = 6.8
+stroke = "#F2B02E"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "neto-napis"
+place = "line"
+y = -2.6
+x = 3.0
+max_width = 22.0
+runs = [
+  { text = "Neto količina:", font = "barlow", weight = 600, size = 2.2, color = "#3B2410" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 4.6
+x = 3.0
+max_width = 22.0
+runs = [
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.0, color = "#3B2410", tracking = 0.0 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = 15.0
+y1 = -6.8
+x2 = 15.0
+y2 = 6.8
+stroke = "#F2B02E"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = -3.6
+x = 43.0
+max_width = 53.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3B2410", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = -0.2
+x = 43.0
+max_width = 53.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3B2410", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 3.2
+x = 43.0
+max_width = 53.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3B2410" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3B2410" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 6.6
+x = 43.0
+max_width = 54.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.0, color = "#3B2410", tracking = 0.0 },
+]

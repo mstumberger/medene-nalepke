@@ -1,0 +1,116 @@
+name = "Nordijska kvadratna 80 mm"
+description = "Veliko beline, drobni vejici v vogalih in mirne tanke črke"
+
+[shape]
+kind = "rect"
+width = 80.0
+height = 80.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBFAF5"
+
+[[element]]
+type = "ornament"
+kind = "sprigs"
+color = "#6F8A68"
+color2 = "#D9962F"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -5.0
+max_width = 68.0
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 700, size = 7.0, color = "#26322B", tracking = 0.1 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 1.0
+max_width = 60.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 600, size = 2.7, color = "#6F8A68", tracking = 0.42 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 5.0
+rx = 0.9
+ry = 0.9
+fill = "#D9962F"
+
+[[element]]
+type = "line_shape"
+x1 = -14.0
+y1 = 5.0
+x2 = -3.5
+y2 = 5.0
+stroke = "#6F8A68"
+stroke_width = 0.25
+
+[[element]]
+type = "line_shape"
+x1 = 3.5
+y1 = 5.0
+x2 = 14.0
+y2 = 5.0
+stroke = "#6F8A68"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 14.6
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.7, color = "#26322B" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.2, color = "#26322B" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 20.5
+max_width = 68.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#26322B", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 24.0
+max_width = 68.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#26322B", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 27.5
+max_width = 68.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.5, color = "#26322B" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#26322B" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 35.2
+max_width = 68.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.4, color = "#6F8A68", tracking = 0.0 },
+]

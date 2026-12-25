@@ -472,7 +472,8 @@ datoteko natisni drugje (2 pove, zakaj je gumb siv).
   desno lastnosti izbrane plasti.
 - V meniju **+ Dodaj** so besedilo (tudi v krogu), polje s podatkom, slika ali logotip, liki,
   pero, črtna koda ali koda QR in okraski. Med **Okraski** so satovje, travnik, venec s čebelami,
-  sončni žarki, lipovi listi, dvojni okvir in kaplje medu; barve jim nastaviš v lastnostih plasti.
+  sončni žarki, lipovi listi, dvojni okvir, kaplje medu, rastline posameznih vrst medu, ljudski rob,
+  snežinke, smrekov gozd, čebelica in drugi; barve jim nastaviš v lastnostih plasti.
 - Kolesce miške povečuje in pomanjšuje. Plast premakneš z vlečenjem, velikost spremeniš z ročaji.
 - Več izbranih plasti lahko poravnaš, razporediš in združiš v skupino.
 - Lastno pisavo dodaš z **Uvozi pisavo...** (TTF ali OTF). Slike in pisave pregledaš v

@@ -1,0 +1,103 @@
+name = "Hojeva okrogla 69 mm"
+description = "Temne smrekove veje s storži na megleno zeleni"
+
+[shape]
+kind = "round"
+diameter = 69.0
+bleed = 3.0
+
+[[element]]
+type = "background"
+color = "#E8EFE4"
+stops = [
+  { offset = 0.0, color = "#F8FAF2" },
+  { offset = 0.7, color = "#E9F0E3" },
+  { offset = 1.0, color = "#CBDCC8" },
+]
+
+[[element]]
+type = "ornament"
+kind = "fir"
+color = "#2F5A41"
+color2 = "#8A552B"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -9.0
+max_width = 49.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 6.1, color = "#122A1E", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -4.6
+max_width = 42.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.3, color = "#2F5A41", tracking = 0.34 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 4.6
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.5, color = "#122A1E" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.2, color = "#122A1E" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 9.6
+max_width = 46.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#122A1E", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 12.8
+max_width = 46.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#122A1E", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "arc_bottom"
+runs = [
+  { text = "{oznaka}: ", font = "barlow", weight = 600, size = 2.3, color = "#122A1E" },
+  { text = "{polnilec}", font = "barlow", weight = 700, size = 2.3, color = "#122A1E" },
+]
+r = 28.0
+max_deg = 118.0
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 19.0
+max_width = 40.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.1, color = "#2F5A41", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo2"
+place = "line"
+y = 21.6
+max_width = 34.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.1, color = "#2F5A41", tracking = 0.0 },
+]

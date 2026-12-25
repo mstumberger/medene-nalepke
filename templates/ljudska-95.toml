@@ -1,0 +1,122 @@
+name = "Ljudska z obrobo 95 mm"
+description = "Narisana ljudska obroba z rozetami in tulipani v rdeči in modri"
+
+[shape]
+kind = "rect"
+width = 95.0
+height = 95.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF4E3"
+
+[[element]]
+type = "ornament"
+kind = "folk"
+color = "#A82E22"
+color2 = "#1F4E74"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -3.0
+max_width = 68.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.8, color = "#A82E22", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 3.0
+max_width = 60.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.9, color = "#1F4E74", tracking = 0.36 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -19.0
+y1 = 6.2
+x2 = -3.0
+y2 = 6.2
+stroke = "#1F4E74"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = 3.0
+y1 = 6.2
+x2 = 19.0
+y2 = 6.2
+stroke = "#1F4E74"
+stroke_width = 0.35
+
+[[element]]
+type = "path"
+x = 0.0
+y = 6.2
+w = 2.6
+h = 2.6
+fill = "#A82E22"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 15.6
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.0, color = "#1E2B3A" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 7.0, color = "#1E2B3A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 22.0
+max_width = 74.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.7, color = "#1E2B3A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 25.8
+max_width = 74.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.7, color = "#1E2B3A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 29.6
+max_width = 74.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.7, color = "#1E2B3A" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.7, color = "#1E2B3A" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 35.4
+max_width = 66.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#1F4E74", tracking = 0.0 },
+]

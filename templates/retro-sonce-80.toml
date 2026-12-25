@@ -1,0 +1,80 @@
+name = "Retro sonce 80 mm"
+description = "Sedemdeseta: sonce z žarki, valovite proge in mastne črke"
+
+[shape]
+kind = "rect"
+width = 80.0
+height = 80.0
+corner_r = 4.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F7E8C6"
+
+[[element]]
+type = "ornament"
+kind = "retro_sun"
+color = "#C9501E"
+color2 = "#E7A52E"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.6
+max_width = 72.0
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 900, size = 9.8, color = "#4A2412", tracking = 0.01, italic = true },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 1.8
+max_width = 60.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.9, color = "#C9501E", tracking = 0.34 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 11.8
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.8, color = "#4A2412" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.4, color = "#4A2412" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 17.4
+max_width = 72.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#4A2412", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 20.6
+max_width = 72.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#4A2412", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 23.8
+max_width = 72.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.5, color = "#4A2412" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#4A2412" },
+]

@@ -1,0 +1,124 @@
+name = "Praznična zimska 80 mm"
+description = "Temno rdeča s snežinkami in zlatimi zvezdami za darila"
+
+[shape]
+kind = "rect"
+width = 80.0
+height = 80.0
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#8E1B22"
+stops = [
+  { offset = 0.0, color = "#B52A2F" },
+  { offset = 0.65, color = "#911C24" },
+  { offset = 1.0, color = "#6B1018" },
+]
+
+[[element]]
+type = "ornament"
+kind = "winter"
+color = "#FFFFFF"
+color2 = "#F0C96B"
+
+[[element]]
+type = "text"
+id = "bz-zgoraj"
+place = "line"
+y = -20.6
+max_width = 52.0
+runs = [
+  { text = "Vesele praznike", font = "rokkitt", weight = 800, size = 5.4, color = "#F0C96B", tracking = 0.02 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -14.0
+y1 = -17.2
+x2 = 14.0
+y2 = -17.2
+stroke = "#F0C96B"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -6.4
+max_width = 56.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.2, color = "#FFFFFF", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -1.2
+max_width = 52.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.5, color = "#F0C96B", tracking = 0.32 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.4
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.7, color = "#FFFFFF" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.4, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.4
+max_width = 58.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#FFFFFF", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 18.9
+max_width = 58.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#FFFFFF", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 22.4
+max_width = 58.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.5, color = "#FFFFFF" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 26.4
+max_width = 46.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.2, color = "#F0C96B", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_2"
+place = "line"
+y = 29.2
+max_width = 46.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.2, color = "#F0C96B", tracking = 0.0 },
+]

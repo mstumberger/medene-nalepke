@@ -1,0 +1,116 @@
+name = "Satje 65 mm"
+description = "Geometrijski vzorec satovja zgoraj in spodaj"
+
+[shape]
+kind = "rect"
+width = 65.0
+height = 65.0
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFDF7"
+
+[[element]]
+type = "ornament"
+kind = "hex_band"
+color = "#C98612"
+color2 = "#F7C948"
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -0.4
+w = 67.0
+h = 38.5
+fill = "#FFFDF7"
+
+[[element]]
+type = "line_shape"
+x1 = -32.5
+y1 = -19.6
+x2 = 32.5
+y2 = -19.6
+stroke = "#2B2118"
+stroke_width = 0.3
+
+[[element]]
+type = "line_shape"
+x1 = -32.5
+y1 = 18.9
+x2 = 32.5
+y2 = 18.9
+stroke = "#2B2118"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -11.2
+max_width = 58.0
+runs = [
+  { text = "{VRSTA}", font = "nunito", weight = 900, size = 7.4, color = "#2B2118", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -6.6
+max_width = 46.0
+runs = [
+  { text = "{podnaslov}", font = "nunito", weight = 800, size = 2.3, color = "#C98612", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 2.2
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.5, color = "#2B2118" },
+  { text = "{kolicina}", font = "nunito", weight = 800, size = 6.0, color = "#2B2118" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 7.4
+max_width = 60.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.2, color = "#2B2118", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 10.4
+max_width = 60.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.2, color = "#2B2118", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 13.4
+max_width = 60.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.2, color = "#2B2118" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.2, color = "#2B2118" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 16.6
+max_width = 60.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#2B2118", tracking = 0.0 },
+]

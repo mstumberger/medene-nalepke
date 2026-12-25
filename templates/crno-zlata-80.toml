@@ -1,0 +1,138 @@
+name = "Črna z zlatom 80 mm"
+description = "Temna prestižna z zlatimi črtami in pahljačami v vogalih"
+
+[shape]
+kind = "rect"
+width = 80.0
+height = 80.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#17140F"
+stops = [
+  { offset = 0.0, color = "#2A241A" },
+  { offset = 0.65, color = "#1A1711" },
+  { offset = 1.0, color = "#100E0A" },
+]
+
+[[element]]
+type = "ornament"
+kind = "deco"
+color = "#CBA552"
+color2 = "#17140F"
+
+[[element]]
+type = "text"
+id = "cz-zgoraj"
+place = "line"
+y = -23.5
+max_width = 48.0
+runs = [
+  { text = "IZBRANA LETINA", font = "barlow", weight = 600, size = 2.6, color = "#CBA552", tracking = 0.45 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -10.5
+max_width = 68.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.3, color = "#E8C872", tracking = 0.02 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -4.5
+max_width = 54.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 600, size = 2.5, color = "#F3E9D2", tracking = 0.5 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -17.0
+y1 = -0.6
+x2 = 17.0
+y2 = -0.6
+stroke = "#CBA552"
+stroke_width = 0.25
+
+[[element]]
+type = "path"
+x = 0.0
+y = -0.6
+w = 3.2
+h = 2.2
+fill = "#CBA552"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.2
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.7, color = "#F3E9D2" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.4, color = "#F3E9D2" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.4
+max_width = 62.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F3E9D2", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 18.9
+max_width = 62.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F3E9D2", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 22.4
+max_width = 62.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F3E9D2" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F3E9D2" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 27.6
+max_width = 46.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#CBA552", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_2"
+place = "line"
+y = 30.4
+max_width = 46.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#CBA552", tracking = 0.0 },
+]

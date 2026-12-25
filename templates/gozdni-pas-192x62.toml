@@ -1,0 +1,110 @@
+name = "Gozdni pas okoli kozarca 192 x 62 mm"
+description = "Širok ovoj s smrekovim gozdom po vsem spodnjem robu"
+
+[shape]
+kind = "rect"
+width = 192.0
+height = 62.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F3EFE0"
+stops = [
+  { offset = 0.0, color = "#FBF8EC" },
+  { offset = 1.0, color = "#E6E7D2" },
+]
+
+[[element]]
+type = "ornament"
+kind = "spruces"
+color = "#1F4A34"
+color2 = "#86A58C"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -13.0
+x = -44.0
+max_width = 88.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 10.5, color = "#14281D", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -6.6
+x = -44.0
+max_width = 80.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 3.0, color = "#1F4A34", tracking = 0.4 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 4.0
+x = -44.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.2, color = "#14281D" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 7.0, color = "#14281D" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = 4.0
+y1 = -25.0
+x2 = 4.0
+y2 = 8.0
+stroke = "#1F4A34"
+stroke_width = 0.4
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = -17.4
+x = 49.0
+max_width = 82.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#14281D", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = -13.0
+x = 49.0
+max_width = 82.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#14281D", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = -8.6
+x = 49.0
+max_width = 82.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.8, color = "#14281D" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#14281D" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 0.6
+x = 49.0
+max_width = 82.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#1F4A34", tracking = 0.0 },
+]

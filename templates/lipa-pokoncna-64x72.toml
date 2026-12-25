@@ -1,0 +1,115 @@
+name = "Lipova 63,5 x 72 mm"
+description = "Cvetoča lipova veja s srčastimi listi na svetli podlagi"
+
+[shape]
+kind = "rect"
+width = 63.5
+height = 72.0
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF8E6"
+stops = [
+  { offset = 0.0, color = "#FFFEF5" },
+  { offset = 1.0, color = "#F1F0D2" },
+]
+
+[[element]]
+type = "ornament"
+kind = "linden_branch"
+color = "#5F8235"
+color2 = "#D9A520"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -10.2
+max_width = 59.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.5, color = "#24361A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -5.4
+max_width = 48.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.4, color = "#5F8235", tracking = 0.3 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -10.0
+y1 = -2.4
+x2 = 10.0
+y2 = -2.4
+stroke = "#D9A520"
+stroke_width = 0.6
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.4
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.6, color = "#24361A" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.2, color = "#24361A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 11.6
+max_width = 56.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#24361A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 14.8
+max_width = 56.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#24361A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 18.0
+max_width = 56.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.4, color = "#24361A" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#24361A" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 22.4
+x = -6.0
+max_width = 40.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.1, color = "#5F8235", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo2"
+place = "line"
+y = 25.0
+x = -6.0
+max_width = 40.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.1, color = "#5F8235", tracking = 0.0 },
+]

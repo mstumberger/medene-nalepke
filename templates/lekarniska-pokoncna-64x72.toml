@@ -1,0 +1,316 @@
+name = "Lekarniška pokončna 64 x 72 mm"
+description = "Star apotekarski list s tankimi okviri in rdečim imenom"
+
+[shape]
+kind = "rect"
+width = 63.5
+height = 72.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F4EAD0"
+stops = [
+  { offset = 0.0, color = "#FAF3DF" },
+  { offset = 0.7, color = "#F3E8CB" },
+  { offset = 1.0, color = "#E6D5AC" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 59.5
+h = 68.0
+stroke = "#33251A"
+stroke_width = 0.55
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 57.5
+h = 66.0
+stroke = "#33251A"
+stroke_width = 0.2
+
+[[element]]
+type = "rect_shape"
+x = -28.75
+y = -33.0
+w = 3.0
+h = 3.0
+fill = "#F3E8CB"
+stroke = "#33251A"
+stroke_width = 0.3
+
+[[element]]
+type = "path"
+x = -28.75
+y = -33.0
+w = 1.6
+h = 1.6
+fill = "#8C2F1C"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0 },
+]
+
+[[element]]
+type = "rect_shape"
+x = -28.75
+y = 33.0
+w = 3.0
+h = 3.0
+fill = "#F3E8CB"
+stroke = "#33251A"
+stroke_width = 0.3
+
+[[element]]
+type = "path"
+x = -28.75
+y = 33.0
+w = 1.6
+h = 1.6
+fill = "#8C2F1C"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0 },
+]
+
+[[element]]
+type = "rect_shape"
+x = 28.75
+y = -33.0
+w = 3.0
+h = 3.0
+fill = "#F3E8CB"
+stroke = "#33251A"
+stroke_width = 0.3
+
+[[element]]
+type = "path"
+x = 28.75
+y = -33.0
+w = 1.6
+h = 1.6
+fill = "#8C2F1C"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0 },
+]
+
+[[element]]
+type = "rect_shape"
+x = 28.75
+y = 33.0
+w = 3.0
+h = 3.0
+fill = "#F3E8CB"
+stroke = "#33251A"
+stroke_width = 0.3
+
+[[element]]
+type = "path"
+x = 28.75
+y = 33.0
+w = 1.6
+h = 1.6
+fill = "#8C2F1C"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "lek-zgoraj"
+place = "line"
+y = -27.0
+max_width = 48.0
+runs = [
+  { text = "PRIDELEK IZ PANJA", font = "barlow", weight = 700, size = 2.6, color = "#33251A", tracking = 0.32 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -22.0
+y1 = -24.8
+x2 = 22.0
+y2 = -24.8
+stroke = "#33251A"
+stroke_width = 0.25
+
+[[element]]
+type = "line_shape"
+x1 = -22.0
+y1 = -24.0
+x2 = 22.0
+y2 = -24.0
+stroke = "#33251A"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -12.6
+max_width = 55.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.2, color = "#8C2F1C", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -6.4
+max_width = 46.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.4, color = "#A8813C", tracking = 0.32 },
+]
+
+[[element]]
+type = "path"
+x = -6.0
+y = -0.3
+w = 2.252
+h = 2.6
+fill = "#A8813C"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -0.3
+w = 3.291
+h = 3.8
+fill = "#A8813C"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 6.0
+y = -0.3
+w = 2.252
+h = 2.6
+fill = "#A8813C"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -24.0
+y1 = -0.3
+x2 = -9.0
+y2 = -0.3
+stroke = "#A8813C"
+stroke_width = 0.3
+
+[[element]]
+type = "line_shape"
+x1 = 9.0
+y1 = -0.3
+x2 = 24.0
+y2 = -0.3
+stroke = "#A8813C"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.6, color = "#33251A" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.2, color = "#33251A" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -24.0
+y1 = 11.6
+x2 = 24.0
+y2 = 11.6
+stroke = "#33251A"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.6
+max_width = 52.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#33251A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 18.75
+max_width = 52.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#33251A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 21.9
+max_width = 52.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.3, color = "#33251A" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#33251A" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 26.0
+max_width = 50.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#33251A", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo2"
+place = "line"
+y = 28.6
+max_width = 50.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#33251A", tracking = 0.0 },
+]
