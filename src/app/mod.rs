@@ -1,4 +1,5 @@
 //! Uporabniški vmesnik (egui): okno s tremi zasloni - izbira, oblikovanje in tisk.
+pub mod about;
 pub mod editor;
 mod fill;
 mod import_dialog;
@@ -128,6 +129,7 @@ enum Open {
     Rules,
     Backups(BackupsWindow),
     Appearance,
+    About(about::AboutWindow),
     /// čez celo okno
     Setup(Box<SetupScreen>),
     /// sporočilo (naslov, besedilo)
@@ -192,6 +194,7 @@ impl App {
             Some("pomoc") => app.session.window = Some(Window::Help),
             Some("pravila") => app.session.window = Some(Window::Rules),
             Some("videz") => app.session.window = Some(Window::Appearance),
+            Some("o-programu") => app.session.window = Some(Window::About),
             Some("kopije") => app.session.window = Some(Window::Backups),
             Some(other) => match other.strip_prefix("uredi:") {
                 Some(id) => app.go(Nav::Edit(id.to_string())),
@@ -474,6 +477,7 @@ impl App {
                 ("Varnostne kopije...", Window::Backups),
                 ("Začetni vodnik...", Window::Setup),
                 ("Videz...", Window::Appearance),
+                ("O programu...", Window::About),
             ] {
                 if ui.button(text).clicked() {
                     self.session.window = Some(window);
@@ -487,7 +491,7 @@ impl App {
             }
         })
         .response
-        .on_hover_text("Čebelarji, pravila, varnostne kopije, začetni vodnik in videz.");
+        .on_hover_text("Čebelarji, pravila, varnostne kopije, začetni vodnik, videz in podatki o programu.");
         ui.spacing_mut().interact_size.y = normal;
         // 21: rob kvadratka se mora videti na temnem vrhu
         let edge = ui.visuals().widgets.inactive.bg_stroke;
@@ -535,6 +539,7 @@ impl App {
                 Window::Rules => Open::Rules,
                 Window::Backups => Open::Backups(BackupsWindow::new(&self.session)),
                 Window::Appearance => Open::Appearance,
+                Window::About => Open::About(Default::default()),
                 Window::Setup => Open::Setup(Box::new(SetupScreen::new(ctx, &self.session))),
             });
         }
@@ -544,6 +549,7 @@ impl App {
             Some(Open::Help) => help::help(ctx, &mut self.session),
             Some(Open::Rules) => help::rules(ctx),
             Some(Open::Appearance) => appearance::ui(ctx, &mut self.session.cfg),
+            Some(Open::About(w)) => w.ui(ctx),
             Some(Open::Backups(w)) => w.ui(ctx, &mut self.session),
             // nariše se namesto zaslona (`update`)
             Some(Open::Setup(_)) => true,

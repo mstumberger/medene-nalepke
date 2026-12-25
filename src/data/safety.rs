@@ -169,3 +169,30 @@ pub fn open_folder(dir: &Path) -> Result<(), String> {
     std::thread::spawn(move || child.wait());
     Ok(())
 }
+
+/// Ali sme naslov do programa za odpiranje: samo `https://` z imenom strežnika, brez presledkov,
+/// novih vrstic, narekovajev in drugih znakov, ki v naslovu nimajo mesta.
+pub fn safe_link(url: &str) -> bool {
+    url.strip_prefix("https://").is_some_and(|rest| {
+        rest.starts_with(|c: char| c.is_ascii_alphanumeric()) && rest.chars().all(|c| c.is_ascii_graphic() && !"\"'<>\\^`{|}".contains(c))
+    })
+}
+
+/// Odpre naslov v spletnem brskalniku. Sprejme samo stalnice programa, nikoli besedila iz datoteke
+/// ali od uporabnika.
+pub fn open_link(url: &'static str) -> Result<(), String> {
+    const FAILED: &str = "Naslova ni mogoče odpreti. Kopiraj ga v spletni brskalnik:";
+    if !safe_link(url) {
+        return Err(FAILED.into());
+    }
+    let program = if cfg!(windows) { "explorer" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+    let mut command = std::process::Command::new(program);
+    // explorer naslov z »=« ali »,« razume pravilno le v narekovajih; `safe_link` narekovaje zavrne
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::raw_arg(&mut command, format!("\"{url}\""));
+    #[cfg(not(windows))]
+    command.arg(url);
+    let mut child = command.spawn().map_err(|_| FAILED)?;
+    std::thread::spawn(move || child.wait());
+    Ok(())
+}
