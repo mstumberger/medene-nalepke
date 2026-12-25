@@ -1,0 +1,10 @@
+#!/bin/sh
+# oblika iz dokumentacije, ni posneta s pravega tiskalnika
+printf '%s\n' \
+  'PageSize/Media Size: *A4 A5 Letter Custom.WIDTHxHEIGHT' \
+  'MediaType/Media Type: *Plain Labels Glossy' \
+  'InputSlot/Paper Source: *Auto Tray1 Manual' \
+  'cupsPrintQuality/Quality: Draft *Normal High' \
+  'ColorModel/Color Mode: Gray *RGB' \
+  'Duplex/Two-Sided: *None DuplexNoTumble' \
+  'OutputBin/Output Tray: *FaceDown FaceUp'

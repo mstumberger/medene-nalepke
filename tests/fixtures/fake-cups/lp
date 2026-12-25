@@ -1,3 +1,4 @@
 #!/bin/sh
-# sprejme vse in ne natisne nicesar
+# sprejme vse in ne natisne nicesar; ce test poda dnevnik, vanj zapise argumente, vsakega v svojo vrstico
+[ -n "$MEDENE_LP_LOG" ] && printf '%s\n' "$@" >> "$MEDENE_LP_LOG"
 exit 0
