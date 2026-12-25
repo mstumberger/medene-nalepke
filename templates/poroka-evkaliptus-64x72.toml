@@ -1,0 +1,139 @@
+name = "Poročni lok 63,5 x 72 mm"
+description = "Terakota z lokom, evkaliptusom in prstanoma za poročno darilo"
+
+[shape]
+kind = "rect"
+width = 63.5
+height = 72.0
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#B9715A"
+stops = [
+  { offset = 0.0, color = "#C98268" },
+  { offset = 1.0, color = "#A45F4A" },
+]
+
+[[element]]
+type = "ornament"
+kind = "rings"
+color = "#A85F4A"
+color2 = "#8FA68E"
+
+[[element]]
+type = "text"
+id = "imeni"
+place = "line"
+y = -18.6
+max_width = 42.0
+runs = [
+  { text = "Ana in Marko", font = "rokkitt", weight = 800, size = 4.8, color = "#9A4F3B", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "datum"
+place = "line"
+y = -14.6
+max_width = 30.0
+runs = [
+  { text = "12. 6. 2027", font = "barlow", weight = 700, size = 2.6, color = "#5E7260", tracking = 0.12 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -6.2
+max_width = 45.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.6, color = "#3D2A22", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -2.6
+max_width = 42.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.0, color = "#5E7260", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 4.6
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.3, color = "#3D2A22" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 5.8, color = "#3D2A22" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 13.0
+max_width = 44.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3D2A22", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 15.9
+max_width = 44.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3D2A22", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 18.8
+max_width = 44.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3D2A22" },
+  { text = "{ime}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3D2A22" },
+]
+[[element]]
+type = "text"
+id = "naslov-cebelarja"
+place = "line"
+y = 21.7
+max_width = 44.0
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3D2A22", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "telefon"
+place = "line"
+y = 24.6
+max_width = 44.0
+runs = [
+  { text = "{telefon}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#3D2A22", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 28.2
+max_width = 44.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.05, color = "#3D2A22", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "navodilo_2"
+place = "line"
+y = 30.8
+max_width = 44.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.05, color = "#3D2A22", tracking = 0.0 },
+]

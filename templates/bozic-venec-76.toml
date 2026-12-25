@@ -1,0 +1,108 @@
+name = "Božični venec 76 mm"
+description = "Venec iz bodike in smreke z rdečimi jagodami in pentljo"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 3.0
+
+[[element]]
+type = "background"
+color = "#FBF6EA"
+stops = [
+  { offset = 0.0, color = "#FFFCF4" },
+  { offset = 1.0, color = "#F3E8D0" },
+]
+
+[[element]]
+type = "ornament"
+kind = "holly_wreath"
+color = "#24573A"
+color2 = "#B5262E"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -17.0
+max_width = 38.0
+runs = [
+  { text = "Vesele praznike", font = "rokkitt", weight = 800, size = 4.4, color = "#A61F2B", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -8.4
+max_width = 46.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.8, color = "#1D3A28", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -4.4
+max_width = 40.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.0, color = "#A61F2B", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 3.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.4, color = "#1F2A22" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 5.8, color = "#1F2A22" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 8.0
+max_width = 42.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#1F2A22", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 11.05
+max_width = 42.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#1F2A22", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 14.1
+max_width = 42.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.35, color = "#1F2A22" },
+  { text = "{ime}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#1F2A22" },
+]
+[[element]]
+type = "text"
+id = "naslov-cebelarja"
+place = "line"
+y = 17.15
+max_width = 42.0
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#1F2A22", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "telefon"
+place = "line"
+y = 20.2
+max_width = 42.0
+runs = [
+  { text = "{telefon}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#1F2A22", tracking = 0.0 },
+]

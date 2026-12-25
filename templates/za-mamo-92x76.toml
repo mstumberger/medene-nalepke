@@ -1,0 +1,109 @@
+name = "Za mamo 92 x 76 mm"
+description = "Ovalna s šopkoma tulipanov in marjetic, za materinski dan in 8. marec"
+
+[shape]
+kind = "ellipse"
+width = 92.0
+height = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F6EEF8"
+stops = [
+  { offset = 0.0, color = "#FFFDFC" },
+  { offset = 1.0, color = "#EBDDF2" },
+]
+
+[[element]]
+type = "ornament"
+kind = "bouquet"
+color = "#C0456E"
+color2 = "#9B7BC0"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -19.4
+max_width = 46.0
+runs = [
+  { text = "Za mamo", font = "rokkitt", weight = 800, size = 7.2, color = "#B0305E", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -9.6
+max_width = 52.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 6.2, color = "#35243F", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -5.6
+max_width = 46.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.0, color = "#6F8F5A", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 2.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.4, color = "#35243F" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 5.8, color = "#35243F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 6.8
+max_width = 48.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#35243F", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 9.85
+max_width = 48.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#35243F", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 12.9
+max_width = 48.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.35, color = "#35243F" },
+  { text = "{ime}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#35243F" },
+]
+[[element]]
+type = "text"
+id = "naslov-cebelarja"
+place = "line"
+y = 15.95
+max_width = 48.0
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#35243F", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "telefon"
+place = "line"
+y = 19.0
+max_width = 48.0
+runs = [
+  { text = "{telefon}", font = "barlow-condensed", weight = 600, size = 2.35, color = "#35243F", tracking = 0.0 },
+]

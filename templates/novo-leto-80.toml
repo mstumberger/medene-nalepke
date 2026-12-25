@@ -1,0 +1,110 @@
+name = "Novoletni ognjemet 80 mm"
+description = "Temno modra z zlatim ognjemetom in voščilom za novo leto"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 3.0
+
+[[element]]
+type = "background"
+color = "#101A3D"
+stops = [
+  { offset = 0.0, color = "#1D2D62" },
+  { offset = 0.65, color = "#121E45" },
+  { offset = 1.0, color = "#0A1230" },
+]
+
+[[element]]
+type = "ornament"
+kind = "fireworks"
+color = "#F5CF6B"
+color2 = "#9FD4F0"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -17.0
+max_width = 56.0
+runs = [
+  { text = "Srečno ", font = "rokkitt", weight = 800, size = 5.6, color = "#FFFFFF", tracking = 0.01 },
+  { text = "2027", font = "rokkitt", weight = 900, size = 7.4, color = "#F5CF6B", tracking = 0.04 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -7.6
+max_width = 58.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 6.6, color = "#FFFFFF", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -3.4
+max_width = 50.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.1, color = "#F5CF6B", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.0
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.5, color = "#F6F0DE" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.0, color = "#F6F0DE" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 11.4
+max_width = 52.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F6F0DE", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 14.55
+max_width = 52.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F6F0DE", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 17.7
+max_width = 52.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F6F0DE" },
+  { text = "{ime}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F6F0DE" },
+]
+[[element]]
+type = "text"
+id = "naslov-cebelarja"
+place = "line"
+y = 20.85
+max_width = 52.0
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F6F0DE", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "telefon"
+place = "line"
+y = 24
+max_width = 52.0
+runs = [
+  { text = "{telefon}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F6F0DE", tracking = 0.0 },
+]

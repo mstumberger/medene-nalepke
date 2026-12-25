@@ -1,0 +1,102 @@
+name = "Velikonočne mačice 99 x 68 mm"
+description = "Vrbove šibe z mačicami in pomladni travnik"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 67.7
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#EAF4E2"
+stops = [
+  { offset = 0.0, color = "#FBFDF2" },
+  { offset = 1.0, color = "#D9EDD8" },
+]
+
+[[element]]
+type = "ornament"
+kind = "pussy_willow"
+color = "#7A5A34"
+color2 = "#E4E0D4"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -23.0
+max_width = 60.0
+runs = [
+  { text = "Vesela velika noč", font = "rokkitt", weight = 800, size = 5.6, color = "#6A3D8F", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -12.6
+max_width = 58.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.2, color = "#2F4A1C", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -8.0
+max_width = 54.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.3, color = "#8A6A14", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 0.6
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.6, color = "#2E3A1F" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.2, color = "#2E3A1F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 6.4
+max_width = 60.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.45, color = "#2E3A1F", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 9.5
+max_width = 60.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.45, color = "#2E3A1F", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 12.6
+max_width = 60.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.45, color = "#2E3A1F" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.45, color = "#2E3A1F" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 16.4
+max_width = 62.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 600, size = 2.2, color = "#2E3A1F", tracking = 0.0 },
+]

@@ -582,11 +582,28 @@ pub enum OrnamentKind {
     Wreath,
     Bee,
     Spruces,
+    ChristmasStar,
+    HollyWreath,
+    SnowVillage,
+    RedRibbon,
+    HollySprigs,
+    Fireworks,
+    NicholasBoot,
+    PussyWillow,
+    EasterEggs,
+    BeeHearts,
+    Bouquet,
+    Party,
+    Nursery,
+    Rings,
+    Laurel,
+    Gratitude,
+    GiftBand,
 }
 
 impl OrnamentKind {
     /// Vrsta, ime v meniju in privzeti barvi.
-    pub const ALL: [(OrnamentKind, &'static str, &'static str, &'static str); 22] = [
+    pub const ALL: [(OrnamentKind, &'static str, &'static str, &'static str); 39] = [
         (OrnamentKind::Honeycomb, "Satovje, ki zbledi", "#C98A20", "#F6C14A"),
         (OrnamentKind::Meadow, "Travnik s cvetjem", "#5E7F2E", "#E2962B"),
         (OrnamentKind::Garland, "Venec s cvetjem in čebelami", "#5E7F2E", "#F0A81C"),
@@ -609,6 +626,23 @@ impl OrnamentKind {
         (OrnamentKind::Wreath, "Venec s srčkom", "#7C8F6A", "#D9A0A0"),
         (OrnamentKind::Bee, "Velika čebelica", "#3A2A12", "#FFC93C"),
         (OrnamentKind::Spruces, "Smrekov gozd", "#1F3D2F", "#6E8B6A"),
+        (OrnamentKind::ChristmasStar, "Zvezda in smrekove vejice", "#E9C46A", "#5E9A6E"),
+        (OrnamentKind::HollyWreath, "Venec iz bodike s pentljo", "#2E6B3F", "#B5262E"),
+        (OrnamentKind::SnowVillage, "Zasnežena vas", "#F4F8FF", "#FFD66B"),
+        (OrnamentKind::RedRibbon, "Rdeča pentlja", "#B01E2C", "#C9A24B"),
+        (OrnamentKind::HollySprigs, "Vejici bodike za trak", "#174A34", "#B5262E"),
+        (OrnamentKind::Fireworks, "Ognjemet", "#F5CF6B", "#9FD4F0"),
+        (OrnamentKind::NicholasBoot, "Miklavžev škorenj in sladkarije", "#1F2A55", "#F2B518"),
+        (OrnamentKind::PussyWillow, "Vrbove mačice", "#7A5A34", "#EDEAE2"),
+        (OrnamentKind::EasterEggs, "Pirhi z vzorci", "#A8231F", "#FFF6E6"),
+        (OrnamentKind::BeeHearts, "Srčki in čebelici", "#C02B4C", "#F29AB0"),
+        (OrnamentKind::Bouquet, "Šopek cvetja", "#C0456E", "#9B7BC0"),
+        (OrnamentKind::Party, "Zastavice in baloni", "#E4572E", "#F3A712"),
+        (OrnamentKind::Nursery, "Luna in zvezde", "#8FB8D8", "#F5C869"),
+        (OrnamentKind::Rings, "Prstana in evkaliptus", "#A85F4A", "#8FA68E"),
+        (OrnamentKind::Laurel, "Lovorov venec z zvezdami", "#D9B45C", "#B08D3E"),
+        (OrnamentKind::Gratitude, "Napis s šopkom", "#5E7D5A", "#F2C14E"),
+        (OrnamentKind::GiftBand, "Darilni pas", "#8C6A2F", "#D8B66A"),
     ];
 
     pub fn name(self) -> &'static str {
@@ -1086,6 +1120,23 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("cvetlicna-ovalna-92x76", include_str!("../templates/cvetlicna-ovalna-92x76.toml")),
     ("dvojezicna-ovalna-95x53", include_str!("../templates/dvojezicna-ovalna-95x53.toml")),
     ("svecana-ovalna-90x135", include_str!("../templates/svecana-ovalna-90x135.toml")),
+    ("bozic-zvezda-80", include_str!("../templates/bozic-zvezda-80.toml")),
+    ("bozic-venec-76", include_str!("../templates/bozic-venec-76.toml")),
+    ("bozic-vas-99x68", include_str!("../templates/bozic-vas-99x68.toml")),
+    ("bozic-pentlja-90x135", include_str!("../templates/bozic-pentlja-90x135.toml")),
+    ("praznicni-trak-145x17", include_str!("../templates/praznicni-trak-145x17.toml")),
+    ("novo-leto-80", include_str!("../templates/novo-leto-80.toml")),
+    ("miklavz-99x93", include_str!("../templates/miklavz-99x93.toml")),
+    ("velika-noc-macice-99x68", include_str!("../templates/velika-noc-macice-99x68.toml")),
+    ("velika-noc-pirhi-88", include_str!("../templates/velika-noc-pirhi-88.toml")),
+    ("valentinova-80", include_str!("../templates/valentinova-80.toml")),
+    ("za-mamo-92x76", include_str!("../templates/za-mamo-92x76.toml")),
+    ("rojstni-dan-95", include_str!("../templates/rojstni-dan-95.toml")),
+    ("rojstvo-80", include_str!("../templates/rojstvo-80.toml")),
+    ("poroka-evkaliptus-64x72", include_str!("../templates/poroka-evkaliptus-64x72.toml")),
+    ("jubilej-80", include_str!("../templates/jubilej-80.toml")),
+    ("hvala-99x57", include_str!("../templates/hvala-99x57.toml")),
+    ("poslovno-darilo-192x62", include_str!("../templates/poslovno-darilo-192x62.toml")),
 ];
 
 /// Besedilo za kupljene predtiskane pole: (id, TOML). Lege so iz spletnega orodja, ne izmerjene.
