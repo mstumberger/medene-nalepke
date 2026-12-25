@@ -4,7 +4,7 @@
 use super::{add, Editing, NewLayer, Tool};
 use crate::app::session::Session;
 use crate::app::theme;
-use crate::clipart::{self, Category, CLIPS};
+use crate::clipart::{self, Category, Look, CLIPS, COLOURS};
 use crate::config::Store;
 use crate::my_pictures::{self, Added, OwnPicture};
 use crate::{output, render};
@@ -59,7 +59,8 @@ enum Thumb {
 }
 
 enum Draw {
-    Clip(usize),
+    /// risba iz knjižnice, po želji v drugi barvi
+    Clip(usize, Option<&'static str>),
     Own(Store, String),
 }
 
@@ -71,6 +72,10 @@ pub(crate) struct Gallery {
     open: bool,
     query: String,
     filter: Filter,
+    /// slog vgrajenih risb (`None` = vsi)
+    look: Option<Look>,
+    /// barva enobarvnih risb (`None` = izvirna)
+    colour: Option<&'static str>,
     view: View,
     /// iskalno polje naj ob odprtju dobi tipkovnico
     focus: bool,
@@ -99,7 +104,13 @@ fn color_image(pm: &tiny_skia::Pixmap) -> ColorImage {
 
 fn draw(job: &Draw) -> Option<ColorImage> {
     match job {
-        Draw::Clip(i) => draw_svg(CLIPS.get(*i)?.svg),
+        Draw::Clip(i, colour) => {
+            let svg = CLIPS.get(*i)?.svg;
+            match colour.and_then(|c| clipart::recolour(svg, c)) {
+                Some(other) => draw_svg(&other),
+                None => draw_svg(svg),
+            }
+        }
         Draw::Own(store, file) => {
             let bytes = my_pictures::load(store, file).ok()?;
             if file.ends_with(".svg") {
@@ -145,6 +156,8 @@ impl Gallery {
         self.focus = true;
         self.query.clear();
         self.filter = Filter::All;
+        self.look = None;
+        self.colour = None;
         self.view = View::Grid;
         self.messages.clear();
     }
@@ -174,8 +187,10 @@ impl Gallery {
 
     fn found(&self) -> Vec<Item> {
         let own = || my_pictures::search(&self.mine, &self.query).into_iter().map(Item::Own);
-        let clips = |k| clipart::search(&self.query, k).into_iter().map(Item::Clip);
+        let clips = |k| clipart::search(&self.query, k, self.look).into_iter().map(Item::Clip);
         match self.filter {
+            // uporabnikove slike nimajo sloga
+            Filter::All if self.look.is_some() => clips(None).collect(),
             Filter::All => own().chain(clips(None)).collect(),
             Filter::Mine => own().collect(),
             Filter::Kind(k) => clips(Some(k)).collect(),
@@ -220,9 +235,10 @@ impl Gallery {
         let lit = resp.hovered() || resp.has_focus();
         let stroke = if lit { Stroke::new(2.0_f32, theme::PRIMARY) } else { Stroke::new(1.0_f32, theme::BORDER) };
         ui.painter().rect(rect, radius, theme::CARD_BG, stroke, StrokeKind::Inside);
-        // bel "papir" tudi v temnem videzu: črna risba mora ostati vidna
+        // bel "papir" tudi v temnem videzu: črna risba mora ostati vidna; za belo barvo siv
         let paper = Rect::from_min_size(rect.min + vec2(8.0, 8.0), vec2(width - 16.0, PAPER_H));
-        ui.painter().rect_filled(paper, f32::from(theme::RADIUS_SMALL), Color32::WHITE);
+        let white = if self.colour == Some("#ffffff") { Color32::from_gray(120) } else { Color32::WHITE };
+        ui.painter().rect_filled(paper, f32::from(theme::RADIUS_SMALL), white);
         if let Some(texture) = self.thumb(ui.ctx(), key, job) {
             let room = paper.shrink(7.0);
             let size = texture.size_vec2();
@@ -248,7 +264,7 @@ impl Gallery {
         let (width, height) = if manage { (OWN_CARD_W, CARD_H + 4.0 + BUTTONS_H) } else { (CARD_W, CARD_H) };
         let columns = (((ui.available_width() - 14.0 + GAP) / (width + GAP)) as usize).max(1);
         ui.spacing_mut().item_spacing = vec2(GAP, GAP);
-        let salt = (self.query.clone(), self.filter == Filter::All, manage);
+        let salt = (self.query.clone(), self.filter == Filter::All, manage, self.look.map(Look::label));
         egui::ScrollArea::vertical().id_salt(salt).auto_shrink([false, false]).show_rows(ui, height, found.len().div_ceil(columns), |ui, rows| {
             for row in rows {
                 ui.horizontal_top(|ui| {
@@ -256,7 +272,9 @@ impl Gallery {
                         match item {
                             Item::Clip(i) => {
                                 let clip = &CLIPS[i];
-                                let card = |ui: &mut egui::Ui| self.card(ui, clip.name, width, clip.slug.to_string(), || Draw::Clip(i));
+                                let colour = self.colour;
+                                let key = colour.map_or_else(|| clip.slug.to_string(), |c| format!("{}{c}", clip.slug));
+                                let card = |ui: &mut egui::Ui| self.card(ui, clip.name, width, key, || Draw::Clip(i, colour));
                                 if ui.push_id(clip.slug, card).inner.clicked() {
                                     chosen = Some(item);
                                 }
@@ -324,7 +342,14 @@ impl Gallery {
                 self.messages.clear();
             }
         });
-        ui.add_space(8.0);
+        ui.add_space(4.0);
+        let count = if self.filter == Filter::Mine { None } else { Some(self.found().len()) };
+        if let Some(count) = count {
+            self.look_row(ui, count);
+        }
+        ui.add_space(6.0);
+        // višina glave (iskanje, skupine, slog) se spreminja s širino okna
+        let head = ui.cursor().top() - search.rect.top();
         let top = ui.cursor().top();
         self.messages(ui);
         let used = ui.cursor().top() - top;
@@ -333,7 +358,7 @@ impl Gallery {
         if search.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
             chosen = found.first().copied();
         }
-        let height = (ui.ctx().screen_rect().height() - 350.0 - used).clamp(CARD_H + 4.0 + BUTTONS_H, 3.0 * CARD_H + 2.0 * GAP);
+        let height = (ui.ctx().screen_rect().height() - 232.0 - head - used).clamp(CARD_H, 3.0 * CARD_H + 2.0 * GAP);
         ui.allocate_ui(vec2(ui.available_width(), height), |ui| {
             ui.set_min_size(ui.available_size());
             if !found.is_empty() {
@@ -364,6 +389,45 @@ impl Gallery {
             });
         });
         chosen
+    }
+}
+
+impl Gallery {
+    /// Vrstica s slogom, barvo enobarvnih risb in številom zadetkov.
+    fn look_row(&mut self, ui: &mut egui::Ui, count: usize) {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(theme::muted("Slog:"));
+            theme::choice(ui, &mut self.look, None, "Vsi");
+            for look in Look::ALL {
+                theme::choice(ui, &mut self.look, Some(look), look.label());
+            }
+            ui.add_space(12.0);
+            ui.label(theme::muted("Barva:")).on_hover_text("Velja za enobarvne risbe. Druge ostanejo, kot so.");
+            swatch(ui, &mut self.colour, None, "Izvirna");
+            for (name, colour) in COLOURS {
+                swatch(ui, &mut self.colour, Some(colour), name);
+            }
+            ui.add_space(12.0);
+            ui.label(theme::muted(&format!("Najdenih: {count}")));
+        });
+    }
+}
+
+/// Krožec z barvo; izvirna barva je narisana kot prečrtan krožec.
+fn swatch(ui: &mut egui::Ui, current: &mut Option<&'static str>, value: Option<&'static str>, name: &str) {
+    let (rect, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::RadioButton, true, name));
+    let fill = value.and_then(|c| Color32::from_hex(c).ok()).unwrap_or(Color32::WHITE);
+    ui.painter().circle(rect.center(), 8.0, fill, Stroke::new(1.0_f32, theme::BORDER));
+    if value.is_none() {
+        let d = vec2(5.5, -5.5);
+        ui.painter().line_segment([rect.center() - d, rect.center() + d], Stroke::new(1.5_f32, Color32::from_gray(90)));
+    }
+    if *current == value {
+        ui.painter().circle_stroke(rect.center(), 10.0, Stroke::new(2.0_f32, theme::PRIMARY));
+    }
+    if resp.on_hover_text(name).clicked() {
+        *current = value;
     }
 }
 
@@ -437,7 +501,14 @@ fn remove_window(ctx: &egui::Context, own: &OwnPicture) -> Option<bool> {
 fn insert(s: &mut Session, ed: &mut Editing, item: Item) {
     let Some(mut t) = ed.template(s) else { return };
     let added = match item {
-        Item::Clip(i) => s.store.add_image(&format!("{}.svg", CLIPS[i].slug), CLIPS[i].svg),
+        Item::Clip(i) => {
+            let clip = &CLIPS[i];
+            match ed.gallery.colour.and_then(|c| Some((c, clipart::recolour(clip.svg, c)?))) {
+                // drugo ime, da ostane izvirna slika v drugih nalepkah taka, kot je
+                Some((c, svg)) => s.store.add_image(&format!("{}-{}.svg", clip.slug, c.trim_start_matches('#')), &svg),
+                None => s.store.add_image(&format!("{}.svg", clip.slug), clip.svg),
+            }
+        }
         Item::Own(i) => {
             let Some(own) = ed.gallery.mine.get(i) else { return };
             my_pictures::load(&s.store, &own.file).and_then(|bytes| s.store.add_image(&own.file, &bytes))
