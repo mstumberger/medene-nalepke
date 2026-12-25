@@ -48,11 +48,20 @@ pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
 
 /// Polje za lot z gumbom »Nov lot...«; `new` dobi vsebino okna, ko ga uporabnik odpre.
 pub fn lot_field(ui: &mut egui::Ui, cfg: &mut Config, hint: &str, new: &mut Option<String>) -> egui::Response {
+    const HINT: &str = "Začni nov lot ali se vrni na enega zadnjih.";
+    let open = |cfg: &Config| Some(batch::suggest_lot(&cfg.fields.lot));
+    if !roomy(ui) {
+        // v ozki plošči je gumb pod poljem, da ne uide čez rob
+        let field = text_field(ui, &mut cfg.fields.lot, hint);
+        if ui.button("Nov lot...").on_hover_text(HINT).clicked() {
+            *new = open(cfg);
+        }
+        return field;
+    }
     let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
     ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
-        let button = if roomy(ui) { ui.add(theme::button("Nov lot...")) } else { ui.button("Nov lot...") };
-        if button.on_hover_text("Začni nov lot ali se vrni na enega zadnjih.").clicked() {
-            *new = Some(batch::suggest_lot(&cfg.fields.lot));
+        if ui.add(theme::button("Nov lot...")).on_hover_text(HINT).clicked() {
+            *new = open(cfg);
         }
         text_field(ui, &mut cfg.fields.lot, hint)
     })
