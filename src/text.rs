@@ -66,13 +66,16 @@ pub struct Metrics {
 pub fn metrics(family: &str, weight: u16, italic: bool) -> Metrics {
     let face = &fonts::find(family, weight, italic).face;
     let upm = face.units_per_em() as f64;
-    let cap = face
-        .capital_height()
-        .filter(|h| *h > 0)
-        .or_else(|| face.glyph_index('H').and_then(|g| face.glyph_bounding_box(g)).map(|b| b.y_max))
-        .map_or(0.7, |h| h as f64 / upm);
     // mere iz obrisov: kar se res natisne, ne kar piše v glavi pisave
     let top = |c: char| face.glyph_index(c).and_then(|g| face.glyph_bounding_box(g)).map(|b| b.y_max as f64 / upm);
+    // velike črke niso nikoli nižje od male x; takšna glava (Special Elite) je napačna
+    let lowest = top('x').unwrap_or(0.0);
+    let cap = face
+        .capital_height()
+        .map(|h| h as f64 / upm)
+        .filter(|h| *h > 0.0 && *h >= lowest)
+        .or_else(|| top('H'))
+        .unwrap_or(0.7);
     let x_height = top('x').unwrap_or(0.5 * cap / 0.7);
     let digit_height = ('0'..='9').filter_map(top).reduce(f64::min).unwrap_or(cap);
     Metrics { ascender: face.ascender() as f64 / upm, descender: -face.descender() as f64 / upm, cap_height: cap, x_height, digit_height }

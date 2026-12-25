@@ -8,6 +8,7 @@ pub mod history;
 mod icons;
 mod layers;
 pub mod ops;
+pub mod fontpicker;
 mod props;
 mod reference;
 
@@ -102,6 +103,21 @@ impl Editing {
         self.history.record(&c.template, label, key);
         c.template = new;
         c.dirty = true;
+    }
+
+    /// Zamenja predogled brez novega koraka v zgodovini (korak pred njim ostane).
+    pub fn preview(&mut self, s: &mut Session, new: Template) {
+        if let Some(c) = s.current.as_mut() {
+            c.template = new.sanitized();
+            c.dirty = self.saved.as_ref() != Some(&c.template);
+        }
+    }
+
+    /// Razveljavi predogled, kot da ga ni bilo.
+    pub fn discard_preview(&mut self, s: &mut Session) {
+        if let Some(t) = self.history.discard() {
+            self.preview(s, t);
+        }
     }
 
     /// Sprememba v enem koraku.
@@ -630,7 +646,8 @@ impl EditorScreen {
 
     fn keyboard(&mut self, ctx: &egui::Context, s: &mut Session) {
         // med pisanjem, v odprtem oknu ali med vlečenjem bližnjice mirujejo
-        if ctx.wants_keyboard_input() || self.save_as.is_some() || self.canvas.dragging() || ctx.memory(|m| m.top_modal_layer().is_some()) {
+        // izbirnik pisav sam bere puščice, Enter in Esc
+        if self.props.picking() || ctx.wants_keyboard_input() || self.save_as.is_some() || self.canvas.dragging() || ctx.memory(|m| m.top_modal_layer().is_some()) {
             return;
         }
         let ctrl = |k: Key| KeyboardShortcut::new(Modifiers::COMMAND, k);
