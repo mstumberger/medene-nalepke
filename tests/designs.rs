@@ -30,7 +30,7 @@ fn added() -> impl Iterator<Item = &'static str> {
 fn earlier_designs_keep_their_place_and_new_ones_follow() {
     let first: Vec<&str> = BUILTIN.iter().take(EARLIER.len()).map(|b| b.0).collect();
     assert_eq!(first, EARLIER);
-    assert_eq!(added().count(), 24);
+    assert_eq!(added().count(), 41);
     let ids: BTreeSet<&str> = BUILTIN.iter().map(|b| b.0).collect();
     let names: BTreeSet<String> = ids.iter().map(|id| builtin(id).unwrap().name).collect();
     assert_eq!((ids.len(), names.len()), (BUILTIN.len(), BUILTIN.len()), "oznake in imena so različni");
