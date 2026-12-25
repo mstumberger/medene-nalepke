@@ -90,7 +90,7 @@ impl App {
             return None;
         }
         if test {
-            return Some(Dialog::TestPage);
+            return Some(Dialog::TestPage { calibrating: true });
         }
         (!cancel).then_some(Dialog::Wizard(w))
     }

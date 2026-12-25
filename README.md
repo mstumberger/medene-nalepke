@@ -84,8 +84,10 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 **Sheets and calibration**
 - 91 built-in blank A4 layouts (30 round, 49 rectangular, 12 oval), 5 pre-printed ones, custom sheets, plain paper with cut lines
 - Default sheet: Avery Zweckform L7104REV / L3416 (60 mm round, 12 per sheet)
-- Calibration per printer and per sheet: print a test page on plain paper, measure, and the
-  wizard computes the left margin, top margin and both pitches
+- Calibration per printer and per sheet, with an offset for every row and column: print the test page
+  on plain paper, lay it on the label sheet, and type the numbers the scales show into the same
+  picture on the screen. A second test page refines the first
+- A wizard that computes the left margin, top margin and both pitches from ruler measurements
 
 ## Download
 

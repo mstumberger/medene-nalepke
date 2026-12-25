@@ -29,6 +29,11 @@ impl PageView {
 
     /// Nariše stran v velikosti `size` (točke) in vrne njen pravokotnik.
     pub fn show(&mut self, ui: &mut egui::Ui, state: &AppState, cal: &Calibration, size: egui::Vec2) -> (egui::Response, Rect) {
+        self.show_svg(ui, size, state.page_signature(cal), state.sheet().page().0, || state.screen_page_svg(cal))
+    }
+
+    /// Kot `show` za poljubno stran, široko `page_w` mm; `signature` pove, kdaj jo je treba narisati znova.
+    pub fn show_svg(&mut self, ui: &mut egui::Ui, size: egui::Vec2, signature: u64, page_w: f64, svg: impl FnOnce() -> String) -> (egui::Response, Rect) {
         let (response, painter) = ui.allocate_painter(size, egui::Sense::click_and_drag());
         let rect = response.rect;
         // papir leži na podlagi; senca in rob sta zunaj njega, izris pole ostane tak, kot je
@@ -39,11 +44,10 @@ impl PageView {
             let ppp = ui.ctx().pixels_per_point();
             let k = (MAX_PX / (size.max_elem() * ppp)).min(1.0) * ppp;
             let px = [(size.x * k).round() as u32, (size.y * k).round() as u32];
-            let key = (state.page_signature(cal), px);
+            let key = (signature, px);
             if self.key != Some(key) {
-                let svg = state.screen_page_svg(cal);
-                let per_mm = f64::from(px[0]) / state.sheet().page().0;
-                self.texture = Some(output::rasterize(&svg, per_mm, false).map(|pm| {
+                let per_mm = f64::from(px[0]) / page_w;
+                self.texture = Some(output::rasterize(&svg(), per_mm, false).map(|pm| {
                     let image = egui::ColorImage::from_rgba_premultiplied([pm.width() as usize, pm.height() as usize], pm.data());
                     ui.ctx().load_texture(self.name, image, egui::TextureOptions::LINEAR)
                 }));
@@ -66,7 +70,7 @@ impl PageView {
 }
 
 /// Obris mesta v točkah zaslona; `grow` ga razširi (točke).
-fn outline(label: LabelShape, r: Rect, grow: f32) -> Vec<Pos2> {
+pub(super) fn outline(label: LabelShape, r: Rect, grow: f32) -> Vec<Pos2> {
     let c = r.center();
     let (hw, hh) = (r.width() / 2.0 + grow, r.height() / 2.0 + grow);
     match label {

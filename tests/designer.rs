@@ -235,7 +235,7 @@ fn different_labels_on_one_page_look_like_each_alone() {
     let k = 4.0;
     let sh = sheet_by_id("L7104REV");
     // nazivne mere so cela števila, zato piksli sovpadejo
-    let cal = sh.nominal;
+    let cal = sh.nominal.clone();
     let make = |dark: bool, prefix: &str| {
         let mut t = builtin("klasicna-okrogla-60").unwrap();
         if dark {
@@ -604,7 +604,7 @@ fn bleed_is_clipped_to_half_the_pitch() {
     near("y", range(px.iter().map(|p| p.1)), (53.25, 91.35), 0.11);
 
     // ena sama vrstica in stolpec: korak 0 ne sme izbrisati nalepke
-    let one = SheetDef { cols: 1, rows: 1, nominal: Calibration { left: 10.0, top: 10.0, pitch_x: 0.0, pitch_y: 0.0 }, ..s };
+    let one = SheetDef { cols: 1, rows: 1, nominal: Calibration { left: 10.0, top: 10.0, pitch_x: 0.0, pitch_y: 0.0, ..Calibration::default() }, ..s };
     let pm = output::rasterize(&compose_svg(&[Some(RenderedSlot { key: 0, rendered: &r })], &one, &one.nominal, false), 4.0, false).unwrap();
     assert!(pm.pixel(80, 80).unwrap().alpha() == 255);
 }
@@ -962,13 +962,13 @@ fn absurd_sheets_do_not_panic() {
     let nan = f64::NAN;
     let base = sheet_by_id("L7104REV");
     for (cols, rows, d, page, cal) in [
-        (u32::MAX, u32::MAX, 60.0, 210.0, base.nominal),
-        (0, 5, 60.0, 210.0, base.nominal),
-        (3, 4, nan, nan, Calibration { left: nan, top: f64::INFINITY, pitch_x: nan, pitch_y: -1e300 }),
-        (3, 4, -60.0, 1e300, Calibration { left: -5.0, top: 0.0, pitch_x: 0.0, pitch_y: -7.0 }),
+        (u32::MAX, u32::MAX, 60.0, 210.0, base.nominal.clone()),
+        (0, 5, 60.0, 210.0, base.nominal.clone()),
+        (3, 4, nan, nan, Calibration { left: nan, top: f64::INFINITY, pitch_x: nan, pitch_y: -1e300, ..Calibration::default() }),
+        (3, 4, -60.0, 1e300, Calibration { left: -5.0, top: 0.0, pitch_x: 0.0, pitch_y: -7.0, ..Calibration::default() }),
     ] {
         for label in [LabelShape::Round { diameter: d }, LabelShape::Rect { width: d, height: d, corner_r: nan }, LabelShape::Ellipse { width: d, height: d }, LabelShape::Amphora { width: d }] {
-            let s = SheetDef { cols, rows, page_w: page, page_h: page, label, nominal: cal, ..base.clone() };
+            let s = SheetDef { cols, rows, page_w: page, page_h: page, label, nominal: cal.clone(), ..base.clone() };
             assert!(s.capacity() <= sheet::MAX_SLOTS);
             assert_eq!(s.slot_origins(&cal).len(), s.capacity());
             let (w, h) = s.page();

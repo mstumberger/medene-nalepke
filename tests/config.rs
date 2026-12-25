@@ -37,7 +37,7 @@ fn sheet(id: &str) -> SheetDef {
 }
 
 fn cal(left: f64, top: f64, pitch_x: f64, pitch_y: f64) -> Calibration {
-    Calibration { left, top, pitch_x, pitch_y }
+    Calibration { left, top, pitch_x, pitch_y, ..Calibration::default() }
 }
 
 fn write(path: &Path, content: &[u8]) {
@@ -144,12 +144,12 @@ fn calibration_defaults_set_and_reset() {
     assert_eq!(c.calibration("A", &avery), avery_default);
     assert_eq!(c.calibration("A", &lp), lp_default);
     let mine = cal(9.0, 19.0, 67.0, 67.0);
-    c.set_calibration("A", "L7104REV", mine);
+    c.set_calibration("A", "L7104REV", mine.clone());
     assert_eq!(c.calibration("A", &avery), mine);
     assert_eq!(c.calibration("A", &lp), lp_default);
     assert_eq!(c.calibration("B", &avery), avery_default);
-    c.set_calibration("A", "LP12-60R", mine);
-    c.set_calibration("B", "L7104REV", mine);
+    c.set_calibration("A", "LP12-60R", mine.clone());
+    c.set_calibration("B", "L7104REV", mine.clone());
     c.reset_calibration("A", "L7104REV");
     assert_eq!(c.calibration("A", &avery), avery_default);
     assert_eq!(c.calibration("A", &lp), mine);

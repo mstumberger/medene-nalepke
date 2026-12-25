@@ -1680,7 +1680,7 @@ impl AppState {
 /// Ali mreža nalepk po meri res leži na strani in se nalepke ne prekrivajo.
 pub fn check_grid(s: &SheetDef) -> Result<(), String> {
     let (w, h) = s.label.size();
-    let c = s.nominal;
+    let c = &s.nominal;
     let numbers = [c.left, c.top, c.pitch_x, c.pitch_y, s.page_w, s.page_h];
     if numbers.iter().any(|v| !v.is_finite()) || s.cols == 0 || s.rows == 0 {
         return Err("Mere pole niso veljavne.".into());

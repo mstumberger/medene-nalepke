@@ -320,7 +320,7 @@ fn old_sheets_are_not_preprinted() {
     assert_eq!(builtin_sheets().iter().filter(|s| s.preprinted).count(), 5);
     let old = sheet("L7104REV");
     assert!(!old.preprinted);
-    let c = Calibration { left: 1.0, top: 2.0, pitch_x: 3.0, pitch_y: 4.0 };
+    let c = Calibration { left: 1.0, top: 2.0, pitch_x: 3.0, pitch_y: 4.0, ..Calibration::default() };
     assert_eq!(c.offset(0.0, 0.0), c);
 }
 

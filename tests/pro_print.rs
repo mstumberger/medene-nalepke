@@ -432,7 +432,7 @@ fn a_non_a4_sheet_keeps_its_page_size() {
         page_h: 150.0,
         cols: 1,
         rows: 2,
-        nominal: Calibration { left: 20.0, top: 10.0, pitch_x: 70.0, pitch_y: 70.0 },
+        nominal: Calibration { left: 20.0, top: 10.0, pitch_x: 70.0, pitch_y: 70.0, ..Calibration::default() },
         label: LabelShape::Round { diameter: 60.0 },
         ..l7104()
     };
