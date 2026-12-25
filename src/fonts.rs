@@ -140,6 +140,8 @@ pub(crate) fn all_data() -> Vec<&'static [u8]> {
     let mut built: Vec<&'static [u8]> = RAW.iter().map(|f| f.3).collect();
     // spremenljiva pisava je v seznamu večkrat, podatki pa so eni
     built.dedup_by_key(|d| d.as_ptr());
+    // uvoz SVG zna iz spremenljive pisave vzeti le privzeti rez (lahko je najtanjši): teh mu ne damo
+    built.retain(|d| ttf_parser::Face::parse(d, 0).is_ok_and(|f| !f.is_variable()));
     built.into_iter().chain(user().iter().map(|u| u.data)).collect()
 }
 
