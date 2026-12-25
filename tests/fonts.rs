@@ -5,7 +5,7 @@ use common::Temp;
 use medene_nalepke::app::editor::fontpicker::{self, list, PAIRS};
 use medene_nalepke::config::{Config, MAX_RECENT_FONTS};
 use medene_nalepke::fonts::{self, FamilyInfo};
-use medene_nalepke::template::{self, Element};
+use medene_nalepke::template::{self, Element, RunDef};
 use medene_nalepke::text::{self, Run};
 use std::fs;
 use std::path::PathBuf;
@@ -170,8 +170,11 @@ fn pairs_change_the_title_and_smaller_texts() {
                 assert!(families.iter().any(|f| f.name == run.font && f.faces.contains(&(run.weight, run.italic))), "{}", run.font);
                 if i == title {
                     assert_eq!(run.font, head);
-                } else if biggest(&l.el).unwrap() < limit && !l.locked {
+                } else if biggest(&original.elements[i].el).unwrap() < limit && !l.locked {
                     assert_eq!(run.font, body);
+                    let Element::Text(before) = &original.elements[i].el else { unreachable!() };
+                    let x = |r: &RunDef| r.size * text::metrics(&r.font, r.weight, r.italic).x_height;
+                    assert!(x(run) >= x(&before.runs[r]) - 1e-9, "{body}: male črke so nižje");
                 } else {
                     let Element::Text(before) = &original.elements[i].el else { unreachable!() };
                     assert_eq!(run.font, before.runs[r].font);

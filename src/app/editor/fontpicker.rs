@@ -80,7 +80,8 @@ fn set_family(run: &mut RunDef, families: &[FamilyInfo], family: &str, weight: u
     (run.weight, run.italic) = families.iter().find(|f| f.name == family).and_then(|f| ops::nearest_face(&f.faces, weight, italic)).unwrap_or((weight, italic));
 }
 
-/// Naslovu (vsi deli plasti `title`) da prvo pisavo, vsem manjšim besedilom drugo.
+/// Naslovu (vsi deli plasti `title`) da prvo pisavo, vsem manjšim besedilom drugo; pisava z nižjimi
+/// malimi črkami se ustrezno poveča.
 pub fn apply_pair(t: &mut Template, title: usize, families: &[FamilyInfo], (head, body): (&str, &str)) {
     let size = |el: &Element| match el {
         Element::Text(te) => te.runs.iter().map(|r| r.size).reduce(f64::max),
@@ -95,7 +96,11 @@ pub fn apply_pair(t: &mut Template, title: usize, families: &[FamilyInfo], (head
             if i == title {
                 set_family(run, families, head, 700, italic);
             } else if small {
+                let x = |r: &RunDef| text::metrics(&r.font, r.weight, r.italic).x_height;
+                let before = x(run);
                 set_family(run, families, body, weight, italic);
+                // male črke ne smejo postati nižje: zakonska najmanjša višina ostane dosežena
+                run.size *= (before / x(run)).max(1.0);
             }
         }
     }
