@@ -1,5 +1,5 @@
 //! Pomočniki v obrazcih: datum polnjenja s časom uporabnosti, lot iz datuma in računanje iz kilogramov.
-use super::print_screen::{full_date_row, number_combo_ids, roomy};
+use super::print_screen::{full_date_row, number_combo_ids, roomy, text_field};
 use super::theme;
 use crate::batch;
 use crate::config::Config;
@@ -46,6 +46,61 @@ pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
     }
 }
 
+/// Polje za lot z gumbom »Nov lot...«; `new` dobi vsebino okna, ko ga uporabnik odpre.
+pub fn lot_field(ui: &mut egui::Ui, cfg: &mut Config, hint: &str, new: &mut Option<String>) -> egui::Response {
+    let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+    ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        let button = if roomy(ui) { ui.add(theme::button("Nov lot...")) } else { ui.button("Nov lot...") };
+        if button.on_hover_text("Začni nov lot ali se vrni na enega zadnjih.").clicked() {
+            *new = Some(batch::suggest_lot(&cfg.fields.lot));
+        }
+        text_field(ui, &mut cfg.fields.lot, hint)
+    })
+    .inner
+}
+
+/// Okno »Nov lot«, dokler je `new` poln. Lot se spremeni samo z »Uporabi« ali s klikom na zadnjega.
+pub fn new_lot_dialog(ctx: &egui::Context, cfg: &mut Config, new: &mut Option<String>) {
+    let Some(lot) = new else { return };
+    let recent: Vec<String> = cfg.recent_lots.iter().filter(|l| l.as_str() != cfg.fields.lot.trim()).cloned().collect();
+    let (mut picked, mut cancel) = (None, false);
+    let closed = theme::modal(ctx, "nov-lot", "Nov lot", 460.0, |ui| {
+        ui.add(egui::Label::new("Lot označuje eno točenje ali eno polnjenje iz iste posode. Spremeni ga, ko začneš novo.").wrap());
+        ui.add_space(8.0);
+        let field = text_field(ui, lot, "npr. L/1/2026");
+        let entered = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+        if ui.memory(|m| m.focused().is_none()) && !entered {
+            field.request_focus();
+        }
+        if !recent.is_empty() {
+            theme::field_label(ui, "Zadnji loti");
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+                for old in &recent {
+                    if theme::chip(ui, false, old.as_str()).on_hover_text("Takoj preklopi na ta lot.").clicked() {
+                        picked = Some(old.clone());
+                    }
+                }
+            });
+        }
+        ui.add_space(8.0);
+        let filled = !lot.trim().is_empty();
+        theme::actions(ui, |ui| {
+            let apply = ui.add_enabled(filled, theme::primary_button("Uporabi")).clicked();
+            cancel = ui.add(theme::button("Prekliči")).clicked();
+            if apply || (entered && filled) {
+                picked = Some(lot.clone());
+            }
+        });
+    });
+    if let Some(lot) = &picked {
+        cfg.start_lot(lot);
+    }
+    if picked.is_some() || cancel || closed {
+        *new = None;
+    }
+}
+
 /// Lot iz datuma polnjenja (samo s klikom) in pojasnilo.
 pub fn lot_options(ui: &mut egui::Ui, cfg: &mut Config) {
     let dated = batch::date_lot(cfg.batch.filled);
@@ -53,6 +108,9 @@ pub fn lot_options(ui: &mut egui::Ui, cfg: &mut Config) {
         ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
         let from_date = theme::chip(ui, cfg.fields.lot == dated, format!("Iz datuma: {dated}"));
         if from_date.on_hover_text("Dan, mesec in leto polnjenja skupaj, brez pik.").clicked() {
+            // prejšnji lot ostane med zadnjimi, da se da vrniti nanj
+            let old = cfg.fields.lot.clone();
+            cfg.remember_lot(&old);
             cfg.lot_from_filling();
         }
     });

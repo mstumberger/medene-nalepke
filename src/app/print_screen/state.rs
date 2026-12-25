@@ -1109,8 +1109,15 @@ impl AppState {
         }
     }
 
-    /// Po uspešnem tisku ali shranjevanju nalepk: pola gre takoj na disk. Lot se ne spremeni.
+    /// Po uspešnem tisku ali shranjevanju nalepk: uporabljeni lot gre med zadnje in vse takoj na
+    /// disk. Lot se ne spremeni. Pri seriji (različni loti na poli) velja vpisani.
     pub fn after_output(&mut self) -> Result<(), String> {
+        let mut lots = self.cfg.job.slots.iter().flatten().map(|c| c.fields.lot.as_str());
+        let used = match lots.next() {
+            Some(first) if lots.all(|l| l == first) => first.to_string(),
+            _ => self.cfg.fields.lot.clone(),
+        };
+        self.cfg.remember_lot(&used);
         self.save()
     }
 

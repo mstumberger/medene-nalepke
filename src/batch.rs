@@ -56,6 +56,17 @@ pub fn is_date_lot(lot: &str) -> bool {
     d.day > 0 && d.is_valid() && date_lot(d) == lot.trim()
 }
 
+/// Predlog v oknu »Nov lot...«: pri obliki "L/<številka>/<leto>" naslednja številka istega leta,
+/// sicer nič (uporabnikove sheme program ne ugiba).
+pub fn suggest_lot(current: &str) -> String {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let parts = current.trim().strip_prefix("L/").and_then(|rest| rest.split_once('/'));
+    parts
+        .filter(|(n, year)| digits(n) && digits(year) && year.len() == 4)
+        .and_then(|(n, year)| Some(format!("L/{}/{year}", n.parse::<u32>().ok()?.checked_add(1)?)))
+        .unwrap_or_default()
+}
+
 impl Config {
     /// Nov datum polnjenja. Rok in lot mu sledita samo, če sta bila iz njega izračunana.
     pub fn set_filled(&mut self, filled: Date) {

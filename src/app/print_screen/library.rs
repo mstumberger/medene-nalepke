@@ -183,7 +183,11 @@ impl App {
         }
 
         theme::field_label(ui, "Lot");
-        text_field(ui, &mut self.state.cfg.fields.lot, "");
+        let mut new_lot = None;
+        batch_form::lot_field(ui, &mut self.state.cfg, "", &mut new_lot);
+        if let Some(lot) = new_lot {
+            self.dialog = Some(super::dialogs::Dialog::NewLot { lot });
+        }
         batch_form::lot_options(ui, &mut self.state.cfg);
 
         if needs.country || group != Group::Spirits {

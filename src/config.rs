@@ -113,6 +113,8 @@ pub struct Config {
     pub template_id: String,
     pub sheet_id: String,
     pub brightness: f64,
+    /// zadnji uporabljeni loti, najnovejši prvi (največ `RECENT_LOTS`)
+    pub recent_lots: Vec<String>,
     /// nazadnje uporabljen tiskalnik, "" = noben
     pub printer: String,
     /// v vodniku izbrano »Brez tiskalnika«: program ga ne izbere sam
@@ -157,6 +159,9 @@ pub struct Config {
     pub batch: Batch,
 }
 
+/// Koliko lotov ponudi okno »Nov lot...« za hitro vrnitev.
+pub const RECENT_LOTS: usize = 5;
+
 /// Največji zamik besedila na predtiskani nalepki v eno smer (mm).
 pub const MAX_TEXT_OFFSET_MM: f64 = 20.0;
 
@@ -167,6 +172,7 @@ impl Default for Config {
             template_id: BUILTIN[0].0.into(),
             sheet_id: "L7104REV".into(),
             brightness: 0.0,
+            recent_lots: Vec::new(),
             printer: String::new(),
             no_printer: false,
             printers: BTreeMap::new(),
@@ -339,6 +345,29 @@ impl Config {
 
     pub fn set_devmode(&mut self, printer: &str, bytes: &[u8]) {
         self.printers.entry(printer.to_string()).or_default().devmode = BASE64.encode(bytes);
+    }
+
+    /// Lot da na začetek seznama zadnjih; vsak je na njem samo enkrat.
+    pub fn remember_lot(&mut self, lot: &str) {
+        let lot = lot.trim();
+        if lot.is_empty() {
+            return;
+        }
+        self.recent_lots.retain(|l| l != lot);
+        self.recent_lots.insert(0, lot.to_string());
+        self.recent_lots.truncate(RECENT_LOTS);
+    }
+
+    /// Uporabnik začne (ali spet vzame) lot; prejšnji ostane med zadnjimi. Prazen ne naredi nič.
+    pub fn start_lot(&mut self, lot: &str) {
+        let lot = lot.trim().to_string();
+        if lot.is_empty() {
+            return;
+        }
+        let old = self.fields.lot.clone();
+        self.remember_lot(&old);
+        self.remember_lot(&lot);
+        self.fields.lot = lot;
     }
 
     /// Shrani trenutno izbiro; enako ime zamenja staro. Prazno ime se ne shrani.

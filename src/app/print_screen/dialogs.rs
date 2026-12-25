@@ -2,6 +2,7 @@
 use super::calibrate::CalibrationForm;
 use super::state::{Series, AUTO_SHEET};
 use super::tools::{CsvDialog, Wizard};
+use crate::app::batch_form;
 use crate::app::product_form::Needs;
 use super::{labels_phrase, theme, App, JobKind, Sent};
 use crate::config::MAX_TEXT_OFFSET_MM;
@@ -16,6 +17,8 @@ use std::path::PathBuf;
 
 pub enum Dialog {
     ConfirmPrint,
+    /// vpis v oknu »Nov lot«
+    NewLot { lot: String },
     /// datoteka je shranjena
     Saved { kind: &'static str, text: String, folder: PathBuf },
     /// `calibrating`: potem se spet odpre kalibracija, kamor gredo številke s papirja
@@ -175,6 +178,11 @@ impl App {
         // `Some`: okno ostane odprto
         self.dialog = match dialog {
             Dialog::ConfirmPrint => self.print_dialog(ctx),
+            Dialog::NewLot { lot } => {
+                let mut new = Some(lot);
+                batch_form::new_lot_dialog(ctx, &mut self.state.cfg, &mut new);
+                new.map(|lot| Dialog::NewLot { lot })
+            }
             Dialog::Saved { kind, text, folder } => self.saved_dialog(ctx, kind, text, folder),
             Dialog::TestPage { calibrating } => self.test_page_dialog(ctx, calibrating),
             Dialog::Calibration(form) => self.calibration_dialog(ctx, form),
