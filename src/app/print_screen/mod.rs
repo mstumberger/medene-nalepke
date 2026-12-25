@@ -4,6 +4,7 @@ mod dialogs;
 mod history;
 mod library;
 mod page;
+mod printer;
 mod simple;
 mod slot_panel;
 mod state;
@@ -79,6 +80,7 @@ impl PrintScreen {
             app.state.commit();
         }
         app.poll_printers();
+        app.poll_options(ctx);
         app.poll_job();
         if app.simple() {
             let leftover = app.state.simple_step();
@@ -125,6 +127,8 @@ struct App {
     printers: Vec<String>,
     printer_error: Option<String>,
     printer_list: Option<Receiver<PrinterList>>,
+    /// nastavitve CUPS za tiskalnik z danim imenom
+    printer_options: Option<(String, printer::Loaded)>,
     job: Option<Job>,
     nav: Option<Nav>,
     /// skupno okno, ki naj se odpre
@@ -149,6 +153,7 @@ impl App {
             printers: Vec::new(),
             printer_error: None,
             printer_list: None,
+            printer_options: None,
             job: None,
             nav: None,
             window: None,
@@ -212,6 +217,8 @@ impl App {
             ctx.request_repaint();
         });
         self.printer_list = Some(rx);
+        // »Osveži« prebere tudi nastavitve znova
+        self.printer_options = None;
     }
 
     fn poll_printers(&mut self) {
@@ -390,6 +397,10 @@ impl App {
     }
 
     fn printer_settings(&mut self) {
+        if print::HAS_PRINTER_OPTIONS {
+            self.dialog = Some(Dialog::PrinterOptions);
+            return;
+        }
         let printer = self.state.cfg.printer.clone();
         let current = self.state.cfg.devmode(&printer);
         // brez gonilnikovega okna (`print::HAS_DRIVER_DIALOG`) klic vrne razlago

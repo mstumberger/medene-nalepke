@@ -164,6 +164,10 @@ impl App {
                 ui.set_max_width(ui.available_width() - 12.0);
                 self.selection(ui);
                 self.problem_list(ui);
+                if crate::print::HAS_PRINTER_OPTIONS {
+                    theme::section_header(ui, "Nastavitve tiskalnika");
+                    self.printer_options_ui(ui, "plosca");
+                }
                 ui.add_space(12.0);
             });
         });

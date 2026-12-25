@@ -6,6 +6,7 @@
 //! Pot iz njih sestavimo šele po preverjanju (`safe_id`), da ni mogoče poseči izven mape.
 use crate::batch::Batch;
 use crate::model::{Fields, Group};
+use crate::print::options::{self, PrinterOption};
 use crate::profile::Profile;
 use crate::render::image_mime;
 use crate::fonts::{self, FontInfo};
@@ -55,6 +56,9 @@ pub struct PrinterSettings {
     /// preliv pri tisku (mm) po polah; česar ni, je kot v dizajnu
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub bleed: BTreeMap<String, f64>,
+    /// izbrane nastavitve tiskalnika CUPS (ključ = vrednost); česar ni, velja privzeto tiskalnika
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub options: BTreeMap<String, String>,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -356,6 +360,32 @@ impl Config {
 
     pub fn set_devmode(&mut self, printer: &str, bytes: &[u8]) {
         self.printers.entry(printer.to_string()).or_default().devmode = BASE64.encode(bytes);
+    }
+
+    pub fn printer_option(&self, printer: &str, key: &str) -> Option<String> {
+        self.printers.get(printer)?.options.get(key).cloned()
+    }
+
+    /// `None` = privzeto tiskalnika (nič se ne shrani).
+    pub fn set_printer_option(&mut self, printer: &str, key: &str, value: Option<String>) {
+        match value {
+            Some(v) => {
+                self.printers.entry(printer.to_string()).or_default().options.insert(key.to_string(), v);
+            }
+            None => {
+                if let Some(p) = self.printers.get_mut(printer) {
+                    p.options.remove(key);
+                }
+            }
+        }
+    }
+
+    /// Zavrže shranjene izbire, ki jih tiskalnik ne ponuja več.
+    pub fn drop_stale_options(&mut self, printer: &str, offered: &[PrinterOption]) {
+        if let Some(p) = self.printers.get_mut(printer) {
+            let keep = options::accepted(offered, &p.options);
+            p.options.retain(|k, v| keep.iter().any(|(key, value)| key == k && value == v));
+        }
     }
 
     /// Lot da na začetek seznama zadnjih; vsak je na njem samo enkrat.
