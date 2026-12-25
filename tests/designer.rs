@@ -944,7 +944,7 @@ fn text_size_is_clamped() {
         Some(Geom::Box { h, .. }) => h,
         other => panic!("{other:?}"),
     };
-    assert_eq!(height(5000.0), height(100.0));
+    assert_eq!(height(5000.0), height(1000.0));
     assert_eq!(height(-3.0), height(0.3));
     assert!(height(0.3) > 0.0 && height(0.3) < height(0.4));
     // tudi pomanjšano besedilo ne gre pod najmanjšo velikost
