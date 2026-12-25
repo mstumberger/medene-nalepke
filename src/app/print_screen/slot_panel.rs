@@ -165,7 +165,9 @@ impl App {
                 self.selection(ui);
                 self.problem_list(ui);
                 if crate::print::HAS_PRINTER_OPTIONS {
-                    theme::section_header(ui, "Nastavitve tiskalnika");
+                    ui.add_space(12.0);
+                    // v ozki plošči gre naslov v dve vrstici; širši bi razrinil polja čez rob
+                    ui.add(egui::Label::new(RichText::new("Nastavitve tiskalnika").font(theme::display(theme::SECTION))).wrap());
                     self.printer_options_ui(ui, "plosca");
                 }
                 ui.add_space(12.0);

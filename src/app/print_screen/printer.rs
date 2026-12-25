@@ -81,6 +81,7 @@ impl App {
             ui.add(egui::Label::new("Ta tiskalnik ne ponuja dodatnih nastavitev.").wrap());
             return;
         }
+        ui.add(egui::Label::new(theme::muted("Velikosti papirja in merila tu ni: določi ju program po izbrani poli, da nalepke ostanejo na mestu.")).wrap());
         let (main, other) = options::split(&list);
         for (role, option) in main {
             self.option_picker(ui, id, &printer, role.label(), option);
@@ -96,8 +97,6 @@ impl App {
                 }
             });
         }
-        ui.add_space(6.0);
-        ui.add(egui::Label::new(theme::muted("Velikosti papirja in merila tu ni: določi ju program po izbrani poli, da nalepke ostanejo na mestu.")).wrap());
     }
 
     fn option_picker(&mut self, ui: &mut egui::Ui, id: &str, printer: &str, label: &str, option: &PrinterOption) {
@@ -106,7 +105,7 @@ impl App {
         let current = self.state.cfg.printer_option(printer, &option.key).filter(|v| option.choices.contains(v));
         let mut chosen = current.clone();
         let text = chosen.as_deref().map_or_else(|| DEFAULT.to_string(), |v| shown(option, v));
-        let combo = theme::combo((id, "moznost", &option.key)).width(ui.available_width() - 8.0).truncate().selected_text(text);
+        let combo = theme::combo((id, "moznost", &option.key)).width(ui.available_width() - 2.0 * ui.spacing().button_padding.x).truncate().selected_text(text);
         let response = combo.show_ui(ui, |ui| {
             ui.selectable_value(&mut chosen, None, DEFAULT);
             for value in &option.choices {
@@ -127,10 +126,7 @@ impl App {
             if self.printer_ready() {
                 ui.add(egui::Label::new(theme::muted(&self.state.cfg.printer)).wrap());
             }
-            egui::ScrollArea::vertical().max_height(room(ctx, 230.0)).show(ui, |ui| {
-                ui.set_max_width(ui.available_width() - 12.0);
-                self.printer_options_ui(ui, "okno");
-            });
+            theme::dialog_scroll(ui, room(ctx, 190.0), |ui| self.printer_options_ui(ui, "okno"));
             ui.add_space(8.0);
             theme::actions(ui, |ui| ok = ui.add(theme::primary_button("V redu")).clicked());
         });
