@@ -28,11 +28,11 @@ impl Cut {
     }
 }
 
-fn dot(out: &mut String, (x, y): Point, r: f64, fill: &str) {
+pub(crate) fn dot(out: &mut String, (x, y): Point, r: f64, fill: &str) {
     let _ = write!(out, r#"<circle cx="{x:.2}" cy="{y:.2}" r="{r:.2}" fill="{fill}"/>"#);
 }
 
-fn line(out: &mut String, a: Point, b: Point, width: f64, color: &str) {
+pub(crate) fn line(out: &mut String, a: Point, b: Point, width: f64, color: &str) {
     let _ = write!(
         out,
         r#"<path d="M{:.2},{:.2} L{:.2},{:.2}" fill="none" stroke="{color}" stroke-width="{width:.2}" stroke-linecap="round"/>"#,
@@ -41,19 +41,19 @@ fn line(out: &mut String, a: Point, b: Point, width: f64, color: &str) {
 }
 
 /// Risba v lastnih enotah, postavljena v `at`, zasukana za `deg` in povečana za `s`.
-fn placed(out: &mut String, at: Point, deg: f64, s: f64, art: &str) {
+pub(crate) fn placed(out: &mut String, at: Point, deg: f64, s: f64, art: &str) {
     let _ = write!(out, r#"<g transform="translate({:.2} {:.2}) rotate({deg:.1}) scale({s:.4})">{art}</g>"#, at.0, at.1);
 }
 
 /// Točka in smer (stopinje) na krivulji s krmilno točko `c`.
-fn bend(a: Point, c: Point, b: Point, t: f64) -> (Point, f64) {
+pub(crate) fn bend(a: Point, c: Point, b: Point, t: f64) -> (Point, f64) {
     let u = 1.0 - t;
     let at = |a: f64, c: f64, b: f64| u * u * a + 2.0 * u * t * c + t * t * b;
     let slope = |a: f64, c: f64, b: f64| u * (c - a) + t * (b - c);
     ((at(a.0, c.0, b.0), at(a.1, c.1, b.1)), slope(a.1, c.1, b.1).atan2(slope(a.0, c.0, b.0)).to_degrees())
 }
 
-fn stem(out: &mut String, a: Point, c: Point, b: Point, width: f64, color: &str) {
+pub(crate) fn stem(out: &mut String, a: Point, c: Point, b: Point, width: f64, color: &str) {
     let _ = write!(
         out,
         r#"<path d="M{:.2},{:.2} Q{:.2},{:.2} {:.2},{:.2}" fill="none" stroke="{color}" stroke-width="{width:.2}" stroke-linecap="round"/>"#,
@@ -62,7 +62,7 @@ fn stem(out: &mut String, a: Point, c: Point, b: Point, width: f64, color: &str)
 }
 
 /// Koničast list dolžine `len`; `outline` = samo obris.
-fn blade(out: &mut String, at: Point, len: f64, deg: f64, fill: &str) {
+pub(crate) fn blade(out: &mut String, at: Point, len: f64, deg: f64, fill: &str) {
     placed(out, at, deg, len / 10.0, &format!(r#"<path d="M0 0 C2.5 -3.2 7 -3 10 0 C7 3 2.5 3.2 0 0 Z" fill="{fill}"/>"#));
 }
 
@@ -302,7 +302,7 @@ fn snowflake(out: &mut String, (x, y): Point, r: f64, color: &str) {
 }
 
 /// Stilizirana smreka: trikotne etaže.
-fn spruce(out: &mut String, (x, y): Point, tall: f64, fill: &str) {
+pub(crate) fn spruce(out: &mut String, (x, y): Point, tall: f64, fill: &str) {
     let half = tall * 0.26;
     let mut points = vec![(x, y - tall)];
     for k in 1..=4 {
@@ -321,7 +321,7 @@ fn spruce(out: &mut String, (x, y): Point, tall: f64, fill: &str) {
     let _ = write!(out, r#"<path d="{}" fill="{fill}"/>"#, path(&points));
 }
 
-fn heart(out: &mut String, at: Point, s: f64, fill: &str) {
+pub(crate) fn heart(out: &mut String, at: Point, s: f64, fill: &str) {
     placed(out, at, 0.0, s, &format!(r#"<path d="M0 4 C-2 2.4 -5 0.4 -5 -2.2 C-5 -4.8 -1.4 -5.4 0 -2.6 C1.4 -5.4 5 -4.8 5 -2.2 C5 0.4 2 2.4 0 4 Z" fill="{fill}"/>"#));
 }
 
@@ -608,7 +608,24 @@ pub(crate) fn draw(kind: OrnamentKind, f: &Frame, a: &str, b: &str) -> String {
         | OrnamentKind::Sunburst
         | OrnamentKind::Linden
         | OrnamentKind::Frame
-        | OrnamentKind::Drips => {}
+        | OrnamentKind::Drips
+        | OrnamentKind::ChristmasStar
+        | OrnamentKind::HollyWreath
+        | OrnamentKind::SnowVillage
+        | OrnamentKind::RedRibbon
+        | OrnamentKind::HollySprigs
+        | OrnamentKind::Fireworks
+        | OrnamentKind::NicholasBoot
+        | OrnamentKind::PussyWillow
+        | OrnamentKind::EasterEggs
+        | OrnamentKind::BeeHearts
+        | OrnamentKind::Bouquet
+        | OrnamentKind::Party
+        | OrnamentKind::Nursery
+        | OrnamentKind::Rings
+        | OrnamentKind::Laurel
+        | OrnamentKind::Gratitude
+        | OrnamentKind::GiftBand => {}
     }
     out
 }

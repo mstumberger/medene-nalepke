@@ -582,11 +582,28 @@ pub enum OrnamentKind {
     Wreath,
     Bee,
     Spruces,
+    ChristmasStar,
+    HollyWreath,
+    SnowVillage,
+    RedRibbon,
+    HollySprigs,
+    Fireworks,
+    NicholasBoot,
+    PussyWillow,
+    EasterEggs,
+    BeeHearts,
+    Bouquet,
+    Party,
+    Nursery,
+    Rings,
+    Laurel,
+    Gratitude,
+    GiftBand,
 }
 
 impl OrnamentKind {
     /// Vrsta, ime v meniju in privzeti barvi.
-    pub const ALL: [(OrnamentKind, &'static str, &'static str, &'static str); 22] = [
+    pub const ALL: [(OrnamentKind, &'static str, &'static str, &'static str); 39] = [
         (OrnamentKind::Honeycomb, "Satovje, ki zbledi", "#C98A20", "#F6C14A"),
         (OrnamentKind::Meadow, "Travnik s cvetjem", "#5E7F2E", "#E2962B"),
         (OrnamentKind::Garland, "Venec s cvetjem in čebelami", "#5E7F2E", "#F0A81C"),
@@ -609,6 +626,23 @@ impl OrnamentKind {
         (OrnamentKind::Wreath, "Venec s srčkom", "#7C8F6A", "#D9A0A0"),
         (OrnamentKind::Bee, "Velika čebelica", "#3A2A12", "#FFC93C"),
         (OrnamentKind::Spruces, "Smrekov gozd", "#1F3D2F", "#6E8B6A"),
+        (OrnamentKind::ChristmasStar, "Zvezda in smrekove vejice", "#E9C46A", "#5E9A6E"),
+        (OrnamentKind::HollyWreath, "Venec iz bodike s pentljo", "#2E6B3F", "#B5262E"),
+        (OrnamentKind::SnowVillage, "Zasnežena vas", "#F4F8FF", "#FFD66B"),
+        (OrnamentKind::RedRibbon, "Rdeča pentlja", "#B01E2C", "#C9A24B"),
+        (OrnamentKind::HollySprigs, "Vejici bodike za trak", "#174A34", "#B5262E"),
+        (OrnamentKind::Fireworks, "Ognjemet", "#F5CF6B", "#9FD4F0"),
+        (OrnamentKind::NicholasBoot, "Miklavžev škorenj in sladkarije", "#1F2A55", "#F2B518"),
+        (OrnamentKind::PussyWillow, "Vrbove mačice", "#7A5A34", "#EDEAE2"),
+        (OrnamentKind::EasterEggs, "Pirhi z vzorci", "#A8231F", "#FFF6E6"),
+        (OrnamentKind::BeeHearts, "Srčki in čebelici", "#C02B4C", "#F29AB0"),
+        (OrnamentKind::Bouquet, "Šopek cvetja", "#C0456E", "#9B7BC0"),
+        (OrnamentKind::Party, "Zastavice in baloni", "#E4572E", "#F3A712"),
+        (OrnamentKind::Nursery, "Luna in zvezde", "#8FB8D8", "#F5C869"),
+        (OrnamentKind::Rings, "Prstana in evkaliptus", "#A85F4A", "#8FA68E"),
+        (OrnamentKind::Laurel, "Lovorov venec z zvezdami", "#D9B45C", "#B08D3E"),
+        (OrnamentKind::Gratitude, "Napis s šopkom", "#5E7D5A", "#F2C14E"),
+        (OrnamentKind::GiftBand, "Darilni pas", "#8C6A2F", "#D8B66A"),
     ];
 
     pub fn name(self) -> &'static str {
