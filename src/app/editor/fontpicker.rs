@@ -1,4 +1,4 @@
-//! Izbirnik pisav: iskanje, skupine, vzorci v lastni pisavi, priljubljene in nedavne.
+//! Izbirnik pisav: iskanje, skupine, vzorci v lastni pisavi, priljubljene, nedavne in dobri pari.
 //! Odpre se namesto plošče z lastnostmi, da je nalepka ves čas vidna.
 use super::icons::{self, Icon};
 use super::ops;
@@ -16,6 +16,17 @@ pub const DEFAULT_SAMPLE: &str = "Gozdni med 450 g čšž";
 const RECENT: &str = "Nedavne";
 const FAVOURITES: &str = "Priljubljene";
 const IMPORTED: &str = "Uvožene";
+/// Dobri pari: pisava za naslov, pisava za drobno besedilo.
+pub const PAIRS: &[(&str, &str)] = &[
+    ("playfair-display", "source-sans-3"),
+    ("abril-fatface", "raleway"),
+    ("cormorant-garamond", "montserrat"),
+    ("alfa-slab-one", "roboto-condensed"),
+    ("lobster", "work-sans"),
+    ("dancing-script", "lora"),
+    ("bebas-neue", "archivo-narrow"),
+    ("great-vibes", "eb-garamond"),
+];
 const ROW: f32 = 62.0;
 const SAMPLE_HEIGHT: f64 = 36.0;
 
@@ -67,6 +78,27 @@ pub fn list(families: &[FamilyInfo], query: &str, recent: &[String], favourites:
 fn set_family(run: &mut RunDef, families: &[FamilyInfo], family: &str, weight: u16, italic: bool) {
     run.font = family.to_string();
     (run.weight, run.italic) = families.iter().find(|f| f.name == family).and_then(|f| ops::nearest_face(&f.faces, weight, italic)).unwrap_or((weight, italic));
+}
+
+/// Naslovu (vsi deli plasti `title`) da prvo pisavo, vsem manjšim besedilom drugo.
+pub fn apply_pair(t: &mut Template, title: usize, families: &[FamilyInfo], (head, body): (&str, &str)) {
+    let size = |el: &Element| match el {
+        Element::Text(te) => te.runs.iter().map(|r| r.size).reduce(f64::max),
+        _ => None,
+    };
+    let Some(limit) = t.elements.get(title).and_then(|l| size(&l.el)) else { return };
+    for (i, layer) in t.elements.iter_mut().enumerate() {
+        let small = i != title && !layer.locked && size(&layer.el).is_some_and(|s| s < limit);
+        let Element::Text(te) = &mut layer.el else { continue };
+        for run in &mut te.runs {
+            let (weight, italic) = (run.weight, run.italic);
+            if i == title {
+                set_family(run, families, head, 700, italic);
+            } else if small {
+                set_family(run, families, body, weight, italic);
+            }
+        }
+    }
 }
 
 struct Open {
@@ -200,7 +232,7 @@ impl State {
             open.cursor = entries[i].clone();
         }
 
-        let (mut done, mut cancel, mut import, mut chosen, mut star) = (enter, false, false, None, None);
+        let (mut done, mut cancel, mut import, mut pair, mut chosen, mut star) = (enter, false, false, None, None, None);
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new("Pisava").font(theme::display(theme::BODY + 3.0)));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -217,6 +249,17 @@ impl State {
         }
         ui.label(theme::muted("Vzorčno besedilo"));
         ui.add(TextEdit::singleline(&mut open.sample).id(Id::new("vzorec-pisave")).desired_width(f32::INFINITY).margin(vec2(6.0, 5.0)));
+        egui::CollapsingHeader::new("Dobri pari").show(ui, |ui| {
+            ui.add(egui::Label::new(theme::muted("Izbrano besedilo je naslov, vsa manjša besedila dobijo drugo pisavo.")).wrap());
+            // v nizkem oknu mora seznam pisav pod pari ostati viden
+            egui::ScrollArea::vertical().id_salt("dobri-pari").max_height(150.0).show(ui, |ui| {
+                for &(head, body) in PAIRS {
+                    if ui.button(format!("{} + {}", ops::family_label(head), ops::family_label(body))).clicked() {
+                        pair = Some((head, body));
+                    }
+                }
+            });
+        });
         ui.add_space(4.0);
 
         let sample = if open.sample.trim().is_empty() { DEFAULT_SAMPLE.to_string() } else { open.sample.clone() };
@@ -302,6 +345,13 @@ impl State {
                     }
                     Err(e) => s.error = Some(e),
                 }
+            }
+        }
+        if let Some(pair) = pair {
+            if let Some(mut t) = ed.template(s) {
+                apply_pair(&mut t, open.layer, &families, pair);
+                Self::show(open, s, ed, t);
+                done = true;
             }
         }
         if cancel {
