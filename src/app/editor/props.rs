@@ -12,9 +12,9 @@ use crate::barcode;
 use crate::fonts;
 use crate::model::{Fields, Group, HOME_COUNTRY};
 use crate::output;
-use crate::render::{Geom, Rendered, DEFAULT_LINE_SPACING};
+use crate::render::{text_fit, Geom, Rendered, DEFAULT_LINE_SPACING};
 use crate::rules::{self, Level};
-use crate::template::{convert, Align, Caps, Element, Fixed, Gradient, GradientKind, HoneyMode, Layer, Overprint, Place, RunDef, Shape, Stop, Style, Symbology, Template, TextEl, MAX_DATA_CHARS, MAX_GRADIENT_STOPS};
+use crate::template::{convert, Align, Caps, Element, Fixed, Gradient, GradientKind, HoneyMode, Layer, Overprint, Place, RunDef, Shape, Stop, Style, Symbology, Template, TextEl, MAX_DATA_CHARS, MAX_GRADIENT_STOPS, MAX_STRETCH, MIN_STRETCH};
 use crate::text;
 use eframe::egui::{self, vec2, Color32, DragValue, Id, Response, RichText, Sense, Stroke, TextEdit};
 use std::collections::HashMap;
@@ -201,6 +201,8 @@ impl Props {
         let shape = t.shape.clone();
         let mut fonts_changed = false;
         // ---- vsebina in slog ----
+        let values = ed.fields(s).values_for(t);
+        let condense = text_fit(t, idx, &values).map_or(1.0, |f| f.condense);
         let Element::Text(te) = &mut t.elements[idx].el else { return false };
         heading(ui, "Vsebina in slog");
         ui.horizontal(|ui| {
@@ -215,6 +217,7 @@ impl Props {
             ui.label(theme::muted("Besedilo nima nobenega dela."));
         }
         let many = te.runs.len() > 1;
+        let before = te.clone();
         let (mut remove, mut swap, mut copy_style) = (None, None, None);
         for i in 0..te.runs.len() {
             let last = i + 1 == te.runs.len();
@@ -247,6 +250,12 @@ impl Props {
                 }
             });
         }
+        let resized = te.runs.iter().zip(&before.runs).any(|(a, b)| a.size != b.size);
+        let (width, height) = stretch_rows(ui, te, condense, ch);
+        if resized || width || height {
+            ops::typed_text_size(t, idx, &before, width, &values);
+        }
+        let Element::Text(te) = &mut t.elements[idx].el else { return fonts_changed };
         if let Some((a, b)) = swap {
             te.caps.resize(te.runs.len(), Caps::Normal);
             te.caps.swap(a, b);
@@ -369,6 +378,11 @@ impl Props {
             let text = format!("Zdaj je pomanjšano na {:.0} %.", scale * 100.0);
             ui.label(RichText::new(text).color(theme::ORANGE));
         }
+        if te.fit_width > 0.0 && !te.no_fit {
+            ui.add(egui::Label::new(theme::muted(format!("Ročno nastavljena širina: {} mm. Daljše besedilo se prilagodi tej širini.", decimal(te.fit_width, 1)))).wrap());
+        }
+        let room = |te: &TextEl| (te.max_width, te.fit_r, te.fit_y, te.margin, te.max_deg);
+        let old_room = room(te);
         let mut limits = ops::limit_params(te, &shape);
         let extra = limits.split_off(1);
         for p in limits {
@@ -382,6 +396,22 @@ impl Props {
                 }
             });
         }
+        if room(te) != old_room {
+            // vpisan prostor spet velja, tudi če je ožji od ročno nastavljene širine
+            te.fit_width = 0.0;
+        }
+        let mut fits = !te.no_fit;
+        let c = ui
+            .checkbox(&mut fits, "Samodejno prilagodi dolgemu besedilu")
+            .on_hover_text("Daljše ime medu se samo prilagodi prostoru. Brez kljukice je besedilo vedno natisnjeno v nastavljeni velikosti, tudi če gre čez rob.");
+        te.no_fit = !fits;
+        ch.field(&c, "Samodejno prilagajanje");
+        let mut keep = !te.no_condense;
+        let c = ui
+            .add_enabled(fits, egui::Checkbox::new(&mut keep, "Daljše besedilo zoži, višina ostane"))
+            .on_hover_text("Ko besedilo ne gre v prostor, se črke najprej zožijo. Pisava se pomanjša šele, ko to ni dovolj.");
+        te.no_condense = !keep;
+        ch.field(&c, "Zoženje besedila");
 
         // ---- obroba ----
         heading(ui, "Obroba črk");
@@ -395,12 +425,6 @@ impl Props {
         if te.stroke.is_some() {
             number(ui, Param { label: "Debelina obrobe", unit: " mm", lo: 0.0, hi: 10.0, step: 0.02, value: ops::Value::Float(&mut te.stroke_width) }, ch, "Obroba črk");
         }
-        let mut keep = !te.no_condense;
-        let c = ui
-            .checkbox(&mut keep, "Daljše besedilo zoži, višina ostane")
-            .on_hover_text("Ko besedilo ne gre v prostor, se črke najprej zožijo. Pisava se pomanjša šele, ko to ni dovolj.");
-        te.no_condense = !keep;
-        ch.field(&c, "Zoženje besedila");
         fonts_changed
     }
 
@@ -738,6 +762,29 @@ fn optional_color(ui: &mut egui::Ui, label: &str, value: &mut Option<String>, st
         });
     });
     changed
+}
+
+/// Raztezanje črk v odstotkih; pri širini je všteto tudi samodejno zoženje, torej kar je narisano.
+/// Vrne, ali sta se spremenili širina in višina.
+fn stretch_rows(ui: &mut egui::Ui, te: &mut TextEl, condense: f64, ch: &mut Change) -> (bool, bool) {
+    let percent = |v: f64| (v * 1000.0).round() / 10.0;
+    let shown = (percent(te.stretch_x.0 * condense), percent(te.stretch_y.0));
+    let (mut w, mut h) = shown;
+    for (label, v) in [("Širina črk", &mut w), ("Višina črk", &mut h)] {
+        number(ui, Param { label, unit: " %", lo: MIN_STRETCH * 100.0, hi: MAX_STRETCH * 100.0, step: 0.5, value: ops::Value::Float(v) }, ch, "Raztezanje besedila");
+    }
+    let natural = (100.0, 100.0);
+    if ui.add_enabled(shown != natural, egui::Button::new("Črke na 100 %")).on_hover_text("Naravna oblika pisave, brez raztezanja.").clicked() {
+        (w, h) = natural;
+        ch.step("Raztezanje besedila");
+    }
+    if w != shown.0 {
+        te.stretch_x.0 = w / 100.0;
+    }
+    if h != shown.1 {
+        te.stretch_y.0 = h / 100.0;
+    }
+    (w != shown.0, h != shown.1)
 }
 
 /// Preliv: barve od sredine navzven.
