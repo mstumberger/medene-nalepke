@@ -171,6 +171,7 @@ fn transform_layer(t: &mut Template, idx: usize, g: &Geom, tr: Transform) {
             let (cx, cy) = map(te.cx, te.cy);
             (te.cx, te.cy) = (cx, cy);
             te.r = r3((te.r * k).max(MIN_RADIUS_MM));
+            te.fit_width = r3(te.fit_width * k);
             te.center_deg = r3(normal_deg(te.center_deg + turn));
             scale_text(te, k);
         }
@@ -180,10 +181,15 @@ fn transform_layer(t: &mut Template, idx: usize, g: &Geom, tr: Transform) {
             te.max_width = r3(te.max_width * k);
             te.fit_r = r3(te.fit_r * k);
             te.fit_y = r3(te.fit_y * k);
+            te.fit_width = r3(te.fit_width * k);
             if shape.is_centred() {
                 (te.x, te.y) = map(te.x, te.y);
                 te.rotation = r3(normal_deg(te.rotation + turn));
             } else {
+                // prostor med stranicama amfore se ne poveča, zato velja narisana širina
+                if let (true, Geom::Arc { r, a0, a1, .. }) = (k != 1.0, *g) {
+                    te.fit_width = te.fit_width.max(room_for((a1 - a0) * r * k));
+                }
                 // vzdolž loka amfore: premakne se le lega
                 let from = anchor(t, idx);
                 if let Some(p) = from {
