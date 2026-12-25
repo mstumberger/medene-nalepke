@@ -1,4 +1,4 @@
-//! Vgrajena knjižnica slik (»Slike«): 73 risb SVG pod CC0, vse vdelane v program.
+//! Vgrajena knjižnica slik (»Slike«): 68 risb SVG pod CC0, vse vdelane v program.
 //! Izvor in avtorji: `assets/slike/LICENCES.md`. Seznam je sestavljen iz tega zapisa.
 use crate::app::fold;
 
@@ -55,7 +55,6 @@ pub const CLIPS: &[Clip] = &[
     clip!("cebela-razprta-krila", "Čebela z razprtimi krili", Cebele, "čebela bee krila cebela"),
     clip!("cmrlj-gravura", "Čmrlj, gravura", Cebele, "čmrlj bumblebee čebela gravura cmrlj cebela"),
     clip!("cebela-velika-gravura", "Velika čebela, gravura", Cebele, "čebela bee gravura velika cebela"),
-    clip!("cebela-na-satju", "Čebela na satju", Cebele, "čebela bee satje sat celice cebela"),
     clip!("cebela-silhueta", "Čebela, silhueta", Cebele, "čebela bee silhueta črna cebela crna"),
     clip!("cebela-ikona", "Čebela, ikona", Cebele, "čebela bee ikona znak cebela"),
     clip!("cebela-v-letu-risba", "Čebela v letu, risba", Cebele, "čebela bee let risba cebela"),
@@ -70,11 +69,9 @@ pub const CLIPS: &[Clip] = &[
     clip!("satje-rumeno", "Rumeno satje", Satje, "satje sat celice honeycomb"),
     clip!("satje-z-medom", "Celice z medom", Satje, "satje sat celice med honey"),
     clip!("satje-s-kapljami", "Satje s kapljami medu", Satje, "satje sat med kaplja kaplje honey"),
-    clip!("satje-svetlece", "Svetleče satje", Satje, "satje sat celice honeycomb"),
     clip!("panj-kos-s-cvetjem", "Koš s cvetjem, gravura", Panji, "panj koš slamnati cvetje rože čebelnjak hive skep kos roze cebelnjak"),
     clip!("panj-na-stojalu", "Panj na stojalu", Panji, "panj koš čebelnjak hive kos cebelnjak"),
     clip!("panj-kos-na-klopi", "Koš na klopi", Panji, "panj koš klop čebelnjak hive skep kos cebelnjak"),
-    clip!("panj-kos-s-cebelami", "Koš s čebelami", Panji, "panj koš čebele čebela hive skep kos cebele cebela"),
     clip!("panj-kos-in-cebele", "Koš in čebele", Panji, "panj koš čebele čebela hive skep kos cebele cebela"),
     clip!("panj-v-okrasnem-ovalu", "Koš v okrasnem ovalu", Panji, "panj koš oval okvir hive skep kos"),
     clip!("panj-kos-rumen", "Rumen slamnati koš", Panji, "panj koš slama hive skep kos"),
@@ -100,7 +97,6 @@ pub const CLIPS: &[Clip] = &[
     clip!("ajda", "Ajda", Rastline, "ajda ajdov cvet buckwheat"),
     clip!("smreka-vejica-s-storzem", "Smrekova vejica s storžem", Rastline, "smreka hoja gozd storž iglavci spruce storz"),
     clip!("jelka-veja-s-storzi", "Iglasta veja s storži", Rastline, "jelka hoja smreka gozd storž iglavci fir storz"),
-    clip!("jelka-storz", "Jelov storž", Rastline, "jelka hoja gozd storž fir cone storz"),
     clip!("rman", "Rman", Rastline, "rman zelišče yarrow zelisce"),
     clip!("arnika", "Arnika", Rastline, "arnika zelišče cvet arnica zelisce"),
     clip!("malina", "Malina", Rastline, "malina malinov sadje gozd raspberry"),
@@ -108,7 +104,6 @@ pub const CLIPS: &[Clip] = &[
     clip!("osat", "Osat", Rastline, "osat cvet thistle"),
     clip!("lovorov-venec", "Lovorov venec", Okraski, "venec lovor nagrada wreath"),
     clip!("lovorov-venec-gost", "Lovorov venec, gost", Okraski, "venec lovor nagrada wreath"),
-    clip!("venec-vejice", "Venec iz vejic", Okraski, "venec vejice listi okvir wreath"),
     clip!("venec-listje", "Venec iz listja", Okraski, "venec listje listi okvir wreath"),
     clip!("trak-zvit", "Zvit trak", Okraski, "trak napis pasica ribbon banner"),
     clip!("trak-siv", "Siv trak", Okraski, "trak napis pasica ribbon banner"),

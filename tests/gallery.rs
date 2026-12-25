@@ -30,8 +30,8 @@ fn show(t: &Template, assets: PathBuf) -> Rendered {
 // ---------- seznam ----------
 
 #[test]
-fn catalogue_has_73_entries_with_unique_slugs_names_and_categories() {
-    assert_eq!(CLIPS.len(), 73);
+fn catalogue_has_68_entries_with_unique_slugs_names_and_categories() {
+    assert_eq!(CLIPS.len(), 68);
     let slugs: HashSet<&str> = CLIPS.iter().map(|c| c.slug).collect();
     assert_eq!(slugs.len(), CLIPS.len());
     let record = std::fs::read_to_string(art().join("LICENCES.md")).unwrap();
