@@ -2,13 +2,13 @@
 //! Premiki in točke so v mm na strani nalepke (koordinate SVG, s prelivom), kakor `Geom`.
 use crate::model::{english_for, Fields};
 use crate::render::{Amph, Geom, Values};
-use crate::template::{Align, Caps, Element, Layer, Node, Place, RunDef, Shape, Template, TextEl};
+use crate::template::{Align, Caps, Element, Layer, Node, Place, RunDef, Shape, Stretch, Template, TextEl, MAX_FONT_MM, MAX_STRETCH, MIN_STRETCH};
 use crate::text;
 use std::f64::consts::PI;
 
-/// Meji velikosti pisave pri oblikovanju (mm).
+/// Meji velikosti pisave pri oblikovanju (mm); zgornja je samo tehnična, precej nad velikostjo nalepk.
 pub const MIN_SIZE_MM: f64 = 0.5;
-pub const MAX_SIZE_MM: f64 = 60.0;
+pub const MAX_SIZE_MM: f64 = MAX_FONT_MM;
 /// Najmanjša stranica slike ali lika in najmanjši polmer kroga za besedilo (mm).
 pub const MIN_SIDE_MM: f64 = 0.5;
 pub const MIN_RADIUS_MM: f64 = 1.0;
@@ -26,6 +26,11 @@ fn finite(v: &[f64]) -> bool {
 /// Tisočinke zadoščajo; v datoteki ni dolgih repov.
 fn r3(v: f64) -> f64 {
     (v * 1000.0).round() / 1000.0
+}
+
+/// Raztezanje: na pet decimalk, da se širina velikega besedila ne pozna.
+fn r5(v: f64) -> f64 {
+    (v * 1e5).round() / 1e5
 }
 
 /// Kot v (-180, 180].

@@ -22,6 +22,8 @@ pub const SHORTCUTS: &[(&str, &str)] = &[
     ("O", "predogled po izrezu"),
     ("Alt med vlečenjem", "brez lepljenja na vodila"),
     ("Shift med vlečenjem", "samo po eni osi; zasuk po 15 stopinj"),
+    ("Vlečenje belih pikic besedila", "vogal: velikost črk; stranica: samo širina ali samo višina"),
+    ("Shift na vogalu", "besedilo in slika se prosto raztegneta, lik ohrani razmerje"),
     ("Esc", "počisti izbiro, konča orodje"),
     ("F1", "to okno"),
 ];

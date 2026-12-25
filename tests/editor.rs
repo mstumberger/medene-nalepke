@@ -335,7 +335,7 @@ fn sizes_are_clamped_and_bad_numbers_ignored() {
     ops::resize_layer(&mut t, 1, &items[1], Handle::SE, -1e6, -1e6, true);
     assert_eq!(text(&t, 1).runs[0].size, 0.5);
     ops::resize_layer(&mut t, 1, &items[1], Handle::SE, 1e6, 1e6, true);
-    assert_eq!(text(&t, 1).runs[0].size, 60.0);
+    assert_eq!(text(&t, 1).runs[0].size, 1000.0);
     // velik premik ostane končen in izris ne odpove
     for i in 0..5 {
         ops::move_layer(&mut t, i, 1e300, -1e300);

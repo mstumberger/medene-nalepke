@@ -10,6 +10,7 @@ pub struct TextStyle {
     stroke_width: f64,
     line_spacing: f64,
     opacity: f64,
+    stretch: (Stretch, Stretch),
 }
 
 impl TextStyle {
@@ -17,7 +18,7 @@ impl TextStyle {
     pub fn of(l: &Layer) -> Option<TextStyle> {
         let Element::Text(te) = &l.el else { return None };
         let run = RunDef { text: String::new(), ..te.runs.first()?.clone() };
-        Some(TextStyle { run, caps: te.caps_of(0), stroke: te.stroke.clone(), stroke_width: te.stroke_width, line_spacing: te.line_spacing, opacity: l.opacity })
+        Some(TextStyle { run, caps: te.caps_of(0), stroke: te.stroke.clone(), stroke_width: te.stroke_width, line_spacing: te.line_spacing, opacity: l.opacity, stretch: (te.stretch_x, te.stretch_y) })
     }
 }
 
@@ -35,6 +36,7 @@ pub fn apply_style(t: &mut Template, idxs: &[usize], style: &TextStyle) -> usize
         }
         te.caps = if style.caps == Caps::Normal { Vec::new() } else { vec![style.caps; te.runs.len()] };
         (te.stroke, te.stroke_width, te.line_spacing) = (style.stroke.clone(), style.stroke_width, style.line_spacing);
+        (te.stretch_x, te.stretch_y) = style.stretch;
         l.opacity = style.opacity;
         finish(l);
         n += 1;
