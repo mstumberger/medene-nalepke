@@ -73,6 +73,7 @@ and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed she
 - Series and CSV import (one row, one label)
 - Check of mandatory data before printing and a plain language rules screen
 - Daily automatic backups (the last 10 are kept), crash recovery, export and import of designs
+- An "O programu" (about) window under "Več": version, links to the source code and the issue tracker, licences
 
 **Print**
 - Real size (100 %), text converted to curves, so the printer cannot swap the font
