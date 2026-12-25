@@ -185,13 +185,6 @@ impl App {
         theme::field_label(ui, "Lot");
         text_field(ui, &mut self.state.cfg.fields.lot, "");
         batch_form::lot_options(ui, &mut self.state.cfg);
-        ui.horizontal(|ui| {
-            ui.label("Naslednja številka");
-            let mut number = self.state.cfg.lot_number;
-            if ui.add(egui::DragValue::new(&mut number).range(1..=999_999).speed(0.05)).changed() {
-                self.state.set_lot_number(number);
-            }
-        });
 
         if needs.country || group != Group::Spirits {
             theme::field_label(ui, "Država porekla");

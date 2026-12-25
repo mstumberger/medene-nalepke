@@ -1,7 +1,7 @@
 //! Skupno stanje vseh zaslonov: nastavitve, dizajni, pole in odprt dizajn. Brez okna.
 use crate::config::{Config, Record, Store, TemplateEntry};
 use crate::data::safety::{self, Draft};
-use crate::model::{Date, Fields};
+use crate::model::Fields;
 use crate::render::{self, Options, Rendered, PROFILE_LOGO};
 use crate::sheet::{Job, SheetDef};
 use crate::template::{Shape, Template};
@@ -115,16 +115,7 @@ impl Session {
             saved,
         };
         s.fix_selection();
-        s.roll_lot_year(Date::today().year);
         s
-    }
-
-    /// V novem letu dobi samodejni lot novo letnico. Ročno vpisan lot ostane.
-    fn roll_lot_year(&mut self, year: i32) {
-        if self.cfg.lot_year < year && self.cfg.fields.lot == self.cfg.lot_string() {
-            self.cfg.lot_year = year;
-            self.cfg.fields.lot = self.cfg.lot_string();
-        }
     }
 
     /// Če izbranega dizajna ali pole ni več, vzame privzeto.

@@ -46,23 +46,20 @@ pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
     }
 }
 
-/// Izbira lota: zaporedna številka ali iz datuma polnjenja.
+/// Lot iz datuma polnjenja (samo s klikom) in pojasnilo.
 pub fn lot_options(ui: &mut egui::Ui, cfg: &mut Config) {
-    let (series, dated) = (cfg.lot_string(), batch::date_lot(cfg.batch.filled));
+    let dated = batch::date_lot(cfg.batch.filled);
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
-        if theme::chip(ui, cfg.fields.lot == series, format!("Zaporedni: {series}")).on_hover_text("Po tisku se številka sama poveča.").clicked() {
-            cfg.fields.lot = series.clone();
-        }
         let from_date = theme::chip(ui, cfg.fields.lot == dated, format!("Iz datuma: {dated}"));
         if from_date.on_hover_text("Dan, mesec in leto polnjenja skupaj, brez pik.").clicked() {
             cfg.lot_from_filling();
         }
     });
     let note = if batch::is_date_lot(&cfg.fields.lot) {
-        "Po tisku lot ostane enak. Za novo polnjenje spremeni datum polnjenja."
+        "Za novo polnjenje spremeni datum polnjenja."
     } else {
-        "Po tisku program sam nastavi naslednjo številko."
+        "Lot ostane tak, dokler ga ne spremeniš."
     };
     ui.add(egui::Label::new(theme::muted(note)).wrap());
 }

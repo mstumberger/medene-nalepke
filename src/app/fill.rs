@@ -275,7 +275,7 @@ fn dates_and_lot(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
 
     theme::field_label(ui, if needs.group == Group::Pollen { "Datum pobiranja (ni obvezno)" } else { "Datum polnjenja (ni obvezno)" });
     batch_form::filling(ui, "podatki", &mut s.cfg);
-    let year = s.cfg.lot_year;
+    let year = Date::today().year;
     let f = &mut s.cfg.fields;
 
     theme::field_label(ui, "Lot (številka serije)");

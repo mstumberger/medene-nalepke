@@ -16,8 +16,8 @@ use std::path::PathBuf;
 
 pub enum Dialog {
     ConfirmPrint,
-    /// datoteka je shranjena; `next_lot`: vprašaj, ali gre lot naprej
-    Saved { kind: &'static str, text: String, folder: PathBuf, next_lot: Option<String> },
+    /// datoteka je shranjena
+    Saved { kind: &'static str, text: String, folder: PathBuf },
     /// `calibrating`: potem se spet odpre kalibracija, kamor gredo številke s papirja
     TestPage { calibrating: bool },
     Calibration(Box<CalibrationForm>),
@@ -175,7 +175,7 @@ impl App {
         // `Some`: okno ostane odprto
         self.dialog = match dialog {
             Dialog::ConfirmPrint => self.print_dialog(ctx),
-            Dialog::Saved { kind, text, folder, next_lot } => self.saved_dialog(ctx, kind, text, folder, next_lot),
+            Dialog::Saved { kind, text, folder } => self.saved_dialog(ctx, kind, text, folder),
             Dialog::TestPage { calibrating } => self.test_page_dialog(ctx, calibrating),
             Dialog::Calibration(form) => self.calibration_dialog(ctx, form),
             Dialog::TextOffset => self.text_offset_dialog(ctx),
@@ -204,22 +204,13 @@ impl App {
         };
     }
 
-    fn saved_dialog(&mut self, ctx: &egui::Context, kind: &'static str, text: String, folder: PathBuf, next_lot: Option<String>) -> Option<Dialog> {
-        let (mut open, mut yes, mut close) = (false, false, false);
+    fn saved_dialog(&mut self, ctx: &egui::Context, kind: &'static str, text: String, folder: PathBuf) -> Option<Dialog> {
+        let (mut open, mut close) = (false, false);
         let closed = theme::modal(ctx, "shranjeno", kind, 520.0, |ui| {
             ui.add(egui::Label::new(&text).wrap());
-            if let Some(lot) = &next_lot {
-                ui.add_space(8.0);
-                ui.add(egui::Label::new(RichText::new(format!("Ali boš te nalepke natisnil? Naslednji lot bo {lot}.")).font(theme::bold(theme::LABEL))).wrap());
-            }
             ui.add_space(10.0);
             theme::actions(ui, |ui| {
-                if next_lot.is_some() {
-                    yes = ui.add(theme::primary_button("Da, nov lot")).clicked();
-                    close = ui.add(big("Ne")).clicked();
-                } else {
-                    close = ui.add(theme::primary_button("V redu")).clicked();
-                }
+                close = ui.add(theme::primary_button("V redu")).clicked();
                 open = ui.add(big("Odpri mapo")).clicked();
             });
         });
@@ -228,14 +219,7 @@ impl App {
                 self.message("Mapa", e);
             }
         }
-        if yes {
-            if let Err(e) = self.state.after_print() {
-                self.message("Lot", e);
-            }
-        }
-        // klik ob oknu ne odgovori na vprašanje o lotu
-        let done = yes || close || (closed && next_lot.is_none());
-        (!done).then_some(Dialog::Saved { kind, text, folder, next_lot })
+        (!close && !closed).then_some(Dialog::Saved { kind, text, folder })
     }
 
     fn shop_dialog(&mut self, ctx: &egui::Context, mut whole_page: bool) -> Option<Dialog> {

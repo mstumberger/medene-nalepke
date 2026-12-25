@@ -181,10 +181,10 @@ impl App {
                 None => {}
             }
             if ui
-                .add_enabled(filled, egui::Button::new("Številči lot"))
+                .add_enabled(filled && crate::data::series::increment(&self.state.cfg.fields.lot, 0).is_some(), egui::Button::new("Številči lot"))
                 .on_hover_text(format!(
                     "Izbrana (ali vsa zapolnjena) mesta dobijo zaporedne lote od {} naprej.",
-                    self.state.cfg.lot_string()
+                    self.state.cfg.fields.lot.trim()
                 ))
                 .clicked()
             {

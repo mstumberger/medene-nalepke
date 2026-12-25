@@ -31,7 +31,7 @@ use std::sync::mpsc::{channel, Receiver, TryRecvError};
 /// Kaj je bilo poslano na tiskalnik.
 #[derive(Clone, Copy, PartialEq)]
 enum Sent {
-    /// prave nalepke; po njih gre lot naprej
+    /// prave nalepke; pola se potem šteje za porabljeno
     Labels,
     /// preizkusna stran z obrisi
     Outlines,
@@ -353,11 +353,8 @@ impl App {
                     Sent::Outlines => format!("Preizkusna stran je poslana na tiskalnik.\n\nPoloži jo na polo z nalepkami in ju poglej proti svetlobi. Če se obrisi ujemajo, lahko natisneš nalepke. Če se ne ujemajo, {adjust}."),
                 };
                 if what == Sent::Labels {
-                    let number = self.state.cfg.lot_number;
-                    match self.state.after_print() {
-                        Ok(()) if self.state.cfg.lot_number == number => {}
-                        Ok(()) => text = format!("{text}\nNaslednji lot je {}.", self.state.cfg.lot_string()),
-                        Err(e) => text = format!("{text}\n{e}"),
+                    if let Err(e) = self.state.after_output() {
+                        text = format!("{text}\n{e}");
                     }
                     if let Some(note) = self.sheet_used() {
                         text = format!("{text}\n{note}");
@@ -371,12 +368,14 @@ impl App {
                 if kind == "PDF" {
                     text.push_str("\nOdpri ga in natisni v pravi velikosti (100 %).");
                 }
-                let next_lot = self.state.next_lot().filter(|_| labels && kind == "PDF");
+                if let Some(e) = labels.then(|| self.state.after_output().err()).flatten() {
+                    text = format!("{text}\n{e}");
+                }
                 if let Some(note) = labels.then(|| self.sheet_used()).flatten() {
                     text = format!("{text}\n{note}");
                 }
                 let folder = path.parent().map(PathBuf::from).unwrap_or_default();
-                self.dialog = Some(Dialog::Saved { kind, text, folder, next_lot });
+                self.dialog = Some(Dialog::Saved { kind, text, folder });
             }
             (JobKind::Save(kind, ..), Err(e)) => self.message(&format!("{kind} ni shranjen"), e),
         }

@@ -5,7 +5,7 @@
 //! Varnost: oznake predlog in imena logotipov (od uporabnika ali iz datotek) so nezaupljivi podatki.
 //! Pot iz njih sestavimo šele po preverjanju (`safe_id`), da ni mogoče poseči izven mape.
 use crate::batch::Batch;
-use crate::model::{Date, Fields, Group};
+use crate::model::{Fields, Group};
 use crate::profile::Profile;
 use crate::render::image_mime;
 use crate::fonts::{self, FontInfo};
@@ -113,9 +113,6 @@ pub struct Config {
     pub template_id: String,
     pub sheet_id: String,
     pub brightness: f64,
-    /// naslednji lot = L/<lot_number>/<lot_year>
-    pub lot_number: u32,
-    pub lot_year: i32,
     /// nazadnje uporabljen tiskalnik, "" = noben
     pub printer: String,
     /// v vodniku izbrano »Brez tiskalnika«: program ga ne izbere sam
@@ -165,14 +162,11 @@ pub const MAX_TEXT_OFFSET_MM: f64 = 20.0;
 
 impl Default for Config {
     fn default() -> Self {
-        let lot_year = Date::today().year;
-        let mut c = Config {
+        Config {
             fields: Fields::default(),
             template_id: BUILTIN[0].0.into(),
             sheet_id: "L7104REV".into(),
             brightness: 0.0,
-            lot_number: 1,
-            lot_year,
             printer: String::new(),
             no_printer: false,
             printers: BTreeMap::new(),
@@ -195,9 +189,7 @@ impl Default for Config {
             other_fields: BTreeMap::new(),
             design_quantity: BTreeMap::new(),
             batch: Batch::default(),
-        };
-        c.fields.lot = c.lot_string();
-        c
+        }
     }
 }
 
@@ -211,6 +203,14 @@ fn clamp_brightness(b: f64) -> f64 {
 
 fn finite(c: &Calibration) -> bool {
     [c.left, c.top, c.pitch_x, c.pitch_y].iter().all(|v| v.is_finite())
+}
+
+/// Shranjena vsebina ima svoj lot; če ga nima, ostane sedanji.
+fn with_lot(mut saved: Fields, current: &str) -> Fields {
+    if saved.lot.trim().is_empty() {
+        saved.lot = current.to_string();
+    }
+    saved
 }
 
 impl Config {
@@ -263,8 +263,8 @@ impl Config {
         }
     }
 
-    /// `base`, prilagojen izdelku dizajna: čebelar in lot ostaneta, ostalo je zadnja ali začetna
-    /// vsebina te skupine izdelkov. Pri isti skupini se ne spremeni nič.
+    /// `base`, prilagojen izdelku dizajna: čebelar ostane, ostalo je zadnja ali začetna vsebina te
+    /// skupine izdelkov, z njo tudi njen lot (nova skupina dobi nazadnje uporabljenega). Pri isti skupini se ne spremeni nič.
     pub fn fields_for(&self, base: &Fields, t: &Template) -> Fields {
         let group = t.group();
         if base.product.group() == group {
@@ -276,8 +276,9 @@ impl Config {
             let f = Fields::fresh(group);
             Fields { quantity: quantity.unwrap_or(f.quantity.clone()), ..f }
         };
+        let lot = kept.as_ref().map(|f| &f.lot).filter(|l| !l.trim().is_empty()).unwrap_or(&base.lot).clone();
         Fields {
-            lot: base.lot.clone(),
+            lot,
             packer_label: base.packer_label.clone(),
             packer_name: base.packer_name.clone(),
             packer_address: base.packer_address.clone(),
@@ -340,20 +341,6 @@ impl Config {
         self.printers.entry(printer.to_string()).or_default().devmode = BASE64.encode(bytes);
     }
 
-    /// "L/4/2026"
-    pub fn lot_string(&self) -> String {
-        format!("L/{}/{}", self.lot_number, self.lot_year)
-    }
-
-    /// Po uspešnem tisku. Ročno popravljen lot na nalepki ostane.
-    pub fn advance_lot(&mut self) {
-        let follows = self.fields.lot == self.lot_string();
-        self.lot_number = self.lot_number.saturating_add(1);
-        if follows {
-            self.fields.lot = self.lot_string();
-        }
-    }
-
     /// Shrani trenutno izbiro; enako ime zamenja staro. Prazno ime se ne shrani.
     pub fn save_preset(&mut self, name: &str) {
         let name = name.trim();
@@ -372,13 +359,13 @@ impl Config {
         }
     }
 
-    /// Povrne prednastavitev, razen lota: stara številka se ne sme nikoli vrniti. `false`, če je ni.
+    /// Povrne prednastavitev z njenim lotom. `false`, če je ni.
     pub fn apply_preset(&mut self, name: &str) -> bool {
         let Some(p) = self.presets.iter().find(|p| p.name == name.trim()).cloned() else {
             return false;
         };
         self.template_id = p.template_id;
-        self.fields = Fields { lot: std::mem::take(&mut self.fields.lot), ..p.fields };
+        self.fields = with_lot(p.fields, &self.fields.lot);
         self.brightness = clamp_brightness(p.brightness);
         true
     }
@@ -1160,13 +1147,12 @@ impl Store {
 }
 
 impl Config {
-    /// Naloži vsebino iz knjižnice; trenutni lot ostane, ker se stara številka ne sme vrniti.
-    /// `false`, če vsebine s tem imenom ni.
+    /// Naloži vsebino iz knjižnice z njenim lotom. `false`, če vsebine s tem imenom ni.
     pub fn apply_record(&mut self, name: &str) -> bool {
         let Some(r) = self.records.iter().find(|r| r.name == name.trim()) else {
             return false;
         };
-        self.fields = Fields { lot: std::mem::take(&mut self.fields.lot), ..r.fields.clone() };
+        self.fields = with_lot(r.fields.clone(), &self.fields.lot);
         true
     }
 }
