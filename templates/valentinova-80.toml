@@ -1,0 +1,111 @@
+name = "Sladka kot ti 80 mm"
+description = "Rožnata s srčki in zaljubljenima čebelicama"
+
+[shape]
+kind = "rect"
+width = 80.0
+height = 80.0
+corner_r = 8.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FDE4E8"
+stops = [
+  { offset = 0.0, color = "#FFF6F6" },
+  { offset = 1.0, color = "#F9CDD6" },
+]
+
+[[element]]
+type = "ornament"
+kind = "bee_hearts"
+color = "#C02B4C"
+color2 = "#F29AB0"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -14.2
+max_width = 58.0
+runs = [
+  { text = "Sladka kot ti", font = "rokkitt", weight = 800, size = 6.6, color = "#C02B4C", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.0
+max_width = 58.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.2, color = "#4A1524", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 0.8
+max_width = 52.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.3, color = "#A8456A", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 8.6
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.6, color = "#4A1524" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.2, color = "#4A1524" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 13.6
+max_width = 58.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.45, color = "#4A1524", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 16.9
+max_width = 58.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.45, color = "#4A1524", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 20.2
+max_width = 58.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.45, color = "#4A1524" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.45, color = "#4A1524" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 25.4
+max_width = 44.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.2, color = "#4A1524", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "navodilo_2"
+place = "line"
+y = 28.3
+max_width = 44.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.2, color = "#4A1524", tracking = 0.0 },
+]

@@ -1,0 +1,121 @@
+name = "Vse najboljše 95 mm"
+description = "Zastavice, baloni in konfeti ter prostor za ime slavljenca"
+
+[shape]
+kind = "rect"
+width = 95.0
+height = 95.0
+corner_r = 5.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFF6E2"
+stops = [
+  { offset = 0.0, color = "#FFFDF6" },
+  { offset = 1.0, color = "#FFEBC2" },
+]
+
+[[element]]
+type = "ornament"
+kind = "party"
+color = "#E4572E"
+color2 = "#F3A712"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -21.6
+max_width = 64.0
+runs = [
+  { text = "Vse najboljše", font = "nunito", weight = 900, size = 8.2, color = "#D2431C", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "ime-slavljenca"
+place = "line"
+y = -14.4
+max_width = 56.0
+runs = [
+  { text = "Za Majo", font = "nunito", weight = 800, size = 4.6, color = "#7B5BC4", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -2.8
+max_width = 66.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.4, color = "#33241A", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 2.6
+max_width = 58.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.7, color = "#1F7F7D", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 11.4
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.0, color = "#33241A" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 7.2, color = "#33241A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 17.0
+max_width = 62.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#33241A", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 20.7
+max_width = 62.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#33241A", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 24.4
+max_width = 62.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.8, color = "#33241A" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#33241A" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 30.4
+max_width = 54.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#33241A", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "navodilo_2"
+place = "line"
+y = 33.7
+max_width = 54.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#33241A", tracking = 0.0 },
+]

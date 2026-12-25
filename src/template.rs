@@ -1127,6 +1127,16 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("praznicni-trak-145x17", include_str!("../templates/praznicni-trak-145x17.toml")),
     ("novo-leto-80", include_str!("../templates/novo-leto-80.toml")),
     ("miklavz-99x93", include_str!("../templates/miklavz-99x93.toml")),
+    ("velika-noc-macice-99x68", include_str!("../templates/velika-noc-macice-99x68.toml")),
+    ("velika-noc-pirhi-88", include_str!("../templates/velika-noc-pirhi-88.toml")),
+    ("valentinova-80", include_str!("../templates/valentinova-80.toml")),
+    ("za-mamo-92x76", include_str!("../templates/za-mamo-92x76.toml")),
+    ("rojstni-dan-95", include_str!("../templates/rojstni-dan-95.toml")),
+    ("rojstvo-80", include_str!("../templates/rojstvo-80.toml")),
+    ("poroka-evkaliptus-64x72", include_str!("../templates/poroka-evkaliptus-64x72.toml")),
+    ("jubilej-80", include_str!("../templates/jubilej-80.toml")),
+    ("hvala-99x57", include_str!("../templates/hvala-99x57.toml")),
+    ("poslovno-darilo-192x62", include_str!("../templates/poslovno-darilo-192x62.toml")),
 ];
 
 /// Besedilo za kupljene predtiskane pole: (id, TOML). Lege so iz spletnega orodja, ne izmerjene.
