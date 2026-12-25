@@ -31,6 +31,11 @@ pub struct Art {
 }
 
 impl Art {
+    /// Risba kot očiščen SVG: brez skript in sklicev navzven, besedilo kot obrisi.
+    pub(crate) fn clean(&self) -> String {
+        self.tree.to_string(&usvg::WriteOptions::default())
+    }
+
     /// Koliko mm je ena enota drevesa.
     fn mm_per_unit(&self) -> f64 {
         self.width / f64::from(self.tree.size().width())
