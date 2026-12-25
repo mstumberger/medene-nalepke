@@ -91,8 +91,8 @@ pub(super) fn show(ctx: &egui::Context, s: &mut Session, ed: &mut Editing) {
     let dismissed = theme::modal(ctx, "slike-in-pisave", "Slike in pisave", 640.0, |ui| {
         if let Some((_, warning)) = &w.confirm {
             ui.add(egui::Label::new(warning).wrap());
-            ui.horizontal(|ui| {
-                if ui.add(theme::primary_button("Izbriši")).clicked() {
+            theme::actions(ui, |ui| {
+                if ui.add(theme::danger_button("Izbriši")).clicked() {
                     answer = Some(true);
                 }
                 if ui.add(theme::button("Prekliči")).clicked() {
@@ -101,12 +101,12 @@ pub(super) fn show(ctx: &egui::Context, s: &mut Session, ed: &mut Editing) {
             });
             return;
         }
-        egui::ScrollArea::vertical().max_height(ui.ctx().screen_rect().height() - 220.0).show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
+        egui::ScrollArea::vertical().max_height(ui.ctx().screen_rect().height() - 220.0).auto_shrink([false, true]).show(ui, |ui| {
+            ui.set_max_width(ui.available_width() - 14.0);
             theme::section_header(ui, "Slike in logotipi");
             let images = s.store.assets();
             if images.is_empty() {
-                ui.label(theme::muted("Ni uvoženih slik."));
+                theme::notice(ui, theme::Tone::Info, "Ni uvoženih slik.");
             }
             for a in &images {
                 let users = image_users(s, &a.name);
@@ -121,7 +121,7 @@ pub(super) fn show(ctx: &egui::Context, s: &mut Session, ed: &mut Editing) {
             }
             theme::section_header(ui, "Pisave");
             if files.is_empty() {
-                ui.label(theme::muted("Ni uvoženih pisav."));
+                theme::notice(ui, theme::Tone::Info, "Ni uvoženih pisav.");
             }
             for f in &files {
                 let users = f.family.as_ref().map_or_else(Vec::new, |family| ops::used_by(all(s), |t| ops::uses_font(t, family)));
@@ -136,9 +136,7 @@ pub(super) fn show(ctx: &egui::Context, s: &mut Session, ed: &mut Editing) {
             ui.label(theme::muted("Izbrisana pisava ostane na voljo do ponovnega zagona programa."));
         });
         ui.add_space(8.0);
-        if ui.add(theme::button("Zapri")).clicked() {
-            close = true;
-        }
+        theme::actions(ui, |ui| close = ui.add(theme::button("Zapri")).clicked());
     });
     w.fonts = Some(files);
     if let Some((target, name, users)) = delete {
@@ -185,7 +183,7 @@ fn entry(ui: &mut egui::Ui, name: &str, users: &[String], buttons: impl FnOnce(&
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 buttons(ui);
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    ui.add(egui::Label::new(RichText::new(name).font(theme::bold(15.0))).truncate());
+                    ui.add(egui::Label::new(RichText::new(name).font(theme::bold(theme::BODY))).truncate());
                 });
             });
         });

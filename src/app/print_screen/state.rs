@@ -1156,6 +1156,35 @@ impl AppState {
         self.save()
     }
 
+    /// Po tisku iz preprostega načina: »Preskoči prvih« kaže na prvo prosto mesto zadnje pole
+    /// (0, ko je porabljena), da naslednji tisk ne pusti praznih mest po nepotrebnem.
+    /// Vrne stavek o poli za sporočilo.
+    pub fn use_up_sheet(&mut self) -> Result<Option<String>, String> {
+        let Some(last) = self.filled_slots().last().copied() else { return Ok(None) };
+        let (capacity, before) = (self.capacity(), self.cfg.start_slot);
+        self.cfg.start_slot = (last + 1) % capacity;
+        self.save()?;
+        Ok(match self.cfg.start_slot {
+            0 => (before > 0).then(|| "Pola je porabljena. Za naslednji tisk vstavi novo.".to_string()),
+            used => {
+                let free = capacity - used;
+                let places = match free % 100 {
+                    1 => format!("je še {free} prazno mesto"),
+                    2 => format!("sta še {free} prazni mesti"),
+                    3 | 4 => format!("so še {free} prazna mesta"),
+                    _ => format!("je še {free} praznih mest"),
+                };
+                Some(format!("Na tej poli {places}. Ko vstaviš novo polo, nastavi »Preskoči prvih« na 0."))
+            }
+        })
+    }
+
+    /// Lot, ki bi ga nastavil `after_print`; `None`, če na poli ni zaporednega lota.
+    pub fn next_lot(&self) -> Option<String> {
+        let highest = self.cfg.job.slots.iter().flatten().filter_map(|c| lot_number_of(&c.fields.lot, self.cfg.lot_year)).max()?;
+        Some(format!("L/{}/{}", highest.max(self.cfg.lot_number).saturating_add(1), self.cfg.lot_year))
+    }
+
     // ---------- izris ----------
 
     fn revision(&self, design: &TemplateEntry) -> u64 {

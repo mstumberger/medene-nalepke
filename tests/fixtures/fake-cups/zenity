@@ -1,0 +1,6 @@
+#!/bin/sh
+# namesto okna "Shrani": vrne pot, ki jo poda test; --version vprasa rfd
+case "$1" in
+  --version) echo 4.0.0 ;;
+  *) echo "$MEDENE_SHRANI" ;;
+esac

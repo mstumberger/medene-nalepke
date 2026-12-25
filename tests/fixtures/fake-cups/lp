@@ -1,0 +1,3 @@
+#!/bin/sh
+# sprejme vse in ne natisne nicesar
+exit 0

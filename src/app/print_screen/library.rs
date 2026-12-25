@@ -19,33 +19,25 @@ pub enum Tab {
     Records,
 }
 
-fn section(ui: &mut egui::Ui, title: &str) {
-    ui.add_space(8.0);
-    ui.label(RichText::new(title).font(theme::bold(18.0)));
-}
-
 impl App {
     pub(super) fn library_panel(&mut self, ctx: &egui::Context) {
         let width = if super::narrow(ctx) { NARROW_WIDTH } else { WIDTH };
-        egui::SidePanel::left("knjiznica").exact_width(width).resizable(false).show(ctx, |ui| {
-            ui.add_space(6.0);
-            ui.label(RichText::new("Knjižnica").font(theme::bold(21.0)));
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.tab, Tab::Designs, "Dizajni");
-                ui.selectable_value(&mut self.tab, Tab::Records, "Vsebine");
-            });
+        egui::SidePanel::left("knjiznica").frame(theme::panel_frame().inner_margin(egui::Margin { left: 14, right: 4, top: 10, bottom: 0 })).exact_width(width).resizable(false).show(ctx, |ui| {
+            theme::dense(ui);
+            ui.label(RichText::new("Knjižnica").font(theme::display(theme::SECTION)));
+            theme::segmented(ui, &mut self.tab, &[(Tab::Designs, "Dizajni"), (Tab::Records, "Vsebine")]);
             let fields = &self.state.cfg.fields;
             let summary = format!("Trenutno: {} {}, {}", fields.kind.trim(), fields.quantity.trim(), fields.lot.trim());
             ui.add(egui::Label::new(theme::muted(summary)).truncate());
             let missing = self.state.cfg.fields.missing();
             if !missing.is_empty() {
                 let text = format!("Vsebini manjka: {}.", missing.join(", "));
-                ui.add(egui::Label::new(RichText::new(text).color(theme::RED).size(15.0)).wrap());
+                ui.add(egui::Label::new(RichText::new(text).color(theme::RED).size(theme::HINT)).wrap());
                 if self.tab == Tab::Designs && ui.button("Vpiši podatke").on_hover_text("Odpre vnos podatkov za nalepko.").clicked() {
                     self.tab = Tab::Records;
                 }
             }
-            ui.separator();
+            ui.add_space(2.0);
             egui::ScrollArea::vertical().id_salt(("knjiznica", self.tab == Tab::Designs)).auto_shrink([false, false]).show(
                 ui,
                 |ui| {
@@ -74,21 +66,23 @@ impl App {
             });
             let selected = self.state.cfg.template_id == id;
             let fits = reason.is_none();
-            let frame = theme::card_frame(selected).inner_margin(6.0);
+            let frame = theme::card_frame(selected).inner_margin(8.0);
             let response = frame
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
                         let size = texture.size_vec2();
-                        let k = THUMB / size.x.max(size.y).max(1.0);
+                        let k = (THUMB - 6.0) / size.x.max(size.y).max(1.0);
                         let tint = if fits { egui::Color32::WHITE } else { egui::Color32::from_white_alpha(80) };
+                        let ground = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(THUMB, THUMB));
+                        ui.painter().rect_filled(ground, f32::from(theme::RADIUS_SMALL), theme::CANVAS_BG);
                         ui.allocate_ui(egui::vec2(THUMB, THUMB), |ui| {
                             ui.centered_and_justified(|ui| {
                                 ui.add(egui::Image::new(egui::load::SizedTexture::new(texture.id(), size * k)).tint(tint));
                             });
                         });
                         ui.vertical(|ui| {
-                            let text = RichText::new(&name);
+                            let text = RichText::new(&name).font(theme::bold(theme::BODY));
                             let text = if fits { text } else { text.color(theme::MUTED) };
                             ui.add(egui::Label::new(text).wrap().selectable(false));
                             if let Some(reason) = &reason {
@@ -111,13 +105,13 @@ impl App {
         }
         let names: Vec<String> = self.state.cfg.records.iter().map(|r| r.name.clone()).collect();
         if names.is_empty() {
-            ui.label(theme::muted("Ni še nobene shranjene vsebine."));
+            theme::notice(ui, theme::Tone::Info, "Ni še nobene shranjene vsebine.");
         }
         let selected = self.state.selected_slots();
         for name in names {
             theme::card_frame(false).inner_margin(6.0).show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                ui.add(egui::Label::new(RichText::new(&name).font(theme::bold(17.0))).truncate());
+                ui.add(egui::Label::new(RichText::new(&name).font(theme::bold(theme::BODY))).truncate());
                 ui.horizontal_wrapped(|ui| {
                     if ui.button("Uporabi").on_hover_text("Naredi za trenutno vsebino.").clicked() {
                         self.state.apply_record(&name);
@@ -141,7 +135,7 @@ impl App {
 
     /// Obrazec trenutne vsebine.
     fn record_form(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("Trenutna vsebina").font(theme::bold(21.0)));
+        ui.label(RichText::new("Trenutna vsebina").font(theme::display(theme::SECTION)));
         ui.add(egui::Label::new(theme::muted(
             "Velja za mesta, ki jih zapolniš od zdaj.",
         ))
@@ -149,7 +143,7 @@ impl App {
 
         let needs = Needs::of(&self.state.template().template);
         let group = self.state.cfg.fields.product.group();
-        section(ui, product_form::kind_title(group));
+        theme::field_label(ui, product_form::kind_title(group));
         let mut picked = self.state.cfg.fields.clone();
         product_form::kind(ui, "med", &mut picked, &needs);
         if picked.product != self.state.cfg.fields.product {
@@ -160,7 +154,7 @@ impl App {
         product_form::cold(ui, &mut self.state.cfg.fields, &needs);
 
         if group == Group::Honey && needs.extras {
-            section(ui, "Angleški podnaslov");
+            theme::field_label(ui, "Angleški podnaslov");
             ui.checkbox(&mut self.state.cfg.fields.subtitle_on, "Izpiši angleški podnaslov");
             let mut subtitle = self.state.cfg.fields.subtitle.clone();
             ui.add_enabled_ui(self.state.cfg.fields.subtitle_on, |ui| {
@@ -170,25 +164,25 @@ impl App {
             });
         }
 
-        section(ui, product_form::quantity_title(group));
+        theme::field_label(ui, product_form::quantity_title(group));
         product_form::quantity(ui, &mut self.state.cfg.fields);
         if group == Group::Spirits {
-            section(ui, "Alkohol");
+            theme::field_label(ui, "Alkohol");
             product_form::alcohol(ui, &mut self.state.cfg.fields);
         }
 
-        section(ui, if group == Group::Pollen { "Datum pobiranja" } else { "Datum polnjenja" });
+        theme::field_label(ui, if group == Group::Pollen { "Datum pobiranja" } else { "Datum polnjenja" });
         batch_form::filling(ui, "trenutno", &mut self.state.cfg);
 
         if needs.date {
-            section(ui, "Uporabno najmanj do");
+            theme::field_label(ui, "Uporabno najmanj do");
             date_row(ui, &number_combo_ids("trenutno"), &mut self.state.cfg.fields.best_before);
             if group == Group::Honey && ui.button("31. 12. čez dve leti").on_hover_text("Nastavi zadnji dan leta čez dve leti.").clicked() {
                 self.state.best_before_in_two_years();
             }
         }
 
-        section(ui, "Lot");
+        theme::field_label(ui, "Lot");
         text_field(ui, &mut self.state.cfg.fields.lot, "");
         batch_form::lot_options(ui, &mut self.state.cfg);
         ui.horizontal(|ui| {
@@ -200,11 +194,11 @@ impl App {
         });
 
         if needs.country || group != Group::Spirits {
-            section(ui, "Država porekla");
+            theme::field_label(ui, "Država porekla");
             product_form::origin(ui, "pokrajina-trenutne", &mut self.state.cfg.fields, &needs);
         }
 
-        section(ui, "Čebelar");
+        theme::field_label(ui, "Čebelar");
         match profiles::picker(ui, "cebelar-trenutne", &self.state.cfg, &self.state.cfg.fields.profile) {
             Some(Pick::Use(id)) => self.state.choose_profile(&id),
             Some(Pick::Open(window)) => self.window = Some(window),
@@ -215,7 +209,7 @@ impl App {
         if group != Group::Honey || !needs.extras {
             return;
         }
-        section(ui, "Navodilo o kristalizaciji");
+        theme::field_label(ui, "Navodilo o kristalizaciji");
         let note = |text| egui::TextEdit::multiline(text).desired_rows(2).desired_width(f32::INFINITY);
         ui.add(note(&mut f.note));
         ui.checkbox(&mut f.bilingual, "Dvojezično (SLO/ENG)");

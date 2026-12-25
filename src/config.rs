@@ -58,6 +58,17 @@ fn is_false(b: &bool) -> bool {
     !b
 }
 
+/// Videz programa.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Appearance {
+    #[default]
+    Light,
+    Dark,
+    /// kot ga ima nastavljen računalnik
+    System,
+}
+
 /// Shranjena izbira za en klik, npr. "Gozdni 900 g - Jože".
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
@@ -107,6 +118,9 @@ pub struct Config {
     pub lot_year: i32,
     /// nazadnje uporabljen tiskalnik, "" = noben
     pub printer: String,
+    /// v vodniku izbrano »Brez tiskalnika«: program ga ne izbere sam
+    #[serde(skip_serializing_if = "is_false")]
+    pub no_printer: bool,
     pub printers: BTreeMap<String, PrinterSettings>,
     pub presets: Vec<Preset>,
     pub start_slot: usize,
@@ -127,6 +141,10 @@ pub struct Config {
     pub setup_done: bool,
     /// vsa orodja namesto preprostega načina
     pub advanced: bool,
+    /// svetel, temen ali kot sistem
+    pub appearance: Appearance,
+    /// brez prehodov in drugih gibanj
+    pub less_motion: bool,
     /// čebelarji; vsebine se nanje sklicujejo z oznako
     pub profiles: Vec<Profile>,
     /// dizajn -> čebelar, za katerega je narejen
@@ -156,6 +174,7 @@ impl Default for Config {
             lot_number: 1,
             lot_year,
             printer: String::new(),
+            no_printer: false,
             printers: BTreeMap::new(),
             presets: Vec::new(),
             start_slot: 0,
@@ -168,6 +187,8 @@ impl Default for Config {
             sort_recent: false,
             setup_done: false,
             advanced: false,
+            appearance: Appearance::default(),
+            less_motion: false,
             profiles: Vec::new(),
             design_profiles: BTreeMap::new(),
             text_offsets: BTreeMap::new(),

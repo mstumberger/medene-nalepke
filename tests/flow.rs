@@ -2,9 +2,9 @@
 mod common;
 
 use common::Temp;
-use eframe::egui::{self, pos2, vec2, Color32, Event, Pos2, Rect, Shape};
+use eframe::egui::{self, pos2, vec2, Event, Pos2, Rect, Shape};
 use medene_nalepke::app::{theme, App, Session};
-use medene_nalepke::config::Config;
+use medene_nalepke::config::{Appearance, Config};
 use medene_nalepke::data::safety;
 use medene_nalepke::model::Fields;
 use medene_nalepke::profile::Profile;
@@ -324,7 +324,7 @@ fn selection_rings_are_only_in_advanced_mode() {
     let rings = |ui: &Ui| {
         let mut list = Vec::new();
         ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));
-        let ring = |s: &&&Shape| matches!(s, Shape::Path(p) if p.closed && p.points.len() == 90 && p.stroke.width >= 2.5 && p.stroke.color == egui::epaint::ColorMode::Solid(theme::ACCENT));
+        let ring = |s: &&&Shape| matches!(s, Shape::Path(p) if p.closed && p.points.len() == 90 && p.stroke.width >= 2.5 && p.stroke.color == egui::epaint::ColorMode::Solid(theme::SELECT.get()));
         list.iter().filter(ring).count()
     };
     let mut ui = Ui::new("tisk", |c| {
@@ -367,18 +367,18 @@ fn editor_shows_where_the_user_is_and_has_one_add_button() {
         let mut ui = Ui::sized(&format!("podatki:{ROUND}"), size, |_| {});
         assert!(!ui.sees("1 Izberi") || !ui.at("Uredi oblikovanje").intersects(Rect::from_min_size(Pos2::ZERO, vec2(size.x, 60.0))));
         ui.click("Uredi oblikovanje");
-        // bel napis ima samo poudarjeni gumb
-        let white = |ui: &Ui, text: &str| {
+        // temen napis na medeni podlagi ima samo zdajšnji korak (številka pred imenom je lahko drugačna)
+        let current = |ui: &Ui, text: &str| {
             let mut list = Vec::new();
             ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));
-            list.iter().any(|s| matches!(s, Shape::Text(t) if t.galley.text() == text && t.pos.y < 60.0 && t.galley.job.sections[0].format.color == Color32::WHITE))
+            list.iter().any(|s| matches!(s, Shape::Text(t) if t.galley.text() == text && t.pos.y < 60.0 && t.galley.job.sections.last().is_some_and(|x| x.format.color == theme::ON_PRIMARY.get())))
         };
-        assert!(white(&ui, "Uredi oblikovanje") && !white(&ui, "2 Vpiši podatke") && !white(&ui, "3 Natisni"));
+        assert!(current(&ui, "Uredi oblikovanje") && !current(&ui, "2 Vpiši podatke") && !current(&ui, "3 Natisni"));
         // med napisoma sta še rob gumba in kvadratek
         assert!(ui.at("3 Natisni").right() + 40.0 < ui.at("Napredno").left(), "{size:?}");
         assert_eq!(ui.texts().iter().filter(|(t, _)| t.trim_start_matches("+ ") == "Dodaj").count(), 1);
         ui.click("2 Vpiši podatke");
-        assert!(ui.sees("Kaj naj piše na nalepki?") && white(&ui, "2 Vpiši podatke"));
+        assert!(ui.sees("Kaj naj piše na nalepki?") && current(&ui, "2 Vpiši podatke"));
     }
 }
 
@@ -405,4 +405,27 @@ fn label_without_room_for_larger_digits_offers_another() {
     assert_eq!((now.id.as_str(), now.dirty), (RECT, false));
     assert_eq!(ui.cfg().fields.quantity, "1500 g");
     assert!(!ui.sees("Na tej nalepki ni dovolj prostora") && ui.sees("Kaj naj piše na nalepki?"));
+}
+
+/// »Videz« je v meniju, izbira velja takoj, »Manj animacij« ustavi prehode, nalepka na poli pa je enaka.
+#[test]
+fn appearance_window_changes_only_the_look() {
+    let mut ui = Ui::new("tisk", |c| {
+        c.setup_done = true;
+        c.template_id = ROUND.into();
+    });
+    let sheet = ui.on_sheet();
+    ui.click("Več");
+    ui.click("Videz...");
+    assert!(ui.sees("Svetel") && ui.sees("Kot sistem"));
+    let light = ui.ctx.style().visuals.panel_fill;
+    ui.click("Temen");
+    ui.click("Manj animacij");
+    assert_eq!(ui.cfg().appearance, Appearance::Dark);
+    assert!(ui.cfg().less_motion);
+    assert_ne!(ui.ctx.style().visuals.panel_fill, light);
+    assert_eq!(ui.ctx.style().animation_time, 0.0);
+    ui.click("Končano");
+    assert!(!ui.sees("Kot sistem"));
+    assert_eq!(ui.on_sheet(), sheet);
 }

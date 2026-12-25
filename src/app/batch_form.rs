@@ -1,5 +1,5 @@
 //! Pomočniki v obrazcih: datum polnjenja s časom uporabnosti, lot iz datuma in računanje iz kilogramov.
-use super::print_screen::{full_date_row, number_combo_ids};
+use super::print_screen::{full_date_row, number_combo_ids, roomy};
 use super::theme;
 use crate::batch;
 use crate::config::Config;
@@ -10,8 +10,11 @@ use eframe::egui::{self, RichText};
 pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
     let mut filled = cfg.batch.filled;
     ui.horizontal(|ui| {
+        ui.set_min_height(40.0);
+        let roomy = roomy(ui);
         full_date_row(ui, &number_combo_ids(&format!("polnjenje-{form}")), &mut filled);
-        if ui.button("Danes").on_hover_text("Nastavi današnji datum.").clicked() {
+        let today = if roomy { ui.add(theme::button("Danes").min_size(egui::vec2(80.0, theme::HIT))) } else { ui.button("Danes") };
+        if today.on_hover_text("Nastavi današnji datum.").clicked() {
             filled = Date::today();
         }
     });
@@ -19,7 +22,7 @@ pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
         cfg.set_filled(filled);
     }
     if !filled.is_valid() {
-        ui.colored_label(theme::RED, "Ta datum ne obstaja. Popravi dan ali mesec.");
+        theme::notice(ui, theme::Tone::Error, "Ta datum ne obstaja. Popravi dan ali mesec.");
     }
     let lives = batch::shelf_lives(cfg.fields.product.group());
     let gives = if lives.is_empty() { "lot" } else { "rok uporabe in lot" };
@@ -30,9 +33,9 @@ pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
     let now = cfg.shelf_life();
     let mut months = now;
     ui.horizontal(|ui| {
-        ui.label("Uporabno še");
+        ui.label("Rok uporabe od polnjenja");
         let text = lives.iter().find(|(m, _)| *m == now).map_or("izberi", |(_, t)| *t);
-        egui::ComboBox::from_id_salt(format!("uporabnost-{form}")).width(170.0).selected_text(text).show_ui(ui, |ui| {
+        theme::combo(format!("uporabnost-{form}")).width(170.0).selected_text(text).show_ui(ui, |ui| {
             for (m, name) in lives {
                 ui.selectable_value(&mut months, *m, *name);
             }
@@ -47,10 +50,11 @@ pub fn filling(ui: &mut egui::Ui, form: &str, cfg: &mut Config) {
 pub fn lot_options(ui: &mut egui::Ui, cfg: &mut Config) {
     let (series, dated) = (cfg.lot_string(), batch::date_lot(cfg.batch.filled));
     ui.horizontal_wrapped(|ui| {
-        if ui.selectable_label(cfg.fields.lot == series, format!("Zaporedni: {series}")).on_hover_text("Po tisku se številka sama poveča.").clicked() {
+        ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+        if theme::chip(ui, cfg.fields.lot == series, format!("Zaporedni: {series}")).on_hover_text("Po tisku se številka sama poveča.").clicked() {
             cfg.fields.lot = series.clone();
         }
-        let from_date = ui.selectable_label(cfg.fields.lot == dated, format!("Iz datuma: {dated}"));
+        let from_date = theme::chip(ui, cfg.fields.lot == dated, format!("Iz datuma: {dated}"));
         if from_date.on_hover_text("Dan, mesec in leto polnjenja skupaj, brez pik.").clicked() {
             cfg.lot_from_filling();
         }
@@ -81,7 +85,7 @@ pub fn calculator(ui: &mut egui::Ui, labels: usize, quantity: &str, group: Group
     let mut amount = kept.map_or(sum, |(a, _)| a);
     let mut new = None;
     ui.horizontal(|ui| {
-        ui.label(if group == Group::Spirits { "Skupaj litrov" } else { "Skupaj kilogramov" });
+        ui.label(if group == Group::Spirits { "Ali vpiši litre:" } else { "Ali vpiši kilograme:" });
         let field = egui::DragValue::new(&mut amount)
             .range(0.0..=100_000.0)
             .speed(0.1)

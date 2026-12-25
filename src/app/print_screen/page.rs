@@ -1,10 +1,11 @@
 //! Sredina zaslona: orodna vrstica in velika, povečljiva stran s klikljivimi mesti.
 use super::state::AppState;
 use super::{theme, App};
+use theme::{icons, Icon};
 use crate::output;
 use crate::render::Amph;
 use crate::sheet::{Calibration, LabelShape};
-use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke};
+use eframe::egui::{self, Color32, Pos2, Rect, Stroke};
 use std::f32::consts::PI;
 
 /// Največja stranica slike strani v pikah.
@@ -30,6 +31,9 @@ impl PageView {
     pub fn show(&mut self, ui: &mut egui::Ui, state: &AppState, cal: &Calibration, size: egui::Vec2) -> (egui::Response, Rect) {
         let (response, painter) = ui.allocate_painter(size, egui::Sense::click_and_drag());
         let rect = response.rect;
+        // papir leži na podlagi; senca in rob sta zunaj njega, izris pole ostane tak, kot je
+        ui.painter().add(theme::lift_shadow(0.5).as_shape(rect, 0));
+        ui.painter().rect_stroke(rect, 0.0, Stroke::new(1.0_f32, theme::BORDER), egui::StrokeKind::Outside);
         // rastrira se samo, ko se stran vidi
         if ui.is_rect_visible(rect) {
             let ppp = ui.ctx().pixels_per_point();
@@ -53,7 +57,7 @@ impl PageView {
             }
             Some(Err(e)) => {
                 let text = format!("Predogleda ni mogoče pokazati. {e}");
-                painter.text(rect.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(16.0), theme::RED);
+                painter.text(rect.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(16.0), theme::RED.get());
             }
             None => {}
         }
@@ -103,22 +107,33 @@ fn outline(label: LabelShape, r: Rect, grow: f32) -> Vec<Pos2> {
 
 impl App {
     pub(super) fn page_panel(&mut self, ctx: &egui::Context) {
-        egui::CentralPanel::default().show(ctx, |ui| {
-            self.toolbar(ui);
-            self.page_tabs(ui);
-            if self.state.cfg.style.mirror {
-                ui.label(theme::muted("Predogled ni zrcaljen; izpis bo."));
-            }
-            if self.state.filled_count() == 0 {
-                let hint = "Klikni Zapolni vse ali klikni posamezno mesto.";
-                ui.add(egui::Label::new(RichText::new(hint).font(theme::bold(18.0)).color(theme::ACCENT)).wrap());
-            }
-            if let Some(reason) = self.state.misfit(&self.state.cfg.template_id) {
-                let text = format!("{reason} Izberi drug dizajn v knjižnici ali drugo polo.");
-                ui.add(egui::Label::new(RichText::new(text).color(theme::ORANGE).size(15.0)).wrap());
-            }
-            self.page_area(ui);
+        let bar = egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(egui::Margin::symmetric(12, 8));
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get())).show(ctx, |ui| {
+            egui::TopBottomPanel::top("pola-orodja").frame(bar).show_inside(ui, |ui| {
+                theme::toolbar(ui);
+                self.toolbar(ui);
+                self.page_tabs(ui);
+            });
+            let area = egui::Frame::new().inner_margin(egui::Margin { left: 12, right: 6, top: 8, bottom: 6 });
+            egui::CentralPanel::default().frame(area).show_inside(ui, |ui| self.page_body(ui));
         });
+    }
+
+    /// Navodila nad polo in pola.
+    fn page_body(&mut self, ui: &mut egui::Ui) {
+        if self.state.cfg.style.mirror {
+            theme::notice(ui, theme::Tone::Info, "Predogled ni zrcaljen; izpis bo.");
+        }
+        if self.state.filled_count() == 0 {
+            theme::notice_box(ui, theme::Tone::Info, |ui| {
+                let hint = "Klikni Zapolni vse ali klikni posamezno mesto.";
+                ui.add(egui::Label::new(egui::RichText::new(hint).font(theme::bold(theme::LABEL)).color(theme::ACCENT)).wrap());
+            });
+        }
+        if let Some(reason) = self.state.misfit(&self.state.cfg.template_id) {
+            theme::notice(ui, theme::Tone::Warn, &format!("{reason} Izberi drug dizajn v knjižnici ali drugo polo."));
+        }
+        self.page_area(ui);
     }
 
     fn toolbar(&mut self, ui: &mut egui::Ui) {
@@ -139,24 +154,6 @@ impl App {
             if ui.add_enabled(can_fill, egui::Button::new("Zapolni prazne")).on_hover_text("Trenutna vsebina samo na prazna mesta te strani.").clicked() {
                 let content = self.state.current_content();
                 self.state.fill_empty(content);
-            }
-            if ui.button("Izberi vse").on_hover_text("Izbere vsa mesta te strani.").clicked() {
-                self.state.select_all();
-            }
-            if ui.add_enabled(any_selected, egui::Button::new("Počisti izbrane")).on_hover_text("Odstrani nalepke z izbranih mest.").clicked() {
-                self.state.clear_selected();
-            }
-            if ui.add_enabled(filled, egui::Button::new("Počisti vse")).on_hover_text("Odstrani nalepke z vseh strani.").clicked() {
-                self.dialog = Some(super::dialogs::Dialog::Clear(false));
-            }
-            let source = self.state.copy_source().filter(|_| self.state.selected.len() > 1);
-            let copy = ui.add_enabled(source.is_some(), egui::Button::new("Kopiraj v izbrane"));
-            let copy = match source {
-                Some(i) => copy.on_hover_text(format!("Vsebino mesta {} kopira na vsa izbrana mesta.", i + 1)),
-                None => copy.on_disabled_hover_text("Klikni zapolnjeno mesto, nato s Ctrl ali Shift še druga."),
-            };
-            if copy.clicked() {
-                self.state.copy_to_selected();
             }
             let mut tool = None;
             ui.menu_button("Polnjenje...", |ui| {
@@ -179,12 +176,6 @@ impl App {
                 Some(_) => self.open_csv(),
                 None => {}
             }
-            if ui.add_enabled(self.state.can_undo(), egui::Button::new("Razveljavi")).on_hover_text("Ctrl+Z").clicked() {
-                self.state.undo();
-            }
-            if ui.add_enabled(self.state.can_redo(), egui::Button::new("Ponovi")).on_hover_text("Ctrl+Y").clicked() {
-                self.state.redo();
-            }
             if ui
                 .add_enabled(filled, egui::Button::new("Številči lot"))
                 .on_hover_text(format!(
@@ -194,6 +185,32 @@ impl App {
                 .clicked()
             {
                 self.state.number_lots();
+            }
+            ui.separator();
+            if ui.button("Izberi vse").on_hover_text("Izbere vsa mesta te strani.").clicked() {
+                self.state.select_all();
+            }
+            let source = self.state.copy_source().filter(|_| self.state.selected.len() > 1);
+            let copy = ui.add_enabled(source.is_some(), egui::Button::new("Kopiraj v izbrane"));
+            let copy = match source {
+                Some(i) => copy.on_hover_text(format!("Vsebino mesta {} kopira na vsa izbrana mesta.", i + 1)),
+                None => copy.on_disabled_hover_text("Klikni zapolnjeno mesto, nato s Ctrl ali Shift še druga."),
+            };
+            if copy.clicked() {
+                self.state.copy_to_selected();
+            }
+            if ui.add_enabled(any_selected, egui::Button::new("Počisti izbrane")).on_hover_text("Odstrani nalepke z izbranih mest.").clicked() {
+                self.state.clear_selected();
+            }
+            if ui.add_enabled(filled, egui::Button::new("Počisti vse")).on_hover_text("Odstrani nalepke z vseh strani.").clicked() {
+                self.dialog = Some(super::dialogs::Dialog::Clear(false));
+            }
+            ui.separator();
+            if icons::button(ui, Icon::Undo, "Razveljavi (Ctrl+Z)", self.state.can_undo()).clicked() {
+                self.state.undo();
+            }
+            if icons::button(ui, Icon::Redo, "Ponovi (Ctrl+Y)", self.state.can_redo()).clicked() {
+                self.state.redo();
             }
         });
     }
@@ -205,9 +222,10 @@ impl App {
                 ui.style_mut().override_font_id = Some(egui::FontId::proportional(15.0));
                 ui.spacing_mut().button_padding.x = 7.0;
             }
+            ui.spacing_mut().interact_size.y = 34.0;
             ui.label("Stran");
             for p in 0..self.state.pages() {
-                if ui.selectable_label(p == self.state.page, format!(" {} ", p + 1)).on_hover_text("Pokaže to stran.").clicked() {
+                if theme::chip(ui, p == self.state.page, format!("{}", p + 1)).on_hover_text("Pokaže to stran.").clicked() {
                     self.state.set_page(p);
                 }
             }
@@ -228,13 +246,17 @@ impl App {
             if ui.button("Prilagodi").on_hover_text("Cela stran v oknu.").clicked() {
                 self.page.zoom = 1.0;
             }
-            if ui.add_sized([32.0, 32.0], egui::Button::new("-")).on_hover_text("Pomanjšaj").clicked() {
+            if icons::sized_button(ui, Icon::Minus, "Pomanjšaj", true, 34.0, true).clicked() {
                 self.page.zoom /= ZOOM_STEP;
             }
-            if ui.add_sized([32.0, 32.0], egui::Button::new("+")).on_hover_text("Povečaj").clicked() {
+            if icons::sized_button(ui, Icon::Plus, "Povečaj", true, 34.0, true).clicked() {
                 self.page.zoom *= ZOOM_STEP;
             }
-            ui.label(theme::muted(format!("{:.0} %", self.page.zoom * 100.0)));
+            // v ozkem oknu je 100 % samoumevno in bi vrstico samo prelomilo
+            if !super::narrow(ui.ctx()) || (self.page.zoom - 1.0).abs() > 0.005 {
+                ui.label(theme::muted(format!("{:.0} %", self.page.zoom * 100.0)));
+            }
+            ui.separator();
             let total = self.state.pages() * self.state.capacity();
             ui.label(theme::muted(format!("{} od {total} mest", self.state.filled_count())));
         });
@@ -287,28 +309,30 @@ impl App {
             }
         }
         let painter = ui.painter().with_clip_rect(ui.clip_rect());
+        // papir je bel v obeh videzih
+        let (ink, red) = (theme::MUTED.of(false), theme::RED.of(false));
         for (i, r) in rects.iter().enumerate() {
             let content = self.state.slot(base + i);
             // linija reza: kje se nalepka res konča (preliv sega čeznjo); dvobarvna, da se vidi
             // na svetlih in temnih nalepkah
-            for line in [Stroke::new(2.5_f32, Color32::from_white_alpha(210)), Stroke::new(1.0_f32, theme::MUTED)] {
+            for line in [Stroke::new(2.5_f32, Color32::from_white_alpha(210)), Stroke::new(1.0_f32, ink)] {
                 painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), line));
             }
             if content.is_none() {
                 let size = (r.height().min(r.width()) * 0.25).clamp(9.0, 28.0);
                 let number = (i + 1).to_string();
-                painter.text(r.center(), egui::Align2::CENTER_CENTER, number, egui::FontId::proportional(size), theme::MUTED);
+                painter.text(r.center(), egui::Align2::CENTER_CENTER, number, egui::FontId::proportional(size), ink);
             }
             if !blocked[i].is_empty() {
-                painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), Stroke::new(3.0_f32, theme::RED)));
+                painter.add(egui::Shape::closed_line(outline(sheet.label, *r, 0.0), Stroke::new(3.0_f32, red)));
                 let badge = egui::pos2(r.center().x, r.top() + r.height() * 0.5);
-                painter.circle_filled(badge, 11.0, theme::RED);
+                painter.circle_filled(badge, 11.0, red);
                 painter.text(badge, egui::Align2::CENTER_CENTER, "!", theme::bold(16.0), Color32::WHITE);
             }
             if !self.simple() && self.state.selected.contains(&(base + i)) {
                 let width = if self.state.primary == Some(base + i) { 4.0_f32 } else { 2.5 };
                 let grow = if blocked[i].is_empty() { 1.0 } else { 4.0 };
-                painter.add(egui::Shape::closed_line(outline(sheet.label, *r, grow), Stroke::new(width, theme::ACCENT)));
+                painter.add(egui::Shape::closed_line(outline(sheet.label, *r, grow), Stroke::new(width, theme::SELECT.of(false))));
             }
         }
         let under = |pos: Pos2| {

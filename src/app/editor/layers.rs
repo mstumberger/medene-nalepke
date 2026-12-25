@@ -7,7 +7,7 @@ use crate::app::session::Session;
 use crate::app::theme;
 use crate::render::{image_aspect, Values, PROFILE_LOGO};
 use crate::template::{Element, Layer, OrnamentKind};
-use eframe::egui::{self, pos2, vec2, Color32, Key, Rect, RichText, Sense, Stroke};
+use eframe::egui::{self, pos2, vec2, Key, Rect, RichText, Sense, Stroke};
 
 const ROW: f32 = 32.0;
 
@@ -221,19 +221,20 @@ fn start_rename(s: &Session, ed: &mut Editing, idx: usize) {
 pub fn panel(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing) {
     let width = ui.available_width();
     ui.scope(|ui| {
-        // meni kot velik poudarjen gumb
+        // meni kot velik gumb; barva naslednjega koraka ostane za »Naprej na tisk«
         let v = &mut ui.visuals_mut().widgets;
         for w in [&mut v.inactive, &mut v.hovered, &mut v.active, &mut v.open] {
-            w.weak_bg_fill = theme::ACCENT;
+            w.weak_bg_fill = theme::ACCENT_SOFT.get();
+            w.bg_stroke = Stroke::new(1.0_f32, theme::PRIMARY);
         }
         ui.spacing_mut().button_padding = vec2(width / 2.0 - 34.0, 8.0);
-        let text = RichText::new("+ Dodaj").font(theme::bold(17.0)).color(Color32::WHITE);
+        let text = RichText::new("+ Dodaj").font(theme::bold(theme::BODY)).color(theme::ACCENT);
         ui.menu_button(text, |ui| add_menu(ui, s, ed));
     });
     ui.add_space(4.0);
     let Some(t) = ed.template(s) else { return };
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Plasti").font(theme::bold(17.0)));
+        ui.label(RichText::new("Plasti").font(theme::display(theme::BODY + 2.0)));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
             let any = !ed.selected.is_empty();
@@ -252,7 +253,7 @@ pub fn panel(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing) {
         });
     });
     if t.elements.is_empty() {
-        ui.label(theme::muted("Dizajn nima nobene plasti. Klikni »+ Dodaj«."));
+        theme::notice(ui, theme::Tone::Info, "Dizajn nima nobene plasti. Klikni »+ Dodaj«.");
     }
     egui::ScrollArea::vertical().auto_shrink([false, false]).drag_to_scroll(false).show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
@@ -281,22 +282,32 @@ fn row_name(l: &Layer, values: &Values) -> String {
     l.display_name()
 }
 
+/// Ime plasti za naslov plošče in vrstico stanja: enako kot v seznamu, pri besedilu brez imena z »Besedilo: «.
+pub(super) fn title_name(l: &Layer, values: &Values) -> String {
+    let name = row_name(l, values);
+    if matches!(l.el, Element::Text(_)) && l.name.trim().is_empty() && name != l.display_name() {
+        format!("Besedilo: {name}")
+    } else {
+        name
+    }
+}
+
 fn row(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, idx: usize, values: &Values) -> Rect {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::click_and_drag());
     let Some(layer) = s.current.as_ref().and_then(|c| c.template.elements.get(idx)).cloned() else { return rect };
     let selected = ed.selected.contains(&idx);
     if selected || resp.hovered() {
         let fill = if selected { theme::ACCENT_SOFT } else { theme::CARD_BG };
-        ui.painter().rect_filled(rect, 4.0, fill);
+        ui.painter().rect_filled(rect, f32::from(theme::RADIUS_SMALL), fill);
     }
-    let ink = if layer.visible { theme::TEXT } else { Color32::from_gray(150) };
+    let ink = if layer.visible { theme::TEXT.get() } else { theme::FAINT.get() };
     icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.left() + 16.0, rect.center().y), vec2(17.0, 17.0)), icons::of(&layer.el), ink);
 
     // desni gumbi: zaklep in vidnost
     let square = |k: f32| Rect::from_center_size(pos2(rect.right() - 16.0 - k * 28.0, rect.center().y), vec2(28.0, 28.0));
     let toggle = |k: f32, on: Icon, off: Icon, is_on: bool, quiet: bool, hint: &str| {
         let r = ui.interact(square(k), ui.id().with(("gumb", k as i32)), Sense::click()).on_hover_text(hint);
-        let color = if r.hovered() { theme::ACCENT } else if quiet { Color32::from_gray(175) } else { theme::TEXT };
+        let color = if r.hovered() { theme::ACCENT } else if quiet { theme::FAINT } else { theme::TEXT };
         icons::paint(ui.painter(), Rect::from_center_size(square(k).center(), vec2(16.0, 16.0)), if is_on { on } else { off }, color);
         r.clicked()
     };
@@ -408,10 +419,10 @@ fn drag_rows(ui: &egui::Ui, s: &mut Session, ed: &mut Editing, rows: &[Rect], va
     }
     if let Some(name) = s.current.as_ref().and_then(|c| c.template.elements.get(from)).map(|l| row_name(l, values)) {
         let p = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("vlecena-plast")));
-        let text = p.layout_no_wrap(name.chars().take(28).collect(), egui::FontId::proportional(15.0), theme::TEXT);
+        let text = p.layout_no_wrap(name.chars().take(28).collect(), egui::FontId::proportional(15.0), theme::TEXT.get());
         let place = Rect::from_min_size(at + vec2(16.0, 10.0), text.size() + vec2(16.0, 8.0));
-        p.rect(place, 5.0, theme::CARD_BG, Stroke::new(1.0_f32, theme::ACCENT), egui::StrokeKind::Inside);
-        p.galley(place.min + vec2(8.0, 4.0), text, theme::TEXT);
+        p.rect(place, f32::from(theme::RADIUS_SMALL), theme::CARD_BG, Stroke::new(1.0_f32, theme::ACCENT), egui::StrokeKind::Inside);
+        p.galley(place.min + vec2(8.0, 4.0), text, theme::TEXT.get());
     }
     if !ui.input(|i| i.pointer.any_down()) {
         ed.dragged_row = None;

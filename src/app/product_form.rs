@@ -4,7 +4,7 @@ use super::print_screen::{field_with_choices, text_field};
 use super::theme;
 use crate::model::{Fields, Group, Product, REGIONS};
 use crate::template::{Fixed, Template};
-use eframe::egui::{self, RichText};
+use eframe::egui;
 
 /// Kaj dizajn natisne, da obrazec ne sprašuje po podatkih, ki jih ni na njem.
 pub struct Needs {
@@ -59,7 +59,7 @@ pub fn kind(ui: &mut egui::Ui, id: &str, f: &mut Fields, needs: &Needs) -> egui:
     if f.product.group() == Group::Spirits {
         ui.horizontal_wrapped(|ui| {
             for p in [Product::Liqueur, Product::Mead, Product::Spirit] {
-                if ui.selectable_label(f.product == p, p.label()).clicked() {
+                if theme::chip(ui, f.product == p, p.label()).clicked() {
                     f.set_product(p);
                 }
             }
@@ -82,7 +82,7 @@ pub fn kind(ui: &mut egui::Ui, id: &str, f: &mut Fields, needs: &Needs) -> egui:
 
 pub fn alcohol(ui: &mut egui::Ui, f: &mut Fields) {
     ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut f.alcohol).hint_text("npr. 18").desired_width(90.0).margin(egui::vec2(8.0, 6.0)));
+        ui.add(egui::TextEdit::singleline(&mut f.alcohol).hint_text(theme::placeholder("npr. 18")).desired_width(90.0).margin(egui::vec2(10.0, 8.0)));
         ui.label("% vol");
     });
 }
@@ -119,8 +119,9 @@ pub fn origin(ui: &mut egui::Ui, id: &str, f: &mut Fields, needs: &Needs) {
 /// Gumbi z običajnimi količinami in polje za poljubno.
 pub fn quantity(ui: &mut egui::Ui, f: &mut Fields) -> egui::Response {
     ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
         for q in f.product.quantities() {
-            ui.selectable_value(&mut f.quantity, q.to_string(), RichText::new(*q).size(18.0));
+            theme::choice(ui, &mut f.quantity, q.to_string(), *q);
         }
     });
     let example = if f.product.group() == Group::Spirits { "npr. 375 ml" } else { "npr. 720 g" };

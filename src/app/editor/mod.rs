@@ -350,7 +350,7 @@ impl EditorScreen {
         let mut nav = None;
         let Some(c) = &s.current else {
             egui::CentralPanel::default().show(ctx, |ui| {
-                ui.label("Noben dizajn ni odprt.");
+                theme::empty_state(ui, "Noben dizajn ni odprt.");
                 if ui.add(theme::button("Nazaj na izbiro")).on_hover_text("Izberi drugo nalepko.").clicked() {
                     nav = Some(back(s));
                 }
@@ -365,8 +365,8 @@ impl EditorScreen {
         self.tidy(s);
 
         self.toolbar(ctx, s, &mut nav);
-        let frame = |fill| egui::Frame::new().fill(fill).inner_margin(egui::Margin::symmetric(8, 8));
-        egui::SidePanel::left("urejevalnik-plasti").frame(frame(theme::PAGE_BG)).resizable(true).default_width(244.0).width_range(200.0..=360.0).show(ctx, |ui| {
+        let frame = |fill| egui::Frame::new().fill(fill).inner_margin(egui::Margin::symmetric(10, 10));
+        egui::SidePanel::left("urejevalnik-plasti").frame(frame(theme::PAGE_BG.get())).resizable(true).default_width(244.0).width_range(200.0..=360.0).show(ctx, |ui| {
             compact(ui);
             reference::panel(ui, s, &mut self.ed);
             layers::panel(ui, s, &mut self.ed);
@@ -377,7 +377,7 @@ impl EditorScreen {
             let fields = self.ed.fields(s);
             self.canvas.refresh(s, &t, &fields);
         }
-        egui::SidePanel::right("urejevalnik-lastnosti").frame(frame(theme::CARD_BG)).resizable(true).default_width(334.0).width_range(310.0..=480.0).show(ctx, |ui| {
+        egui::SidePanel::right("urejevalnik-lastnosti").frame(frame(theme::CARD_BG.get())).resizable(true).default_width(334.0).width_range(310.0..=480.0).show(ctx, |ui| {
             compact(ui);
             if let Some(r) = self.canvas.rendered() {
                 if self.props.ui(ui, s, &mut self.ed, r) {
@@ -387,7 +387,7 @@ impl EditorScreen {
         });
         self.tidy(s);
         self.status(ctx, s);
-        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG)).show(ctx, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get())).show(ctx, |ui| {
             self.canvas.ui(ui, s, &mut self.ed, layers::layer_menu);
         });
         self.tidy(s);
@@ -448,16 +448,16 @@ impl EditorScreen {
                 ui.add_space(6.0);
             }
             ui.label("Ime");
-            let field = ui.add(egui::TextEdit::singleline(&mut name).desired_width(f32::INFINITY).margin(egui::vec2(8.0, 8.0)));
+            let field = ui.add(theme::input(&mut name, ""));
             if focus {
                 field.request_focus();
             }
             let enter = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
             if let Some(e) = &error {
-                ui.colored_label(theme::RED, e);
+                theme::notice(ui, theme::Tone::Error, e);
             }
             ui.add_space(10.0);
-            ui.horizontal(|ui| {
+            theme::actions(ui, |ui| {
                 let filled = !name.trim().is_empty();
                 save = ui.add_enabled(filled, theme::primary_button("Shrani")).clicked() || (enter && filled);
                 cancel = ui.add(theme::button("Prekliči")).clicked();
@@ -480,20 +480,22 @@ impl EditorScreen {
     }
 
     fn toolbar(&mut self, ctx: &egui::Context, s: &mut Session, nav: &mut Option<Nav>) {
-        let frame = egui::Frame::new().fill(theme::PAGE_BG).inner_margin(egui::Margin::symmetric(8, 6));
+        let frame = egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(egui::Margin::symmetric(10, 7));
         egui::TopBottomPanel::top("urejevalnik-orodja").frame(frame).show(ctx, |ui| {
             compact(ui);
+            theme::quiet_look(ui);
             // na ozkem oknu ime ostane samo v vrstici programa
             let wide = ui.available_width() > 1240.0;
             ui.horizontal(|ui| {
+                ui.set_min_height(39.0);
                 ui.spacing_mut().item_spacing.x = 6.0;
-                if ui.button("Nazaj").on_hover_text("Nazaj na izbiro dizajna").clicked() {
+                if ui.add(theme::quiet_button("Nazaj").icon(theme::Icon::Back)).on_hover_text("Nazaj na izbiro dizajna").clicked() {
                     *nav = Some(back(s));
                 }
                 if let (Some(c), true) = (&s.current, wide) {
                     ui.scope(|ui| {
                         ui.set_max_width(220.0);
-                        ui.add(egui::Label::new(RichText::new(&c.template.name).font(theme::bold(17.0))).truncate());
+                        ui.add(egui::Label::new(RichText::new(&c.template.name).font(theme::bold(theme::BODY))).truncate());
                     });
                 }
                 ui.separator();
@@ -530,7 +532,7 @@ impl EditorScreen {
                 });
                 ui.separator();
                 let zoom = self.canvas.zoom();
-                if ui.button("-").on_hover_text("Pomanjšaj (Ctrl+-)").clicked() {
+                if icons::button(ui, Icon::Minus, "Pomanjšaj (Ctrl+-)", true).clicked() {
                     self.canvas.set_zoom(zoom / 1.25);
                 }
                 ui.menu_button(format!("{:.0} %", zoom * 100.0), |ui| {
@@ -541,7 +543,7 @@ impl EditorScreen {
                         }
                     }
                 });
-                if ui.button("+").on_hover_text("Povečaj (Ctrl++)").clicked() {
+                if icons::button(ui, Icon::Plus, "Povečaj (Ctrl++)", true).clicked() {
                     self.canvas.set_zoom(zoom * 1.25);
                 }
                 if ui.button("Prilagodi").on_hover_text("Cela nalepka (Ctrl+0)").clicked() {
@@ -551,7 +553,7 @@ impl EditorScreen {
                     self.canvas.set_zoom(1.0);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let next = egui::Button::new(RichText::new("Naprej na tisk").color(egui::Color32::WHITE).font(theme::bold(16.0))).fill(theme::ACCENT);
+                    let next = theme::primary_button("Naprej na tisk").min_size(egui::vec2(0.0, 34.0)).font(theme::bold(theme::BODY));
                     if ui.add(next).clicked() {
                         *nav = Some(Nav::Print);
                     }
@@ -567,7 +569,7 @@ impl EditorScreen {
     }
 
     fn status(&mut self, ctx: &egui::Context, s: &Session) {
-        let frame = egui::Frame::new().fill(theme::CARD_BG).inner_margin(egui::Margin::symmetric(8, 3));
+        let frame = egui::Frame::new().fill(theme::CARD_BG.get()).inner_margin(egui::Margin::symmetric(8, 3));
         egui::TopBottomPanel::bottom("urejevalnik-stanje").frame(frame).show(ctx, |ui| {
             let (Some(c), Some(r)) = (&s.current, self.canvas.rendered()) else { return };
             let count = props::messages(&c.template, &self.ed.fields(s), r).len();
@@ -600,7 +602,7 @@ impl EditorScreen {
                         }
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        ui.add(egui::Label::new(small(selection_text(&c.template, r, &self.ed.selected))).truncate());
+                        ui.add(egui::Label::new(small(selection_text(&c.template, r, &self.ed.selected, &self.ed.fields(s).values()))).truncate());
                     });
                 });
             });
@@ -775,7 +777,7 @@ fn compact(ui: &mut egui::Ui) {
 }
 
 /// Opis izbire v vrstici stanja.
-fn selection_text(t: &Template, r: &crate::render::Rendered, selected: &[usize]) -> String {
+fn selection_text(t: &Template, r: &crate::render::Rendered, selected: &[usize], values: &crate::render::Values) -> String {
     use crate::render::Geom;
     let d = |v: f64| props::decimal(v, 1);
     match selected {
@@ -790,7 +792,7 @@ fn selection_text(t: &Template, r: &crate::render::Rendered, selected: &[usize])
                 None if l.visible => "   (ni ničesar za narisati)".into(),
                 None => "   (skrito)".into(),
             };
-            format!("{}{size}", l.display_name())
+            format!("{}{size}", layers::title_name(l, values))
         }
         many => format!("Izbranih plasti: {}", many.len()),
     }
