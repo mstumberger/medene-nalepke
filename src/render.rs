@@ -241,7 +241,7 @@ fn hex_pts(x: f64, y: f64, a: f64) -> String {
 
 /// Največja velikost datoteke s sliko in število njenih pik (zaščita pred zlonamernimi datotekami).
 const MAX_IMAGE_BYTES: u64 = 20 * 1024 * 1024;
-const MAX_IMAGE_PIXELS: u64 = 100_000_000;
+pub(crate) const MAX_IMAGE_PIXELS: u64 = 100_000_000;
 
 /// Vrsta slike glede na končnico.
 pub(crate) fn image_mime(path: &Path) -> Option<&'static str> {

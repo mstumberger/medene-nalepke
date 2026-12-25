@@ -12,6 +12,7 @@ mod ornaments;
 mod ornaments_art;
 mod ornaments_festive;
 pub mod model;
+pub mod my_pictures;
 pub mod output;
 pub mod print;
 pub mod profile;
