@@ -1,0 +1,108 @@
+name = "Praznični trak čez pokrov 145 x 17 mm"
+description = "Zaporni trak z bodiko in voščilom za praznični čas"
+
+[shape]
+kind = "rect"
+width = 145.0
+height = 17.0
+corner_r = 0.0
+bleed = 1.0
+
+[[element]]
+type = "background"
+color = "#FBF5E6"
+
+[[element]]
+type = "ornament"
+kind = "holly_sprigs"
+color = "#17452F"
+color2 = "#C32A34"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.4
+x = -44.0
+max_width = 35.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 4.4, color = "#FFFFFF", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = 5.6
+x = -44.0
+max_width = 39.0
+runs = [
+  { text = "Vesele praznike", font = "rokkitt", weight = 800, size = 3.2, color = "#F2CE72", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "neto-napis"
+place = "line"
+y = -2.6
+x = 2.0
+max_width = 22.0
+runs = [
+  { text = "Neto količina:", font = "barlow", weight = 600, size = 2.2, color = "#22301F" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 4.6
+x = 2.0
+max_width = 22.0
+runs = [
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.0, color = "#22301F", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = -3.4
+x = 44.0
+max_width = 52.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#22301F", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = -0.2
+x = 44.0
+max_width = 52.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#22301F", tracking = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 3.0
+x = 44.0
+max_width = 54.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.3, color = "#22301F" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#22301F" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo"
+place = "line"
+y = 6.0
+x = 44.0
+max_width = 54.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.0, color = "#22301F", tracking = 0.0 },
+]

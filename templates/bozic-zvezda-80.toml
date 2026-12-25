@@ -1,0 +1,112 @@
+name = "Božična zvezda 80 mm"
+description = "Temno zelena z zlato zvezdo, smrekovimi vejicami in voščilom"
+
+[shape]
+kind = "rect"
+width = 80.0
+height = 80.0
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#0F3A2A"
+stops = [
+  { offset = 0.0, color = "#1C5A42" },
+  { offset = 0.65, color = "#10402E" },
+  { offset = 1.0, color = "#09281D" },
+]
+
+[[element]]
+type = "ornament"
+kind = "christmas_star"
+color = "#E9C46A"
+color2 = "#4F8A62"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -16.6
+max_width = 48.0
+runs = [
+  { text = "Vesel božič", font = "rokkitt", weight = 800, size = 6.0, color = "#E9C46A", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -5.6
+max_width = 60.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.8, color = "#FFFFFF", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -0.6
+max_width = 52.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.5, color = "#E9C46A", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.4
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.7, color = "#FBF6E9" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.4, color = "#FBF6E9" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.4
+max_width = 56.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#FBF6E9", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 18.9
+max_width = 56.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#FBF6E9", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 22.4
+max_width = 56.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.5, color = "#FBF6E9" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#FBF6E9" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 27.2
+max_width = 46.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#E9C46A", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "navodilo_2"
+place = "line"
+y = 30.1
+max_width = 46.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#E9C46A", tracking = 0.0 },
+]

@@ -1,0 +1,103 @@
+name = "Zimska vas 99 x 68 mm"
+description = "Zasnežena vas s cerkvijo pod nočnim nebom, črtna risba"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 67.7
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#1C2F55"
+stops = [
+  { offset = 0.0, color = "#2C4677" },
+  { offset = 0.6, color = "#1C2F55" },
+  { offset = 1.0, color = "#111F3D" },
+]
+
+[[element]]
+type = "ornament"
+kind = "snow_village"
+color = "#FFFFFF"
+color2 = "#FFD66B"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -24.4
+max_width = 56.0
+runs = [
+  { text = "Vesele praznike", font = "rokkitt", weight = 800, size = 5.2, color = "#FFD66B", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -15.6
+max_width = 58.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.0, color = "#FFFFFF", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -11.2
+max_width = 54.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.2, color = "#FFD66B", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -4.2
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 2.5, color = "#F4F8FF" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 6.0, color = "#F4F8FF" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 0.2
+max_width = 60.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F4F8FF", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 3.4
+max_width = 60.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F4F8FF", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 6.6
+max_width = 60.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F4F8FF" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.5, color = "#F4F8FF" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 9.8
+max_width = 62.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 600, size = 2.2, color = "#FFD66B", tracking = 0.0 },
+]
