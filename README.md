@@ -42,8 +42,10 @@ and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed she
 - Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
 - 37 built-in font families with a searchable picker, and your own fonts (TTF, OTF)
 - Your own logo (SVG, PNG, JPG)
-- Built-in clip-art library ("Slike"): 73 drawings of bees, honeycomb, hives, jars, forage plants and
-  frames, with search and categories, in the editor under "+ Dodaj"
+- Built-in clip-art library ("Slike"): 231 drawings of bees, honeycomb, hives, jars, forage plants,
+  trees, wreaths, frames, ribbons, dividers, holidays and countryside, with search, categories, a style
+  filter (colour, line art, engraving, silhouette) and a colour choice for single-colour drawings,
+  in the editor under "+ Dodaj"
 - Your own pictures in that gallery ("Moje slike"): add SVG, PNG or JPG files from your computer
   (up to 10 MB each, 60 MB together), rename or remove them. They are copied into the program's data
   folder and included in backups; designs that use one keep it after you remove it

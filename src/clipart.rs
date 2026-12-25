@@ -1,6 +1,7 @@
 //! Vgrajena knjižnica slik (»Slike«): 231 risb SVG pod CC0, vse vdelane v program.
 //! Izvor in avtorji: `assets/slike/LICENCES.md`. Seznam je sestavljen iz tega zapisa.
 use crate::app::fold;
+use crate::render::clean_svg;
 
 /// Skupina slik v galeriji.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -80,6 +81,41 @@ pub struct Clip {
     /// iskalne besede (šumniki in velike črke pri iskanju niso pomembni)
     pub keywords: &'static str,
     pub svg: &'static [u8],
+}
+
+/// Barve, v katere se da prebarvati enobarvna risba.
+pub const COLOURS: [(&str, &str); 7] = [
+    ("Črna", "#000000"),
+    ("Rjava", "#5b3a1a"),
+    ("Zlata", "#b8860b"),
+    ("Rdeča", "#a11f1f"),
+    ("Zelena", "#2e6b2e"),
+    ("Modra", "#1f4e8c"),
+    ("Bela", "#ffffff"),
+];
+
+/// Enobarvna risba v barvi `colour` (»#rrggbb«). `None`, če ima risba več barv, prelive,
+/// slike ali je bela (potem bela ploskev nekaj zakriva in je prebarvanje ne bi ohranilo).
+pub fn recolour(svg: &[u8], colour: &str) -> Option<Vec<u8>> {
+    let (clean, _, _) = clean_svg(svg)?;
+    let text = String::from_utf8(clean).ok()?;
+    if ["url(#", "<image", "stop-color"].iter().any(|m| text.contains(m)) {
+        return None;
+    }
+    let mut used = None;
+    for attribute in [" fill=\"", " stroke=\""] {
+        for value in text.split(attribute).skip(1).filter_map(|rest| rest.split('"').next()) {
+            if value != "none" {
+                if used.is_some_and(|u| u != value) {
+                    return None;
+                }
+                used = Some(value);
+            }
+        }
+    }
+    let old = used.filter(|c| c.starts_with('#') && *c != "#ffffff")?;
+    let out = [" fill", " stroke"].iter().fold(text.clone(), |t, a| t.replace(&format!("{a}=\"{old}\""), &format!("{a}=\"{colour}\"")));
+    Some(out.into_bytes())
 }
 
 macro_rules! clip {
