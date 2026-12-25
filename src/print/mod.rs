@@ -4,6 +4,7 @@ use crate::sheet::{A4_H, A4_W};
 
 #[cfg(not(windows))]
 pub mod cups;
+pub mod options;
 #[cfg(windows)]
 mod windows;
 
@@ -29,6 +30,20 @@ pub struct PrintJob<'a> {
 
 /// Ali sistem pozna gonilnikovo okno z nastavitvami (samo Windows).
 pub const HAS_DRIVER_DIALOG: bool = cfg!(windows);
+
+/// Ali program sam ponudi nastavitve tiskalnika (CUPS); v Windows ima gonilnik svoje okno.
+pub const HAS_PRINTER_OPTIONS: bool = cfg!(not(windows));
+
+/// Nastavitve, ki jih za tiskalnik lahko izbere uporabnik; prazno, če jih ne pove.
+pub fn printer_options(printer: &str) -> Vec<options::PrinterOption> {
+    #[cfg(not(windows))]
+    return options::offered(options::parse(&cups::read_options(printer)));
+    #[cfg(windows)]
+    {
+        let _ = printer;
+        Vec::new()
+    }
+}
 
 pub(crate) const NEDOSEGLJIV: &str = "Tiskalnik ni dosegljiv. Preveri, ali je prižgan in povezan.";
 

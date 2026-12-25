@@ -135,13 +135,23 @@ pub fn default_printer() -> Option<String> {
     parse_lpstat_d(&String::from_utf8_lossy(&out.stdout))
 }
 
+/// Izpis `lpoptions -p <tiskalnik> -l`; prazen, če ga ni mogoče dobiti. Ničesar ne spreminja.
+pub fn read_options(printer: &str) -> String {
+    if check_printer(printer).is_err() {
+        return String::new();
+    }
+    run("lpoptions", &["-p".to_string(), printer.to_string(), "-l".to_string()])
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .unwrap_or_default()
+}
+
 pub fn print(job: &PrintJob) -> Result<(), String> {
     check_printer(job.printer)?;
     if !is_a4_size(job.paper) {
         // če `lpoptions` ne dela ali velikosti ne pove, odloči CUPS
-        let options = run("lpoptions", &["-p".to_string(), job.printer.to_string(), "-l".to_string()]).ok();
-        let supported = options.and_then(|o| paper_supported(&String::from_utf8_lossy(&o.stdout), job.paper));
-        if supported == Some(false) {
+        if paper_supported(&read_options(job.printer), job.paper) == Some(false) {
             return Err(unsupported_paper(job.paper));
         }
     }
