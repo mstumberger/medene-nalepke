@@ -55,9 +55,8 @@ fn default_config() {
     assert_eq!(c.template_id, "klasicna-okrogla-60");
     assert_eq!(c.sheet_id, "L7104REV");
     assert_eq!(c.brightness, 0.0);
-    assert_eq!((c.lot_number, c.lot_year), (1, year));
     assert_eq!(c.fields.lot, format!("L/1/{year}"));
-    assert_eq!(c.fields.lot, c.lot_string());
+    assert!(c.recent_lots.is_empty());
     assert_eq!((c.start_slot, c.count, c.copies), (0, 0, 1));
     assert!(c.printer.is_empty() && c.printers.is_empty() && c.presets.is_empty());
 }
@@ -71,8 +70,7 @@ fn save_load_round_trip() {
     c.template_id = "klasicna-amfora".into();
     c.sheet_id = "LP12-60R".into();
     c.brightness = -0.15;
-    c.lot_number = 7;
-    c.lot_year = 2025;
+    c.start_lot("L/7/2025");
     c.printer = "Canon MG3600 (kopija 1)".into();
     c.set_calibration("Canon MG3600 (kopija 1)", "L7104REV", cal(8.5, 18.0, 66.8, 66.7));
     c.set_calibration("HP.LaserJet", "LP12-60R", cal(11.2, 22.4, 64.1, 64.0));
@@ -109,7 +107,6 @@ fn unknown_and_missing_keys_and_clamping() {
     assert_eq!(c.presets[0].brightness, -0.30);
     assert_eq!(c.fields.kind, "Ajdov med");
     assert_eq!(c.fields.quantity, "900 g");
-    assert_eq!(c.lot_year, 2001);
     assert_eq!(c.copies, 1);
     assert_eq!(c.devmode("X"), None);
 }
@@ -168,16 +165,17 @@ fn devmode_invalid_or_empty_is_none() {
 }
 
 #[test]
-fn advance_lot_follows_or_keeps_edited_lot() {
-    let mut c = Config { lot_number: 4, lot_year: 2026, ..Config::default() };
-    c.fields.lot = c.lot_string();
-    assert_eq!(c.lot_string(), "L/4/2026");
-    c.advance_lot();
-    assert_eq!((c.lot_number, c.fields.lot.as_str()), (5, "L/5/2026"));
-    c.fields.lot = "POSEBNA-1".into();
-    c.advance_lot();
-    assert_eq!((c.lot_number, c.fields.lot.as_str()), (6, "POSEBNA-1"));
-    assert_eq!(c.lot_year, 2026);
+fn old_lot_keys_load_and_are_no_longer_written() {
+    let t = Temp::new();
+    let store = t.store();
+    write(&store.dir().join("nastavitve.toml"), b"lot_number = 7\nlot_year = 2025\n\n[fields]\nlot = \"L/7/2025\"\n");
+    let (c, msg) = store.load_report();
+    assert_eq!(msg, None);
+    assert_eq!(c.fields.lot, "L/7/2025");
+    assert!(c.recent_lots.is_empty());
+    store.save(&c).unwrap();
+    let text = fs::read_to_string(store.dir().join("nastavitve.toml")).unwrap();
+    assert!(!text.contains("lot_number") && !text.contains("lot_year"), "{text}");
 }
 
 #[test]
@@ -190,18 +188,14 @@ fn presets_save_replace_apply_delete() {
     assert_eq!(c.presets.len(), 1);
     let stored = c.presets[0].clone();
     c.fields = Fields::default();
-    (c.lot_number, c.lot_year) = (9, 2027);
-    c.fields.lot = c.lot_string();
-    let lot = c.fields.lot.clone();
+    c.fields.lot = "L/9/2027".into();
     c.template_id = "klasicna-amfora".into();
     c.brightness = 0.0;
     assert!(!c.apply_preset("ni"));
     assert_eq!(c.template_id, "klasicna-amfora");
     assert!(c.apply_preset("Jože"));
-    // odločitev lastnika: stara številka lota se iz prednastavitve nikoli ne vrne
-    assert_ne!(stored.fields.lot, lot);
-    assert_eq!(c.fields, Fields { lot: lot.clone(), ..stored.fields });
-    assert_eq!((c.lot_number, c.lot_year), (9, 2027));
+    // lot se vrne s shranjeno vsebino, kot vsi drugi podatki
+    assert_eq!(c.fields, stored.fields);
     assert_eq!(c.fields.quantity, "450 g");
     assert_eq!(c.fields.packer_name, "Janez Novak");
     assert_eq!((c.template_id.as_str(), c.brightness), ("klasicna-okrogla-60", 0.1));
@@ -444,18 +438,16 @@ fn sheets_that_must_not_be_written_are_refused() {
 }
 
 #[test]
-fn record_loads_fields_but_keeps_lot() {
+fn record_loads_its_lot() {
     let mut c = Config::default();
     let mut fields = Fields::reference();
     fields.kind = "Lipov med".into();
     fields.lot = "L/1/2000".into();
     c.records.push(medene_nalepke::config::Record { name: "Lipov".into(), fields: fields.clone() });
-    c.lot_number = 7;
-    c.fields.lot = c.lot_string();
-    let (lot, year) = (c.fields.lot.clone(), c.lot_year);
+    c.fields.lot = "L/7/2026".into();
     assert!(c.apply_record("Lipov"));
-    assert_eq!(c.fields, Fields { lot: lot.clone(), ..fields });
-    assert_eq!((c.lot_number, c.lot_year), (7, year));
+    assert_eq!(c.fields, fields);
+    let lot = c.fields.lot.clone();
     assert!(!c.apply_record("ni je"));
     assert_eq!(c.fields.lot, lot);
 }
