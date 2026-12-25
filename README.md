@@ -40,7 +40,8 @@ and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed she
 **Design**
 - Round, rectangular, oval and amphora labels, with a generic starting design for each
 - Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
-- Your own logo (SVG, PNG, JPG) and your own fonts (TTF, OTF)
+- 38 built-in font families with a searchable picker, and your own fonts (TTF, OTF)
+- Your own logo (SVG, PNG, JPG)
 - Built-in clip-art library ("Slike"): 73 drawings of bees, honeycomb, hives, jars, forage plants and
   frames, with search and categories, in the editor under "+ Dodaj"
 - Your own pictures in that gallery ("Moje slike"): add SVG, PNG or JPG files from your computer
@@ -186,9 +187,14 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 
 The program is licensed under [GPL-3.0-or-later](LICENSE).
 
-The built-in fonts Barlow, Barlow Condensed, Nunito, Rokkitt and JetBrains Mono are under the
-SIL Open Font License, each with its own `LICENSE` file in [`fonts/`](fonts). Releases carry
-these files as `licence-pisav.zip`; keep them with the program when you pass it on.
+The program carries 38 font families, sorted in the font picker into groups: serif, sans serif,
+condensed, display, script, handwritten, vintage and rounded. All of them have the Slovenian
+letters. Barlow, Barlow Condensed, Nunito, Rokkitt, JetBrains Mono and all the others are under the
+SIL Open Font License 1.1, except Special Elite (Apache License 2.0). Each family has its own
+`LICENSE` file in [`fonts/`](fonts), and [`fonts/seznam-pisav/LICENSE`](fonts/seznam-pisav/LICENSE)
+lists the added fonts with version, source address and SHA-256. The added files are unchanged
+copies from [Google Fonts](https://github.com/google/fonts). Releases carry the licences as
+`licence-pisav.zip`; keep them with the program when you pass it on.
 
 The built-in clip art comes from [Openclipart](https://openclipart.org/share) and is released under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain dedication). The source
