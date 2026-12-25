@@ -214,17 +214,19 @@ fn series_numbers_increase() {
 
     let tmp = Temp::new();
     let mut state = tmp.state();
-    let year = state.cfg.lot_year;
+    let year = 2026;
+    state.cfg.fields.lot = "MOJ-LOT".into();
     let mut c = content();
     c.fields.lot = format!("L/5/{year}");
     let sr = Series { field: SeriesField::Lot, start: 10, count: 4, step: 2, per_page: false };
     assert_eq!(state.fill_series(c.clone(), sr), Ok(4));
     assert_eq!((state.pages(), state.filled_slots()), (2, vec![10, 11, 12, 13]));
     assert_eq!(lots(&state), [5, 7, 9, 11].map(|n| format!("L/{n}/{year}")));
-    // po tisku je naslednji lot za najvišjim v seriji
-    state.set_lot_number(5);
-    state.after_print().unwrap();
-    assert_eq!(state.cfg.lot_number, 12);
+    // po tisku serije ostane lot, ki ga je uporabnik vpisal
+    state.after_output().unwrap();
+    assert_eq!(state.cfg.fields.lot, "MOJ-LOT");
+    assert_eq!(state.cfg.recent_lots, ["MOJ-LOT"]);
+    assert_eq!(tmp.store().load().fields.lot, "MOJ-LOT");
 
     state.clear_all();
     let sr = Series { field: SeriesField::Lot, start: 11, count: 14, step: 1, per_page: true };

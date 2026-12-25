@@ -21,11 +21,13 @@ pub struct FillScreen {
     checked: Option<(String, Vec<Finding>)>,
     /// na nalepki ni prostora za večje številke: predlagane druge (oznaka, ime)
     no_room: Option<Vec<(String, String)>>,
+    /// vpis v odprtem oknu »Nov lot«
+    new_lot: Option<String>,
 }
 
 impl Default for FillScreen {
     fn default() -> Self {
-        FillScreen { preview: Thumbs::with_size(3, PREVIEW_PX), checked: None, no_room: None }
+        FillScreen { preview: Thumbs::with_size(3, PREVIEW_PX), checked: None, no_room: None, new_lot: None }
     }
 }
 
@@ -42,13 +44,14 @@ impl FillScreen {
         egui::SidePanel::left("podatki").frame(theme::panel_frame()).exact_width(FORM_W).resizable(false).show_separator_line(false).show(ctx, |ui| {
             let out = egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width() - 14.0);
-                form(ui, s, &id);
+                form(ui, s, &id, &mut self.new_lot);
                 ui.add_space(14.0);
             });
             theme::scroll_fade(ui, &out, theme::PAGE_BG);
         });
         egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get())).show(ctx, |ui| self.preview(ui, s));
         self.no_room_dialog(ctx, s, &mut nav);
+        batch_form::new_lot_dialog(ctx, &mut s.cfg, &mut self.new_lot);
         nav
     }
 
@@ -197,7 +200,7 @@ fn name_outline(ui: &mut egui::Ui, s: &mut Session) {
     }
 }
 
-fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
+fn form(ui: &mut egui::Ui, s: &mut Session, design: &str, new_lot: &mut Option<String>) {
     theme::title(ui, "Kaj naj piše na nalepki?");
     ui.add_space(4.0);
     theme::card(ui, |ui| {
@@ -217,7 +220,7 @@ fn form(ui: &mut egui::Ui, s: &mut Session, design: &str) {
     });
     let Some(needs) = s.current.as_ref().map(|c| Needs::of(&c.template)) else { return };
     theme::card(ui, |ui| contents(ui, s, &needs));
-    theme::card(ui, |ui| dates_and_lot(ui, s, &needs));
+    theme::card(ui, |ui| dates_and_lot(ui, s, &needs, new_lot));
     if needs.country || needs.group != Group::Spirits {
         theme::card(ui, |ui| {
             theme::field_label(ui, "Država porekla");
@@ -262,7 +265,7 @@ fn contents(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
     }
 }
 
-fn dates_and_lot(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
+fn dates_and_lot(ui: &mut egui::Ui, s: &mut Session, needs: &Needs, new_lot: &mut Option<String>) {
     // najprej obvezni rok, nato neobvezni datum polnjenja
     if needs.date {
         let f = &mut s.cfg.fields;
@@ -275,10 +278,9 @@ fn dates_and_lot(ui: &mut egui::Ui, s: &mut Session, needs: &Needs) {
 
     theme::field_label(ui, if needs.group == Group::Pollen { "Datum pobiranja (ni obvezno)" } else { "Datum polnjenja (ni obvezno)" });
     batch_form::filling(ui, "podatki", &mut s.cfg);
-    let year = s.cfg.lot_year;
-    let f = &mut s.cfg.fields;
+    let year = Date::today().year;
 
     theme::field_label(ui, "Lot (številka serije)");
-    text_field(ui, &mut f.lot, &format!("npr. L/1/{year}")).on_hover_text("Po lotu prepoznaš, iz katere serije je izdelek.");
+    batch_form::lot_field(ui, &mut s.cfg, &format!("npr. L/1/{year}"), new_lot).on_hover_text("Po lotu prepoznaš, iz katere serije je izdelek.");
     batch_form::lot_options(ui, &mut s.cfg);
 }

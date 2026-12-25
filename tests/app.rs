@@ -1,7 +1,9 @@
 //! Logika vmesnika brez okna.
-use medene_nalepke::app::{labels_phrase, safe_file_name, AppState};
-use medene_nalepke::config::Store;
-use medene_nalepke::model::Fields;
+use medene_nalepke::app::{labels_phrase, safe_file_name, AppState, Session};
+use medene_nalepke::batch;
+use medene_nalepke::config::{Config, Store};
+use medene_nalepke::model::{Fields, Group};
+use medene_nalepke::template::builtin;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -150,43 +152,84 @@ fn pdf_file_name_is_safe() {
 }
 
 #[test]
-fn after_print_advances_lot_on_disk() {
+fn after_output_keeps_lot_on_disk() {
     let tmp = Temp::new();
     let mut state = tmp.state();
-    let before = state.cfg.lot_number;
-    state.after_print().unwrap();
+    state.cfg.fields.lot = "L-2026-LIPA".into();
+    state.fill_simple();
+    state.after_output().unwrap();
+    state.after_output().unwrap();
     let on_disk = Store::new(&tmp.0).load();
-    assert_eq!(on_disk.lot_number, before + 1);
-    assert_eq!(on_disk.fields.lot, on_disk.lot_string());
+    assert_eq!(on_disk.fields.lot, "L-2026-LIPA");
+    assert_eq!(on_disk.recent_lots, ["L-2026-LIPA"]);
+    assert_eq!(AppState::new(Store::new(&tmp.0)).cfg.fields.lot, "L-2026-LIPA");
 }
 
 #[test]
-fn new_year_updates_automatic_lot_only() {
+fn lot_of_an_earlier_year_stays() {
+    let tmp = Temp::new();
+    std::fs::write(tmp.0.join("nastavitve.toml"), "lot_number = 3\nlot_year = 2020\n\n[fields]\nlot = \"L/3/2020\"\n").unwrap();
+    let state = AppState::new(Store::new(&tmp.0));
+    assert!(state.startup_messages.is_empty(), "{:?}", state.startup_messages);
+    assert_eq!(state.cfg.fields.lot, "L/3/2020");
+    assert_eq!(Session::new(Store::new(&tmp.0)).cfg.fields.lot, "L/3/2020");
+}
+
+#[test]
+fn new_label_takes_the_last_lot_and_each_group_keeps_its_own() {
     let tmp = Temp::new();
     let mut state = tmp.state();
-    let next = state.cfg.lot_year + 1;
-    state.roll_lot_year(next);
-    assert_eq!(state.cfg.fields.lot, format!("L/1/{next}"));
-    state.cfg.fields.lot = "A-17".into();
-    state.roll_lot_year(next + 1);
-    assert_eq!(state.cfg.fields.lot, "A-17");
+    let honey = state.cfg.template_id.clone();
+    let other = "czs-likerji";
+    assert_eq!(builtin(other).unwrap().group(), Group::Spirits);
+    state.cfg.fields.lot = "12/26".into();
+    state.choose_design(other);
+    assert_eq!(state.cfg.fields.lot, "12/26", "nova nalepka dobi nazadnje uporabljenega");
+    state.cfg.fields.lot = "Z-1".into();
+    state.choose_design(&honey);
+    assert_eq!(state.cfg.fields.lot, "12/26", "z vsebino se vrne njen lot");
+    state.choose_design(other);
+    assert_eq!(state.cfg.fields.lot, "Z-1");
 }
 
 #[test]
-fn record_keeps_current_lot_and_packer() {
+fn recent_lots_are_the_last_five_distinct_newest_first() {
+    let mut c = Config::default();
+    c.fields.lot = "a".into();
+    for lot in ["b", "c", " b ", "", "d", "e", "f"] {
+        c.start_lot(lot);
+    }
+    assert_eq!(c.fields.lot, "f");
+    assert_eq!(c.recent_lots, ["f", "e", "d", "b", "c"]);
+}
+
+#[test]
+fn suggestion_is_the_next_number_only_for_the_slash_shape() {
+    assert_eq!(batch::suggest_lot("L/4/2026"), "L/5/2026");
+    assert_eq!(batch::suggest_lot(" L/9/2024 "), "L/10/2024");
+    for other in ["", "L-2026-LIPA", "12/26", "L 0182026", "L/a/2026", "L/4/26", "L/4294967295/2026"] {
+        assert_eq!(batch::suggest_lot(other), "", "{other}");
+    }
+}
+
+#[test]
+fn record_brings_its_lot_and_keeps_packer() {
     let tmp = Temp::new();
     let mut state = filled(&tmp);
     state.set_honey_kind("Lipov med");
     state.cfg.fields.packer_name.clear();
+    state.cfg.fields.lot = "LIPA-1".into();
     state.save_record("Lipov").unwrap();
+    state.cfg.fields.lot.clear();
+    state.save_record("Brez lota").unwrap();
     state.set_honey_kind("Gozdni med");
-    state.set_lot_number(7);
+    state.cfg.fields.lot = "GOZD-2".into();
     state.cfg.fields.packer_name = "Jože".into();
-    let lot = state.cfg.fields.lot.clone();
+    assert!(state.apply_record("Brez lota"));
+    assert_eq!(state.cfg.fields.lot, "GOZD-2", "vsebina brez lota pusti sedanjega");
     assert!(state.apply_record("Lipov"));
     assert_eq!(state.cfg.fields.kind, "Lipov med");
-    assert_eq!(state.cfg.fields.lot, lot);
-    assert_eq!(state.cfg.lot_number, 7);
+    assert_eq!(state.cfg.fields.lot, "LIPA-1");
     assert_eq!(state.cfg.fields.packer_name, "Jože");
     assert!(!state.apply_record("ni je"));
 }

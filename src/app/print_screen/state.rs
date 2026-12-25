@@ -5,7 +5,6 @@
 use super::super::session::{Session, Undo};
 use super::history::{History, Snapshot};
 use crate::app::{filter_sheets, shape_text};
-use crate::batch::is_date_lot;
 use crate::config::{Config, Record, Store, TemplateEntry};
 use crate::data::{log, series};
 use crate::print;
@@ -188,21 +187,17 @@ fn set_packer(to: &mut Fields, from: &Fields) {
     to.profile.clone_from(&from.profile);
 }
 
-/// Vsebina iz knjižnice na obstoječih podatkih: lot ostane (stara številka se ne sme vrniti),
+/// Vsebina iz knjižnice na obstoječih podatkih: pride z lotom, ki je shranjen v njej; prazen lot ali
 /// prazen polnilec v knjižnici ne izbriše sedanjega.
 fn merged(current: &Fields, record: &Fields) -> Fields {
     let mut f = record.clone();
-    f.lot.clone_from(&current.lot);
+    if f.lot.trim().is_empty() {
+        f.lot.clone_from(&current.lot);
+    }
     if f.packer_name.trim().is_empty() {
         set_packer(&mut f, current);
     }
     f
-}
-
-/// Številka lota oblike "L/<številka>/<leto>".
-fn lot_number_of(lot: &str, year: i32) -> Option<u32> {
-    let (number, y) = lot.trim().strip_prefix("L/")?.split_once('/')?;
-    (y.parse::<i32>().ok()? == year).then(|| number.parse().ok()).flatten()
 }
 
 /// "1, 2, 3 in 4"
@@ -225,7 +220,6 @@ impl AppState {
         let sheets = store.sheets();
         let mut state = AppState::build(store, cfg, templates, sheets);
         state.startup_messages = startup_messages;
-        state.roll_lot_year(Date::today().year);
         state.sync();
         state.saved = state.cfg.clone();
         state.commit();
@@ -325,14 +319,6 @@ impl AppState {
         let templates = self.store.templates();
         self.set_templates(templates);
         self.sync();
-    }
-
-    /// V novem letu dobi samodejni lot novo letnico. Ročno vpisan lot ostane.
-    pub fn roll_lot_year(&mut self, year: i32) {
-        if self.cfg.lot_year < year && self.cfg.fields.lot == self.cfg.lot_string() {
-            self.cfg.lot_year = year;
-            self.cfg.fields.lot = self.cfg.lot_string();
-        }
     }
 
     /// Uskladi izbrani dizajn, polo in število mest (tudi po nesmiselnih shranjenih vrednostih).
@@ -989,8 +975,8 @@ impl AppState {
         });
     }
 
-    /// Vsebino iz knjižnice da na mesta. Zapolnjena obdržijo dizajn in lot, prazna dobijo trenutni
-    /// dizajn. `false`, če vsebine ni.
+    /// Vsebino iz knjižnice da na mesta. Zapolnjena obdržijo dizajn, prazna dobijo trenutni dizajn.
+    /// `false`, če vsebine ni.
     pub fn apply_record_to(&mut self, slots: &[usize], name: &str) -> bool {
         let Some(record) = self.cfg.records.iter().find(|r| r.name == name).map(|r| r.fields.clone()) else {
             return false;
@@ -1062,12 +1048,7 @@ impl AppState {
         self.cfg.fields.best_before = Date { day: 31, month: 12, year: Date::today().year + 2 };
     }
 
-    pub fn set_lot_number(&mut self, number: u32) {
-        self.cfg.lot_number = number.max(1);
-        self.cfg.fields.lot = self.cfg.lot_string();
-    }
-
-    /// Vsebino iz knjižnice naredi za trenutno (lot ostane). `false`, če je ni.
+    /// Vsebino iz knjižnice naredi za trenutno (z njenim lotom). `false`, če je ni.
     pub fn apply_record(&mut self, name: &str) -> bool {
         let Some(record) = self.cfg.records.iter().find(|r| r.name == name) else { return false };
         let fields = merged(&self.cfg.fields, &record.fields);
@@ -1112,47 +1093,31 @@ impl AppState {
 
     // ---------- lot ----------
 
-    /// Oštevilči izbrana zapolnjena mesta (če ni izbranih, vsa zapolnjena) od naslednjega lota
-    /// naprej, po vrsti mest.
+    /// Oštevilči izbrana zapolnjena mesta (če ni izbranih, vsa zapolnjena) od trenutnega lota naprej,
+    /// po vrsti mest. Trenutni lot ostane, kakršen je.
     pub fn number_lots(&mut self) {
         let mut slots = self.selected_filled();
         if slots.is_empty() {
             slots = self.filled_slots();
         }
-        let (first, year) = (self.cfg.lot_number, self.cfg.lot_year);
+        let first = self.cfg.fields.lot.clone();
         for (k, i) in slots.into_iter().enumerate() {
-            let n = first.saturating_add(u32::try_from(k).unwrap_or(u32::MAX));
+            let Some(lot) = series::increment(&first, k as u64) else { return };
             if let Some(Some(c)) = self.cfg.job.slots.get_mut(i) {
-                c.fields.lot = format!("L/{n}/{year}");
+                c.fields.lot = lot;
             }
         }
     }
 
-    /// Po uspešnem tisku: naslednji lot je za najvišjim uporabljenim; takoj na disk. Če imajo vse
-    /// nalepke lot iz datuma polnjenja, se zaporedna številka ne porabi.
-    pub fn after_print(&mut self) -> Result<(), String> {
-        let mut filled = self.cfg.job.slots.iter().flatten().peekable();
-        if filled.peek().is_some() && filled.all(|c| is_date_lot(&c.fields.lot)) {
-            return self.save();
-        }
-        let highest = self
-            .cfg
-            .job
-            .slots
-            .iter()
-            .flatten()
-            .filter_map(|c| lot_number_of(&c.fields.lot, self.cfg.lot_year))
-            .max()
-            .unwrap_or(0);
-        if highest > self.cfg.lot_number {
-            // trenutna vsebina sledi samodejnemu lotu tudi po preskoku
-            let follows = self.cfg.fields.lot == format!("L/{}/{}", self.cfg.lot_number, self.cfg.lot_year);
-            self.cfg.lot_number = highest;
-            if follows {
-                self.cfg.fields.lot = self.cfg.lot_string();
-            }
-        }
-        self.cfg.advance_lot();
+    /// Po uspešnem tisku ali shranjevanju nalepk: uporabljeni lot gre med zadnje in vse takoj na
+    /// disk. Lot se ne spremeni. Pri seriji (različni loti na poli) velja vpisani.
+    pub fn after_output(&mut self) -> Result<(), String> {
+        let mut lots = self.cfg.job.slots.iter().flatten().map(|c| c.fields.lot.as_str());
+        let used = match lots.next() {
+            Some(first) if lots.all(|l| l == first) => first.to_string(),
+            _ => self.cfg.fields.lot.clone(),
+        };
+        self.cfg.remember_lot(&used);
         self.save()
     }
 
@@ -1177,12 +1142,6 @@ impl AppState {
                 Some(format!("Na tej poli {places}. Ko vstaviš novo polo, nastavi »Preskoči prvih« na 0."))
             }
         })
-    }
-
-    /// Lot, ki bi ga nastavil `after_print`; `None`, če na poli ni zaporednega lota.
-    pub fn next_lot(&self) -> Option<String> {
-        let highest = self.cfg.job.slots.iter().flatten().filter_map(|c| lot_number_of(&c.fields.lot, self.cfg.lot_year)).max()?;
-        Some(format!("L/{}/{}", highest.max(self.cfg.lot_number).saturating_add(1), self.cfg.lot_year))
     }
 
     // ---------- izris ----------
