@@ -4,7 +4,7 @@
 use super::{add, Editing, NewLayer, Tool};
 use crate::app::session::Session;
 use crate::app::theme;
-use crate::clipart::{self, Category, CLIPS};
+use crate::clipart::{self, Category, Look, CLIPS};
 use crate::config::Store;
 use crate::my_pictures::{self, Added, OwnPicture};
 use crate::{output, render};
@@ -71,6 +71,8 @@ pub(crate) struct Gallery {
     open: bool,
     query: String,
     filter: Filter,
+    /// slog vgrajenih risb (`None` = vsi)
+    look: Option<Look>,
     view: View,
     /// iskalno polje naj ob odprtju dobi tipkovnico
     focus: bool,
@@ -145,6 +147,7 @@ impl Gallery {
         self.focus = true;
         self.query.clear();
         self.filter = Filter::All;
+        self.look = None;
         self.view = View::Grid;
         self.messages.clear();
     }
@@ -174,8 +177,10 @@ impl Gallery {
 
     fn found(&self) -> Vec<Item> {
         let own = || my_pictures::search(&self.mine, &self.query).into_iter().map(Item::Own);
-        let clips = |k| clipart::search(&self.query, k).into_iter().map(Item::Clip);
+        let clips = |k| clipart::search(&self.query, k, self.look).into_iter().map(Item::Clip);
         match self.filter {
+            // uporabnikove slike nimajo sloga
+            Filter::All if self.look.is_some() => clips(None).collect(),
             Filter::All => own().chain(clips(None)).collect(),
             Filter::Mine => own().collect(),
             Filter::Kind(k) => clips(Some(k)).collect(),
@@ -248,7 +253,7 @@ impl Gallery {
         let (width, height) = if manage { (OWN_CARD_W, CARD_H + 4.0 + BUTTONS_H) } else { (CARD_W, CARD_H) };
         let columns = (((ui.available_width() - 14.0 + GAP) / (width + GAP)) as usize).max(1);
         ui.spacing_mut().item_spacing = vec2(GAP, GAP);
-        let salt = (self.query.clone(), self.filter == Filter::All, manage);
+        let salt = (self.query.clone(), self.filter == Filter::All, manage, self.look.map(Look::label));
         egui::ScrollArea::vertical().id_salt(salt).auto_shrink([false, false]).show_rows(ui, height, found.len().div_ceil(columns), |ui, rows| {
             for row in rows {
                 ui.horizontal_top(|ui| {
@@ -324,7 +329,14 @@ impl Gallery {
                 self.messages.clear();
             }
         });
-        ui.add_space(8.0);
+        ui.add_space(4.0);
+        let count = if self.filter == Filter::Mine { None } else { Some(self.found().len()) };
+        if let Some(count) = count {
+            self.look_row(ui, count);
+        }
+        ui.add_space(6.0);
+        // višina glave (iskanje, skupine, slog) se spreminja s širino okna
+        let head = ui.cursor().top() - search.rect.top();
         let top = ui.cursor().top();
         self.messages(ui);
         let used = ui.cursor().top() - top;
@@ -333,7 +345,7 @@ impl Gallery {
         if search.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
             chosen = found.first().copied();
         }
-        let height = (ui.ctx().screen_rect().height() - 350.0 - used).clamp(CARD_H + 4.0 + BUTTONS_H, 3.0 * CARD_H + 2.0 * GAP);
+        let height = (ui.ctx().screen_rect().height() - 232.0 - head - used).clamp(CARD_H, 3.0 * CARD_H + 2.0 * GAP);
         ui.allocate_ui(vec2(ui.available_width(), height), |ui| {
             ui.set_min_size(ui.available_size());
             if !found.is_empty() {
@@ -364,6 +376,21 @@ impl Gallery {
             });
         });
         chosen
+    }
+}
+
+impl Gallery {
+    /// Vrstica s slogom in številom zadetkov.
+    fn look_row(&mut self, ui: &mut egui::Ui, count: usize) {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(theme::muted("Slog:"));
+            theme::choice(ui, &mut self.look, None, "Vsi");
+            for look in Look::ALL {
+                theme::choice(ui, &mut self.look, Some(look), look.label());
+            }
+            ui.add_space(12.0);
+            ui.label(theme::muted(&format!("Najdenih: {count}")));
+        });
     }
 }
 
