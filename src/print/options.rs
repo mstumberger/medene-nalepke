@@ -85,8 +85,8 @@ fn clean_label(s: &str) -> String {
 
 /// Vrstica `Ključ/Ime: izbira *privzeta izbira`; vse drugo (npr. sporočilo o napaki) se preskoči.
 fn parse_line(line: &str) -> Option<PrinterOption> {
-    // izbire nimajo dvopičja, prevedeno ime ga lahko ima
-    let (head, rest) = line.rsplit_once(':')?;
+    // za izbirami ni »: «, prevedeno ime nastavitve pa ga lahko ima
+    let (head, rest) = line.rsplit_once(": ")?;
     let (key, label) = head.split_once('/')?;
     if !safe_token(key) {
         return None;
