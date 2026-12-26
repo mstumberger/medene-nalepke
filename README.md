@@ -31,16 +31,21 @@ A desktop program for beekeepers, written in Rust. The user interface is in **Sl
 | **Dark theme** | |
 | <img src="docs/img/temno.png" alt="Data entry in the dark theme" width="420"> | |
 
-New in 1.0.1: a new look (light by default, dark optional, or as the system), calibration per column
-and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed sheets) and a gallery of
-73 public domain (CC0) clip-art pictures.
+New in 1.0.2: the lot stays as you set it (with a "Nov lot..." dialog and the last five lots), 74
+built-in designs for blank labels (plus 5 for pre-printed sheets) with "Praznične" (holiday) and "Nove"
+(new) filters, 231 public domain (CC0) clip-art pictures and your own pictures in the gallery, 37 font
+families with a font picker, free resizing of text with the frame handles, printer settings on Linux
+and macOS, and an "O programu" (about) window.
 
 ## Features
 
 **Design**
 - Round, rectangular, oval and amphora labels, with a generic starting design for each
 - Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
-- 37 built-in font families with a searchable picker, and your own fonts (TTF, OTF)
+- 37 built-in font families, and your own fonts (TTF, OTF). The font picker ("Pisava") has search,
+  groups, your own sample text, favourites, recently used fonts and ready pairs ("Dobri pari")
+- Resize text with the handles of its frame: a corner keeps the proportions (Shift frees them), a side
+  changes the letter width, the top or bottom the letter height
 - Your own logo (SVG, PNG, JPG)
 - Built-in clip-art library ("Slike"): 231 drawings of bees, honeycomb, hives, jars, forage plants,
   trees, wreaths, frames, ribbons, dividers, holidays and countryside, with search, categories, a style
@@ -50,10 +55,11 @@ and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed she
   (up to 10 MB each, 60 MB together), rename or remove them. They are copied into the program's data
   folder and included in backups; designs that use one keep it after you remove it
 - EAN-13, EAN-8 and QR codes
-- 22 ornaments ("Okraski") that follow the outline of any label shape, each in your colours: honeycomb,
+- 39 ornaments ("Okraski") that follow the outline of any label shape, each in your colours: honeycomb,
   meadows, blossoms per honey type, fir, folk border, gold frame, winter, a friendly bee and more
-- 24 more ready designs, mostly square and rectangular: from plain line art for laser printers to
-  botanical, kraft paper, black and gold, poster, wedding and holiday labels
+- 74 ready designs for blank labels: from plain line art for laser printers to botanical, kraft paper,
+  black and gold, poster, wedding and holiday labels. The "Praznične" filter shows 20 designs for
+  holidays and occasions, "Nove" the 24 newest ones
 - Built-in designs also include yellow and orange colour variants, a company gift label with a logo
   slot, a Slovenian and English label, and a label with an empty box where you write the quantity by hand
 - Outline around the honey name with one checkbox
@@ -78,7 +84,8 @@ and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed she
 **Print**
 - Real size (100 %), text converted to curves, so the printer cannot swap the font
 - Direct printing on Windows (GDI) and through CUPS on Linux
-- Printer settings on Linux (media type, tray, quality, colour and more), read from CUPS and saved per printer
+- Printer settings on Linux and macOS (media type, tray, quality, colour and more), read from CUPS and
+  saved per printer; on Windows the printer driver's own dialog opens
 - The bleed can be limited per printer and sheet at print time
 - For a print shop: a PDF with full bleed and crop marks, and a second PDF with only the cut line in a
   spot colour named `CutContour`
@@ -167,7 +174,6 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 - Printing on real paper, including alignment on real label sheets
 - Running on Windows: during development the program was only cross compiled and checked by the compiler
 - macOS (not built or tried)
-- The release workflow has not run yet
 - Reading printed EAN and QR codes with a scanner
 - Paper sizes other than A4
 - File open and save dialogs

@@ -92,7 +92,14 @@ Program se odpre v **preprostem načinu**: pokaže samo to, kar potrebuješ za t
 trije koraki: »1 Izberi«, »2 Vpiši podatke« in »3 Natisni«.
 
 Nad nalepkami so gumbi »Vse oblike«, »Okrogle«, »Pravokotne«, »Ovalne«, »Amfore«, »Praznične« in
-»Nove« (najnovejši dizajni z novimi pisavami in slikami) ter iskanje po imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
+»Nove« ter iskanje po imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
+
+- »Praznične« pokaže nalepke za praznike in posebne priložnosti: božič, novo leto, veliko noč,
+  rojstni dan, poroko, zahvalo in podobno (1).
+- »Nove« pokaže najnovejše dizajne z novimi pisavami in slikami (2).
+- Ko želiš spet videti vse, klikni »Vse oblike«.
+
+![Gumba Praznične in Nove nad nalepkami](img/navodila/46-praznicne-in-nove.png)
 
 1. Na kartici nalepke, ki ti je všeč, klikni »Izberi« (ali klikni na sliko).
 
@@ -120,13 +127,33 @@ Slika na desni sproti kaže, kako bo nalepka videti.
 
 - **Datum polnjenja:** če ga vpišeš in pri »Rok uporabe od polnjenja« izbereš čas, program sam izračuna rok.
   Datum polnjenja se ne natisne. Če rok popraviš ročno, velja tvoj.
-- **Lot:** pri »Zaporedni« se številka po uspešnem tisku nalepk sama poveča (po preizkusni strani in
-  po shranjevanju datoteke ne). Če želiš ponoviti isto serijo, preveri lot pred tiskom. Pri
-  »Iz datuma« je lot sestavljen iz datuma, na primer za 1. 8. 2026 `L 0182026`, in ostane enak.
+- **Lot** ostane tak, kot si ga vpisal. Program ga ne spremeni sam (glej [Lot](#lot-številka-serije)).
 - **Pokrajina** (na primer gorenjski) ni obvezna in države ne nadomesti.
 - Če je napačen samo datum (na primer 31. 2.), ima datum rdeč rob in spodaj piše »Najprej popravi:
   Uporabno najmanj do.«
 - Dolgo ime medu program zoži, višina črk ostane enaka. Pisavo pomanjša šele, ko to ni dovolj.
+
+### Lot (številka serije)
+
+Lot pomeni eno točenje ali eno polnjenje iz iste posode. Ko začneš novo, ga zamenjaj. Po tisku in
+po shranjevanju ostane enak, tudi naslednji dan in naslednje leto.
+
+Lot lahko kar prepišeš v polju. Ali pa začneš novega z gumbom:
+
+1. Pri polju »Lot (številka serije)« klikni »Nov lot...«.
+2. V polju je predlog, na primer `L/2/2026` za `L/1/2026` (1). Če ne ustreza, ga prepiši.
+3. Klikni »Uporabi« (3).
+
+![Okno Nov lot s predlogom, zadnjimi loti in gumbom Uporabi](img/navodila/45-nov-lot.png)
+
+- Pod »Zadnji loti« so loti, ki si jih nazadnje uporabljal (2). Klik na lot ga takoj vrne v polje.
+  Program si zapomni zadnjih 5.
+- Predlog dobiš samo, če je sedanji lot take oblike kot `L/1/2026`. Leto v predlogu je leto
+  sedanjega lota, zato ga v novem letu popravi.
+- Gumb »Iz datuma« naredi lot iz datuma polnjenja, na primer za 1. 8. 2026 `L 0182026`. Če nato
+  spremeniš datum polnjenja, se ta lot spremeni z njim.
+- Shranjene vsebine (v naprednem načinu zavihek »Vsebine«) imajo vsaka svoj lot. Ko vsebino
+  izbereš, se vrne tudi njen lot.
 
 ## Natisni
 
@@ -180,8 +207,7 @@ na 0 sam in program pove, da vstavi novo.
 ### Brez tiskalnika: shrani PDF
 
 »Shrani PDF« pove, kam je datoteko shranil, in ima gumb »Odpri mapo«. Datoteko natisni v pravi
-velikosti (100 %). Po shranjevanju nalepk program vpraša, ali jih boš natisnil: z »Da, nov lot«
-se lot poveča, z »Ne« ostane enak.
+velikosti (100 %). Lot po shranjevanju ostane enak.
 
 ### Preliv pri tisku
 
@@ -196,13 +222,26 @@ Dizajn se s tem ne spremeni. Program si nastavitev zapomni za vsak tiskalnik in 
 
 ### Nastavitve tiskalnika
 
-- **Windows:** pred prvim tiskom klikni »Nastavitve tiskalnika...« (v naprednem načinu
-  »Nastavitve...«) in izberi najboljšo kakovost in pravo vrsto papirja. Ne vklopi tiska brez
-  robov, ker tiskalnik takrat sliko sam poveča.
-- **Linux in macOS:** klikni »Nastavitve tiskalnika...« (v naprednem načinu »Nastavitve...«; tam so tudi v desni plošči
-  spodaj). Izbereš lahko vrsto papirja, pladenj, kakovost, barve in druge možnosti, ki jih tiskalnik
-  ponuja. »Privzeto tiskalnika« pomeni, da program te nastavitve ne pošlje. Velikosti papirja, merila
-  in obojestranskega tiska tu ni. Program si izbire zapomni za vsak tiskalnik posebej.
+Pred prvim tiskom na nalepke izberi najboljšo kakovost in pravo vrsto papirja. Gumb je
+»Nastavitve tiskalnika...« (v naprednem načinu »Nastavitve...«). Okno je odvisno od računalnika.
+
+**Linux in macOS:** odpre se okno programa.
+
+1. Klikni »Nastavitve tiskalnika...«.
+2. Izberi »Vrsta papirja«, »Pladenj ali vir papirja«, »Kakovost« in »Barve«. Kar tiskalnik ne
+   ponuja, tega v oknu ni.
+3. Klikni »V redu«.
+
+![Okno Nastavitve tiskalnika](img/navodila/57-nastavitve-tiskalnika.png)
+
+- Druge možnosti so pod »Vse možnosti tiskalnika«.
+- »Privzeto tiskalnika« pomeni, da program te nastavitve ne pošlje.
+- Velikosti papirja, merila in obojestranskega tiska tu ni, da nalepke ostanejo na mestu.
+- Program si izbire zapomni za vsak tiskalnik posebej.
+- V naprednem načinu so te izbire tudi na desni, spodaj.
+
+**Windows:** kot prej se odpre okno tvojega tiskalnika (od izdelovalca). Tam izberi kakovost in vrsto
+papirja. Ne vklopi tiska brez robov, ker tiskalnik takrat sliko sam poveča.
 
 ## Če se natisne zamaknjeno
 
@@ -303,7 +342,10 @@ Klikni »Več«, nato »Videz...«, in izberi »Svetel« (tako je ob prvem zagon
 sistem« (kot ga ima nastavljen računalnik). Nalepke so v obeh videzih enake. S kljukico »Manj
 animacij« izklopiš gibanje na zaslonu.
 
-V meniju »Več« je tudi »O programu...«: različica programa, licence in povezava za sporočanje napak.
+### O programu
+
+Klikni »Več«, nato »O programu...«. Tam piše, katero različico programa imaš, in katere so licence.
+Gumb »Sporoči napako ali predlog« odpre stran, kjer lahko sporočiš napako. »Zapri« zapre okno.
 
 ## Varnostne kopije
 
@@ -438,27 +480,88 @@ shrani kot nova.
 
    ![Dodan logotip in gumb Shrani](img/navodila/41-logotip-shrani.png)
 
+### Večje ali manjše besedilo
+
+Klikni na besedilo. Okoli njega se pokaže okvir z belimi pikami. Primi piko z miško in povleci.
+
+![Izbrano besedilo z okvirjem in belimi pikami](img/navodila/49-rocaji-besedila.png)
+
+- Pika v vogalu (1) spremeni velikost črk. Oblika črk ostane enaka.
+- Pika na levi ali desni (2) spremeni samo širino črk.
+- Pika zgoraj ali spodaj (3) spremeni samo višino črk.
+- Če med vlečenjem vogala držiš tipko Shift, se besedilo razteza prosto.
+- Širino in višino črk vidiš tudi na desni, pri »Širina črk« in »Višina črk« (4). Gumb
+  »Črke na 100 %« vrne črkam prvotno obliko.
+
+Slika z vogalom obdrži razmerje stranic, s tipko Shift se raztegne prosto.
+
+### Druga pisava
+
+Programu je priloženih 37 pisav.
+
+1. Klikni na besedilo, ki mu želiš zamenjati pisavo.
+2. Na desni pri »Pisava« klikni gumb z imenom pisave, na primer »Rokkitt«. Odpre se seznam pisav.
+3. Klikni pisavo na seznamu. Na nalepki jo takoj vidiš.
+4. Klikni »Končano« (3). Če ti ni všeč, klikni »Prekliči« in ostane prejšnja.
+
+![Seznam pisav z iskalnikom, zvezdico in gumbom Končano](img/navodila/56-izbirnik-pisav.png)
+
+- Po imenu pisavo poiščeš v polju »Išči pisavo« (1). V polju »Vzorčno besedilo« vpišeš besede,
+  na katerih pisave primerjaš.
+- Pisave so razdeljene v skupine, na primer »Serifne«, »Brez serifov«, »Pisane« in »Ročne«.
+- Zvezdica ob pisavi (2) jo doda med »Priljubljene«. Zadnje uporabljene so pod »Nedavne«.
+- »Dobri pari« so po dve pisavi, ki se lepo ujemata. Izbrano besedilo dobi prvo, vsa manjša
+  besedila na nalepki pa drugo.
+- Svojo pisavo (TTF ali OTF) dodaš z »Uvozi pisavo...« na dnu seznama.
+
 ## Sličice iz galerije
 
-Programu je priloženih 73 risb: čebele, satje, panji, kozarci in žlice, medonosne rastline,
-venci, trakovi, ločila in okvirji. Ni ti jih treba iskati po spletu in ne potrebuješ interneta.
+Programu je priloženih 231 risb: čebele, satje, panji, med in posoda, rastline, drevesa, venci,
+okvirji, trakovi in drugo. Ni ti jih treba iskati po spletu in ne potrebuješ interneta.
 
 1. Pri vpisu podatkov klikni »Uredi oblikovanje«.
-2. Klikni »+ Dodaj« in nato »Slika iz galerije...«.
-   ![Galerija sličic z iskalnikom in skupinami](img/navodila/44-galerija-slicic.png)
+2. Klikni »+ Dodaj« in nato »Slika iz galerije...«. Odpre se okno »Slike«.
+
+   ![Okno Slike z iskalnikom, skupinami in sličicami](img/navodila/44-galerija-slicic.png)
 
 3. V iskalno polje vpiši, kaj iščeš, na primer `čebela`, `lipa` ali `okvir` (deluje tudi brez
-   šumnikov), ali izberi skupino: Čebele, Satje, Panji, Med in posoda, Rastline, Okraski in okvirji.
+   šumnikov), ali klikni skupino: »Čebele«, »Satje«, »Panji«, »Med in posoda«, »Rastline«, »Drevesa«,
+   »Venci«, »Okvirji«, »Trakovi in značke«, »Ločila in vogali«, »Božič in novo leto«, »Velika noč«,
+   »Praznovanja« ali »Podeželje«.
 4. Klikni sličico (ali pritisni Enter za prvo najdeno). Doda se na sredino nalepke.
 5. Sličico povleci na pravo mesto, z ročaji ji spremeni velikost. Če se zmotiš, pritisni Ctrl+Z.
 6. Klikni »Shrani«.
 
-Sličica je potem navadna slika: shrani se z dizajnom in gre zraven, ko dizajn izvoziš. Barv ji
-program ne zna spremeniti. Drobne gravure so pri širini okoli 12 mm že zelo nežne, zato pred
-tiskom na pole natisni preizkus na navaden papir.
+### Slog in barva
 
-Na predtiskane nalepke ČZS slik ni mogoče dodati. Vse sličice so v javni lasti (CC0), zato jih
-smeš uporabiti na svojih nalepkah brez navedbe avtorja.
+- V vrstici »Slog:« izbereš videz risb: »Vsi«, »Barvne«, »Črtne«, »Gravure« ali »Silhuete« (1).
+- V vrstici »Barva:« klikni barvo, preden klikneš sličico (2). Barva velja za enobarvne risbe,
+  druge ostanejo, kot so. »Izvirna« pomeni barvo, kot je narisana.
+
+![Slog Gravure in zlata barva](img/navodila/48-slog-in-barva.png)
+
+### Moje slike
+
+V galerijo lahko dodaš tudi svoje slike, na primer svoj znak ali fotografijo.
+
+1. V oknu »Slike« klikni »+ Dodaj svojo sliko...« (2).
+2. Izberi datoteko (SVG, PNG ali JPG, največ 10 MB) in potrdi.
+3. Slika je odslej v skupini »Moje slike« (1). Klik nanjo jo doda na nalepko.
+
+![Skupina Moje slike z dvema slikama in gumbom Dodaj svojo sliko](img/navodila/47-moje-slike.png)
+
+- »Preimenuj« da sliki drugo ime.
+- »Odstrani« jo odstrani iz galerije. Nalepke, ki jo že uporabljajo, jo obdržijo, tudi izvirna
+  datoteka na računalniku ostane.
+- Tvoje slike so shranjene v podatkih programa in so tudi v varnostnih kopijah. Skupaj jih je
+  lahko do 60 MB.
+
+Sličica je na nalepki navadna slika: shrani se z dizajnom in gre zraven, ko dizajn izvoziš. Drobne
+gravure so pri širini okoli 12 mm že zelo nežne, zato pred tiskom na pole natisni preizkus na
+navaden papir.
+
+Na predtiskane nalepke ČZS slik ni mogoče dodati. Vse priložene sličice so v javni lasti (CC0),
+zato jih smeš uporabiti na svojih nalepkah brez navedbe avtorja.
 
 ## Za tiskarno
 
@@ -553,7 +656,7 @@ datoteko natisni drugje (2 pove, da tiskalnik ni izbran).
   snežinke, smrekov gozd, čebelica in drugi; barve jim nastaviš v lastnostih plasti.
 - Kolesce miške povečuje in pomanjšuje. Plast premakneš z vlečenjem, velikost spremeniš z ročaji.
 - Več izbranih plasti lahko poravnaš, razporediš in združiš v skupino.
-- Lastno pisavo dodaš z **Uvozi pisavo...** (TTF ali OTF). Slike in pisave pregledaš v
+- Lastno pisavo dodaš z **Uvozi pisavo...** na dnu seznama pisav (TTF ali OTF). Slike in pisave pregledaš v
   **Pogled > Slike in pisave...**.
 - **Format nalepke...** dizajn pretvori v drugo obliko ali velikost.
 - Kodo po tisku vedno preizkusi s telefonom ali čitalnikom.
@@ -601,6 +704,9 @@ ji vidnost, širino in lego, lahko jo zakleneš ali odstraniš. **Nikoli se ne n
 | Ctrl+], Ctrl+[ | plast višje, nižje |
 | P, O | pero, predogled po izrezu |
 | puščice | premik za 0,1 mm (s Shift 1 mm) |
+| Shift med vlečenjem | premik samo po eni osi, zasuk po 15 stopinj |
+| Shift na vogalu okvirja | besedilo in slika se raztegneta prosto, lik ohrani razmerje |
+| Alt med vlečenjem | brez lepljenja na vodila |
 | Ctrl+0, Ctrl+1 | cela nalepka, prava velikost |
 | F1 | seznam bližnjic |
 
@@ -609,6 +715,8 @@ Na macOS velja namesto Ctrl tipka Cmd.
 ### Več pri tiskanju
 
 - **Serija...** na zaporednih mestih povečuje številko, na primer lot.
+- **Številči lot** da izbranim (ali vsem zapolnjenim) mestom zaporedne lote, od vpisanega naprej.
+  Vpisani lot ostane, kot je.
 - **Uvoz CSV...**: ena vrstica datoteke je ena nalepka (največ 1 MB, 2000 vrstic, 5000 nalepk).
 - **Shrani PDF**, **Shrani PNG** in **Shrani SVG** shranijo cele strani.
 - **Dnevnik tiska...** pokaže, kaj in kdaj je bilo natisnjeno, in zna izvoziti CSV.
