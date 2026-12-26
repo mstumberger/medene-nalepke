@@ -4,6 +4,7 @@
 use crate::config::{parse_config, read_limited, safe_id, write_atomic, Config, Store};
 use crate::data::log;
 use crate::fonts;
+use crate::my_pictures;
 use crate::render::PROFILE_LOGO;
 use crate::sheet::parse_sheets;
 use crate::template::{Element, Template};
@@ -20,6 +21,7 @@ pub const MAX_BACKUP_BYTES: u64 = 200 * 1024 * 1024;
 const MAX_TEMPLATE_BYTES: usize = 4 * 1024 * 1024;
 const MAX_ELEMENTS: usize = 500;
 const MAX_FILES: usize = 200;
+const MAX_OWN: usize = 2000;
 const MAX_DESIGNS: usize = 500;
 const DESIGN_FORMAT: &str = "medene-nalepka";
 const BACKUP_FORMAT: &str = "medene-kopija";
@@ -50,6 +52,15 @@ struct Package {
     design: Vec<Design>,
     image: Vec<Blob>,
     font: Vec<Blob>,
+    /// knjižnica »Moje slike« (samo v varnostni kopiji)
+    own: Vec<Own>,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
+struct Own {
+    name: String,
+    data: String,
 }
 
 fn blob(name: &str, path: &Path) -> Result<Blob, String> {
@@ -150,7 +161,7 @@ fn open(bytes: &[u8], format: &str, max: u64) -> Result<Package, String> {
     if p.version != VERSION {
         return Err("Datoteko je naredila druga različica programa.".into());
     }
-    if p.design.len() > MAX_DESIGNS || p.image.len() > MAX_FILES || p.font.len() > MAX_FILES {
+    if p.design.len() > MAX_DESIGNS || p.image.len() > MAX_FILES || p.font.len() > MAX_FILES || p.own.len() > MAX_OWN {
         return Err("V datoteki je preveč dizajnov ali datotek.".into());
     }
     Ok(p)
@@ -229,6 +240,10 @@ pub fn export_backup(store: &Store, cfg: &Config) -> Result<String, String> {
             }
         }
     }
+    let own = my_pictures::list(store)
+        .into_iter()
+        .filter_map(|p| Some(Own { data: blob(&p.file, &my_pictures::dir(store).join(&p.file)).ok()?.data, name: p.name }))
+        .collect();
     let text_file = |name: &str| {
         read_limited(&store.dir().join(name), 8 * 1024 * 1024).ok().and_then(|b| String::from_utf8(b).ok()).unwrap_or_default()
     };
@@ -242,6 +257,7 @@ pub fn export_backup(store: &Store, cfg: &Config) -> Result<String, String> {
         design: designs,
         image: images,
         font: embed_fonts(store, None),
+        own,
     })?;
     if text.len() as u64 > MAX_BACKUP_BYTES {
         return Err("Varnostna kopija bi bila prevelika (največ 200 MB).".into());
@@ -269,6 +285,10 @@ pub fn import_backup(store: &Store, bytes: &[u8]) -> Result<Config, String> {
     for (id, mut t) in designs {
         retarget(&mut t, &names);
         store.restore_template(&id, &t)?;
+    }
+    for o in &p.own {
+        let data = BASE64.decode(o.data.as_bytes()).map_err(|_| "Datoteka ni veljavna ali je pokvarjena.")?;
+        my_pictures::restore(store, &o.name, &data)?;
     }
     // slika je ob obnovi lahko dobila drugo ime; logotipa, ki ga v kopiji ni, ni več
     for profile in &mut cfg.profiles {

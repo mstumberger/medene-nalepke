@@ -43,6 +43,9 @@ and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed she
 - Your own logo (SVG, PNG, JPG) and your own fonts (TTF, OTF)
 - Built-in clip-art library ("Slike"): 73 drawings of bees, honeycomb, hives, jars, forage plants and
   frames, with search and categories, in the editor under "+ Dodaj"
+- Your own pictures in that gallery ("Moje slike"): add SVG, PNG or JPG files from your computer
+  (up to 10 MB each, 60 MB together), rename or remove them. They are copied into the program's data
+  folder and included in backups; designs that use one keep it after you remove it
 - EAN-13, EAN-8 and QR codes
 - 22 ornaments ("Okraski") that follow the outline of any label shape, each in your colours: honeycomb,
   meadows, blossoms per honey type, fir, folk border, gold frame, winter, a friendly bee and more
