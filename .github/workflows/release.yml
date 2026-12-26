@@ -32,6 +32,29 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@v4
+      # the program compares its own version with the release, so the two must be the same
+      - name: Compare the version with Cargo.toml
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          package=$(sed -n '/^\[package\]/,/^\[lib\]/s/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          if [ "$VERSION" != "v$package" ]; then
+            echo "::error::The version input is $VERSION, Cargo.toml says $package. Change the version in Cargo.toml first."
+            exit 1
+          fi
+      # found out before the long builds; the key itself is used only in the release job
+      - name: Check that the release can be signed
+        env:
+          HAS_KEY: ${{ secrets.RELEASE_SIGNING_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::error::The secret RELEASE_SIGNING_KEY is missing. See README.md, Publishing."
+            exit 1
+          fi
+          if ! openssl pkey -pubin -in src/update/javni-kljuc.txt -noout; then
+            echo "::error::src/update/javni-kljuc.txt holds no public key. See README.md, Publishing."
+            exit 1
+          fi
       - name: Install system packages
         run: |
           sudo apt-get update
@@ -96,6 +119,8 @@ jobs:
           name: linux
           path: out
       - name: Font licences and checksums
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           mkdir licence-pisav
           for dir in fonts/*/; do
@@ -104,7 +129,29 @@ jobs:
           zip -r out/licence-pisav.zip licence-pisav
           cp LICENSE out/LICENSE.txt
           cd out
-          sha256sum medene-nalepke.exe medene-nalepke-linux-x86_64 licence-pisav.zip LICENSE.txt > SHA256SUMS.txt
+          # the first line binds the signature to this version, so an old release cannot be offered as a new one
+          echo "# medene-nalepke $VERSION" > SHA256SUMS.txt
+          sha256sum medene-nalepke.exe medene-nalepke-linux-x86_64 licence-pisav.zip LICENSE.txt >> SHA256SUMS.txt
+      - name: Sign the checksums
+        env:
+          SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::error::The secret RELEASE_SIGNING_KEY is missing. Without a signature the program refuses the update."
+            exit 1
+          fi
+          # mktemp makes a file that only this user can read
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          openssl pkeyutl -sign -rawin -inkey "$key" -in out/SHA256SUMS.txt -out out/SHA256SUMS.txt.sig
+      # with the public key that is compiled into the program: a wrong pair of keys must not be published
+      - name: Verify the signature
+        run: |
+          openssl pkeyutl -verify -rawin -pubin -inkey src/update/javni-kljuc.txt -sigfile out/SHA256SUMS.txt.sig -in out/SHA256SUMS.txt
+          [ "$(stat -c %s out/SHA256SUMS.txt.sig)" = 64 ]
+          cd out
+          sha256sum -c SHA256SUMS.txt
       - name: Create the tag and the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -118,4 +165,5 @@ jobs:
             out/medene-nalepke-linux-x86_64 \
             out/licence-pisav.zip \
             out/LICENSE.txt \
-            out/SHA256SUMS.txt
+            out/SHA256SUMS.txt \
+            out/SHA256SUMS.txt.sig
