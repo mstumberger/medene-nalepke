@@ -1,0 +1,141 @@
+name = "Butična slonokoščena 92 x 76 mm"
+description = "Slonokoščena ovalna z dvojnim zlatim robom, klasično serifno ime in veliko zraka"
+
+[shape]
+kind = "ellipse"
+width = 92.0
+height = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF8F0"
+stops = [
+  { offset = 0.0, color = "#FBF8F0" },
+  { offset = 1.0, color = "#F1EADA" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 43.6
+ry = 35.6
+stroke = "#8A6A22"
+stroke_width = 0.5
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 42.4
+ry = 34.4
+stroke = "#8A6A22"
+stroke_width = 0.18
+
+[[element]]
+type = "image"
+file = "slika:locilo-elegantno#8A6A22"
+x = 0.0
+y = -27.0
+w = 24.0
+h = 8.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -13.0
+max_width = 70.0
+runs = [
+  { text = "{vrsta}", font = "cormorant-garamond", weight = 700, size = 10.4, color = "#2B2620" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -8.2
+max_width = 56.0
+runs = [
+  { text = "{podnaslov}", font = "montserrat", weight = 400, size = 2.3, color = "#8A6A22", tracking = 0.34 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -9.0
+y1 = -4.9
+x2 = 9.0
+y2 = -4.9
+stroke = "#8A6A22"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 2.4
+runs = [
+  { text = "Neto količina: ", font = "montserrat", weight = 400, size = 2.5, color = "#2B2620" },
+  { text = "{kolicina}", font = "montserrat", weight = 700, size = 6.4, color = "#2B2620" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 9.2
+max_width = 66.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "montserrat", weight = 400, size = 2.35, color = "#2B2620" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 12.8
+max_width = 66.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "montserrat", weight = 400, size = 2.35, color = "#2B2620" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 17.2
+max_width = 66.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "montserrat", weight = 400, size = 2.35, color = "#2B2620" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 20.5
+max_width = 66.0
+runs = [
+  { text = "{naslov}", font = "montserrat", weight = 400, size = 2.35, color = "#2B2620" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 25.2
+max_width = 48.0
+runs = [
+  { text = "{navodilo_1}", font = "montserrat", weight = 400, size = 2.1, color = "#5A5146" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 28.2
+max_width = 48.0
+runs = [
+  { text = "{navodilo_2}", font = "montserrat", weight = 400, size = 2.1, color = "#5A5146" },
+]

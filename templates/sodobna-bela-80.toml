@@ -1,0 +1,162 @@
+name = "Sodobna bela 80 x 80 mm"
+description = "Bela, poravnana levo, z jantarnim poudarkom in veliko praznine"
+
+[shape]
+kind = "rect"
+width = 80.0
+height = 80.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#FAF8F3" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -37.2
+y = 0.0
+w = 5.6
+h = 84.0
+fill = "#E9A11B"
+
+[[element]]
+type = "image"
+file = "slika:cebela-geometrijska#1C1C1A"
+x = 25.0
+y = -28.0
+w = 16.0
+h = 12.0
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -22.0
+x = -28.0
+max_width = 40.0
+align = "left"
+runs = [
+  { text = "{podnaslov}", font = "montserrat", weight = 700, size = 2.3, color = "#9A6400", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -13.6
+x = -28.0
+max_width = 62.0
+align = "left"
+runs = [
+  { text = "{VRSTA}", font = "montserrat", weight = 800, size = 6.6, color = "#1C1C1A" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -28.0
+y1 = -9.4
+x2 = -18.0
+y2 = -9.4
+stroke = "#E9A11B"
+stroke_width = 0.9
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 0.4
+x = -28.0
+align = "left"
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 3.0, color = "#1C1C1A" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.4, color = "#1C1C1A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 8.0
+x = -28.0
+max_width = 60.0
+align = "left"
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#1C1C1A" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = 11.8
+x = -28.0
+max_width = 60.0
+align = "left"
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.6, color = "#1C1C1A" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 15.6
+x = -28.0
+max_width = 60.0
+align = "left"
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#1C1C1A" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 21.2
+x = -28.0
+max_width = 60.0
+align = "left"
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.5, color = "#1C1C1A" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 24.7
+x = -28.0
+max_width = 60.0
+align = "left"
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.5, color = "#1C1C1A" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 31.2
+x = -28.0
+max_width = 50.0
+align = "left"
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.1, color = "#55554F" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 34.2
+x = -28.0
+max_width = 50.0
+align = "left"
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.1, color = "#55554F" },
+]

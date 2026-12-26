@@ -1,0 +1,161 @@
+name = "Makov ples ovalna 90 x 135 mm"
+description = "Visoka pudrasta ovalna z risbo maka in eno pisano besedo"
+
+[shape]
+kind = "ellipse"
+width = 90.0
+height = 135.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FDF1EE"
+stops = [
+  { offset = 0.0, color = "#FDF1EE" },
+  { offset = 1.0, color = "#F3D6D0" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 42.6
+ry = 65.1
+stroke = "#54203C"
+stroke_width = 0.4
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 41.2
+ry = 63.7
+stroke = "#9C3C58"
+stroke_width = 0.2
+
+[[element]]
+type = "image"
+file = "slika:mak-risba#54203C"
+x = 0.0
+y = -35.5
+w = 42.0
+h = 44.0
+
+[[element]]
+type = "text"
+id = "geslo"
+place = "line"
+y = -6.6
+max_width = 50.0
+runs = [
+  { text = "Dobrota", font = "dancing-script", weight = 700, size = 9.6, color = "#9C3C58" },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 4.6
+max_width = 72.0
+runs = [
+  { text = "{vrsta}", font = "libre-baskerville", weight = 700, size = 7.4, color = "#54203C" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 9.8
+max_width = 60.0
+runs = [
+  { text = "{podnaslov}", font = "libre-baskerville", weight = 400, size = 2.5, color = "#9C3C58", tracking = 0.3 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -12.0
+y1 = 13.4
+x2 = 12.0
+y2 = 13.4
+stroke = "#9C3C58"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 22.6
+runs = [
+  { text = "Neto količina: ", font = "libre-baskerville", weight = 400, size = 3.1, color = "#54203C" },
+  { text = "{kolicina}", font = "libre-baskerville", weight = 700, size = 8.0, color = "#54203C" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 28.6
+max_width = 60.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "libre-baskerville", weight = 400, size = 2.4, color = "#54203C" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = 32.8
+max_width = 60.0
+runs = [
+  { text = "Država porekla: {drzava}", font = "libre-baskerville", weight = 400, size = 2.4, color = "#54203C" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 37.0
+max_width = 60.0
+runs = [
+  { text = "{lot}", font = "libre-baskerville", weight = 400, size = 2.4, color = "#54203C" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 42.2
+max_width = 60.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "libre-baskerville", weight = 400, size = 2.4, color = "#54203C" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 46.4
+max_width = 52.0
+runs = [
+  { text = "{naslov}", font = "libre-baskerville", weight = 400, size = 2.4, color = "#54203C" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 52.6
+max_width = 38.0
+runs = [
+  { text = "{navodilo_1}", font = "libre-baskerville", weight = 400, size = 2.2, color = "#54203C" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 56.0
+max_width = 38.0
+runs = [
+  { text = "{navodilo_2}", font = "libre-baskerville", weight = 400, size = 2.2, color = "#54203C" },
+]

@@ -1,0 +1,151 @@
+name = "Strojepis na kraftu 99 x 57 mm"
+description = "Kraft nalepka kot tipkan listek z gravuro panja na stojalu"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 57.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#C8A676"
+stops = [
+  { offset = 0.0, color = "#C8A676" },
+  { offset = 1.0, color = "#B8925E" },
+]
+
+[[element]]
+type = "image"
+file = "slika:panj-na-stojalu#211A12"
+x = 30.0
+y = 2.0
+w = 30.0
+h = 30.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -18.0
+x = -44.5
+max_width = 89.0
+align = "left"
+runs = [
+  { text = "{VRSTA}", font = "courier-prime", weight = 700, size = 6.6, color = "#211A12" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -44.5
+y1 = -14.6
+x2 = 44.5
+y2 = -14.6
+stroke = "#211A12"
+stroke_width = 0.4
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -10.6
+x = -44.5
+max_width = 54.0
+align = "left"
+runs = [
+  { text = "{podnaslov}", font = "courier-prime", weight = 400, size = 2.4, color = "#7F1F14", tracking = 0.1 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -3.0
+x = -44.5
+align = "left"
+runs = [
+  { text = "Neto količina: ", font = "archivo-narrow", weight = 400, size = 2.9, color = "#211A12" },
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 6.8, color = "#211A12" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 2.8
+x = -44.5
+max_width = 56.0
+align = "left"
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.55, color = "#211A12" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = 6.4
+x = -44.5
+max_width = 56.0
+align = "left"
+runs = [
+  { text = "Država porekla: {drzava}", font = "archivo-narrow", weight = 400, size = 2.55, color = "#211A12" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 10.0
+x = -44.5
+max_width = 56.0
+align = "left"
+runs = [
+  { text = "{lot}", font = "archivo-narrow", weight = 400, size = 2.55, color = "#211A12" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 14.6
+x = -44.5
+max_width = 56.0
+align = "left"
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.55, color = "#211A12" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 18.0
+x = -44.5
+max_width = 56.0
+align = "left"
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.55, color = "#211A12" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -44.5
+y1 = 20.4
+x2 = 44.5
+y2 = 20.4
+stroke = "#211A12"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "note"
+place = "line"
+y = 24.4
+x = -44.5
+max_width = 89.0
+align = "left"
+runs = [
+  { text = "{navodilo}", font = "archivo-narrow", weight = 400, size = 2.3, color = "#211A12" },
+]

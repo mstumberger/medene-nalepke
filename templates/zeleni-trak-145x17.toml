@@ -1,0 +1,138 @@
+name = "Zeleni trak čez pokrov 145 x 17 mm"
+description = "Ozek zaporni trak v temno zeleni s čebelama in eno pisano besedo"
+
+[shape]
+kind = "rect"
+width = 145.0
+height = 17.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#4B6845"
+stops = [
+  { offset = 0.0, color = "#4B6845" },
+  { offset = 1.0, color = "#3A5236" },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-silhueta#E9EFD8"
+x = -66.0
+y = 0.0
+w = 8.0
+h = 5.5
+rotation = -20.0
+
+[[element]]
+type = "image"
+file = "slika:cebela-silhueta#E9EFD8"
+x = 66.0
+y = 0.0
+w = 8.0
+h = 5.5
+rotation = 20.0
+
+[[element]]
+type = "text"
+id = "geslo"
+place = "line"
+y = 2.8
+x = -52.0
+max_width = 18.0
+runs = [
+  { text = "Naš", font = "sacramento", weight = 400, size = 10.0, color = "#E9EFD8" },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -1.0
+x = -22.0
+max_width = 38.0
+runs = [
+  { text = "{VRSTA}", font = "barlow-condensed", weight = 600, size = 4.8, color = "#FFFFFF", tracking = 0.03 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.0
+x = -22.0
+max_width = 40.0
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.6, color = "#FFFFFF" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.0, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = 0.0
+y1 = -5.5
+x2 = 0.0
+y2 = 5.5
+stroke = "#8FA986"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = -4.2
+x = 2.5
+max_width = 58.0
+align = "left"
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = -1.5
+x = 2.5
+max_width = 58.0
+align = "left"
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 1.2
+x = 2.5
+max_width = 58.0
+align = "left"
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 3.9
+x = 2.5
+max_width = 58.0
+align = "left"
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "note"
+place = "line"
+y = 6.6
+x = 2.5
+max_width = 58.0
+align = "left"
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#FFFFFF" },
+]
