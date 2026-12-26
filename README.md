@@ -174,7 +174,6 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 - Printing on real paper, including alignment on real label sheets
 - Running on Windows: during development the program was only cross compiled and checked by the compiler
 - macOS (not built or tried)
-- The release workflow has not run yet
 - Reading printed EAN and QR codes with a scanner
 - Paper sizes other than A4
 - File open and save dialogs
