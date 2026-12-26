@@ -377,14 +377,17 @@ impl App {
     /// ko so nastavitve shranjene (`run_window`).
     fn replace_program(&mut self, ctx: &egui::Context) {
         let dir = self.session.store.dir().to_path_buf();
-        match self.updates.install(&dir) {
-            Some(Installed::Replaced(restart)) => {
-                *self.restart.lock().unwrap_or_else(|e| e.into_inner()) = Some(restart);
-                self.proceed(ctx, Pending::Close);
-            }
-            // okno pove, kje je nova različica ali kaj je šlo narobe
-            Some(Installed::Saved(_)) | None => self.open = Some(Open::Update),
+        match self.updates.install(ctx, &dir) {
+            Some(Installed::Replaced(restart)) => self.restart_with(ctx, restart),
+            // okno pove, da sistem namešča paket, kje je nova različica ali kaj je šlo narobe
+            Some(_) | None => self.open = Some(Open::Update),
         }
+    }
+
+    /// Zapre okno; `restart` se zažene za njim.
+    fn restart_with(&mut self, ctx: &egui::Context, restart: Restart) {
+        *self.restart.lock().unwrap_or_else(|e| e.into_inner()) = Some(restart);
+        self.proceed(ctx, Pending::Close);
     }
 
     fn ask_before_leaving(&mut self, pending: Pending) {
@@ -787,7 +790,7 @@ impl App {
         theme::sync(ctx, self.session.cfg.appearance, self.session.cfg.less_motion);
         self.updates.poll(&mut self.session.cfg, self.session.store.dir());
         if ctx.input(|i| i.viewport().close_requested()) {
-            if self.print.busy() {
+            if self.print.busy() || self.updates.installing() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             } else if self.asks(Leave::Close) && !self.closing {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -825,6 +828,9 @@ impl App {
         self.unsaved_dialog(ctx);
         self.shared_windows(ctx);
         self.finish_update(ctx);
+        if let Some(restart) = self.updates.take_installed() {
+            self.restart_with(ctx, restart);
+        }
         self.show_toast(ctx);
         self.safeguard(ctx);
         self.autosave(ctx);

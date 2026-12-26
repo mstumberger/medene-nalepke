@@ -2,6 +2,7 @@
 //! nato branje seznama, prenos programa v novo datoteko in primerjava vsote. Datoteka, ki ni
 //! preverjena, nikoli ne dobi pravice za zagon in se ob vsaki napaki izbriše.
 use super::check::{Offer, MAX_PROGRAM, SIGNATURE, SUMS};
+use super::deb;
 use super::net::{self, DOWNLOAD_HOSTS};
 use super::sign::{self, MAX_SUMS};
 use super::{Engine, Fault, Version};
@@ -74,9 +75,13 @@ pub struct Verified {
     pub(super) file: Partial,
     pub(super) sum: [u8; 32],
     pub(super) version: Version,
-    /// je v mapi programa in ga lahko zamenja; sicer je v mapi Prenosi
+    /// je v mapi programa in ga lahko zamenja
     pub(super) in_place: bool,
+    /// začasna mapa paketa Debian; brez nje je to program ob programu ali datoteka v mapi Prenosi
+    pub(super) folder: Option<deb::Folder>,
 }
+
+const PROGRAM_MODE: u32 = 0o755;
 
 impl Verified {
     pub fn version(&self) -> Version {
@@ -85,6 +90,11 @@ impl Verified {
 
     pub fn in_place(&self) -> bool {
         self.in_place
+    }
+
+    /// Paket Debian: namesti ga sistem, ki prej vpraša za geslo.
+    pub fn is_package(&self) -> bool {
+        self.folder.is_some()
     }
 }
 
@@ -99,7 +109,16 @@ pub(super) fn download(engine: &Engine, offer: &Offer, cancel: &AtomicBool, prog
     if !key.verify(&sums, &signature) {
         return Err(Fault::Unsafe);
     }
-    let (version, sum) = sign::read_sums(&sums, engine.asset).ok_or(Fault::Unsafe)?;
+    // ime paketa je iz ponujene različice, ta pa mora biti enaka podpisani (spodaj)
+    let package = offer.package.zip(engine.packages.as_ref()).and_then(|(size, system)| {
+        let (version, sum) = sign::read_sums(&sums, &deb::file_name(offer.version))?;
+        Some((version, sum, size, system))
+    });
+    // brez paketa v podpisanem seznamu ostane običajna pot z eno datoteko
+    let (version, sum) = match &package {
+        Some((version, sum, ..)) => (*version, *sum),
+        None => sign::read_sums(&sums, engine.asset).ok_or(Fault::Unsafe)?,
+    };
     // podpisana različica odloča: stare podpisane izdaje ni mogoče podtakniti kot nove
     if version != offer.version || version <= engine.current {
         return Err(Fault::Unsafe);
@@ -108,9 +127,23 @@ pub(super) fn download(engine: &Engine, offer: &Offer, cancel: &AtomicBool, prog
         return Err(Fault::Cancelled);
     }
 
-    let body = net::fetch(engine.net.as_ref(), &offer.url(engine.asset), &DOWNLOAD_HOSTS, PROGRAM_TIME)?;
-    let (file, mut out, in_place) = target(engine)?;
-    let total = offer.size.min(MAX_PROGRAM);
+    let (url, size, mode) = match &package {
+        Some((_, _, size, _)) => (offer.package_url(), *size, deb::PRIVATE_MODE),
+        None => (offer.url(engine.asset), offer.size, PROGRAM_MODE),
+    };
+    let body = net::fetch(engine.net.as_ref(), &url, &DOWNLOAD_HOSTS, PROGRAM_TIME)?;
+    let (file, mut out, in_place, folder) = match &package {
+        Some((.., system)) => {
+            let folder = system.folder().map_err(|_| Fault::Disk)?;
+            let (file, out) = Partial::create(folder.path().join(deb::file_name(version))).map_err(|_| Fault::Disk)?;
+            (file, out, false, Some(folder))
+        }
+        None => {
+            let (file, out, in_place) = target(engine)?;
+            (file, out, in_place, None)
+        }
+    };
+    let total = size.min(MAX_PROGRAM);
     let got = copy(body, &mut out, total, |done| {
         progress(done, total);
         !cancel.load(Ordering::Relaxed)
@@ -118,8 +151,8 @@ pub(super) fn download(engine: &Engine, offer: &Offer, cancel: &AtomicBool, prog
     if got != sum {
         return Err(Fault::Unsafe);
     }
-    finish(out).map_err(|_| Fault::Disk)?;
-    Ok(Verified { file, sum, version, in_place })
+    finish(out, mode).map_err(|_| Fault::Disk)?;
+    Ok(Verified { file, sum, version, in_place, folder })
 }
 
 /// Datoteka ob programu; če mapa ni zapisljiva, v mapi Prenosi.
@@ -162,18 +195,25 @@ fn copy(mut from: impl Read, to: &mut File, total: u64, step: impl Fn(u64) -> bo
     Ok(hash.finalize().into())
 }
 
-/// Preverjena datoteka: na disk in s pravico za zagon.
-fn finish(file: File) -> std::io::Result<()> {
+/// Preverjena datoteka: na disk in s pravicami `mode` (program dobi pravico za zagon).
+fn finish(file: File, mode: u32) -> std::io::Result<()> {
+    // Windows teh pravic ne pozna
+    #[cfg(not(unix))]
+    let _ = mode;
     #[cfg(unix)]
-    file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(0o755))?;
+    file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(mode))?;
     file.sync_all()
 }
 
 impl Verified {
     /// Ali je datoteka še vedno ista kot ob prenosu (med prenosom in zamenjavo lahko mine nekaj časa).
     pub(super) fn unchanged(&self) -> bool {
-        let sum = || {
-            let mut file = File::open(self.file.path()).ok()?;
+        File::open(self.file.path()).is_ok_and(|file| self.matches(&file))
+    }
+
+    /// Ali ima odprta datoteka pravo vsoto (bere od trenutnega mesta do konca).
+    pub(super) fn matches(&self, mut file: &File) -> bool {
+        let mut sum = || {
             let mut hash = Sha256::new();
             let mut buffer = vec![0; 64 * 1024];
             loop {
@@ -186,15 +226,16 @@ impl Verified {
         sum() == Some(self.sum)
     }
 
-    /// Preverjena kopija v mapi `dir` (ko programa ni mogoče zamenjati).
+    /// Preverjena kopija v mapi `dir` (ko programa ni mogoče zamenjati ali paketa ne namestiti).
     pub(super) fn copy_to(&self, dir: &Path) -> Result<Verified, Fault> {
+        let mode = if self.is_package() { deb::SHARED_MODE } else { PROGRAM_MODE };
         let from = File::open(self.file.path()).map_err(|_| Fault::Disk)?;
         let total = from.metadata().map_err(|_| Fault::Disk)?.len();
         let (file, mut out) = Partial::create(beside(&dir.join(DOWNLOADED), NEW)).map_err(|_| Fault::Disk)?;
         if copy(from, &mut out, total, |_| true)? != self.sum {
             return Err(Fault::Unsafe);
         }
-        finish(out).map_err(|_| Fault::Disk)?;
-        Ok(Verified { file, sum: self.sum, version: self.version, in_place: false })
+        finish(out, mode).map_err(|_| Fault::Disk)?;
+        Ok(Verified { file, sum: self.sum, version: self.version, in_place: false, folder: None })
     }
 }

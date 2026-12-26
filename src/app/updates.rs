@@ -4,7 +4,8 @@ use super::theme::{self, Tone};
 use crate::config::Config;
 use crate::data::safety;
 use crate::update::check::{due, RELEASES_URL};
-use crate::update::{replace, Engine, Fault, Installed, Offer, Verified, Version};
+use crate::update::deb::{self, Refusal};
+use crate::update::{replace, Engine, Fault, Installed, Offer, Restart, Verified, Version};
 use eframe::egui::{self, RichText};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -29,8 +30,12 @@ enum Phase {
     Loading(Download),
     /// prenesena in preverjena, čaka na zamenjavo
     Ready(Verified),
+    /// sistem namešča paket (vpraša za geslo)
+    Installing(Version, Receiver<Result<Installed, Fault>>),
     /// programa ni bilo mogoče zamenjati, nova različica je v tej datoteki
     Saved(PathBuf),
+    /// paket ni nameščen, preverjen je v tej datoteki
+    SavedPackage(PathBuf, Refusal),
     Failed(Fault),
 }
 
@@ -62,6 +67,8 @@ pub struct Updates {
     phase: Phase,
     /// uporabnik je kliknil »Posodobi in znova zaženi«
     go: bool,
+    /// sistem je namestil paket, program se lahko znova zažene
+    installed: Option<Restart>,
     /// okno »O programu« želi odpreti okno z novo različico
     show: bool,
     /// strani za prenos ni bilo mogoče odpreti
@@ -157,6 +164,25 @@ impl Updates {
                 };
             }
         }
+        if let Phase::Installing(version, result) = &self.phase {
+            if let Some(result) = received(result) {
+                let version = *version;
+                self.phase = Phase::Idle;
+                if let Some(Installed::Replaced(restart)) = self.finished(dir, version, result) {
+                    self.installed = Some(restart);
+                }
+            }
+        }
+    }
+
+    /// Sistem pravkar namešča paket; okno se takrat ne sme zapreti.
+    pub fn installing(&self) -> bool {
+        matches!(self.phase, Phase::Installing(..))
+    }
+
+    /// Enkrat, ko je paket nameščen.
+    pub fn take_installed(&mut self) -> Option<Restart> {
+        self.installed.take()
     }
 
     /// Znana novejša različica.
@@ -190,15 +216,34 @@ impl Updates {
         matches!(self.phase, Phase::Ready(_)) && std::mem::take(&mut self.go)
     }
 
-    /// Namesti preneseno različico. `None`: ni uspelo, razlog pokaže okno.
-    pub fn install(&mut self, dir: &Path) -> Option<Installed> {
+    /// Namesti preneseno različico. `None`: ni uspelo ali pa paket še namešča sistem; to pokaže okno.
+    pub fn install(&mut self, ctx: &egui::Context, dir: &Path) -> Option<Installed> {
         let engine = self.engine.clone()?;
         let Phase::Ready(new) = std::mem::take(&mut self.phase) else { return None };
         let version = new.version();
-        match engine.install(new) {
+        if new.is_package() {
+            let (tx, rx) = channel();
+            let ctx = ctx.clone();
+            std::thread::spawn(move || {
+                let _ = tx.send(engine.install(new));
+                ctx.request_repaint();
+            });
+            self.phase = Phase::Installing(version, rx);
+            return None;
+        }
+        self.finished(dir, version, engine.install(new))
+    }
+
+    /// Izid namestitve: kaj pokaže okno in kaj pove novi program ob zagonu.
+    fn finished(&mut self, dir: &Path, version: Version, result: Result<Installed, Fault>) -> Option<Installed> {
+        match result {
             Ok(done) => {
                 match &done {
                     Installed::Saved(path) => self.phase = Phase::Saved(path.clone()),
+                    Installed::SavedPackage(path, why) => {
+                        safety::log_error(dir, &format!("Posodobitev: paket ni nameščen ({why:?})"));
+                        self.phase = Phase::SavedPackage(path.clone(), *why);
+                    }
                     Installed::Replaced(_) => {
                         let notes = self.offer.as_ref().map(|o| o.notes.as_str()).unwrap_or_default();
                         replace::remember_news(dir, version, notes);
@@ -219,7 +264,7 @@ impl Updates {
         let (tx, result) = channel();
         let (cancel, done) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicU64::new(0)));
         self.go = true;
-        self.phase = Phase::Loading(Download { result, cancel: cancel.clone(), done: done.clone(), total: offer.size.max(1) });
+        self.phase = Phase::Loading(Download { result, cancel: cancel.clone(), done: done.clone(), total: offer.download_size().max(1) });
         let ctx = ctx.clone();
         std::thread::spawn(move || {
             let _ = tx.send(engine.download(&offer, &cancel, &|bytes, _| done.store(bytes, Ordering::Relaxed)));
@@ -245,14 +290,29 @@ impl Updates {
                     ctx.request_repaint_after(REDRAW);
                     buttons.push(("Prekliči", Act::Cancel));
                 }
-                (Phase::Ready(_), _) => {
+                (Phase::Ready(new), _) => {
                     say(ui, "Nova različica je prenesena. Program se mora še znova zagnati.");
+                    if new.is_package() {
+                        say(ui, PASSWORD);
+                    }
                     buttons.extend([("Znova zaženi", Act::Restart), ("Pozneje", Act::Close)]);
                 }
                 (Phase::Saved(path), _) => {
                     let name = path.file_name().unwrap_or_default().to_string_lossy();
                     say(ui, &format!("Nova različica je shranjena v mapi Prenosi: zapri ta program in zaženi datoteko »{name}«."));
                     buttons.extend([("Zapri", Act::Close), ("Odpri mapo", Act::Folder)]);
+                }
+                (Phase::Installing(..), _) => {
+                    say(ui, "Nameščam novo različico. Ko te sistem vpraša, vpiši geslo. Program se bo nato znova zagnal.");
+                    ui.add_space(8.0);
+                    ui.spinner();
+                }
+                (Phase::SavedPackage(path, why), _) => {
+                    let name = path.file_name().unwrap_or_default().to_string_lossy();
+                    theme::notice(ui, Tone::Info, why.text());
+                    say(ui, &format!("Nova različica je shranjena v mapi Prenosi. Namestiš jo tako, da dvoklikneš datoteko »{name}«, ali v terminalu v tej mapi z ukazom:"));
+                    ui.add(egui::Label::new(RichText::new(deb::by_hand(&name)).monospace()).selectable(true).wrap());
+                    buttons.extend([("Zapri", Act::Close), ("Odpri mapo", Act::Folder), ("Poskusi še enkrat", Act::Download)]);
                 }
                 (Phase::Failed(fault), _) => {
                     theme::notice(ui, Tone::Error, fault.text());
@@ -271,6 +331,9 @@ impl Updates {
                     ui.add_space(8.0);
                     if engine.is_some_and(|e| e.can_install(offer)) {
                         say(ui, "Po prenosu se bo program znova zagnal. Tvoje nalepke in nastavitve ostanejo.");
+                        if offer.package.is_some() {
+                            say(ui, PASSWORD);
+                        }
                         buttons.push(("Posodobi in znova zaženi", Act::Download));
                     } else {
                         say(ui, Fault::Unsigned.text());
@@ -322,13 +385,13 @@ impl Updates {
                 self.phase = Phase::Idle;
             }
             Some(Act::Folder) => {
-                if let Phase::Saved(path) = &self.phase {
+                if let Phase::Saved(path) | Phase::SavedPackage(path, _) = &self.phase {
                     // pot je že napisana v oknu
                     let _ = path.parent().map(safety::open_folder);
                 }
             }
             // med prenosom klik ob oknu ne sme skriti okna: program bi se znova zagnal brez opozorila
-            None if closed && !matches!(self.phase, Phase::Loading(_)) => stays = false,
+            None if closed && !matches!(self.phase, Phase::Loading(_) | Phase::Installing(..)) => stays = false,
             None => {}
         }
         stays
@@ -368,6 +431,7 @@ impl Updates {
 }
 
 const LATEST: &str = "Imaš najnovejšo različico.";
+const PASSWORD: &str = "Za namestitev bo sistem vprašal za geslo.";
 
 /// Gumbi v oknu z novo različico.
 #[derive(Clone, Copy, PartialEq)]

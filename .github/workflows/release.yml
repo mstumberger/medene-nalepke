@@ -97,10 +97,16 @@ jobs:
       - run: cargo build --release --locked
       - name: Name the binary
         run: cp target/release/medene-nalepke medene-nalepke-linux-x86_64
+      - name: Build the Debian package
+        run: |
+          packaging/deb/build-deb.sh medene-nalepke-linux-x86_64 .
+          ls medene-nalepke_*_amd64.deb
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: medene-nalepke-linux-x86_64
+          path: |
+            medene-nalepke-linux-x86_64
+            medene-nalepke_*_amd64.deb
           if-no-files-found: error
 
   release:
@@ -131,7 +137,10 @@ jobs:
           cd out
           # the first line binds the signature to this version, so an old release cannot be offered as a new one
           echo "# medene-nalepke $VERSION" > SHA256SUMS.txt
-          sha256sum medene-nalepke.exe medene-nalepke-linux-x86_64 licence-pisav.zip LICENSE.txt >> SHA256SUMS.txt
+          # exactly one package, and its version is the one being released
+          deb="medene-nalepke_${VERSION#v}_amd64.deb"
+          [ -f "$deb" ] && [ "$(ls medene-nalepke_*_amd64.deb | wc -l)" = 1 ]
+          sha256sum medene-nalepke.exe medene-nalepke-linux-x86_64 "$deb" licence-pisav.zip LICENSE.txt >> SHA256SUMS.txt
       - name: Sign the checksums
         env:
           SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
@@ -163,6 +172,7 @@ jobs:
             --generate-notes \
             out/medene-nalepke.exe \
             out/medene-nalepke-linux-x86_64 \
+            "out/medene-nalepke_${VERSION#v}_amd64.deb" \
             out/licence-pisav.zip \
             out/LICENSE.txt \
             out/SHA256SUMS.txt \

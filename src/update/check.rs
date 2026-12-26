@@ -1,4 +1,5 @@
 //! Preverjanje, ali je izšla nova različica.
+use super::deb;
 use super::net::{self, Net, API_HOST};
 use super::Fault;
 use serde::Deserialize;
@@ -73,12 +74,24 @@ pub struct Offer {
     pub size: u64,
     /// izdaja ima seznam vsot in podpis
     pub signed: bool,
+    /// velikost paketa Debian, če je v izdaji in ga ta program potrebuje
+    pub package: Option<u64>,
 }
 
 impl Offer {
     /// Naslov datoteke te izdaje, sestavljen iz stalnic in preverjene različice.
     pub fn url(&self, name: &'static str) -> String {
         format!("{DOWNLOAD_URL}/v{}/{name}", self.version)
+    }
+
+    /// Naslov paketa Debian te izdaje, prav tako samo iz stalnic in različice.
+    pub fn package_url(&self) -> String {
+        format!("{DOWNLOAD_URL}/v{}/{}", self.version, deb::file_name(self.version))
+    }
+
+    /// Koliko bajtov bo prenesenih (za prikaz napredka).
+    pub fn download_size(&self) -> u64 {
+        self.package.unwrap_or(self.size)
     }
 }
 
@@ -109,11 +122,12 @@ pub fn check(net: &dyn Net, current: Version, asset: &str) -> Result<Option<Offe
     let Some(version) = newer else { return Ok(None) };
     let size = |name: &str| release.assets.iter().find(|a| a.name == name && a.state == "uploaded").map(|a| a.size);
     let Some(program) = size(asset) else { return Ok(None) };
-    if program == 0 || program > MAX_PROGRAM {
+    let package = size(&deb::file_name(version));
+    if [Some(program), package].into_iter().flatten().any(|s| s == 0 || s > MAX_PROGRAM) {
         return Err(Fault::Answer);
     }
     let signed = size(SUMS).is_some() && size(SIGNATURE).is_some();
-    Ok(Some(Offer { version, notes: plain_notes(release.body.as_deref().unwrap_or_default()), size: program, signed }))
+    Ok(Some(Offer { version, notes: plain_notes(release.body.as_deref().unwrap_or_default()), size: program, signed, package }))
 }
 
 /// Ali je čas za samodejno preverjanje. Ura, prestavljena nazaj, ga ne sme ustaviti za vedno.

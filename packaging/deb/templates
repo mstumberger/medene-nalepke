@@ -1,0 +1,15 @@
+Template: medene-nalepke/menu
+Type: boolean
+Default: true
+Description: Add Medene nalepke to the application menu?
+ The menu item starts the program from the application menu of the desktop.
+Description-sl.UTF-8: Dodam program Medene nalepke v meni programov?
+ Z menijskim vnosom program zaženete iz menija programov na namizju.
+
+Template: medene-nalepke/desktop-shortcut
+Type: boolean
+Default: true
+Description: Put a Medene nalepke shortcut on the desktop?
+ The shortcut is created on the desktop of the user who installs the package.
+Description-sl.UTF-8: Ustvarim bližnjico do programa Medene nalepke na namizju?
+ Bližnjica se ustvari na namizju uporabnika, ki namešča paket.

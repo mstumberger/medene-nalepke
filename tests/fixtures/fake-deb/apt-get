@@ -1,0 +1,12 @@
+#!/bin/sh
+# namesto namestitve zapise okolje, pravice mape, vsoto paketa (zadnji argument) in argumente
+for file; do :; done
+{
+  echo "$DEBIAN_FRONTEND"
+  stat -c %a "${file%/*}"
+  umask
+  sha256sum "$file" | cut -d' ' -f1
+  printf '%s\n' "$@"
+} > "$MEDENE_APT_LOG"
+[ -f "$MEDENE_APT_LOG.izid" ] && exit "$(cat "$MEDENE_APT_LOG.izid")"
+exit 0
