@@ -464,6 +464,40 @@ shrani kot nova.
 
    ![Dodan logotip in gumb Shrani](img/navodila/41-logotip-shrani.png)
 
+### Večje ali manjše besedilo
+
+Klikni na besedilo. Okoli njega se pokaže okvir z belimi pikami. Primi piko z miško in povleci.
+
+![Izbrano besedilo z okvirjem in belimi pikami](img/navodila/49-rocaji-besedila.png)
+
+- Pika v vogalu (1) spremeni velikost črk. Oblika črk ostane enaka.
+- Pika na levi ali desni (2) spremeni samo širino črk.
+- Pika zgoraj ali spodaj (3) spremeni samo višino črk.
+- Če med vlečenjem vogala držiš tipko Shift, se besedilo razteza prosto.
+- Širino in višino črk vidiš tudi na desni, pri »Širina črk« in »Višina črk« (4). Gumb
+  »Črke na 100 %« vrne črkam prvotno obliko.
+
+Slika z vogalom obdrži razmerje stranic, s tipko Shift se raztegne prosto.
+
+### Druga pisava
+
+Programu je priloženih 37 pisav.
+
+1. Klikni na besedilo, ki mu želiš zamenjati pisavo.
+2. Na desni pri »Pisava« klikni gumb z imenom pisave, na primer »Rokkitt«. Odpre se seznam pisav.
+3. Klikni pisavo na seznamu. Na nalepki jo takoj vidiš.
+4. Klikni »Končano« (3). Če ti ni všeč, klikni »Prekliči« in ostane prejšnja.
+
+![Seznam pisav z iskalnikom, zvezdico in gumbom Končano](img/navodila/56-izbirnik-pisav.png)
+
+- Po imenu pisavo poiščeš v polju »Išči pisavo« (1). V polju »Vzorčno besedilo« vpišeš besede,
+  na katerih pisave primerjaš.
+- Pisave so razdeljene v skupine, na primer »Serifne«, »Brez serifov«, »Pisane« in »Ročne«.
+- Zvezdica ob pisavi (2) jo doda med »Priljubljene«. Zadnje uporabljene so pod »Nedavne«.
+- »Dobri pari« so po dve pisavi, ki se lepo ujemata. Izbrano besedilo dobi prvo, vsa manjša
+  besedila na nalepki pa drugo.
+- Svojo pisavo (TTF ali OTF) dodaš z »Uvozi pisavo...« na dnu seznama.
+
 ## Sličice iz galerije
 
 Programu je priloženih 231 risb: čebele, satje, panji, med in posoda, rastline, drevesa, venci,
@@ -606,7 +640,7 @@ datoteko natisni drugje (2 pove, da tiskalnik ni izbran).
   snežinke, smrekov gozd, čebelica in drugi; barve jim nastaviš v lastnostih plasti.
 - Kolesce miške povečuje in pomanjšuje. Plast premakneš z vlečenjem, velikost spremeniš z ročaji.
 - Več izbranih plasti lahko poravnaš, razporediš in združiš v skupino.
-- Lastno pisavo dodaš z **Uvozi pisavo...** (TTF ali OTF). Slike in pisave pregledaš v
+- Lastno pisavo dodaš z **Uvozi pisavo...** na dnu seznama pisav (TTF ali OTF). Slike in pisave pregledaš v
   **Pogled > Slike in pisave...**.
 - **Format nalepke...** dizajn pretvori v drugo obliko ali velikost.
 - Kodo po tisku vedno preizkusi s telefonom ali čitalnikom.
@@ -654,6 +688,9 @@ ji vidnost, širino in lego, lahko jo zakleneš ali odstraniš. **Nikoli se ne n
 | Ctrl+], Ctrl+[ | plast višje, nižje |
 | P, O | pero, predogled po izrezu |
 | puščice | premik za 0,1 mm (s Shift 1 mm) |
+| Shift med vlečenjem | premik samo po eni osi, zasuk po 15 stopinj |
+| Shift na vogalu okvirja | besedilo in slika se raztegneta prosto, lik ohrani razmerje |
+| Alt med vlečenjem | brez lepljenja na vodila |
 | Ctrl+0, Ctrl+1 | cela nalepka, prava velikost |
 | F1 | seznam bližnjic |
 
