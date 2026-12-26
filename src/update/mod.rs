@@ -5,9 +5,16 @@
 //! lastnik ključa iz `javni-kljuc.txt`, in samo, če je podpisana različica višja od sedanje.
 //! Brez ključa ali ob kateri koli napaki se ne namesti nič.
 pub mod check;
+pub mod download;
 pub mod net;
+pub mod sign;
 
 pub use check::{Offer, Version};
+pub use download::Verified;
+
+use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
+use std::sync::Mutex;
 
 /// Zakaj posodobitev ni uspela. Brez besedila iz omrežja, da ga ni mogoče podtakniti v okno ali dnevnik.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,5 +49,52 @@ impl Fault {
             Fault::Disk => "Nove različice ni mogoče shraniti. Preveri prostor na disku.",
             Fault::Cancelled => "Prenos je preklican.",
         }
+    }
+}
+
+/// Vse, kar posodabljanje potrebuje od zunaj; preizkusi podtaknejo svoje.
+pub struct Engine {
+    pub net: Box<dyn net::Net>,
+    /// `None`: v programu ni ključa, zato se ne namesti nič
+    pub key: Option<sign::PublicKey>,
+    pub current: Version,
+    /// ime datoteke s programom v izdaji
+    pub asset: &'static str,
+    /// datoteka programa, ki teče; `None`, če je ni mogoče ugotoviti
+    pub exe: Option<PathBuf>,
+    /// mapa Prenosi, če programa ni mogoče zamenjati
+    pub downloads: Option<PathBuf>,
+    /// naenkrat en prenos: preklicani mora najprej pobrisati svojo datoteko
+    pub loading: Mutex<()>,
+}
+
+impl Engine {
+    /// Pravo omrežje in prave poti. Kliče ga samo zagon okna, nikoli preizkusi.
+    pub fn real() -> Option<Engine> {
+        Some(Engine {
+            net: Box::<net::Https>::default(),
+            key: sign::built_in_key(),
+            current: Version::current()?,
+            asset: check::ASSET?,
+            // takoj ob zagonu: po zamenjavi bi sistem vrnil pot stare datoteke
+            exe: std::env::current_exe().ok(),
+            downloads: directories::UserDirs::new().and_then(|d| d.download_dir().map(PathBuf::from)),
+            loading: Mutex::default(),
+        })
+    }
+
+    /// Vpraša za najnovejšo izdajo. `None`: ni novejše.
+    pub fn check(&self) -> Result<Option<Offer>, Fault> {
+        check::check(self.net.as_ref(), self.current, self.asset)
+    }
+
+    /// Ali sme program to izdajo namestiti sam.
+    pub fn can_install(&self, offer: &Offer) -> bool {
+        self.key.is_some() && offer.signed
+    }
+
+    pub fn download(&self, offer: &Offer, cancel: &AtomicBool, progress: &dyn Fn(u64, u64)) -> Result<Verified, Fault> {
+        let _one = self.loading.lock().unwrap_or_else(|e| e.into_inner());
+        download::download(self, offer, cancel, progress)
     }
 }
