@@ -76,6 +76,24 @@ pub enum Appearance {
     System,
 }
 
+/// Preverjanje novih različic programa.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct UpdateSettings {
+    /// ob zagonu, največ enkrat na dan
+    pub auto: bool,
+    /// čas zadnjega odgovora (sekunde od 1. 1. 1970)
+    pub checked: i64,
+    /// zadnja znana novejša različica, npr. "1.0.3" (nezaupljiv podatek, pred uporabo se preveri)
+    pub known: String,
+}
+
+impl Default for UpdateSettings {
+    fn default() -> Self {
+        UpdateSettings { auto: true, checked: 0, known: String::new() }
+    }
+}
+
 /// Shranjena izbira za en klik, npr. "Gozdni 900 g - Jože".
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
@@ -157,6 +175,8 @@ pub struct Config {
     pub appearance: Appearance,
     /// brez prehodov in drugih gibanj
     pub less_motion: bool,
+    /// nove različice programa
+    pub updates: UpdateSettings,
     /// čebelarji; vsebine se nanje sklicujejo z oznako
     pub profiles: Vec<Profile>,
     /// dizajn -> čebelar, za katerega je narejen
@@ -204,6 +224,7 @@ impl Default for Config {
             advanced: false,
             appearance: Appearance::default(),
             less_motion: false,
+            updates: UpdateSettings::default(),
             profiles: Vec::new(),
             design_profiles: BTreeMap::new(),
             text_offsets: BTreeMap::new(),

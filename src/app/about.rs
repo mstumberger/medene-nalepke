@@ -3,6 +3,8 @@ use super::theme::{self, Token};
 use crate::about::{
     channels, compact_iban, grouped_iban, BankTransfer, Channel, AUTHOR, BANK, DONATE_URL, ISSUES_URL, LICENSE_URL, SOURCE_URL, SPONSORS_URL,
 };
+use super::updates::Updates;
+use crate::config::Config;
 use crate::data::safety;
 use eframe::egui::{self, RichText};
 
@@ -87,10 +89,13 @@ impl AboutWindow {
         });
     }
 
-    fn body(&mut self, ui: &mut egui::Ui, (sponsors, donate, bank): Support) {
+    fn body(&mut self, ui: &mut egui::Ui, (sponsors, donate, bank): Support, updates: Option<(&mut Updates, &mut Config)>) {
         Self::heading(ui);
         ui.add_space(6.0);
         wrapped(ui, "Program za oblikovanje in tiskanje nalepk za kozarce medu. Je brezplačen in z odprto kodo.");
+        if let Some((updates, cfg)) = updates {
+            updates.section(ui, cfg);
+        }
 
         theme::section_header(ui, "Avtor");
         ui.label(RichText::new(AUTHOR).font(theme::bold(theme::LABEL)));
@@ -110,16 +115,20 @@ impl AboutWindow {
     }
 
     /// `false`, ko se okno zapre.
-    pub fn ui(&mut self, ctx: &egui::Context) -> bool {
-        self.show(ctx, (SPONSORS_URL, DONATE_URL, BANK))
+    pub fn ui(&mut self, ctx: &egui::Context, updates: &mut Updates, cfg: &mut Config) -> bool {
+        self.window(ctx, (SPONSORS_URL, DONATE_URL, BANK), Some((updates, cfg)))
     }
 
     /// Kot `ui`, z danimi kanali podpore (za preverjanje izpolnjenega okna).
     pub fn show(&mut self, ctx: &egui::Context, support: Support) -> bool {
+        self.window(ctx, support, None)
+    }
+
+    fn window(&mut self, ctx: &egui::Context, support: Support, updates: Option<(&mut Updates, &mut Config)>) -> bool {
         let mut close = false;
         let closed = theme::modal(ctx, "o-programu", "O programu", 600.0, |ui| {
             let height = (ctx.screen_rect().height() - 224.0).max(200.0);
-            theme::dialog_scroll(ui, height, |ui| self.body(ui, support));
+            theme::dialog_scroll(ui, height, |ui| self.body(ui, support, updates));
             // pod drsnim delom, da je napaka vedno vidna
             if let Some((url, message)) = &self.failed {
                 ui.add_space(6.0);
