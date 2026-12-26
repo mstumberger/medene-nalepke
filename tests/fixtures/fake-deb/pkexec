@@ -1,0 +1,13 @@
+#!/bin/sh
+# namesto okna za geslo: v mapi, v kateri je klican (povezava), zapise argumente in vhod, caka,
+# dokler obstaja `pocakaj`, in konca s kodo iz `izid`
+PATH=/usr/bin:/bin
+dir=${0%/*}
+printf '%s\n' "$@" > "$dir/argumenti"
+cat > "$dir/vhod"
+echo "izpis sistema"
+echo "izpis sistema" >&2
+n=0
+while [ -e "$dir/pocakaj" ] && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n + 1)); done
+[ -f "$dir/izid" ] && exit "$(cat "$dir/izid")"
+exit 0

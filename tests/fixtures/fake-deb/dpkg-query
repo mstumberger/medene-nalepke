@@ -1,0 +1,12 @@
+#!/bin/sh
+# odgovori iz datotek `stanje` in `lastnik` v mapi, v kateri je klican; `napaka`: koda, `visi`: ne odgovori
+PATH=/usr/bin:/bin
+dir=${0%/*}
+printf '%s\n' "$*" >> "$dir/vprasanja"
+[ -e "$dir/visi" ] && exec sleep 30
+case "$1" in
+  -W) cat "$dir/stanje" ;;
+  -S) cat "$dir/lastnik" ;;
+esac
+[ -f "$dir/napaka" ] && exit "$(cat "$dir/napaka")"
+exit 0

@@ -4,7 +4,7 @@
 use super::check::plain_notes;
 use super::download::beside;
 pub use super::download::{DOWNLOADED, NEW};
-use super::{Engine, Fault, Verified, Version};
+use super::{deb, Engine, Fault, Verified, Version};
 use crate::config::{read_limited, write_atomic};
 use serde::{Deserialize, Serialize};
 use std::ffi::OsString;
@@ -61,11 +61,16 @@ pub enum Installed {
     Replaced(Restart),
     /// programa ni bilo mogoče zamenjati, preverjena nova različica je tukaj
     Saved(PathBuf),
+    /// paket ni nameščen, preverjen je tukaj
+    SavedPackage(PathBuf, deb::Refusal),
 }
 
 pub(super) fn install(engine: &Engine, new: Verified) -> Result<Installed, Fault> {
     if !new.unchanged() {
         return Err(Fault::Unsafe);
+    }
+    if new.is_package() {
+        return install_package(engine, new);
     }
     let exe = match &engine.exe {
         Some(exe) if new.in_place => exe,
@@ -73,23 +78,40 @@ pub(super) fn install(engine: &Engine, new: Verified) -> Result<Installed, Fault
     };
     if swap(exe, new.file.path()).is_ok() {
         new.file.keep();
-        return Ok(Installed::Replaced(Restart { exe: exe.clone() }));
+        return Ok(Installed::Replaced(Restart { exe: exe.clone(), package: false }));
     }
     save(new.copy_to(engine.downloads.as_ref().ok_or(Fault::Disk)?)?)
 }
 
-/// Datoteka v mapi Prenosi dobi končno ime.
+/// Paket namesti sistem. Če ga ne, preverjen paket počaka v mapi Prenosi.
+fn install_package(engine: &Engine, new: Verified) -> Result<Installed, Fault> {
+    let system = engine.packages.as_ref().ok_or(Fault::Disk)?;
+    let Err(refusal) = system.install(&new) else {
+        return Ok(Installed::Replaced(Restart { exe: system.program.clone(), package: true }));
+    };
+    // kopija se pri tem še enkrat primerja z vsoto
+    let copy = new.copy_to(engine.downloads.as_ref().ok_or(Fault::Disk)?)?;
+    Ok(Installed::SavedPackage(settle(copy, &deb::file_name(new.version))?, refusal))
+}
+
 fn save(new: Verified) -> Result<Installed, Fault> {
-    let path = new.file.path().with_file_name(DOWNLOADED);
+    settle(new, DOWNLOADED).map(Installed::Saved)
+}
+
+/// Datoteka v mapi Prenosi dobi končno ime.
+fn settle(new: Verified, name: &str) -> Result<PathBuf, Fault> {
+    let path = new.file.path().with_file_name(name);
     rename(new.file.path(), &path).map_err(|_| Fault::Disk)?;
     new.file.keep();
-    Ok(Installed::Saved(path))
+    Ok(path)
 }
 
 /// Zagon nove različice po zamenjavi.
 #[derive(Debug)]
 pub struct Restart {
     exe: PathBuf,
+    /// namestil ga je sistem, prejšnjega programa ni več
+    package: bool,
 }
 
 impl Restart {
@@ -97,6 +119,9 @@ impl Restart {
     pub fn start(self, args: &[OsString]) -> Result<(), String> {
         if self.runs(args) {
             return Ok(());
+        }
+        if self.package {
+            return Err("Nova različica je nameščena, a se ni zagnala. Tvoje delo je shranjeno.\nZaženi program še enkrat.".into());
         }
         if put_back(&self.exe) {
             return Err("Nova različica se ni zagnala, zato je ostala prejšnja. Tvoje delo je shranjeno.\nZaženi program še enkrat.".into());
@@ -145,6 +170,9 @@ pub fn clean_old(exe: &Path) -> bool {
 /// Ob zagonu pospravi za prejšnjo posodobitvijo.
 pub fn clean_up(engine: &Engine) {
     clean_partial(engine.exe.as_deref(), engine.downloads.as_deref());
+    if let Some(system) = &engine.packages {
+        system.clean();
+    }
     let Some(exe) = engine.exe.clone().filter(|e| beside(e, OLD).exists()) else { return };
     thread::spawn(move || {
         for _ in 0..TRIES {

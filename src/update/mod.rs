@@ -4,7 +4,9 @@
 //! je nezaupljiv podatek. Namesti se samo program, čigar vsota je v seznamu, ki ga je podpisal
 //! lastnik ključa iz `javni-kljuc.txt`, in samo, če je podpisana različica višja od sedanje.
 //! Brez ključa ali ob kateri koli napaki se ne namesti nič.
+//! Program iz paketa Debian posodobi sistem (`deb`), po istih preverjanjih in z geslom uporabnika.
 pub mod check;
+pub mod deb;
 pub mod download;
 pub mod net;
 pub mod replace;
@@ -66,6 +68,8 @@ pub struct Engine {
     pub exe: Option<PathBuf>,
     /// mapa Prenosi, če programa ni mogoče zamenjati
     pub downloads: Option<PathBuf>,
+    /// orodja sistema s paketi Debian; `None`: program se posodablja samo kot datoteka
+    pub packages: Option<deb::System>,
     /// naenkrat en prenos: preklicani mora najprej pobrisati svojo datoteko
     pub loading: Mutex<()>,
 }
@@ -81,13 +85,26 @@ impl Engine {
             // takoj ob zagonu: po zamenjavi bi sistem vrnil pot stare datoteke
             exe: std::env::current_exe().ok(),
             downloads: directories::UserDirs::new().and_then(|d| d.download_dir().map(PathBuf::from)),
+            packages: deb::System::real(),
             loading: Mutex::default(),
         })
     }
 
     /// Vpraša za najnovejšo izdajo. `None`: ni novejše.
     pub fn check(&self) -> Result<Option<Offer>, Fault> {
-        check::check(self.net.as_ref(), self.current, self.asset)
+        let mut offer = check::check(self.net.as_ref(), self.current, self.asset)?;
+        // vprašanje sistemu traja, zato šele, ko je kaj novega
+        if let Some(offer) = offer.as_mut().filter(|o| o.package.is_some()) {
+            if !self.is_package() {
+                offer.package = None;
+            }
+        }
+        Ok(offer)
+    }
+
+    /// Ali program, ki teče, pripada nameščenemu paketu Debian.
+    fn is_package(&self) -> bool {
+        self.packages.as_ref().zip(self.exe.as_ref()).is_some_and(|(system, exe)| system.owns(exe))
     }
 
     /// Ali sme program to izdajo namestiti sam.
@@ -100,6 +117,7 @@ impl Engine {
         download::download(self, offer, cancel, progress)
     }
 
+    /// Pri paketu počaka na geslo in konec namestitve, zato tega ne kliči iz niti okna.
     pub fn install(&self, new: Verified) -> Result<Installed, Fault> {
         replace::install(self, new)
     }

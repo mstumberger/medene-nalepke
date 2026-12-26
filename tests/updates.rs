@@ -161,6 +161,7 @@ impl Bench {
             asset: ASSET,
             exe: Some(exe),
             downloads: Some(dir.0.join("Prenosi")),
+            packages: None,
             loading: Mutex::default(),
         };
         let bench = Bench { dir, net, key, engine };
@@ -794,6 +795,331 @@ mod linux {
     }
 }
 
+// ---------- paket Debian ----------
+
+#[cfg(target_os = "linux")]
+mod package {
+    use super::*;
+    use medene_nalepke::update::deb::{self, Refusal, System, SCRIPT};
+    use std::os::unix::fs::{symlink, PermissionsExt};
+    use std::path::Path;
+    use std::process::{Command, Stdio};
+
+    pub const DEB: &str = "medene-nalepke_1.0.3_amd64.deb";
+    pub const PACKAGE: &[u8] = b"!<arch>\npaket";
+    const FOLDER: &str = "predpomnilnik/medene-nalepke-posodobitev";
+
+    pub fn deb_sums(tag: &str, package: &[u8]) -> String {
+        format!("{}{}  {DEB}\n", sums(tag, PROGRAM), hex(package))
+    }
+
+    /// Program iz paketa in izdaja v1.0.3, ki ima tudi paket. Lažni orodji berejo odgovore iz datotek
+    /// ob sebi in tja zapišejo, kako sta bili klicani (glej `tests/fixtures/fake-deb`).
+    pub fn bench() -> Bench {
+        let mut b = Bench::new();
+        let tools = b.dir.0.join("orodja");
+        fs::create_dir_all(&tools).unwrap();
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fake-deb");
+        for name in ["pkexec", "dpkg-query"] {
+            symlink(fixtures.join(name), tools.join(name)).unwrap();
+        }
+        let system =
+            System { program: b.exe(), dpkg_query: tools.join("dpkg-query"), pkexec: tools.join("pkexec"), cache: b.dir.0.join("predpomnilnik") };
+        b.dir.write("orodja/stanje", b"installed");
+        b.dir.write("orodja/lastnik", format!("medene-nalepke: {}\n", b.exe().display()).as_bytes());
+        b.engine.packages = Some(system);
+        b.publish("v1.0.3", &deb_sums("v1.0.3", PACKAGE));
+        b.net.put(LATEST, release("v1.0.3", &[(ASSET, PROGRAM.len()), (DEB, PACKAGE.len()), (SUMS, 200), (SIGNATURE, 64)]).to_string().as_bytes());
+        b.net.put(&format!("{FILES}/v1.0.3/{DEB}"), PACKAGE);
+        b
+    }
+
+    fn tool(b: &Bench, name: &str) -> PathBuf {
+        b.dir.0.join("orodja").join(name)
+    }
+
+    fn detected(b: &Bench) -> bool {
+        b.offer().package.is_some()
+    }
+
+    fn asked_for_password(b: &Bench) -> bool {
+        tool(b, "argumenti").exists()
+    }
+
+    fn mode(path: &Path) -> u32 {
+        fs::symlink_metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    #[test]
+    fn package_is_recognised_by_path_and_owner() {
+        let b = bench();
+        assert_eq!(b.offer().package, Some(PACKAGE.len() as u64));
+        let asked = fs::read_to_string(tool(&b, "vprasanja")).unwrap();
+        assert_eq!(asked, format!("-W -f=${{db:Status-Status}} medene-nalepke\n-S {}\n", b.exe().display()));
+    }
+
+    #[test]
+    fn other_path_is_not_a_package() {
+        let mut b = bench();
+        // enaka vsebina na drugem mestu, druga oblika iste poti, povezava na programovem mestu
+        let copy = b.dir.write("drugje/nalepke", b"stari program");
+        for exe in [Some(copy.clone()), Some(b.dir.0.join("program/./nalepke")), Some(b.dir.0.join("program/ni-je")), None] {
+            b.engine.exe = exe;
+            assert!(!detected(&b), "{:?}", b.engine.exe);
+        }
+        b.engine.exe = Some(b.exe());
+        fs::remove_file(b.exe()).unwrap();
+        symlink(copy, b.exe()).unwrap();
+        assert!(!detected(&b));
+        assert!(!tool(&b, "vprasanja").exists());
+    }
+
+    #[test]
+    fn odd_answers_are_not_a_package() {
+        let b = bench();
+        let owner = fs::read_to_string(tool(&b, "lastnik")).unwrap();
+        for state in ["", "not-installed", "config-files", "half-installed", "unpacked", "installed\n", "installedinstalled"] {
+            b.dir.write("orodja/stanje", state.as_bytes());
+            assert!(!detected(&b), "{state:?}");
+        }
+        b.dir.write("orodja/stanje", b"installed");
+        let divert = format!("diversion by drugo from: {}\n{owner}", b.exe().display());
+        for odd in ["", "drug-paket: /usr/bin/medene-nalepke\n", owner.trim_end(), &owner.repeat(2), &divert, &owner.repeat(500), &format!("medene-nalepke, drugo: {}\n", b.exe().display())] {
+            b.dir.write("orodja/lastnik", odd.as_bytes());
+            assert!(!detected(&b), "{odd:?}");
+        }
+        b.dir.write("orodja/lastnik", owner.as_bytes());
+        assert!(detected(&b));
+        // napaka kljub pravemu odgovoru
+        b.dir.write("orodja/napaka", b"1");
+        assert!(!detected(&b));
+    }
+
+    #[test]
+    fn missing_or_hanging_system_is_not_a_package() {
+        let mut b = bench();
+        b.dir.write("orodja/visi", b"");
+        let start = std::time::Instant::now();
+        assert!(!detected(&b));
+        assert!(start.elapsed() < Duration::from_secs(20));
+        b.engine.packages.as_mut().unwrap().dpkg_query = b.dir.0.join("ni-je");
+        assert!(!detected(&b));
+    }
+
+    #[test]
+    fn package_is_downloaded_into_a_private_folder() {
+        let b = bench();
+        let folder = b.dir.0.join(FOLDER);
+        // ostanek prejšnjega prenosa z ohlapnimi pravicami
+        b.dir.write(&format!("{FOLDER}/ostanek"), b"x");
+        fs::set_permissions(&folder, fs::Permissions::from_mode(0o777)).unwrap();
+        let seen = Mutex::new(Vec::new());
+        let new = b.engine.download(&b.offer(), &AtomicBool::new(false), &|_, _| seen.lock().unwrap().push((mode(&folder), mode(&folder.join(DEB))))).unwrap();
+        assert!(new.is_package() && !new.in_place() && new.version() == Version(1, 0, 3));
+        let seen = seen.into_inner().unwrap();
+        assert!(!seen.is_empty() && seen.iter().all(|m| *m == (0o700, 0o600)), "{seen:?}");
+        assert_eq!(b.files(FOLDER), [DEB]);
+        assert_eq!((mode(&folder), mode(&folder.join(DEB))), (0o700, 0o400));
+        // ime je iz podpisane različice, enodelni program se ne prenaša
+        assert_eq!(b.net.asked().last().unwrap(), &format!("{FILES}/v1.0.3/{DEB}"));
+        assert!(!b.program_asked() && !asked_for_password(&b));
+        drop(new);
+        assert!(!folder.exists());
+        b.untouched();
+    }
+
+    #[test]
+    fn planted_folder_is_not_used() {
+        let b = bench();
+        let foreign = b.dir.write("tuja/datoteka", b"tuja vsebina");
+        fs::create_dir_all(b.dir.0.join("predpomnilnik")).unwrap();
+        symlink(foreign.parent().unwrap(), b.dir.0.join(FOLDER)).unwrap();
+        assert_eq!(b.refused(), Fault::Disk);
+        replace::clean_up(&b.engine);
+        assert_eq!(b.files("tuja"), ["datoteka"]);
+        assert!(!asked_for_password(&b));
+    }
+
+    #[test]
+    fn wrong_package_never_reaches_the_system() {
+        let b = bench();
+        let url = format!("{FILES}/v1.0.3/{DEB}");
+        let mut other = PACKAGE.to_vec();
+        other[3] ^= 1;
+        for (body, fault) in [(&other[..], Fault::Unsafe), (&[PACKAGE, b"x"].concat(), Fault::Unsafe), (&PACKAGE[..4], Fault::Broken)] {
+            b.net.put(&url, body);
+            assert_eq!(b.refused(), fault);
+        }
+        // tuj podpis in stara podpisana izdaja
+        b.net.put(&url, PACKAGE);
+        b.net.put(&format!("{FILES}/v1.0.3/{SUMS}"), deb_sums("v1.0.3", b"podtaknjen").as_bytes());
+        assert_eq!(b.refused(), Fault::Unsafe);
+        let old = deb_sums("v1.0.2", PACKAGE);
+        b.net.put(&format!("{FILES}/v1.0.3/{SUMS}"), old.as_bytes());
+        b.net.put(&format!("{FILES}/v1.0.3/{SIGNATURE}"), &b.key.sign(old.as_bytes()).to_bytes());
+        assert_eq!(b.refused(), Fault::Unsafe);
+        assert!(!asked_for_password(&b) && !b.dir.0.join(FOLDER).exists());
+    }
+
+    #[test]
+    fn package_changed_after_the_check_is_not_installed() {
+        let b = bench();
+        let new = b.download().unwrap();
+        let file = b.dir.0.join(FOLDER).join(DEB);
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
+        fs::write(&file, b"podtaknjen paket").unwrap();
+        assert_eq!(b.engine.install(new).err(), Some(Fault::Unsafe));
+        assert!(!asked_for_password(&b));
+        b.untouched();
+    }
+
+    #[test]
+    fn oversized_package_is_an_error() {
+        let b = bench();
+        for size in [0, MAX_PROGRAM as usize + 1] {
+            b.net.put(LATEST, release("v1.0.3", &[(ASSET, 5), (DEB, size)]).to_string().as_bytes());
+            assert_eq!(b.engine.check(), Err(Fault::Answer), "{size}");
+        }
+    }
+
+    /// Starejša izdaja: paketa ni v podpisanem seznamu ali sploh ne v izdaji.
+    #[test]
+    fn release_without_a_package_falls_back_to_the_single_file() {
+        let unlisted = bench();
+        let text = sums("v1.0.3", PROGRAM);
+        unlisted.net.put(&format!("{FILES}/v1.0.3/{SUMS}"), text.as_bytes());
+        unlisted.net.put(&format!("{FILES}/v1.0.3/{SIGNATURE}"), &unlisted.key.sign(text.as_bytes()).to_bytes());
+        let absent = bench();
+        absent.publish("v1.0.3", &text);
+        // paket z drugo različico v imenu ni paket te izdaje
+        let other = bench();
+        other.net.put(LATEST, release("v1.0.3", &[(ASSET, PROGRAM.len()), ("medene-nalepke_1.0.4_amd64.deb", 5), (SUMS, 200), (SIGNATURE, 64)]).to_string().as_bytes());
+        for b in [unlisted, absent, other] {
+            // kot v `/usr/bin`: mapa programa ni zapisljiva
+            let program = b.dir.0.join("program");
+            fs::set_permissions(&program, fs::Permissions::from_mode(0o555)).unwrap();
+            let result = b.download().map(|new| b.engine.install(new));
+            fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+            let Ok(Ok(Installed::Saved(path))) = result else { panic!() };
+            assert_eq!((path.file_name().unwrap().to_str().unwrap(), fs::read(&path).unwrap().as_slice()), (replace::DOWNLOADED, PROGRAM));
+            assert!(!asked_for_password(&b));
+        }
+    }
+
+    #[test]
+    fn system_gets_one_fixed_command_and_the_verified_package() {
+        let b = bench();
+        // zagon po namestitvi: paket je zamenjal program
+        fs::remove_file(b.exe()).unwrap();
+        symlink("/bin/true", b.exe()).unwrap();
+        let mut json: serde_json::Value = serde_json::from_slice(&b.net.answers.lock().unwrap()[LATEST].body).unwrap();
+        json["body"] = "$(reboot); --option".into();
+        b.net.put(LATEST, json.to_string().as_bytes());
+        // povezava ni program iz paketa, zato ponudbo sestavimo sami
+        let offer = Offer { package: Some(PACKAGE.len() as u64), ..b.offer() };
+        let new = b.engine.download(&offer, &AtomicBool::new(false), &|_, _| {}).unwrap();
+        let Installed::Replaced(restart) = b.engine.install(new).unwrap() else { panic!() };
+        let args = fs::read_to_string(tool(&b, "argumenti")).unwrap();
+        let args: Vec<&str> = args.lines().collect();
+        assert_eq!(args, ["--disable-internal-agent", "/bin/sh", "-c", SCRIPT, "medene-nalepke", &hex(PACKAGE)]);
+        assert_eq!(fs::read(tool(&b, "vhod")).unwrap(), PACKAGE);
+        assert_eq!(restart.start(&[]), Ok(()));
+        assert!(b.files("Prenosi").is_empty() && !b.dir.0.join(FOLDER).exists());
+    }
+
+    #[test]
+    fn refused_installation_keeps_the_package_in_downloads() {
+        for (code, why) in [("126", Refusal::Cancelled), ("127", Refusal::Cancelled), ("64", Refusal::Failed), ("65", Refusal::Failed), ("66", Refusal::Failed), ("1", Refusal::Failed)] {
+            let b = bench();
+            b.dir.write("orodja/izid", code.as_bytes());
+            let Installed::SavedPackage(path, reason) = b.engine.install(b.download().unwrap()).unwrap() else { panic!() };
+            assert_eq!(reason, why, "{code}");
+            assert_eq!(path, b.dir.0.join("Prenosi").join(DEB));
+            assert_eq!((fs::read(&path).unwrap().as_slice(), mode(&path)), (PACKAGE, 0o644));
+            assert_eq!(b.files("Prenosi"), [DEB]);
+            assert_eq!(b.files("program"), ["nalepke"]);
+            assert_eq!(fs::read(b.exe()).unwrap(), b"stari program");
+            assert!(!b.dir.0.join(FOLDER).exists());
+        }
+    }
+
+    #[test]
+    fn without_pkexec_the_package_is_kept_in_downloads() {
+        let b = bench();
+        fs::remove_file(tool(&b, "pkexec")).unwrap();
+        let Installed::SavedPackage(_, Refusal::NoPrompt) = b.engine.install(b.download().unwrap()).unwrap() else { panic!() };
+        assert_eq!(b.files("Prenosi"), [DEB]);
+    }
+
+    #[test]
+    fn installed_version_that_does_not_start_is_not_called_the_old_one() {
+        let b = bench();
+        fs::remove_file(b.exe()).unwrap();
+        symlink("/bin/false", b.exe()).unwrap();
+        let offer = Offer { package: Some(PACKAGE.len() as u64), ..b.offer() };
+        let new = b.engine.download(&offer, &AtomicBool::new(false), &|_, _| {}).unwrap();
+        let Installed::Replaced(restart) = b.engine.install(new).unwrap() else { panic!() };
+        let error = restart.start(&[]).unwrap_err();
+        assert!(error.contains("nameščena") && !error.contains("prejšnj"), "{error}");
+    }
+
+    /// Stalni ukaz brez pravic skrbnika in z lažnim `apt-get`: vrne kodo in zapisane argumente.
+    fn run_script(b: &Bench, input: &[u8], sum: &str) -> (Option<i32>, Option<String>) {
+        let input = b.dir.write("vhod-ukaza", input);
+        let fakes = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fake-deb");
+        let log = tool(b, "apt");
+        let _ = fs::remove_file(&log);
+        assert_eq!(SCRIPT.matches("PATH=/usr/sbin:").count(), 1);
+        let script = SCRIPT.replace("PATH=/usr/sbin:", &format!("PATH={}:/usr/sbin:", fakes.display()));
+        let status = Command::new("/bin/sh")
+            .args(["-c", &script, "medene-nalepke", sum])
+            .env("MEDENE_APT_LOG", &log)
+            .stdin(Stdio::from(fs::File::open(input).unwrap()))
+            .status()
+            .unwrap();
+        (status.code(), fs::read_to_string(log).ok())
+    }
+
+    #[test]
+    fn root_checks_its_own_copy_before_installing() {
+        let b = bench();
+        assert!(SCRIPT.contains(&format!("head -c {MAX_PROGRAM} ")));
+        for (input, sum) in [(&b"podtaknjen"[..], hex(PACKAGE)), (PACKAGE, hex(b"drugo")), (PACKAGE, String::new()), (PACKAGE, "$(touch /ni/dovoljeno)".into())] {
+            assert_eq!(run_script(&b, input, &sum), (Some(65), None), "{sum}");
+        }
+        let (code, log) = run_script(&b, PACKAGE, &hex(PACKAGE));
+        let log = log.unwrap();
+        let lines: Vec<&str> = log.lines().collect();
+        let file = lines[11];
+        assert!(file.starts_with("/var/tmp/medene-nalepke.") && file.ends_with("/paket.deb"), "{file}");
+        assert_eq!(code, Some(0));
+        assert_eq!(
+            lines[..11],
+            ["noninteractive", "700", "0022", &hex(PACKAGE), "-q", "-y", "--no-remove", "--no-install-recommends", "-o", "DPkg::Lock::Timeout=60", "install"]
+        );
+        assert_eq!(lines.len(), 12);
+        // za ukazom ne ostane nič
+        assert!(!Path::new(file).parent().unwrap().exists());
+    }
+
+    #[test]
+    fn failed_installation_has_its_own_code() {
+        let b = bench();
+        for code in ["1", "100", "126", "127"] {
+            b.dir.write("orodja/apt.izid", code.as_bytes());
+            assert_eq!(run_script(&b, PACKAGE, &hex(PACKAGE)).0, Some(66), "{code}");
+        }
+    }
+
+    #[test]
+    fn texts_are_fixed() {
+        assert_eq!(deb::file_name(Version(1, 0, 3)), DEB);
+        assert_eq!(deb::by_hand(DEB), "sudo apt install ./medene-nalepke_1.0.3_amd64.deb");
+        let all = [Refusal::Cancelled, Refusal::NoPrompt, Refusal::Failed].map(Refusal::text);
+        assert!(all.iter().all(|t| t.ends_with('.')));
+    }
+}
+
 // ---------- okna ----------
 
 #[cfg(target_os = "linux")]
@@ -917,6 +1243,16 @@ mod window {
             self.step(vec![Event::PointerMoved(pos)]);
             self.step(vec![button(true)]);
             self.step(vec![button(false)]);
+            self.settle();
+        }
+
+        /// Klik na križec okna.
+        fn ask_to_close(&mut self) {
+            let mut input = egui::RawInput { time: Some(self.time + 0.05), ..Default::default() };
+            input.viewports.entry(egui::ViewportId::ROOT).or_default().events.push(egui::ViewportEvent::Close);
+            let app = &mut self.app;
+            let out = self.ctx.run(input, |ctx| app.frame(ctx));
+            self.commands.extend(out.viewport_output.into_values().flat_map(|v| v.commands));
             self.settle();
         }
 
@@ -1105,6 +1441,78 @@ mod window {
         ui.click("Posodobi in znova zaženi");
         ui.wait("Nova različica je shranjena v mapi Prenosi");
         assert!(ui.sees(replace::DOWNLOADED) && !ui.closes());
+    }
+
+    const PASSWORD: &str = "Za namestitev bo sistem vprašal za geslo.";
+
+    fn password_asked(ui: &Ui) -> bool {
+        ui.bench.0.join("orodja/argumenti").exists()
+    }
+
+    #[test]
+    fn package_is_installed_only_after_the_button() {
+        let bench = package::bench();
+        // lažni sistem čaka, da preizkus vidi okno med namestitvijo
+        bench.dir.write("orodja/pocakaj", b"");
+        let mut ui = Ui::new(bench, UpdateSettings::default());
+        ui.wait(PILL);
+        ui.click(PILL);
+        assert!(ui.sees(PASSWORD) && !password_asked(&ui) && ui.net.asked() == [LATEST]);
+        ui.click("Posodobi in znova zaženi");
+        ui.wait("Ko te sistem vpraša, vpiši geslo.");
+        // okna med namestitvijo ni mogoče zapreti
+        assert!(!ui.sees("Zapri") && !ui.sees("Prekliči") && !ui.closes());
+        ui.step(vec![Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }]);
+        ui.settle();
+        assert!(ui.sees("Ko te sistem vpraša, vpiši geslo."));
+        ui.ask_to_close();
+        assert!(ui.commands.contains(&ViewportCommand::CancelClose));
+        fs::remove_file(ui.bench.0.join("orodja/pocakaj")).unwrap();
+        for _ in 0..200 {
+            if ui.closes() {
+                break;
+            }
+            ui.settle();
+        }
+        assert!(ui.closes() && password_asked(&ui) && ui.restart.lock().unwrap().is_some());
+        // program je zamenjal sistem, ne mi
+        assert_eq!(fs::read(ui.bench.0.join("program/nalepke")).unwrap(), b"stari program");
+        assert_eq!(replace::take_news(ui.app.session().store.dir(), Version(1, 0, 3)).as_deref(), Some("- Nove nalepke"));
+    }
+
+    #[test]
+    fn refused_package_is_explained() {
+        for (code, text) in [("126", "Namestitev ni bila potrjena z geslom"), ("66", "Sistemu nove različice ni uspelo namestiti.")] {
+            let bench = package::bench();
+            bench.dir.write("orodja/izid", code.as_bytes());
+            let mut ui = Ui::new(bench, UpdateSettings::default());
+            ui.wait(PILL);
+            ui.click(PILL);
+            ui.click("Posodobi in znova zaženi");
+            ui.wait(text);
+            assert!(ui.sees("Nova različica je shranjena v mapi Prenosi.") && ui.sees("sudo apt install ./medene-nalepke_1.0.3_amd64.deb"));
+            // izpis sistema ne pride v okno
+            assert!(!ui.sees("izpis sistema") && !ui.closes() && ui.restart.lock().unwrap().is_none());
+            assert_eq!(fs::read(ui.bench.0.join("Prenosi").join(package::DEB)).unwrap(), package::PACKAGE);
+            assert_eq!(replace::take_news(ui.app.session().store.dir(), Version(1, 0, 3)), None);
+            fs::write(ui.bench.0.join("orodja/izid"), "0").unwrap();
+            ui.click("Poskusi še enkrat");
+            for _ in 0..200 {
+                if ui.closes() {
+                    break;
+                }
+                ui.settle();
+            }
+            assert!(ui.closes(), "{code}");
+        }
+    }
+
+    #[test]
+    fn single_file_install_does_not_mention_a_password() {
+        let mut ui = Ui::new(Bench::new(), UpdateSettings::default());
+        ui.wait(PILL);
+        ui.click(PILL);
+        assert!(ui.sees("Posodobi in znova zaženi") && !ui.sees(PASSWORD));
     }
 
     #[test]
