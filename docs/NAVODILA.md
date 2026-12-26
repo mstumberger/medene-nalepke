@@ -120,13 +120,33 @@ Slika na desni sproti kaže, kako bo nalepka videti.
 
 - **Datum polnjenja:** če ga vpišeš in pri »Rok uporabe od polnjenja« izbereš čas, program sam izračuna rok.
   Datum polnjenja se ne natisne. Če rok popraviš ročno, velja tvoj.
-- **Lot:** pri »Zaporedni« se številka po uspešnem tisku nalepk sama poveča (po preizkusni strani in
-  po shranjevanju datoteke ne). Če želiš ponoviti isto serijo, preveri lot pred tiskom. Pri
-  »Iz datuma« je lot sestavljen iz datuma, na primer za 1. 8. 2026 `L 0182026`, in ostane enak.
+- **Lot** ostane tak, kot si ga vpisal. Program ga ne spremeni sam (glej [Lot](#lot-številka-serije)).
 - **Pokrajina** (na primer gorenjski) ni obvezna in države ne nadomesti.
 - Če je napačen samo datum (na primer 31. 2.), ima datum rdeč rob in spodaj piše »Najprej popravi:
   Uporabno najmanj do.«
 - Dolgo ime medu program zoži, višina črk ostane enaka. Pisavo pomanjša šele, ko to ni dovolj.
+
+### Lot (številka serije)
+
+Lot pomeni eno točenje ali eno polnjenje iz iste posode. Ko začneš novo, ga zamenjaj. Po tisku in
+po shranjevanju ostane enak, tudi naslednji dan in naslednje leto.
+
+Lot lahko kar prepišeš v polju. Ali pa začneš novega z gumbom:
+
+1. Pri polju »Lot (številka serije)« klikni »Nov lot...«.
+2. V polju je predlog, na primer `L/2/2026` za `L/1/2026` (1). Če ne ustreza, ga prepiši.
+3. Klikni »Uporabi« (3).
+
+![Okno Nov lot s predlogom, zadnjimi loti in gumbom Uporabi](img/navodila/45-nov-lot.png)
+
+- Pod »Zadnji loti« so loti, ki si jih nazadnje uporabljal (2). Klik na lot ga takoj vrne v polje.
+  Program si zapomni zadnjih 5.
+- Predlog dobiš samo, če je sedanji lot take oblike kot `L/1/2026`. Leto v predlogu je leto
+  sedanjega lota, zato ga v novem letu popravi.
+- Gumb »Iz datuma« naredi lot iz datuma polnjenja, na primer za 1. 8. 2026 `L 0182026`. Če nato
+  spremeniš datum polnjenja, se ta lot spremeni z njim.
+- Shranjene vsebine (v naprednem načinu zavihek »Vsebine«) imajo vsaka svoj lot. Ko vsebino
+  izbereš, se vrne tudi njen lot.
 
 ## Natisni
 
@@ -180,8 +200,7 @@ na 0 sam in program pove, da vstavi novo.
 ### Brez tiskalnika: shrani PDF
 
 »Shrani PDF« pove, kam je datoteko shranil, in ima gumb »Odpri mapo«. Datoteko natisni v pravi
-velikosti (100 %). Po shranjevanju nalepk program vpraša, ali jih boš natisnil: z »Da, nov lot«
-se lot poveča, z »Ne« ostane enak.
+velikosti (100 %). Lot po shranjevanju ostane enak.
 
 ### Preliv pri tisku
 
@@ -609,6 +628,8 @@ Na macOS velja namesto Ctrl tipka Cmd.
 ### Več pri tiskanju
 
 - **Serija...** na zaporednih mestih povečuje številko, na primer lot.
+- **Številči lot** da izbranim (ali vsem zapolnjenim) mestom zaporedne lote, od vpisanega naprej.
+  Vpisani lot ostane, kot je.
 - **Uvoz CSV...**: ena vrstica datoteke je ena nalepka (največ 1 MB, 2000 vrstic, 5000 nalepk).
 - **Shrani PDF**, **Shrani PNG** in **Shrani SVG** shranijo cele strani.
 - **Dnevnik tiska...** pokaže, kaj in kdaj je bilo natisnjeno, in zna izvoziti CSV.
