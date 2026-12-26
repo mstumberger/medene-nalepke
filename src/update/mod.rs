@@ -7,10 +7,12 @@
 pub mod check;
 pub mod download;
 pub mod net;
+pub mod replace;
 pub mod sign;
 
 pub use check::{Offer, Version};
 pub use download::Verified;
+pub use replace::{Installed, Restart};
 
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
@@ -96,5 +98,9 @@ impl Engine {
     pub fn download(&self, offer: &Offer, cancel: &AtomicBool, progress: &dyn Fn(u64, u64)) -> Result<Verified, Fault> {
         let _one = self.loading.lock().unwrap_or_else(|e| e.into_inner());
         download::download(self, offer, cancel, progress)
+    }
+
+    pub fn install(&self, new: Verified) -> Result<Installed, Fault> {
+        replace::install(self, new)
     }
 }
