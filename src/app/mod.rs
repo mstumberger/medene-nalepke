@@ -15,6 +15,7 @@ mod start;
 pub(crate) use start::fold;
 pub mod theme;
 mod thumbs;
+pub mod updates;
 
 pub use editor::EditorScreen;
 pub use print_screen::{labels_phrase, safe_file_name, AppState, PrintScreen, RenderKey, Series, SeriesField};
@@ -25,13 +26,17 @@ pub use thumbs::Thumbs;
 use crate::config::Store;
 use crate::data::safety;
 use crate::setup::Setup;
+use crate::update::{replace, Engine, Installed, Restart};
 use eframe::egui::{self, RichText};
 use fill::FillScreen;
 use help::BackupsWindow;
 use setup_screen::SetupScreen;
 use profiles::ProfilesWindow;
 use start::{Request, StartScreen};
+use std::ffi::OsString;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+use updates::Updates;
 
 const TITLE: &str = "Medene nalepke";
 const SAVE_DELAY: Duration = Duration::from_secs(1);
@@ -41,6 +46,8 @@ const TOAST_TIME: Duration = Duration::from_secs(4);
 const UNDO_TIME: Duration = Duration::from_secs(15);
 /// Kako pogosto se zapiše osnutek dizajna z neshranjenimi spremembami.
 const DRAFT_DELAY: Duration = Duration::from_secs(2);
+/// Širina gumba »Nova različica« v vrhu okna.
+const PILL_ROOM: f32 = 175.0;
 const MIN_WINDOW: [f32; 2] = [1100.0, 720.0];
 
 #[derive(Clone, Copy, PartialEq)]
@@ -56,6 +63,8 @@ enum Pending {
     Open(Request),
     Print,
     Close,
+    /// zamenja program z novo različico in ga znova zažene
+    Update,
 }
 
 /// Kam uporabnik odhaja od odprtega dizajna.
@@ -130,6 +139,10 @@ enum Open {
     Backups(BackupsWindow),
     Appearance,
     About(about::AboutWindow),
+    /// nova različica
+    Update,
+    /// program je pravkar posodobljen; kaj je novega
+    Updated(String),
     /// čez celo okno
     Setup(Box<SetupScreen>),
     /// sporočilo (naslov, besedilo)
@@ -159,6 +172,9 @@ pub struct App {
     draft_failed: bool,
     /// napaka, ki je že v dnevniku
     logged: Option<String>,
+    updates: Updates,
+    /// nova različica, ki se zažene, ko se okno zapre
+    restart: Arc<Mutex<Option<Restart>>>,
 }
 
 impl App {
@@ -183,6 +199,8 @@ impl App {
             draft_at: Instant::now(),
             draft_failed: false,
             logged: None,
+            updates: Updates::default(),
+            restart: Arc::default(),
         };
         app.start_up(ctx, screen.is_none());
         match screen {
@@ -209,6 +227,24 @@ impl App {
             None => {}
         }
         app
+    }
+
+    /// Vklopi posodabljanje; brez tega klica program nikoli ne uporabi omrežja. `clock` vrne sekunde
+    /// od 1. 1. 1970, `automatic` dovoli dnevno preverjanje.
+    pub fn with_updates(mut self, ctx: &egui::Context, engine: Engine, clock: fn() -> i64, automatic: bool) -> App {
+        if self.open.is_none() {
+            self.open = replace::take_news(self.session.store.dir(), engine.current).map(Open::Updated);
+        }
+        self.updates = Updates::new(engine, clock);
+        if automatic {
+            self.updates.daily(ctx, &self.session.cfg);
+        }
+        self
+    }
+
+    /// Kam program odloži novo različico, ki naj se zažene po zaprtju okna.
+    pub fn restart_slot(&self) -> Arc<Mutex<Option<Restart>>> {
+        self.restart.clone()
     }
 
     /// Ob zagonu: obnovi osnutek po nenadnem koncu, ponudi kopijo ali začetni vodnik in naredi dnevno kopijo.
@@ -321,7 +357,43 @@ impl App {
                 self.closing = true;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
+            Pending::Update => self.replace_program(ctx),
         }
+    }
+
+    /// Ko je nova različica prenesena in preverjena: vpraša o neshranjenih spremembah in jo namesti.
+    fn finish_update(&mut self, ctx: &egui::Context) {
+        if self.print.busy() || !self.updates.take_ready() {
+            return;
+        }
+        if self.asks(Leave::Close) {
+            self.ask_before_leaving(Pending::Update);
+        } else {
+            self.replace_program(ctx);
+        }
+    }
+
+    /// Zamenja datoteko programa in zapre okno po isti poti kot običajno; novi program se zažene šele,
+    /// ko so nastavitve shranjene (`run_window`).
+    fn replace_program(&mut self, ctx: &egui::Context) {
+        let dir = self.session.store.dir().to_path_buf();
+        match self.updates.install(&dir) {
+            Some(Installed::Replaced(restart)) => {
+                *self.restart.lock().unwrap_or_else(|e| e.into_inner()) = Some(restart);
+                self.proceed(ctx, Pending::Close);
+            }
+            // okno pove, kje je nova različica ali kaj je šlo narobe
+            Some(Installed::Saved(_)) | None => self.open = Some(Open::Update),
+        }
+    }
+
+    fn ask_before_leaving(&mut self, pending: Pending) {
+        // odprto okno "Shrani kot..." da prednost vprašanju
+        self.editor = EditorScreen::new();
+        self.after_save = None;
+        self.pending = Some(pending);
+        // vodnik je čez celo okno in bi skril vprašanje
+        self.open = None;
     }
 
     /// Odpre dizajn; če bi s tem izgubili spremembe drugega, najprej vpraša.
@@ -372,7 +444,8 @@ impl App {
                 let (logo, _) = ui.allocate_exact_size(egui::vec2(40.0, 44.0), egui::Sense::hover());
                 theme::art::mark(ui.painter(), logo.center(), 18.0);
                 // z dodatnim gumbom bi v ozkem oknu zmanjkalo prostora; ime programa je tudi na vrhu okna
-                if ui.available_width() >= if aside { 1200.0 } else { 1040.0 } {
+                let pill = if self.updates.available(&self.session.cfg).is_some() { PILL_ROOM } else { 0.0 };
+                if ui.available_width() >= pill + if aside { 1200.0 } else { 1040.0 } {
                     ui.add_space(8.0);
                     ui.label(RichText::new(TITLE).font(theme::display(25.0)).color(theme::Token::OnHeader));
                 }
@@ -505,6 +578,14 @@ impl App {
         {
             self.view = View::Edit;
         }
+        // v ozkem oknu med urejanjem ne sme prekriti koraka »Natisni«; pokaže se na drugih zaslonih
+        let room = ui.available_width() >= PILL_ROOM;
+        if let Some(version) = self.updates.available(&self.session.cfg).filter(|_| room) {
+            let pill = theme::header_button("Nova različica").icon(theme::Icon::Refresh);
+            if ui.add(pill).on_hover_text(format!("Na voljo je različica {version}.")).clicked() {
+                self.session.window = Some(Window::Update);
+            }
+        }
     }
 
     fn show_toast(&mut self, ctx: &egui::Context) {
@@ -539,7 +620,14 @@ impl App {
                 Window::Rules => Open::Rules,
                 Window::Backups => Open::Backups(BackupsWindow::new(&self.session)),
                 Window::Appearance => Open::Appearance,
-                Window::About => Open::About(Default::default()),
+                Window::About => {
+                    self.updates.forget_outcome();
+                    Open::About(Default::default())
+                }
+                Window::Update => {
+                    self.updates.opened(ctx);
+                    Open::Update
+                }
                 Window::Setup => Open::Setup(Box::new(SetupScreen::new(ctx, &self.session))),
             });
         }
@@ -549,7 +637,15 @@ impl App {
             Some(Open::Help) => help::help(ctx, &mut self.session),
             Some(Open::Rules) => help::rules(ctx),
             Some(Open::Appearance) => appearance::ui(ctx, &mut self.session.cfg),
-            Some(Open::About(w)) => w.ui(ctx),
+            Some(Open::About(w)) => {
+                let stays = w.ui(ctx, &mut self.updates, &mut self.session.cfg);
+                if self.updates.take_show() {
+                    self.session.window = Some(Window::Update);
+                }
+                stays
+            }
+            Some(Open::Update) => self.updates.window(ctx),
+            Some(Open::Updated(notes)) => updates::updated(ctx, notes),
             Some(Open::Backups(w)) => w.ui(ctx, &mut self.session),
             // nariše se namesto zaslona (`update`)
             Some(Open::Setup(_)) => true,
@@ -689,17 +785,13 @@ impl App {
 
     pub fn frame(&mut self, ctx: &egui::Context) {
         theme::sync(ctx, self.session.cfg.appearance, self.session.cfg.less_motion);
+        self.updates.poll(&mut self.session.cfg, self.session.store.dir());
         if ctx.input(|i| i.viewport().close_requested()) {
             if self.print.busy() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             } else if self.asks(Leave::Close) && !self.closing {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-                // odprto okno "Shrani kot..." da prednost vprašanju
-                self.editor = EditorScreen::new();
-                self.after_save = None;
-                self.pending = Some(Pending::Close);
-                // vodnik je čez celo okno in bi skril vprašanje
-                self.open = None;
+                self.ask_before_leaving(Pending::Close);
             }
         }
         if let Some(Open::Setup(screen)) = &mut self.open {
@@ -732,6 +824,7 @@ impl App {
         self.save_as_dialog(ctx);
         self.unsaved_dialog(ctx);
         self.shared_windows(ctx);
+        self.finish_update(ctx);
         self.show_toast(ctx);
         self.safeguard(ctx);
         self.autosave(ctx);
@@ -762,8 +855,13 @@ pub fn window_icon() -> egui::IconData {
     eframe::icon_data::from_png_bytes(include_bytes!("../../assets/ikone/icon-256.png")).unwrap_or_default()
 }
 
-/// Odpre okno na danem zaslonu (`None` = začetni).
-pub fn run_at(store: Store, screen: Option<String>) -> Result<(), String> {
+/// Odpre okno na danem zaslonu (`None` = začetni). `args`: s čim se po posodobitvi zažene nova različica.
+pub fn run_at(store: Store, screen: Option<String>, args: &[OsString]) -> Result<(), String> {
+    run_engine(store, screen, args, Engine::real())
+}
+
+/// Kot `run_at`, z danim posodabljanjem; `None`: brez njega.
+pub fn run_engine(store: Store, screen: Option<String>, args: &[OsString], engine: Option<Engine>) -> Result<(), String> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(TITLE)
@@ -775,16 +873,30 @@ pub fn run_at(store: Store, screen: Option<String>) -> Result<(), String> {
         ..Default::default()
     };
     let session = Session::new(store);
+    let restart: Arc<Mutex<Option<Restart>>> = Arc::default();
+    let slot = restart.clone();
     eframe::run_native(
         "medene-nalepke",
         options,
-        Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, session, screen.as_deref())))),
+        Box::new(move |cc| {
+            let mut app = App::new(&cc.egui_ctx, session, screen.as_deref());
+            app.restart = slot;
+            if let Some(engine) = engine {
+                replace::clean_up(&engine);
+                // zaslon, odprt za preverjanje videza, ne preverja ničesar v omrežju
+                app = app.with_updates(&cc.egui_ctx, engine, updates::now, screen.is_none());
+            }
+            Ok(Box::new(app))
+        }),
     )
-    .map_err(|e| format!("Okna programa ni mogoče odpreti: {e}"))
+    .map_err(|e| format!("Okna programa ni mogoče odpreti: {e}"))?;
+    // okno je zaprto in vse je shranjeno; šele zdaj sme novi program prebrati nastavitve
+    let restart = restart.lock().unwrap_or_else(|e| e.into_inner()).take();
+    restart.map_or(Ok(()), |r| r.start(args))
 }
 
 pub fn run_with(store: Store) -> Result<(), String> {
-    run_at(store, None)
+    run_at(store, None, &[])
 }
 
 pub fn run() -> Result<(), String> {

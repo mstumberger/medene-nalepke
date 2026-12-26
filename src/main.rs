@@ -1,7 +1,9 @@
 // v izdaji za Windows se ob oknu ne sme odpreti še konzola
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-use medene_nalepke::{app, config::Store, data::safety, model::Fields, output, render, sheet, template};
+use medene_nalepke::{app, config::Store, data::safety, model::Fields, output, render, sheet, template, update};
+
+use std::ffi::OsString;
 
 /// Ukazna vrstica za preverjanje izrisa:
 ///   medene-nalepke izrisi <predloga> <izhod.svg|png|pdf> [--pola] [--rez]
@@ -11,7 +13,7 @@ use medene_nalepke::{app, config::Store, data::safety, model::Fields, output, re
 /// oziroma v mapi iz `--slike <mapa>`).
 /// Brez argumentov se odpre okno. Okno sprejme še `--mapa <mapa z nastavitvami>` in, za preverjanje
 /// videza, `--zaslon <nov | tisk | vodnik | cebelarji | pomoc | pravila | kopije | videz | o-programu | uredi:<oznaka dizajna> |
-/// podatki:<oznaka dizajna>>`.
+/// podatki:<oznaka dizajna>>`. Po posodobitvi se program zažene s stikalom `--po-posodobitvi`.
 fn cli(args: &[String]) -> Result<(), String> {
     let mut args = args.to_vec();
     let mut images = None;
@@ -112,17 +114,32 @@ fn attach_console() {
     }
 }
 
-/// Argumenti za okno: mapa z nastavitvami in začetni zaslon. `None`, če gre za ukazno vrstico.
-fn window_args(args: &[std::ffi::OsString]) -> Option<(Option<Store>, Option<String>)> {
-    let (mut store, mut screen) = (None, None);
+/// Argumenti za okno.
+#[derive(Default)]
+struct WindowArgs {
+    /// mapa z nastavitvami
+    store: Option<Store>,
+    /// začetni zaslon
+    screen: Option<String>,
+    /// s čim se program znova zažene po posodobitvi
+    again: Vec<OsString>,
+}
+
+/// `None`, če gre za ukazno vrstico.
+fn window_args(args: &[OsString]) -> Option<WindowArgs> {
+    let args: Vec<OsString> = args.iter().filter(|a| *a != update::replace::FLAG).cloned().collect();
+    let mut out = WindowArgs::default();
     for pair in args.chunks(2) {
         match pair {
-            [flag, dir] if flag == "--mapa" => store = Some(Store::new(dir)),
-            [flag, name] if flag == "--zaslon" => screen = Some(name.to_string_lossy().into_owned()),
+            [flag, dir] if flag == "--mapa" => {
+                out.store = Some(Store::new(dir));
+                out.again = pair.to_vec();
+            }
+            [flag, name] if flag == "--zaslon" => out.screen = Some(name.to_string_lossy().into_owned()),
             _ => return None,
         }
     }
-    Some((store, screen))
+    Some(out)
 }
 
 /// Pokaže napako, zaradi katere se je okno zaprlo, in ponudi mapo z dnevnikom.
@@ -148,13 +165,13 @@ fn failure(dir: &std::path::Path, message: &str) {
 }
 
 fn main() {
-    let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     let result = match window_args(&args) {
-        Some((store, screen)) => {
+        Some(WindowArgs { store, screen, again }) => {
             let store = store.unwrap_or_else(Store::open_default);
             let dir = store.dir().to_path_buf();
             safety::install_panic_log(dir.clone());
-            let result = safety::guarded(|| app::run_at(store, screen));
+            let result = safety::guarded(|| app::run_at(store, screen, &again));
             if let Err(e) = &result {
                 failure(&dir, e);
             }

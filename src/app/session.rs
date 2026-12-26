@@ -47,6 +47,8 @@ pub enum Window {
     Appearance,
     /// »O programu«
     About,
+    /// nova različica programa
+    Update,
 }
 
 /// Zadnji izbris, dokler ga je še mogoče razveljaviti.

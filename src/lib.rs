@@ -26,3 +26,4 @@ pub mod sheet;
 pub mod shop;
 pub mod template;
 pub mod text;
+pub mod update;
