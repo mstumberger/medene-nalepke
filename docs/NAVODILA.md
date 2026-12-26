@@ -222,13 +222,26 @@ Dizajn se s tem ne spremeni. Program si nastavitev zapomni za vsak tiskalnik in 
 
 ### Nastavitve tiskalnika
 
-- **Windows:** pred prvim tiskom klikni »Nastavitve tiskalnika...« (v naprednem načinu
-  »Nastavitve...«) in izberi najboljšo kakovost in pravo vrsto papirja. Ne vklopi tiska brez
-  robov, ker tiskalnik takrat sliko sam poveča.
-- **Linux in macOS:** klikni »Nastavitve tiskalnika...« (v naprednem načinu »Nastavitve...«; tam so tudi v desni plošči
-  spodaj). Izbereš lahko vrsto papirja, pladenj, kakovost, barve in druge možnosti, ki jih tiskalnik
-  ponuja. »Privzeto tiskalnika« pomeni, da program te nastavitve ne pošlje. Velikosti papirja, merila
-  in obojestranskega tiska tu ni. Program si izbire zapomni za vsak tiskalnik posebej.
+Pred prvim tiskom na nalepke izberi najboljšo kakovost in pravo vrsto papirja. Gumb je
+»Nastavitve tiskalnika...« (v naprednem načinu »Nastavitve...«). Okno je odvisno od računalnika.
+
+**Linux in macOS:** odpre se okno programa.
+
+1. Klikni »Nastavitve tiskalnika...«.
+2. Izberi »Vrsta papirja«, »Pladenj ali vir papirja«, »Kakovost« in »Barve«. Kar tiskalnik ne
+   ponuja, tega v oknu ni.
+3. Klikni »V redu«.
+
+![Okno Nastavitve tiskalnika](img/navodila/57-nastavitve-tiskalnika.png)
+
+- Druge možnosti so pod »Vse možnosti tiskalnika«.
+- »Privzeto tiskalnika« pomeni, da program te nastavitve ne pošlje.
+- Velikosti papirja, merila in obojestranskega tiska tu ni, da nalepke ostanejo na mestu.
+- Program si izbire zapomni za vsak tiskalnik posebej.
+- V naprednem načinu so te izbire tudi na desni, spodaj.
+
+**Windows:** kot prej se odpre okno tvojega tiskalnika (od izdelovalca). Tam izberi kakovost in vrsto
+papirja. Ne vklopi tiska brez robov, ker tiskalnik takrat sliko sam poveča.
 
 ## Če se natisne zamaknjeno
 
@@ -329,7 +342,10 @@ Klikni »Več«, nato »Videz...«, in izberi »Svetel« (tako je ob prvem zagon
 sistem« (kot ga ima nastavljen računalnik). Nalepke so v obeh videzih enake. S kljukico »Manj
 animacij« izklopiš gibanje na zaslonu.
 
-V meniju »Več« je tudi »O programu...«: različica programa, licence in povezava za sporočanje napak.
+### O programu
+
+Klikni »Več«, nato »O programu...«. Tam piše, katero različico programa imaš, in katere so licence.
+Gumb »Sporoči napako ali predlog« odpre stran, kjer lahko sporočiš napako. »Zapri« zapre okno.
 
 ## Varnostne kopije
 
