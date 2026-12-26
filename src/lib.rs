@@ -10,6 +10,7 @@ pub mod fonts;
 pub mod import;
 mod ornaments;
 mod ornaments_art;
+mod ornaments_festive;
 pub mod model;
 pub mod output;
 pub mod print;

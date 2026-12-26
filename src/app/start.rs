@@ -80,7 +80,14 @@ pub fn filter_sheets(sheets: &[SheetDef], query: &str) -> Vec<usize> {
         .collect()
 }
 
-/// Filter začetnega zaslona po obliki.
+/// Vgrajeni dizajni za praznike in priložnosti (ploščica »Praznične«).
+pub const FESTIVE: &[&str] = &[
+    "darilo-okrogla", "praznicna-80", "porocna-80", "bozic-zvezda-80", "bozic-venec-76", "bozic-vas-99x68", "bozic-pentlja-90x135",
+    "praznicni-trak-145x17", "novo-leto-80", "miklavz-99x93", "velika-noc-macice-99x68", "velika-noc-pirhi-88", "valentinova-80",
+    "za-mamo-92x76", "rojstni-dan-95", "rojstvo-80", "poroka-evkaliptus-64x72", "jubilej-80", "hvala-99x57", "poslovno-darilo-192x62",
+];
+
+/// Filter začetnega zaslona po obliki ali priložnosti.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum ShapeFilter {
     #[default]
@@ -89,11 +96,13 @@ pub enum ShapeFilter {
     Rect,
     Ellipse,
     Amphora,
+    /// samo vgrajeni dizajni za praznike, ne glede na obliko
+    Festive,
 }
 
 impl ShapeFilter {
-    pub const ALL: [ShapeFilter; 5] =
-        [ShapeFilter::All, ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Amphora];
+    pub const ALL: [ShapeFilter; 6] =
+        [ShapeFilter::All, ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Amphora, ShapeFilter::Festive];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -102,16 +111,25 @@ impl ShapeFilter {
             ShapeFilter::Rect => "Pravokotne",
             ShapeFilter::Ellipse => "Ovalne",
             ShapeFilter::Amphora => "Amfore",
+            ShapeFilter::Festive => "Praznične",
         }
     }
 
-    fn icon(self) -> Icon {
-        match self {
+    fn icon(self) -> Option<Icon> {
+        Some(match self {
             ShapeFilter::All => Icon::Decor,
             ShapeFilter::Round => Icon::Circle,
             ShapeFilter::Rect => Icon::Rect,
             ShapeFilter::Ellipse => Icon::Ellipse,
             ShapeFilter::Amphora => Icon::Amphora,
+            ShapeFilter::Festive => return None,
+        })
+    }
+
+    pub fn matches_design(self, d: &TemplateEntry) -> bool {
+        match self {
+            ShapeFilter::Festive => d.builtin && FESTIVE.contains(&d.id.as_str()),
+            _ => self.matches(&d.template.shape),
         }
     }
 
@@ -122,6 +140,8 @@ impl ShapeFilter {
             ShapeFilter::Rect => matches!(shape, Shape::Rect { .. }),
             ShapeFilter::Ellipse => matches!(shape, Shape::Ellipse { .. }),
             ShapeFilter::Amphora => matches!(shape, Shape::Amphora { .. }),
+            // priložnost ni lastnost oblike
+            ShapeFilter::Festive => false,
         }
     }
 }
@@ -164,7 +184,7 @@ pub fn gallery_order<'a>(
         .iter()
         .filter(|d| {
             let kind = if d.template.overprint.is_some() { " predtiskane nalepke" } else { "" };
-            (query.is_empty() || fold(&format!("{}{kind}", d.name)).contains(&query)) && filter.matches(&d.template.shape)
+            (query.is_empty() || fold(&format!("{}{kind}", d.name)).contains(&query)) && filter.matches_design(d)
         })
         .collect();
     list.sort_by_cached_key(|d| {
@@ -337,7 +357,7 @@ impl StartScreen {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
             for f in ShapeFilter::ALL {
-                if theme::icon_chip(ui, self.filter == f, Some(f.icon()), f.label()).clicked() {
+                if theme::icon_chip(ui, self.filter == f, f.icon(), f.label()).clicked() {
                     self.filter = f;
                 }
             }

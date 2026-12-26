@@ -1,0 +1,111 @@
+name = "Miklavževa 99 x 93 mm"
+description = "Škorenj, mandarine, orehi in bonboni pod zvezdnim nebom"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 93.1
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFF3DA"
+stops = [
+  { offset = 0.0, color = "#FFFBEF" },
+  { offset = 1.0, color = "#FBE7BF" },
+]
+
+[[element]]
+type = "ornament"
+kind = "nicholas_boot"
+color = "#1F2A55"
+color2 = "#F2B518"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -32.4
+max_width = 56.0
+runs = [
+  { text = "Od Miklavža", font = "rokkitt", weight = 800, size = 8.6, color = "#FFD75E", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -16.6
+max_width = 80.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.6, color = "#9C1F25", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -11.4
+max_width = 66.0
+runs = [
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.8, color = "#1F2A55", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -2.6
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.0, color = "#3A2414" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 7.2, color = "#3A2414" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 4.6
+max_width = 70.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#3A2414", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 8.2
+max_width = 70.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#3A2414", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 11.8
+max_width = 70.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.8, color = "#3A2414" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#3A2414" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 20.8
+max_width = 42.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#3A2414", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "navodilo_2"
+place = "line"
+y = 24.1
+max_width = 42.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#3A2414", tracking = 0.0 },
+]

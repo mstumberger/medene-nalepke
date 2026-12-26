@@ -260,6 +260,23 @@ pub(crate) fn draw(kind: OrnamentKind, f: &Frame, a: &str, b: &str) -> String {
         | OrnamentKind::Wreath
         | OrnamentKind::Bee
         | OrnamentKind::Spruces => out = crate::ornaments_art::draw(kind, f, a, b),
+        OrnamentKind::ChristmasStar
+        | OrnamentKind::HollyWreath
+        | OrnamentKind::SnowVillage
+        | OrnamentKind::RedRibbon
+        | OrnamentKind::HollySprigs
+        | OrnamentKind::Fireworks
+        | OrnamentKind::NicholasBoot
+        | OrnamentKind::PussyWillow
+        | OrnamentKind::EasterEggs
+        | OrnamentKind::BeeHearts
+        | OrnamentKind::Bouquet
+        | OrnamentKind::Party
+        | OrnamentKind::Nursery
+        | OrnamentKind::Rings
+        | OrnamentKind::Laurel
+        | OrnamentKind::Gratitude
+        | OrnamentKind::GiftBand => out = crate::ornaments_festive::draw(kind, f, a, b),
     }
     out
 }
