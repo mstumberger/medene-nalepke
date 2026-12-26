@@ -658,20 +658,16 @@ fn lot_from_the_filling_date() {
 }
 
 #[test]
-fn printing_with_a_date_lot_keeps_the_series() {
+fn date_lot_stays_after_printing() {
     let tmp = Temp::new();
     let mut state = AppState::new(tmp.store());
-    let number = state.cfg.lot_number;
     state.cfg.lot_from_filling();
     let lot = state.cfg.fields.lot.clone();
     state.fill_simple();
-    state.after_print().unwrap();
-    assert_eq!((state.cfg.lot_number, &state.cfg.fields.lot), (number, &lot));
-    // zaporedni lot gre naprej kot doslej
-    state.cfg.fields.lot = state.cfg.lot_string();
-    state.fill_simple();
-    state.after_print().unwrap();
-    assert_eq!(state.cfg.lot_number, number + 1);
+    state.after_output().unwrap();
+    state.after_output().unwrap();
+    assert_eq!(state.cfg.fields.lot, lot);
+    assert_eq!(state.cfg.recent_lots, [lot]);
 }
 
 #[test]

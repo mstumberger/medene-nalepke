@@ -21,6 +21,7 @@ struct Ui {
     time: f64,
     shapes: Vec<egui::epaint::ClippedShape>,
     dir: Temp,
+    height: f32,
 }
 
 fn flat<'a>(shape: &'a Shape, out: &mut Vec<&'a Shape>) {
@@ -63,7 +64,7 @@ impl Ui {
             }
             std::thread::sleep(Duration::from_millis(25));
         }
-        let mut ui = Ui { ctx, app, time: 0.0, shapes: Vec::new(), dir };
+        let mut ui = Ui { ctx, app, time: 0.0, shapes: Vec::new(), dir, height: 860.0 };
         ui.settle();
         // seznam tiskalnikov pride iz druge niti
         std::thread::sleep(Duration::from_millis(200));
@@ -73,22 +74,32 @@ impl Ui {
 
     /// Zapre program in ga odpre znova nad isto mapo.
     fn restart(self, screen: &str) -> Ui {
-        let Ui { mut app, dir, .. } = self;
+        let Ui { mut app, dir, height, .. } = self;
         eframe::App::on_exit(&mut app, None);
         drop(app);
-        Ui::open(screen, dir)
+        let mut ui = Ui::open(screen, dir);
+        ui.height = height;
+        ui.settle();
+        ui
     }
 
     fn step(&mut self, events: Vec<Event>) {
         self.time += 0.05;
         let input = egui::RawInput {
-            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1360.0, 860.0))),
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1360.0, self.height))),
             time: Some(self.time),
             events,
             ..Default::default()
         };
         let app = &mut self.app;
         self.shapes = self.ctx.run(input, |ctx| app.frame(ctx)).shapes;
+    }
+
+    /// Visoko okno, da je na zaslonu za vpis viden tudi lot (sicer je treba drseti).
+    fn tall(mut self) -> Ui {
+        self.height = 1500.0;
+        self.settle();
+        self
     }
 
     fn settle(&mut self) {
@@ -200,6 +211,10 @@ fn saved_pdf_uses_up_the_sheet_too() {
     assert!(file.exists());
     ui.settle();
     assert_eq!(ui.cfg().start_slot, 0);
+    // o lotu program ne vpraša in ga ne spremeni
+    assert!(ui.sees("V redu") && !ui.sees("nov lot") && !ui.sees("Naslednji lot"));
+    assert_eq!(ui.cfg().fields.lot, "L/4/2026");
+    assert_eq!(ui.cfg().recent_lots, ["L/4/2026"]);
 }
 
 #[test]
@@ -238,4 +253,65 @@ fn wizard_choice_of_no_printer_is_kept() {
     ui.click("Naprej na tisk");
     assert_eq!(ui.cfg().printer, PRINTER);
     assert!(!ui.sees("Tiskalnik ni izbran."));
+}
+
+#[test]
+fn print_twice_and_the_lot_is_identical() {
+    let mut ui = Ui::new(&format!("podatki:{ROUND}"), |c| {
+        used_sheet(0, 3)(c);
+        c.fields.lot = "L/1/2026".into();
+    });
+    ui.click("Naprej na tisk");
+    for _ in 0..2 {
+        ui.print();
+        assert_eq!(ui.cfg().fields.lot, "L/1/2026");
+        ui.click("V redu");
+    }
+    let ui = ui.restart(&format!("podatki:{ROUND}"));
+    assert_eq!(ui.cfg().fields.lot, "L/1/2026");
+    assert_eq!(ui.cfg().recent_lots, ["L/1/2026"]);
+}
+
+fn with_lot(lot: &'static str) -> impl FnOnce(&mut Config) {
+    move |c| {
+        c.template_id = ROUND.into();
+        c.fields.lot = lot.into();
+    }
+}
+
+#[test]
+fn new_lot_dialog_suggests_and_changes_only_on_use() {
+    let mut ui = Ui::new(&format!("podatki:{ROUND}"), with_lot("L/4/2026")).tall();
+    ui.click("Nov lot...");
+    assert!(ui.sees("Lot označuje eno točenje") && ui.sees("L/5/2026"));
+    ui.click("Prekliči");
+    assert!(!ui.sees("Lot označuje eno točenje"));
+    assert_eq!(ui.cfg().fields.lot, "L/4/2026");
+    assert!(ui.cfg().recent_lots.is_empty());
+
+    ui.click("Nov lot...");
+    ui.click("Uporabi");
+    assert_eq!(ui.cfg().fields.lot, "L/5/2026");
+    assert_eq!(ui.cfg().recent_lots, ["L/5/2026", "L/4/2026"]);
+    // nazaj na prejšnjega z enim klikom
+    ui.click("Nov lot...");
+    ui.click("L/4/2026");
+    assert_eq!(ui.cfg().fields.lot, "L/4/2026");
+    let ui = ui.restart(&format!("podatki:{ROUND}"));
+    assert_eq!(ui.cfg().fields.lot, "L/4/2026");
+}
+
+#[test]
+fn free_text_lot_typed_in_the_dialog_survives() {
+    let mut ui = Ui::new(&format!("podatki:{ROUND}"), with_lot("12/26")).tall();
+    ui.click("Nov lot...");
+    // za obliko, ki je program ne pozna, je polje prazno
+    ui.fill("npr. L/1/2026", "L-2026-LIPA");
+    ui.click("Uporabi");
+    assert_eq!(ui.cfg().fields.lot, "L-2026-LIPA");
+    ui.click("Naprej na tisk");
+    ui.print();
+    let ui = ui.restart(&format!("podatki:{ROUND}"));
+    assert_eq!(ui.cfg().fields.lot, "L-2026-LIPA");
+    assert!(ui.sees("L-2026-LIPA"));
 }

@@ -168,7 +168,8 @@ fn design_and_record_apply_to_slots() {
     assert!(state.slot(1).is_none(), "prazno mesto ostane prazno");
     assert!(state.apply_record_to(&[0, 1], "Lipov 450"));
     let first = state.slot(0).unwrap();
-    assert_eq!((first.fields.kind.as_str(), first.fields.lot.as_str()), ("Lipov med", "L/9/2026"));
+    // z vsebino pride lot, ki je shranjen v njej
+    assert_eq!((first.fields.kind.as_str(), first.fields.lot.as_str()), ("Lipov med", record_b().lot.as_str()));
     assert_eq!(first.design_id, OTHER);
     assert_eq!(state.slot(1).unwrap().design_id, MAIN);
     assert!(!state.apply_record_to(&[0], "ni je"));
@@ -310,11 +311,11 @@ fn blockers_cover_empty_job_missing_data_and_wrong_design() {
 }
 
 #[test]
-fn lot_numbering_and_advance_after_print() {
+fn lot_numbering_starts_at_the_current_lot_and_leaves_it() {
     let tmp = Temp::new();
     let mut state = tmp.state();
-    let year = state.cfg.lot_year;
-    state.set_lot_number(4);
+    let year = 2026;
+    state.cfg.fields.lot = format!("L/4/{year}");
     state.fill_all(content(MAIN, Fields { lot: "stari".into(), ..record_a() }));
     for (i, slot) in [1, 2, 4, 6, 8].into_iter().enumerate() {
         state.click(slot, i > 0, false);
@@ -325,21 +326,18 @@ fn lot_numbering_and_advance_after_print() {
         assert_eq!(lot(&state, slot), format!("L/{}/{year}", 4 + k));
     }
     assert_eq!(lot(&state, 0), "stari");
-    assert_eq!(state.cfg.lot_number, 4, "pred tiskom se ne premakne");
+    assert_eq!(state.cfg.fields.lot, format!("L/4/{year}"));
 
-    state.after_print().unwrap();
-    assert_eq!(state.cfg.lot_number, 9);
-    assert_eq!(state.cfg.fields.lot, format!("L/9/{year}"));
+    state.after_output().unwrap();
+    assert_eq!(state.cfg.fields.lot, format!("L/4/{year}"), "serija ne spremeni vpisanega lota");
     assert_eq!(lot(&state, 8), format!("L/8/{year}"), "mesta obdržijo svoj lot");
-    assert_eq!(tmp.store().load().lot_number, 9);
-    // brez višje številke na mestih za ena naprej
-    state.after_print().unwrap();
-    assert_eq!(state.cfg.lot_number, 10);
+    assert_eq!(tmp.store().load().fields.lot, format!("L/4/{year}"));
+    assert_eq!(state.cfg.recent_lots, [format!("L/4/{year}")]);
 
     state.select_none();
     state.number_lots();
-    assert_eq!(lot(&state, 0), format!("L/10/{year}"));
-    assert_eq!(lot(&state, 11), format!("L/21/{year}"));
+    assert_eq!(lot(&state, 0), format!("L/4/{year}"));
+    assert_eq!(lot(&state, 11), format!("L/15/{year}"));
 }
 
 #[test]
@@ -511,10 +509,11 @@ fn hostile_stored_values_are_clamped() {
     assert_eq!(state.copies(), 99);
     assert_eq!(state.total_labels(), 12 * 99);
     assert!(state.print_svg().contains("</svg>"));
-    state.cfg.lot_number = u32::MAX;
+    let huge = format!("L/{}/2026", u64::MAX);
+    state.cfg.fields.lot.clone_from(&huge);
     state.number_lots();
-    state.after_print().unwrap();
-    assert_eq!(state.cfg.lot_number, u32::MAX);
+    state.after_output().unwrap();
+    assert_eq!(state.cfg.fields.lot, huge);
 
     std::fs::write(tmp.0.join("nastavitve.toml"), "copies = -1\n").unwrap();
     let state = AppState::new(tmp.store());

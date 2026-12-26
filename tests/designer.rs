@@ -763,9 +763,9 @@ fn v1_presets_become_records_once() {
     assert_eq!(c.records[0].fields.quantity, "450 g");
     assert_eq!(c.job, Job::default());
     assert_eq!(c.calibration("Canon", &sheet_by_id("L7104REV")).left, 8.5);
-    // prednastavitev je še vedno uporabna, lot ostane trenutni
+    // prednastavitev je še vedno uporabna, z njo pride njen lot
     assert!(c.apply_preset("Lipov 450 g"));
-    assert_eq!((c.fields.kind.as_str(), c.fields.lot.as_str(), c.lot_number), ("Lipov med", "L/7/2026", 7));
+    assert_eq!((c.fields.kind.as_str(), c.fields.lot.as_str()), ("Lipov med", "L/2/2026"));
     // izbrisana vsebina se po ponovnem zagonu ne vrne
     c.records.clear();
     store.save(&c).unwrap();

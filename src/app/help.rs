@@ -92,7 +92,7 @@ const MANDATORY: [(&str, &str); 6] = [
     ("Ime", "Npr. Cvetlični med, Gozdni med ali Lipov med. Pri pekovskem medu mora ob imenu pisati še »samo za kuhanje in peko«."),
     ("Neto količina", "Število, presledek in g ali kg, npr. 450 g. Številke morajo biti visoke vsaj 2 mm (do 50 g), 3 mm (do 200 g), 4 mm (do 1000 g) ali 6 mm (več kot 1000 g)."),
     ("Rok uporabe", "Z dnem: Uporabno najmanj do 31. 12. 2028. Brez dneva: Uporabno najmanj do konca decembra 2028. Samo leto (konca 2028) zadošča, če je med uporaben več kot 18 mesecev."),
-    ("Lot (serija)", "Črka L in številka, npr. L/4/2026. Po njem prepoznaš, iz katerega točenja je med. Obvezen je, kadar v roku uporabe ni dneva."),
+    ("Lot (serija)", "Črka L in številka, npr. L/4/2026. Po njem prepoznaš, iz katerega točenja je med. Obvezen je, kadar v roku uporabe ni dneva. Program ga ne spremeni sam: ostane, dokler ga ne popraviš v polju ali ne klikneš »Nov lot...« (tam so tudi zadnji loti)."),
     ("Ime in poln naslov čebelarja", "Ime ali naziv, ulica s hišno številko, pošta in kraj. Telefon ni obvezen."),
     ("Država porekla", "Npr. Država porekla: Slovenija. Če je med iz več držav, naštej vse, od največjega deleža do najmanjšega: Slovenija 70 %, Hrvaška 30 %."),
 ];

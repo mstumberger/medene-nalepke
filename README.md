@@ -65,7 +65,8 @@ and row, 24 more built-in designs (33 for blank labels and 5 for pre-printed she
 **Data and rules**
 - Beekeeper profiles ("Čebelarji"): enter name and address once, use them on every label
 - First start wizard for the beekeeper, printer and sheet
-- Content library (honey type, quantity, best before, lot, origin), automatic lot numbers
+- Content library (honey type, quantity, best before, lot, origin). The lot stays exactly as typed until you change it;
+  "Nov lot..." starts a new one and keeps the last five at hand
 - Series and CSV import (one row, one label)
 - Check of mandatory data before printing and a plain language rules screen
 - Daily automatic backups (the last 10 are kept), crash recovery, export and import of designs
@@ -115,7 +116,8 @@ Get the latest version from the [Releases page](https://github.com/mstumberger/m
 
 1. Start the program and answer the first start wizard: your data, your printer, your sheet.
 2. Pick a design in the gallery.
-3. Type the honey type, quantity, best before date and lot.
+3. Type the honey type, quantity, best before date and lot. One lot stands for one harvest or one
+   filling from the same container: it does not change by itself, you start a new one with "Nov lot...".
 4. Print the test page on plain paper, hold it with the label sheet against a window, then print.
 
 ## Build from source
@@ -199,6 +201,10 @@ dizajn, vpišeš vrsto medu, količino, rok in lot ter natisneš na pole nalepk.
 sama datoteka, ne potrebuje namestitve in ne interneta. Uvoziti zna risbe SVG, AI in PDF ter
 pripraviti datoteke za tiskarno. Besedilo zna dotisniti tudi na že
 potiskane pole, kot so pole ČZS (mere na pravih polah še niso preverjene).
+
+En lot pomeni eno točenje ali eno polnjenje iz iste posode. Program ga ne spreminja sam: ostane
+tak, kot si ga vpisal, dokler ga ne zamenjaš. Nov lot začneš z gumbom »Nov lot...«, kjer so tudi
+zadnji loti.
 
 - [Prenesi zadnjo različico](https://github.com/mstumberger/medene-nalepke/releases/latest)
 - [Navodila za uporabo s slikami](docs/NAVODILA.md)
