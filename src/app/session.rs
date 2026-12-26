@@ -44,6 +44,8 @@ pub enum Window {
     Setup,
     /// svetel ali temen videz
     Appearance,
+    /// »O programu«
+    About,
 }
 
 /// Zadnji izbris, dokler ga je še mogoče razveljaviti.
