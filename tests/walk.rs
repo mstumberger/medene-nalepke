@@ -1,5 +1,5 @@
 //! Popravki po preizkusu uporabnosti, čez cel program brez okna, z lažnim tiskalnikom
-//! (`tests/fixtures/fake-cups`: `lpstat`, `lp` in `zenity`).
+//! (`tests/fixtures/fake-cups`: `lpstat`, `lp`, `lpoptions` in `zenity`).
 #![cfg(target_os = "linux")]
 mod common;
 
@@ -314,4 +314,27 @@ fn free_text_lot_typed_in_the_dialog_survives() {
     let ui = ui.restart(&format!("podatki:{ROUND}"));
     assert_eq!(ui.cfg().fields.lot, "L-2026-LIPA");
     assert!(ui.sees("L-2026-LIPA"));
+}
+
+#[test]
+fn a_printer_setting_chosen_in_its_window_is_saved_and_printed() {
+    let out = Temp::new();
+    let log = out.0.join("lp.log");
+    fake_system();
+    std::env::set_var("MEDENE_LP_LOG", &log);
+    let mut ui = Ui::new(&format!("podatki:{ROUND}"), used_sheet(0, 3));
+    ui.click("Naprej na tisk");
+    ui.click("Nastavitve tiskalnika...");
+    ui.wait_for("Vrsta papirja");
+    assert!(ui.sees("Vse možnosti tiskalnika") && !ui.sees("Two-Sided") && !ui.sees("Media Size"));
+    // zadnji izbirnik v oknu so barve
+    ui.click("Privzeto tiskalnika");
+    ui.click("sivine");
+    ui.click("V redu");
+    ui.print();
+    let args = std::fs::read_to_string(&log).unwrap();
+    assert!(args.lines().any(|l| l == "ColorModel=Gray"), "{args}");
+    ui.click("V redu");
+    let ui = ui.restart(&format!("podatki:{ROUND}"));
+    assert_eq!(ui.cfg().printer_option(PRINTER, "ColorModel").as_deref(), Some("Gray"));
 }

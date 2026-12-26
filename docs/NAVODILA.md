@@ -199,7 +199,10 @@ Dizajn se s tem ne spremeni. Program si nastavitev zapomni za vsak tiskalnik in 
 - **Windows:** pred prvim tiskom klikni »Nastavitve tiskalnika...« (v naprednem načinu
   »Nastavitve...«) in izberi najboljšo kakovost in pravo vrsto papirja. Ne vklopi tiska brez
   robov, ker tiskalnik takrat sliko sam poveča.
-- **Linux in macOS:** tiskalnik nastaviš v sistemu.
+- **Linux in macOS:** klikni »Nastavitve tiskalnika...« (v naprednem načinu »Nastavitve...«; tam so tudi v desni plošči
+  spodaj). Izbereš lahko vrsto papirja, pladenj, kakovost, barve in druge možnosti, ki jih tiskalnik
+  ponuja. »Privzeto tiskalnika« pomeni, da program te nastavitve ne pošlje. Velikosti papirja, merila
+  in obojestranskega tiska tu ni. Program si izbire zapomni za vsak tiskalnik posebej.
 
 ## Če se natisne zamaknjeno
 

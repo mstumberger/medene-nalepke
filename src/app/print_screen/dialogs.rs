@@ -41,6 +41,8 @@ pub enum Dialog {
     Log { entries: Vec<log::Entry>, query: String },
     /// izvoz za tiskarno; `true` = cela stran namesto ene nalepke
     Shop { whole_page: bool },
+    /// nastavitve tiskalnika CUPS
+    PrinterOptions,
 }
 
 impl Dialog {
@@ -209,6 +211,7 @@ impl App {
             Dialog::Csv(d) => self.csv_dialog(ctx, d),
             Dialog::Log { entries, query } => self.log_dialog(ctx, entries, query),
             Dialog::Shop { whole_page } => self.shop_dialog(ctx, whole_page),
+            Dialog::PrinterOptions => self.printer_options_dialog(ctx),
         };
     }
 

@@ -185,7 +185,7 @@ impl App {
             if ui.add_enabled(idle, theme::button("Osveži")).on_hover_text("Še enkrat poišče priključene tiskalnike.").clicked() {
                 self.refresh_printers(ui.ctx());
             }
-            if crate::print::HAS_DRIVER_DIALOG
+            if (crate::print::HAS_DRIVER_DIALOG || crate::print::HAS_PRINTER_OPTIONS)
                 && ui.add_enabled(self.printer_ready(), theme::button("Nastavitve tiskalnika...")).on_hover_text("Odpre okno tiskalnika (papir, kakovost).").clicked()
             {
                 self.printer_settings();
