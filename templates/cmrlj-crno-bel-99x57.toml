@@ -1,0 +1,151 @@
+name = "Čmrlj črno-bel 99 x 57 mm"
+description = "Samo črna barva: velika gravura čmrlja, lepo tudi iz črno-belega laserskega tiskalnika"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 57.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 94.5
+h = 52.4
+stroke = "#000000"
+stroke_width = 0.7
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 92.6
+h = 50.5
+stroke = "#000000"
+stroke_width = 0.2
+
+[[element]]
+type = "image"
+file = "slika:cmrlj-gravura#000000"
+x = -27.5
+y = -0.5
+w = 34.0
+h = 26.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -15.4
+x = 17.5
+max_width = 53.0
+runs = [
+  { text = "{vrsta}", font = "im-fell-english", weight = 400, size = 8.6, color = "#000000" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -11.0
+x = 17.5
+max_width = 50.0
+runs = [
+  { text = "{podnaslov}", font = "roboto-condensed", weight = 700, size = 2.3, color = "#000000", tracking = 0.32 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -6.5
+y1 = -8.4
+x2 = 41.5
+y2 = -8.4
+stroke = "#000000"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -1.4
+x = 17.5
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.7, color = "#000000" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 6.6, color = "#000000" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 4.2
+x = 17.5
+max_width = 54.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.4, color = "#000000" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 7.6
+x = 17.5
+max_width = 54.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.4, color = "#000000" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 12.0
+x = 17.5
+max_width = 54.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.4, color = "#000000" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 15.3
+x = 17.5
+max_width = 54.0
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.4, color = "#000000" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 19.8
+x = 17.5
+max_width = 52.0
+runs = [
+  { text = "{navodilo_1}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#000000" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 22.8
+x = 17.5
+max_width = 52.0
+runs = [
+  { text = "{navodilo_2}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#000000" },
+]

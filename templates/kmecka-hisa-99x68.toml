@@ -1,0 +1,140 @@
+name = "Kmečka hiša 99 x 68 mm"
+description = "Kraft nalepka z gravuro stare kmečke hiše in ročno napisanim imenom"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 67.7
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#CFAE7D"
+stops = [
+  { offset = 0.0, color = "#CFAE7D" },
+  { offset = 1.0, color = "#BE9862" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -22.4
+w = 92.0
+h = 18.0
+fill = "#FFFBF0"
+corner_r = 2.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -19.0
+max_width = 84.0
+runs = [
+  { text = "{vrsta}", font = "caveat", weight = 700, size = 12.0, color = "#2F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -14.5
+max_width = 70.0
+runs = [
+  { text = "{podnaslov}", font = "source-sans-3", weight = 700, size = 2.3, color = "#2F1F10", tracking = 0.3 },
+]
+
+[[element]]
+type = "image"
+file = "slika:kmecka-hisa#2F1F10"
+x = -28.5
+y = 6.5
+w = 36.0
+h = 28.0
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -5.0
+x = 16.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 3.0, color = "#2F1F10" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.0, color = "#2F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 2.0
+x = 16.0
+max_width = 51.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = 5.8
+x = 16.0
+max_width = 51.0
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 9.6
+x = 16.0
+max_width = 51.0
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 15.0
+x = 16.0
+max_width = 51.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 18.6
+x = 16.0
+max_width = 51.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 25.4
+max_width = 80.0
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.3, color = "#2F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 28.8
+max_width = 80.0
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.3, color = "#2F1F10" },
+]

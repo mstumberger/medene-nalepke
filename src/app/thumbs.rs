@@ -13,8 +13,8 @@ const CAPACITY: usize = 64;
 const THUMB_PX: f64 = 360.0;
 
 pub struct Thumbs {
-    /// ključ -> (tekstura, zadnja uporaba)
-    map: HashMap<String, (egui::TextureHandle, u64)>,
+    /// ključ -> (tekstura, zadnja uporaba, prehod izrisa okna ob njej)
+    map: HashMap<String, (egui::TextureHandle, u64, u64)>,
     tick: u64,
     capacity: usize,
     px: f64,
@@ -31,7 +31,7 @@ impl Thumbs {
         Thumbs::with_size(CAPACITY, THUMB_PX)
     }
 
-    /// Največ `capacity` tekstur z daljšo stranico `px` pik.
+    /// Običajno največ `capacity` tekstur z daljšo stranico `px` pik.
     pub fn with_size(capacity: usize, px: f64) -> Thumbs {
         Thumbs { map: HashMap::new(), tick: 0, capacity: capacity.max(1), px }
     }
@@ -48,8 +48,9 @@ impl Thumbs {
     /// Če izris ne uspe, je sličica prazna.
     pub fn get(&mut self, ctx: &egui::Context, key: &str, render: impl FnOnce() -> Rendered) -> egui::TextureHandle {
         self.tick += 1;
-        if let Some((texture, used)) = self.map.get_mut(key) {
-            *used = self.tick;
+        let pass = ctx.cumulative_pass_nr();
+        if let Some((texture, used, seen)) = self.map.get_mut(key) {
+            (*used, *seen) = (self.tick, pass);
             return texture.clone();
         }
         let r = render();
@@ -59,11 +60,14 @@ impl Thumbs {
             Err(_) => egui::ColorImage::new([1, 1], egui::Color32::TRANSPARENT),
         };
         let texture = ctx.load_texture(format!("slicica-{key}"), image, egui::TextureOptions::LINEAR);
+        // Kar je na zaslonu zdaj ali je bilo v prejšnjem prehodu, ostane: seznam, daljši od zaloge,
+        // bi sicer vsakič znova izrisal vse sličice.
         while self.map.len() >= self.capacity {
-            let Some(oldest) = self.map.iter().min_by_key(|(_, (_, used))| *used).map(|(k, _)| k.clone()) else { break };
+            let old = self.map.iter().filter(|(_, (.., seen))| seen + 1 < pass);
+            let Some(oldest) = old.min_by_key(|(_, (_, used, _))| *used).map(|(k, _)| k.clone()) else { break };
             self.map.remove(&oldest);
         }
-        self.map.insert(key.to_string(), (texture.clone(), self.tick));
+        self.map.insert(key.to_string(), (texture.clone(), self.tick, pass));
         texture
     }
 }

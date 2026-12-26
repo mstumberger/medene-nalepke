@@ -1,0 +1,146 @@
+name = "Deteljica 65 x 65 mm"
+description = "Meta zelena z gravuro detelje in mehkimi zaobljenimi črkami"
+
+[shape]
+kind = "rect"
+width = 65.0
+height = 65.0
+corner_r = 8.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#EAF6EE"
+stops = [
+  { offset = 0.0, color = "#EAF6EE" },
+  { offset = 1.0, color = "#CFE8D8" },
+]
+
+[[element]]
+type = "image"
+file = "slika:detelja#1F4D39"
+x = 20.5
+y = -21.5
+w = 15.0
+h = 19.0
+rotation = 14.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -8.6
+x = -27.0
+max_width = 52.0
+align = "left"
+runs = [
+  { text = "{vrsta}", font = "quicksand", weight = 700, size = 7.0, color = "#1F4D39" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -4.0
+x = -27.0
+max_width = 40.0
+align = "left"
+runs = [
+  { text = "{podnaslov}", font = "source-sans-3", weight = 700, size = 2.1, color = "#1F4D39", tracking = 0.24 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 3.8
+x = -27.0
+align = "left"
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.6, color = "#1F4D39" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.6, color = "#1F4D39" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 9.6
+x = -27.0
+max_width = 54.0
+align = "left"
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.3, color = "#1F4D39" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = 13.0
+x = -27.0
+max_width = 54.0
+align = "left"
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.3, color = "#1F4D39" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 16.4
+x = -27.0
+max_width = 54.0
+align = "left"
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.3, color = "#1F4D39" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 20.6
+x = -27.0
+max_width = 54.0
+align = "left"
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.3, color = "#1F4D39" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 23.8
+x = -27.0
+max_width = 54.0
+align = "left"
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.3, color = "#1F4D39" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 27.6
+x = -27.0
+max_width = 48.0
+align = "left"
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.0, color = "#1F4D39" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 30.2
+x = -27.0
+max_width = 48.0
+align = "left"
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.0, color = "#1F4D39" },
+]

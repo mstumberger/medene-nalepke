@@ -1,0 +1,132 @@
+name = "Tržnica 99 x 93 mm"
+description = "Krepka stojniška nalepka: gorčično rumena, rdeč pas in težke črke"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 93.1
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F6C018"
+stops = [
+  { offset = 0.0, color = "#F6C018" },
+  { offset = 1.0, color = "#EBAA00" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -38.0
+w = 104.0
+h = 22.0
+fill = "#A8231C"
+
+[[element]]
+type = "text"
+id = "geslo"
+place = "line"
+y = -34.2
+max_width = 80.0
+runs = [
+  { text = "IZ PANJA", font = "alfa-slab-one", weight = 400, size = 9.0, color = "#FFF6DD", tracking = 0.08 },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-velika-gravura#191512"
+x = 0.0
+y = -15.5
+w = 34.0
+h = 20.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 2.8
+max_width = 88.0
+runs = [
+  { text = "{VRSTA}", font = "alfa-slab-one", weight = 400, size = 9.6, color = "#191512" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 8.2
+max_width = 70.0
+runs = [
+  { text = "{podnaslov}", font = "barlow-condensed", weight = 600, size = 3.4, color = "#A8231C", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 17.6
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 600, size = 3.6, color = "#191512" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 8.6, color = "#191512" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -43.0
+y1 = 20.6
+x2 = 43.0
+y2 = 20.6
+stroke = "#191512"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "rok_lot"
+place = "line"
+y = 25.2
+max_width = 88.0
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.9, color = "#191512" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = 29.0
+max_width = 88.0
+runs = [
+  { text = "Država porekla: {drzava}", font = "barlow-condensed", weight = 600, size = 2.9, color = "#191512" },
+]
+
+[[element]]
+type = "text"
+id = "packer_all"
+place = "line"
+y = 32.8
+max_width = 88.0
+runs = [
+  { text = "{oznaka}: {polnilec}", font = "barlow-condensed", weight = 600, size = 2.9, color = "#191512" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 38.0
+max_width = 84.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 500, size = 2.6, color = "#191512" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 41.6
+max_width = 84.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 500, size = 2.6, color = "#191512" },
+]

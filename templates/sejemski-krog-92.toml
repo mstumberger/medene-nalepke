@@ -1,0 +1,160 @@
+name = "Sejemski krog 92 mm"
+description = "Velika okrogla z rdečim robom in napisom po loku, za stojnico in sejem"
+
+[shape]
+kind = "round"
+diameter = 92.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FDF6E4"
+stops = [
+  { offset = 0.0, color = "#FDF6E4" },
+  { offset = 1.0, color = "#F5E7C6" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 41.8
+ry = 41.8
+stroke = "#9C241C"
+stroke_width = 8.4
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 36.4
+ry = 36.4
+stroke = "#9C241C"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "geslo"
+place = "arc_top"
+r = 40.2
+max_deg = 190.0
+runs = [
+  { text = "NARAVNOST IZ ČEBELNJAKA", font = "oswald", weight = 700, size = 4.2, color = "#FBF2DC", tracking = 0.14 },
+]
+
+[[element]]
+type = "text"
+id = "geslo-spodaj"
+place = "arc_bottom"
+r = 43.0
+max_deg = 170.0
+runs = [
+  { text = "•  S TRAVNIKOV IN GOZDOV  •", font = "oswald", weight = 400, size = 3.4, color = "#FBF2DC", tracking = 0.14 },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-razpeta-gravura#2A1C14"
+x = 0.0
+y = -24.6
+w = 20.0
+h = 14.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -10.6
+max_width = 64.0
+runs = [
+  { text = "{VRSTA}", font = "oswald", weight = 700, size = 7.8, color = "#9C241C", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -5.6
+max_width = 52.0
+runs = [
+  { text = "{podnaslov}", font = "source-sans-3", weight = 700, size = 2.4, color = "#2A1C14", tracking = 0.3 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -18.0
+y1 = -2.8
+x2 = 18.0
+y2 = -2.8
+stroke = "#9C241C"
+stroke_width = 0.4
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 3.0, color = "#2A1C14" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.6, color = "#2A1C14" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 12.0
+max_width = 58.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.5, color = "#2A1C14" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 15.8
+max_width = 58.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.5, color = "#2A1C14" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 20.4
+max_width = 58.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.5, color = "#2A1C14" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 24.0
+max_width = 50.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.5, color = "#2A1C14" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 28.4
+max_width = 36.0
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.1, color = "#2A1C14" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 31.4
+max_width = 36.0
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.1, color = "#2A1C14" },
+]

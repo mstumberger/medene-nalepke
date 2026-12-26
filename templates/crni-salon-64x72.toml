@@ -1,0 +1,178 @@
+name = "Črni salon 64 x 72 mm"
+description = "Črna z vogali v barvi šampanjca in belim serifnim imenom za darilne kozarce"
+
+[shape]
+kind = "rect"
+width = 63.5
+height = 72.0
+corner_r = 1.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#25221D"
+stops = [
+  { offset = 0.0, color = "#25221D" },
+  { offset = 1.0, color = "#161412" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 58.5
+h = 67.0
+stroke = "#D6BC85"
+stroke_width = 0.35
+
+[[element]]
+type = "image"
+file = "slika:vogal-vitica#D6BC85"
+x = 23.4
+y = -27.7
+w = 10.0
+h = 10.0
+
+[[element]]
+type = "image"
+file = "slika:vogal-vitica#D6BC85"
+x = 23.4
+y = 27.7
+w = 10.0
+h = 10.0
+rotation = 90.0
+
+[[element]]
+type = "image"
+file = "slika:vogal-vitica#D6BC85"
+x = -23.4
+y = 27.7
+w = 10.0
+h = 10.0
+rotation = 180.0
+
+[[element]]
+type = "image"
+file = "slika:vogal-vitica#D6BC85"
+x = -23.4
+y = -27.7
+w = 10.0
+h = 10.0
+rotation = 270.0
+
+[[element]]
+type = "image"
+file = "slika:cebela-minimalna-crna#D6BC85"
+x = 0.0
+y = -23.6
+w = 10.0
+h = 9.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -11.0
+max_width = 52.0
+runs = [
+  { text = "{vrsta}", font = "cormorant-garamond", weight = 700, size = 9.0, color = "#F5F0E4" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -6.4
+max_width = 44.0
+runs = [
+  { text = "{podnaslov}", font = "work-sans", weight = 400, size = 2.1, color = "#D6BC85", tracking = 0.3 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -8.0
+y1 = -3.4
+x2 = 8.0
+y2 = -3.4
+stroke = "#D6BC85"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 3.8
+runs = [
+  { text = "Neto količina: ", font = "work-sans", weight = 400, size = 2.2, color = "#F5F0E4" },
+  { text = "{kolicina}", font = "work-sans", weight = 700, size = 6.2, color = "#F5F0E4" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 9.4
+max_width = 46.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "work-sans", weight = 400, size = 2.15, color = "#F5F0E4" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = 12.8
+max_width = 46.0
+runs = [
+  { text = "Država porekla: {drzava}", font = "work-sans", weight = 400, size = 2.15, color = "#F5F0E4" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 16.2
+max_width = 46.0
+runs = [
+  { text = "{lot}", font = "work-sans", weight = 400, size = 2.15, color = "#F5F0E4" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 20.2
+max_width = 46.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "work-sans", weight = 400, size = 2.15, color = "#F5F0E4" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 23.4
+max_width = 46.0
+runs = [
+  { text = "{naslov}", font = "work-sans", weight = 400, size = 2.15, color = "#F5F0E4" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 27.2
+max_width = 34.0
+runs = [
+  { text = "{navodilo_1}", font = "work-sans", weight = 400, size = 2.0, color = "#C9C1AE" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 30.0
+max_width = 34.0
+runs = [
+  { text = "{navodilo_2}", font = "work-sans", weight = 400, size = 2.0, color = "#C9C1AE" },
+]

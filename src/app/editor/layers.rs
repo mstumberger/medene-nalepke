@@ -5,7 +5,7 @@ use super::ops::{self, ZMove};
 use super::{Editing, Rename, Tool};
 use crate::app::session::Session;
 use crate::app::theme;
-use crate::render::{image_aspect, Values, PROFILE_LOGO};
+use crate::render::{Values, PROFILE_LOGO};
 use crate::template::{Element, Layer, OrnamentKind};
 use eframe::egui::{self, pos2, vec2, Key, Rect, RichText, Sense, Stroke};
 
@@ -71,7 +71,7 @@ pub fn add_menu(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing) {
         ui.close_menu();
     }
     if let Some(file) = image {
-        let aspect = image_aspect(&s.image_path(&file)).unwrap_or(1.0);
+        let aspect = s.image_aspect(&file).unwrap_or(1.0);
         new = Some(NewLayer::Image { file, aspect });
     }
     if let Some(new) = new {
@@ -441,7 +441,7 @@ fn drag_rows(ui: &egui::Ui, s: &mut Session, ed: &mut Editing, rows: &[Rect], va
 /// Zamenja sliko; višina okvirja se prilagodi razmerju nove.
 pub fn replace_image(s: &Session, el: &mut Element, name: String) {
     if let Element::Image { file, w, h, .. } = el {
-        if let Some(a) = image_aspect(&s.image_path(&name)) {
+        if let Some(a) = s.image_aspect(&name) {
             *h = (*w / a).clamp(ops::MIN_SIDE_MM, 1000.0);
         }
         *file = name;

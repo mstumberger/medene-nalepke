@@ -1,0 +1,131 @@
+name = "Poštni žig 60 mm"
+description = "Kraft okrogla z rdečim nazobčanim žigom in pisalnim strojem"
+
+[shape]
+kind = "round"
+diameter = 60.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#CBA978"
+stops = [
+  { offset = 0.0, color = "#CBA978" },
+  { offset = 1.0, color = "#B9945F" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 28.4
+ry = 28.4
+stroke = "#7C1B10"
+stroke_width = 0.9
+style = { dash = [1.4, 1.0] }
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 26.8
+ry = 26.8
+stroke = "#7C1B10"
+stroke_width = 0.25
+
+[[element]]
+type = "image"
+file = "slika:cebela-silhueta#7C1B10"
+x = 0.0
+y = -20.8
+w = 10.0
+h = 6.6
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -11.4
+max_width = 44.0
+runs = [
+  { text = "{VRSTA}", font = "courier-prime", weight = 700, size = 4.8, color = "#231A11" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -16.0
+y1 = -8.6
+x2 = 16.0
+y2 = -8.6
+stroke = "#7C1B10"
+stroke_width = 0.35
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -1.6
+runs = [
+  { text = "Neto količina: ", font = "oswald", weight = 400, size = 2.2, color = "#231A11" },
+  { text = "{kolicina}", font = "oswald", weight = 700, size = 6.2, color = "#231A11" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 4.2
+max_width = 46.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "oswald", weight = 400, size = 2.15, color = "#231A11" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 7.8
+max_width = 46.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "oswald", weight = 400, size = 2.15, color = "#231A11" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 12.2
+max_width = 42.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "oswald", weight = 400, size = 2.15, color = "#231A11" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 15.6
+max_width = 38.0
+runs = [
+  { text = "{naslov}", font = "oswald", weight = 400, size = 2.15, color = "#231A11" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 19.8
+max_width = 30.0
+runs = [
+  { text = "{navodilo_1}", font = "oswald", weight = 400, size = 2.0, color = "#231A11" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 22.6
+max_width = 30.0
+runs = [
+  { text = "{navodilo_2}", font = "oswald", weight = 400, size = 2.0, color = "#231A11" },
+]

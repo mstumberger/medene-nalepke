@@ -1,0 +1,171 @@
+name = "Modri stolpec 192 x 62 mm"
+description = "Široka nalepka okoli kozarca s temno modrim stolpcem in preglednimi podatki"
+
+[shape]
+kind = "rect"
+width = 192.0
+height = 62.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F4EBD8"
+stops = [
+  { offset = 0.0, color = "#F4EBD8" },
+  { offset = 1.0, color = "#EADDC2" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -69.0
+y = 0.0
+w = 58.0
+h = 66.0
+fill = "#172A4A"
+
+[[element]]
+type = "image"
+file = "slika:panj-kos-na-klopi#E8B94F"
+x = -69.0
+y = 0.0
+w = 40.0
+h = 48.0
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -18.4
+x = -34.0
+max_width = 70.0
+align = "left"
+runs = [
+  { text = "{podnaslov}", font = "work-sans", weight = 700, size = 2.9, color = "#8A5A06", tracking = 0.32 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -6.4
+x = -34.0
+max_width = 71.0
+align = "left"
+runs = [
+  { text = "{VRSTA}", font = "work-sans", weight = 700, size = 9.0, color = "#172A4A" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -34.0
+y1 = -1.2
+x2 = -18.0
+y2 = -1.2
+stroke = "#C98A1B"
+stroke_width = 1.0
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 11.6
+x = -34.0
+align = "left"
+runs = [
+  { text = "Neto količina: ", font = "work-sans", weight = 400, size = 3.5, color = "#172A4A" },
+  { text = "{kolicina}", font = "work-sans", weight = 700, size = 9.4, color = "#172A4A" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 20.6
+x = -34.0
+max_width = 70.0
+align = "left"
+runs = [
+  { text = "{navodilo_1}", font = "work-sans", weight = 400, size = 2.7, color = "#47506A" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 24.8
+x = -34.0
+max_width = 70.0
+align = "left"
+runs = [
+  { text = "{navodilo_2}", font = "work-sans", weight = 400, size = 2.7, color = "#47506A" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = 39.5
+y1 = -22.0
+x2 = 39.5
+y2 = 25.0
+stroke = "#172A4A"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = -15.0
+x = 43.0
+max_width = 50.0
+align = "left"
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "work-sans", weight = 400, size = 2.75, color = "#172A4A" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = -8.8
+x = 43.0
+max_width = 50.0
+align = "left"
+runs = [
+  { text = "Država porekla: {drzava}", font = "work-sans", weight = 400, size = 2.75, color = "#172A4A" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = -2.6
+x = 43.0
+max_width = 50.0
+align = "left"
+runs = [
+  { text = "{lot}", font = "work-sans", weight = 400, size = 2.75, color = "#172A4A" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 7.6
+x = 43.0
+max_width = 50.0
+align = "left"
+runs = [
+  { text = "{oznaka}: {ime}", font = "work-sans", weight = 400, size = 2.75, color = "#172A4A" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 13.6
+x = 43.0
+max_width = 50.0
+align = "left"
+runs = [
+  { text = "{naslov}", font = "work-sans", weight = 400, size = 2.75, color = "#172A4A" },
+]

@@ -1,0 +1,132 @@
+name = "Zlati podpis 76 mm"
+description = "Temno modra z zlato pisano besedo in klasičnim serifnim imenom"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#1E2D4A"
+stops = [
+  { offset = 0.0, color = "#1E2D4A" },
+  { offset = 1.0, color = "#101A2E" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 36.0
+ry = 36.0
+stroke = "#D3B269"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "geslo"
+place = "line"
+y = -20.6
+max_width = 44.0
+runs = [
+  { text = "Sladko", font = "great-vibes", weight = 400, size = 11.5, color = "#D3B269" },
+]
+
+[[element]]
+type = "image"
+file = "slika:locilo-kaligrafsko#D3B269"
+x = 0.0
+y = -16.4
+w = 28.0
+h = 5.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -7.4
+max_width = 62.0
+runs = [
+  { text = "{VRSTA}", font = "eb-garamond", weight = 700, size = 6.4, color = "#F3EDDC", tracking = 0.04 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -3.0
+max_width = 48.0
+runs = [
+  { text = "{podnaslov}", font = "eb-garamond", weight = 400, size = 2.4, color = "#D3B269", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.6
+runs = [
+  { text = "Neto količina: ", font = "eb-garamond", weight = 400, size = 3.0, color = "#F3EDDC" },
+  { text = "{kolicina}", font = "eb-garamond", weight = 700, size = 7.0, color = "#F3EDDC" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 11.4
+max_width = 54.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "eb-garamond", weight = 400, size = 2.65, color = "#F3EDDC" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 15.2
+max_width = 54.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "eb-garamond", weight = 400, size = 2.65, color = "#F3EDDC" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 19.8
+max_width = 54.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "eb-garamond", weight = 400, size = 2.65, color = "#F3EDDC" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 23.2
+max_width = 46.0
+runs = [
+  { text = "{naslov}", font = "eb-garamond", weight = 400, size = 2.65, color = "#F3EDDC" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 27.6
+max_width = 34.0
+runs = [
+  { text = "{navodilo_1}", font = "eb-garamond", weight = 400, size = 2.3, color = "#D5CDB8" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 30.4
+max_width = 34.0
+runs = [
+  { text = "{navodilo_2}", font = "eb-garamond", weight = 400, size = 2.3, color = "#D5CDB8" },
+]

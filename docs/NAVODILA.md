@@ -91,8 +91,8 @@ Vodnik lahko preskočiš z gumbom »Preskoči«. Pozneje ga znova odpreš z »Ve
 Program se odpre v **preprostem načinu**: pokaže samo to, kar potrebuješ za tisk. Na vrhu okna so
 trije koraki: »1 Izberi«, »2 Vpiši podatke« in »3 Natisni«.
 
-Nad nalepkami so gumbi »Vse oblike«, »Okrogle«, »Pravokotne«, »Ovalne« in »Amfore« ter iskanje po
-imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
+Nad nalepkami so gumbi »Vse oblike«, »Okrogle«, »Pravokotne«, »Ovalne«, »Amfore«, »Praznične« in
+»Nove« (najnovejši dizajni z novimi pisavami in slikami) ter iskanje po imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
 
 1. Na kartici nalepke, ki ti je všeč, klikni »Izberi« (ali klikni na sliko).
 
@@ -530,7 +530,7 @@ datoteko natisni drugje (2 pove, da tiskalnik ni izbran).
 
 ### Dizajni
 
-- Vgrajenih je 33 predlog za prazne nalepke (okrogle, ovalne, pravokotne in amfora) in 5 za že
+- Vgrajenih je 74 predlog za prazne nalepke (okrogle, ovalne, pravokotne in amfora) in 5 za že
   potiskane pole ČZS. Ne moreš jih pokvariti: spremenjen dizajn se shrani kot nov.
 - **Podjetniško darilo** ima prostor za logotip. Vanj pride logotip izbranega čebelarja
   (**Čebelarji**); brez njega se na tem mestu ne natisne nič.

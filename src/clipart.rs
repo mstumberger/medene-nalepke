@@ -118,6 +118,34 @@ pub fn recolour(svg: &[u8], colour: &str) -> Option<Vec<u8>> {
     Some(out.into_bytes())
 }
 
+/// Začetek imena slike iz knjižnice v predlogi: `slika:<oznaka>` ali `slika:<oznaka>#rrggbb`.
+pub const PREFIX: &str = "slika:";
+
+/// Ali ime v predlogi pomeni sliko iz knjižnice (tudi napačno zapisano). Takega imena ne beremo z diska.
+pub fn is_named(file: &str) -> bool {
+    file.starts_with(PREFIX)
+}
+
+/// Slika in barva iz imena `slika:...`. Ime je iz datoteke predloge, zato mora biti oznaka natanko
+/// s seznama, barva pa `#` in šest šestnajstiških števk.
+pub fn named(file: &str) -> Option<(&'static Clip, Option<&str>)> {
+    let name = file.strip_prefix(PREFIX)?;
+    let (slug, colour) = match name.find('#') {
+        Some(i) => (&name[..i], Some(&name[i..])),
+        None => (name, None),
+    };
+    if colour.is_some_and(|c| c.len() != 7 || !c[1..].bytes().all(|b| b.is_ascii_hexdigit())) {
+        return None;
+    }
+    CLIPS.iter().find(|c| c.slug == slug).map(|c| (c, colour))
+}
+
+/// Risba za ime `slika:...`, v želeni barvi; risba, ki je ni mogoče prebarvati, ostane taka, kot je.
+pub fn named_svg(file: &str) -> Option<Vec<u8>> {
+    let (clip, colour) = named(file)?;
+    Some(colour.and_then(|c| recolour(clip.svg, c)).unwrap_or_else(|| clip.svg.to_vec()))
+}
+
 macro_rules! clip {
     ($slug:literal, $name:literal, $category:ident, $look:ident, $keywords:literal) => {
         Clip { slug: $slug, name: $name, category: Category::$category, look: Look::$look, keywords: $keywords, svg: include_bytes!(concat!("../assets/slike/", $slug, ".svg")) }

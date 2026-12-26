@@ -2,6 +2,7 @@
 use crate::config::{Config, Record, Store, TemplateEntry};
 use crate::data::safety::{self, Draft};
 use crate::model::Fields;
+use crate::clipart;
 use crate::render::{self, Options, Rendered, PROFILE_LOGO};
 use crate::sheet::{Job, SheetDef};
 use crate::template::{Shape, Template};
@@ -319,6 +320,15 @@ impl Session {
     pub fn image_path(&self, name: &str) -> PathBuf {
         let name = if name == PROFILE_LOGO { self.cfg.fields.packer_logo.as_str() } else { name };
         self.store.assets_dir().join(name)
+    }
+
+    /// Razmerje širina : višina slike s tem imenom (datoteka, logotip ali slika iz knjižnice).
+    pub fn image_aspect(&self, name: &str) -> Option<f64> {
+        if clipart::is_named(name) {
+            render::clip_aspect(name)
+        } else {
+            render::image_aspect(&self.image_path(name))
+        }
     }
 
     /// Vsebina, s katero so narisani predogledi.

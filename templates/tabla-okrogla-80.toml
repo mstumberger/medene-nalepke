@@ -1,0 +1,142 @@
+name = "Šolska tabla 80 mm"
+description = "Temna kot tabla, z ročno pisavo v kredi in marjeticama"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#374645"
+stops = [
+  { offset = 0.0, color = "#374645" },
+  { offset = 1.0, color = "#253130" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 37.4
+ry = 37.4
+stroke = "#F4F1E6"
+stroke_width = 0.4
+style = { dash = [2.4, 1.6] }
+
+[[element]]
+type = "image"
+file = "slika:marjetica-gravura#F4F1E6"
+x = -6.6
+y = -26.0
+w = 10.0
+h = 15.0
+rotation = -24.0
+
+[[element]]
+type = "image"
+file = "slika:marjetica-gravura#F4F1E6"
+x = 6.6
+y = -26.0
+w = 10.0
+h = 15.0
+rotation = 24.0
+style = { flip_h = true }
+
+[[element]]
+type = "image"
+file = "slika:cebela-silhueta#F2CB57"
+x = 0.0
+y = -29.4
+w = 8.0
+h = 5.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -10.0
+max_width = 66.0
+runs = [
+  { text = "{vrsta}", font = "kalam", weight = 700, size = 8.0, color = "#F2CB57" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -5.2
+max_width = 50.0
+runs = [
+  { text = "{podnaslov}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#F4F1E6", tracking = 0.34 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 3.6
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.7, color = "#F4F1E6" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 6.6, color = "#F4F1E6" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 10.0
+max_width = 60.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.45, color = "#F4F1E6" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 13.8
+max_width = 60.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.45, color = "#F4F1E6" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 18.4
+max_width = 60.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.45, color = "#F4F1E6" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 22.0
+max_width = 54.0
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.45, color = "#F4F1E6" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 27.0
+max_width = 42.0
+runs = [
+  { text = "{navodilo_1}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#D5D2C6" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 30.2
+max_width = 42.0
+runs = [
+  { text = "{navodilo_2}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#D5D2C6" },
+]

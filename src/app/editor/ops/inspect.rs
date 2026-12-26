@@ -55,7 +55,7 @@ pub fn badges(t: &Template, items: &[Option<Geom>], values: &Values) -> Vec<(usi
 
 /// Ali sklic na sliko kaže na uvoženo sliko s tem imenom.
 fn same_file(file: &str, name: &str) -> bool {
-    file == name || std::path::Path::new(file).file_name().is_some_and(|f| f == name)
+    file == name || !crate::clipart::is_named(file) && std::path::Path::new(file).file_name().is_some_and(|f| f == name)
 }
 
 pub fn uses_image(t: &Template, name: &str) -> bool {

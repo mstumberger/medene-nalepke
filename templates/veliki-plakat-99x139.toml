@@ -1,0 +1,143 @@
+name = "Črno-rumeni plakat 99 x 139 mm"
+description = "Velik plakat za večje kozarce: rumena gravura čebele in visoke črke na črni"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 139.0
+corner_r = 0.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#1D1B16"
+stops = [
+  { offset = 0.0, color = "#1D1B16" },
+  { offset = 1.0, color = "#14130F" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 91.0
+h = 131.0
+stroke = "#FFC40C"
+stroke_width = 0.8
+
+[[element]]
+type = "image"
+file = "slika:cebela-velika-gravura#FFC40C"
+x = 0.0
+y = -38.0
+w = 76.0
+h = 44.0
+
+[[element]]
+type = "text"
+id = "geslo"
+place = "line"
+y = -4.0
+max_width = 80.0
+runs = [
+  { text = "NARAVNOST IZ PANJA", font = "work-sans", weight = 700, size = 3.3, color = "#F7F1E1", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 13.6
+max_width = 84.0
+runs = [
+  { text = "{VRSTA}", font = "bebas-neue", weight = 400, size = 17.5, color = "#FFC40C", tracking = 0.02 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 20.0
+max_width = 76.0
+runs = [
+  { text = "{podnaslov}", font = "work-sans", weight = 400, size = 3.0, color = "#F7F1E1", tracking = 0.34 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -38.0
+y1 = 24.4
+x2 = 38.0
+y2 = 24.4
+stroke = "#FFC40C"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 34.6
+runs = [
+  { text = "Neto količina: ", font = "work-sans", weight = 400, size = 3.6, color = "#F7F1E1" },
+  { text = "{kolicina}", font = "work-sans", weight = 700, size = 9.0, color = "#F7F1E1" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 41.2
+max_width = 82.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "work-sans", weight = 400, size = 3.1, color = "#F7F1E1" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 45.8
+max_width = 82.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "work-sans", weight = 400, size = 3.1, color = "#F7F1E1" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 51.4
+max_width = 82.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "work-sans", weight = 400, size = 3.1, color = "#F7F1E1" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 55.8
+max_width = 82.0
+runs = [
+  { text = "{naslov}", font = "work-sans", weight = 400, size = 3.1, color = "#F7F1E1" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 60.2
+max_width = 70.0
+runs = [
+  { text = "{navodilo_1}", font = "work-sans", weight = 400, size = 2.4, color = "#CFC9B8" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 63.6
+max_width = 70.0
+runs = [
+  { text = "{navodilo_2}", font = "work-sans", weight = 400, size = 2.4, color = "#CFC9B8" },
+]

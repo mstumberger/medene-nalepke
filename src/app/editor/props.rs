@@ -2,6 +2,7 @@
 use super::add::{self, Preset};
 use super::icons::{self, Icon};
 use super::layers::{image_menu, replace_image, title_name};
+use crate::clipart;
 use super::ops::{self, AlignTo, Axis, ColorRef, Edge, Param, SameSize};
 use super::canvas::{PICKED, PICK_TARGET};
 use super::{fontpicker, Editing, Tool};
@@ -910,7 +911,11 @@ fn other(ui: &mut egui::Ui, s: &mut Session, ed: &mut Editing, t: &mut Template,
     match el {
         Element::Image { file, .. } => {
             let name = file.clone();
-            ui.add(egui::Label::new(theme::muted(format!("Datoteka: {name}"))).truncate()).on_hover_text(&name);
+            let shown = match clipart::named(&name) {
+                Some((clip, _)) => format!("Iz galerije: {}", clip.name),
+                None => format!("Datoteka: {name}"),
+            };
+            ui.add(egui::Label::new(theme::muted(shown)).truncate()).on_hover_text(&name);
             let mut new = None;
             ui.menu_button("Zamenjaj sliko", |ui| new = image_menu(ui, s));
             image_editor(ui, style, ch);

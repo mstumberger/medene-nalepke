@@ -277,6 +277,11 @@ impl Layer {
         if !self.name.trim().is_empty() {
             return self.name.trim().to_string();
         }
+        if let Element::Image { file, .. } = &self.el {
+            if let Some((clip, _)) = crate::clipart::named(file) {
+                return format!("Slika: {}", clip.name);
+            }
+        }
         let fixed = match &self.el {
             Element::Text(t) => {
                 let all: String = t.runs.iter().map(|r| r.text.as_str()).collect();
@@ -1170,6 +1175,30 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("jubilej-80", include_str!("../templates/jubilej-80.toml")),
     ("hvala-99x57", include_str!("../templates/hvala-99x57.toml")),
     ("poslovno-darilo-192x62", include_str!("../templates/poslovno-darilo-192x62.toml")),
+    ("butik-slonokoscena-92x76", include_str!("../templates/butik-slonokoscena-92x76.toml")),
+    ("butik-temna-80", include_str!("../templates/butik-temna-80.toml")),
+    ("crni-salon-64x72", include_str!("../templates/crni-salon-64x72.toml")),
+    ("lekarna-pri-cebeli-64x72", include_str!("../templates/lekarna-pri-cebeli-64x72.toml")),
+    ("zeliscarski-list-99x68", include_str!("../templates/zeliscarski-list-99x68.toml")),
+    ("stara-etiketa-95x53", include_str!("../templates/stara-etiketa-95x53.toml")),
+    ("cmrlj-crno-bel-99x57", include_str!("../templates/cmrlj-crno-bel-99x57.toml")),
+    ("sodobna-bela-80", include_str!("../templates/sodobna-bela-80.toml")),
+    ("zrak-okrogla-60", include_str!("../templates/zrak-okrogla-60.toml")),
+    ("stolpec-192x62", include_str!("../templates/stolpec-192x62.toml")),
+    ("trznica-99x93", include_str!("../templates/trznica-99x93.toml")),
+    ("veliki-plakat-99x139", include_str!("../templates/veliki-plakat-99x139.toml")),
+    ("sejemski-krog-92", include_str!("../templates/sejemski-krog-92.toml")),
+    ("kmecka-hisa-99x68", include_str!("../templates/kmecka-hisa-99x68.toml")),
+    ("tabla-okrogla-80", include_str!("../templates/tabla-okrogla-80.toml")),
+    ("sivkin-vrt-64x72", include_str!("../templates/sivkin-vrt-64x72.toml")),
+    ("zlati-podpis-76", include_str!("../templates/zlati-podpis-76.toml")),
+    ("makov-ples-ovalna-90x135", include_str!("../templates/makov-ples-ovalna-90x135.toml")),
+    ("zeleni-trak-145x17", include_str!("../templates/zeleni-trak-145x17.toml")),
+    ("soncni-krog-69", include_str!("../templates/soncni-krog-69.toml")),
+    ("deteljica-65", include_str!("../templates/deteljica-65.toml")),
+    ("strojepis-kraft-99x57", include_str!("../templates/strojepis-kraft-99x57.toml")),
+    ("postni-zig-60", include_str!("../templates/postni-zig-60.toml")),
+    ("cebelnjak-95", include_str!("../templates/cebelnjak-95.toml")),
 ];
 
 /// Besedilo za kupljene predtiskane pole: (id, TOML). Lege so iz spletnega orodja, ne izmerjene.

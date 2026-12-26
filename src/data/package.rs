@@ -5,6 +5,7 @@ use crate::config::{parse_config, read_limited, safe_id, write_atomic, Config, S
 use crate::data::log;
 use crate::fonts;
 use crate::my_pictures;
+use crate::clipart;
 use crate::render::PROFILE_LOGO;
 use crate::sheet::parse_sheets;
 use crate::template::{Element, Template};
@@ -75,8 +76,8 @@ fn embed_images(store: &Store, t: &mut Template, names: &mut BTreeMap<String, St
         _ => None,
     });
     for file in pictures.chain(t.references.iter_mut().map(|r| &mut r.file)) {
-        // logotip čebelarja ni del dizajna
-        if file == PROFILE_LOGO {
+        // logotip čebelarja ni del dizajna; slika iz knjižnice je že v programu
+        if file == PROFILE_LOGO || clipart::is_named(file) {
             continue;
         }
         if let Some(name) = names.get(file.as_str()) {
@@ -196,9 +197,9 @@ fn store_files(store: &Store, p: &Package) -> Result<BTreeMap<String, String>, S
 
 /// Slike v predlogi smejo kazati samo na slike iz paketa; drugi slikovni elementi odpadejo.
 fn retarget(t: &mut Template, names: &BTreeMap<String, String>) {
-    t.references.retain_mut(|r| names.get(&r.file).map(|name| r.file = name.clone()).is_some());
+    t.references.retain_mut(|r| clipart::is_named(&r.file) || names.get(&r.file).map(|name| r.file = name.clone()).is_some());
     t.elements.retain_mut(|layer| match &mut layer.el {
-        Element::Image { file, .. } if file == PROFILE_LOGO => true,
+        Element::Image { file, .. } if file == PROFILE_LOGO || clipart::is_named(file) => true,
         Element::Image { file, .. } => match names.get(file.as_str()) {
             Some(name) => {
                 *file = name.clone();
