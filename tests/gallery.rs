@@ -5,7 +5,7 @@ mod common;
 use common::Temp;
 use eframe::egui::{self, pos2, vec2, Event, Key, Modifiers, Pos2, Rect, Shape as Paint};
 use medene_nalepke::app::{App, Session};
-use medene_nalepke::clipart::{search, Category, CLIPS};
+use medene_nalepke::clipart::{recolour, search, Category, Look, CLIPS, COLOURS};
 use medene_nalepke::config::{Config, Store};
 use medene_nalepke::data::{package, safety};
 use medene_nalepke::model::Fields;
@@ -30,20 +30,79 @@ fn show(t: &Template, assets: PathBuf) -> Rendered {
 // ---------- seznam ----------
 
 #[test]
-fn catalogue_has_73_entries_with_unique_slugs_names_and_categories() {
-    assert_eq!(CLIPS.len(), 73);
+fn catalogue_has_231_entries_with_unique_slugs_names_categories_and_looks() {
+    assert_eq!(CLIPS.len(), 231);
     let slugs: HashSet<&str> = CLIPS.iter().map(|c| c.slug).collect();
-    assert_eq!(slugs.len(), CLIPS.len());
-    let record = std::fs::read_to_string(art().join("LICENCES.md")).unwrap();
+    let names: HashSet<&str> = CLIPS.iter().map(|c| c.name).collect();
+    assert_eq!((slugs.len(), names.len()), (CLIPS.len(), CLIPS.len()));
     for c in CLIPS {
         assert!(!c.name.trim().is_empty() && !c.keywords.trim().is_empty(), "{}", c.slug);
-        assert!(record.contains(&format!("| {}.svg | {} |", c.slug, c.name)), "{} ni v zapisu licenc", c.slug);
+        assert!(c.slug.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'), "{}", c.slug);
     }
     for category in Category::ALL {
         assert!(CLIPS.iter().any(|c| c.category == category), "{category:?}");
     }
-    let files = std::fs::read_dir(art()).unwrap().filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "svg")).count();
-    assert_eq!(files, CLIPS.len(), "vsaka datoteka je na seznamu");
+    for look in Look::ALL {
+        assert!(CLIPS.iter().any(|c| c.look == look), "{look:?}");
+    }
+}
+
+/// Zapis licenc in mapa se ujemata v obe smeri; vsaka vrstica ima vir, avtorja, CC0, naslov in datum.
+#[test]
+fn every_file_has_a_licence_row_and_every_row_has_a_file() {
+    let record = std::fs::read_to_string(art().join("LICENCES.md")).unwrap();
+    let rows: Vec<Vec<&str>> = record.lines().filter(|l| l.starts_with("| ") && l.contains(".svg |")).map(|l| l.trim_matches('|').split('|').map(str::trim).collect()).collect();
+    assert_eq!(rows.len(), CLIPS.len());
+    for row in &rows {
+        let [file, name, source, author, licence, title, date] = row[..] else { panic!("{row:?}") };
+        let clip = CLIPS.iter().find(|c| format!("{}.svg", c.slug) == file).unwrap_or_else(|| panic!("{file} ni na seznamu"));
+        assert_eq!(clip.name, name, "{file}");
+        assert!(source.starts_with("https://openclipart.org/detail/") && author.starts_with('@') && licence == "CC0 1.0", "{row:?}");
+        assert!(!title.is_empty() && date.len() == 10, "{row:?}");
+    }
+    let files: HashSet<String> = std::fs::read_dir(art()).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).filter(|n| n.ends_with(".svg")).collect();
+    assert_eq!(files.len(), CLIPS.len());
+    assert!(CLIPS.iter().all(|c| files.contains(&format!("{}.svg", c.slug))), "vsaka datoteka je na seznamu");
+}
+
+/// Vdelane datoteke so samo risbe: brez skript, dogodkov, zunanjih sklicev in vgrajenih slik,
+/// z viewBox; posamezna največ 60 kB, vse skupaj največ 9 MB.
+#[test]
+fn pictures_carry_no_active_content_and_stay_small() {
+    let mut total = 0;
+    for c in CLIPS {
+        let text = std::str::from_utf8(c.svg).unwrap();
+        let lower = text.to_lowercase();
+        for marker in ["<script", "<foreignobject", "<image", "<!doctype", "<!entity", "javascript:", "data:", "@import", "<iframe", "<animate", "<set "] {
+            assert!(!lower.contains(marker), "{}: {marker}", c.slug);
+        }
+        // atributi dogodkov (onload=, onclick= ...)
+        assert!(!lower.split(|ch: char| ch.is_whitespace()).any(|w| w.starts_with("on") && w.contains('=')), "{}", c.slug);
+        for link in lower.split("href=").skip(1) {
+            assert!(link.starts_with("\"#") || link.starts_with("'#"), "{}: zunanji sklic", c.slug);
+        }
+        for link in lower.split("url(").skip(1) {
+            assert!(link.starts_with('#') || link.starts_with("\"#") || link.starts_with("'#") || link.starts_with("&quot;#"), "{}: url()", c.slug);
+        }
+        assert!(lower.contains("viewbox="), "{}", c.slug);
+        assert!(c.svg.len() <= 60_000, "{}: {} B", c.slug, c.svg.len());
+        total += c.svg.len();
+    }
+    assert!(total <= 9 * 1024 * 1024, "{total} B");
+}
+
+#[test]
+fn single_colour_pictures_can_be_recoloured_and_others_cannot() {
+    let clip = |slug: &str| CLIPS.iter().find(|c| c.slug == slug).unwrap();
+    let gold = COLOURS.iter().find(|c| c.0 == "Zlata").unwrap().1;
+    let out = recolour(clip("kaplja").svg, gold).unwrap();
+    let text = String::from_utf8(out.clone()).unwrap();
+    assert!(text.contains(gold) && !text.contains("#000000") && clean_svg(&out).is_some());
+    // več barv ali preliv: ostane, kot je
+    assert!(recolour(clip("cebelica-vesela").svg, gold).is_none());
+    assert!(recolour(clip("satje-z-medom").svg, gold).is_none());
+    let many = CLIPS.iter().filter(|c| recolour(c.svg, gold).is_some()).count();
+    assert!(many >= 60, "enobarvnih je {many}");
 }
 
 /// Vsaka risba gre skozi čiščenje SVG in izris programa; narisano je v svojem okvirju in nikjer drugje.
@@ -85,16 +144,27 @@ fn every_picture_renders_inside_its_own_frame() {
 
 #[test]
 fn search_ignores_diacritics_and_case_and_keeps_the_category() {
-    let slugs = |q: &str, k: Option<Category>| search(q, k).into_iter().map(|i| CLIPS[i].slug).collect::<Vec<_>>();
+    let slugs = |q: &str, k: Option<Category>| search(q, k, None).into_iter().map(|i| CLIPS[i].slug).collect::<Vec<_>>();
     assert_eq!(slugs("cebela", None), slugs("ČEBELA", None));
     assert!(slugs("čebela", None).contains(&"cebela-silhueta"));
     assert!(slugs("bee", None).contains(&"cebela-silhueta"));
-    assert_eq!(slugs("lipa", None), ["lipa-drevo", "lipov-list"]);
-    assert_eq!(slugs("sončnica", None), ["soncnica"]);
+    for q in ["lipa", "linden", "LIPOV CVET", "lipov"] {
+        assert!(slugs(q, None).contains(&"lipa-drevo") && slugs(q, None).contains(&"lipov-list"), "{q}");
+    }
+    assert!(slugs("sončnica", None).contains(&"soncnica"));
+    assert_eq!(slugs("soncnica", None), slugs("sončnica", None));
+    for (q, slug) in [("robinija", "akacija"), ("bozic", "jelka-okrasena"), ("velika noc", "pirhi-trije"), ("cmrlj", "cmrlj-gravura"), ("poroka", "prstana-zlata")] {
+        assert!(slugs(q, None).contains(&slug), "{q}");
+    }
     assert_eq!(slugs("", None).len(), CLIPS.len());
     assert!(slugs("med kozarec", Some(Category::Med)).contains(&"kozarec-medu-preprost"));
     assert!(slugs("lipa", Some(Category::Cebele)).is_empty());
+    assert!(!slugs("lipa", None).contains(&"cebela-in-tulipani"));
     assert!(slugs("ni take slike", None).is_empty());
+
+    let drawn = search("", Some(Category::Cebele), Some(Look::Gravura));
+    assert!(!drawn.is_empty() && drawn.iter().all(|&i| CLIPS[i].category == Category::Cebele && CLIPS[i].look == Look::Gravura));
+    assert_eq!(Look::ALL.iter().map(|&l| search("", None, Some(l)).len()).sum::<usize>(), CLIPS.len());
 }
 
 // ---------- okno v urejevalniku ----------
@@ -201,7 +271,7 @@ impl Ui {
     fn open_gallery(&mut self) {
         self.click("+ Dodaj");
         self.click(MENU);
-        assert!(self.sees("Slike") && self.sees("Okraski in okvirji"), "okno z galerijo se odpre");
+        assert!(self.sees("Slike") && self.sees("Ločila in vogali"), "okno z galerijo se odpre");
     }
 
     fn design(&self) -> Template {
@@ -224,7 +294,7 @@ fn gallery_inserts_one_centred_picture_and_one_undo_removes_it() {
     ui.type_text("lipa");
     assert!(ui.sees("Lipa, drevo") && ui.sees("Lipov list") && !ui.sees("Čebela v letu, gravura"));
     ui.click("Lipov list");
-    assert!(!ui.sees("Okraski in okvirji"), "okno se zapre");
+    assert!(!ui.sees("Ločila in vogali"), "okno se zapre");
     assert_eq!(ui.pictures(), ["lipov-list.svg"]);
     let after = ui.design();
     assert_eq!(after.elements.len(), before.elements.len() + 1);
@@ -245,17 +315,48 @@ fn enter_takes_the_first_match_escape_closes_and_no_match_says_so() {
     ui.key(Key::Enter, Modifiers::NONE);
     assert_eq!(ui.design(), before);
     ui.key(Key::Escape, Modifiers::NONE);
-    assert!(!ui.sees("Okraski in okvirji"));
+    assert!(!ui.sees("Ločila in vogali"));
     ui.open_gallery();
     ui.click("Panji");
+    assert!(ui.sees(&format!("Najdenih: {}", search("", Some(Category::Panji), None).len())));
     assert!(ui.sees("Nakladni panj") || ui.sees("Panj na stojalu"));
     ui.click("Vse");
     ui.open_search("čebela");
     ui.key(Key::Enter, Modifiers::NONE);
-    assert_eq!(ui.pictures(), [format!("{}.svg", CLIPS[search("cebela", None)[0]].slug)]);
+    assert_eq!(ui.pictures(), [format!("{}.svg", CLIPS[search("cebela", None, None)[0]].slug)]);
+}
+
+#[test]
+fn style_filter_and_colour_change_what_is_inserted() {
+    let mut ui = Ui::new();
+    ui.open_gallery();
+    assert!(ui.sees(&format!("Najdenih: {}", CLIPS.len())));
+    ui.click("Silhuete");
+    assert!(ui.sees(&format!("Najdenih: {}", search("", None, Some(Look::Silhueta)).len())));
+    ui.open_search("kaplja");
+    ui.colour("Zlata");
+    ui.click("Kaplja");
+    assert_eq!(ui.pictures(), ["kaplja-b8860b.svg"]);
+    let file = std::fs::read_to_string(ui.store.assets_dir().join("kaplja-b8860b.svg")).unwrap();
+    assert!(file.contains("#b8860b"));
 }
 
 impl Ui {
+    /// Klik na krožec z barvo; krožec nima besedila, zato ga poiščemo ob napisu »Barva:«.
+    fn colour(&mut self, name: &str) {
+        let label = self.texts().into_iter().find(|(t, _)| t == "Barva:").unwrap().1;
+        let index = COLOURS.iter().position(|c| c.0 == name).unwrap() + 1;
+        // krožci so široki 20, med njimi je razmik vmesnika
+        let step = 20.0 + self.ctx.style().spacing.item_spacing.x;
+        let pos = pos2(label.right() + self.ctx.style().spacing.item_spacing.x + 10.0 + step * index as f32, label.center().y);
+        let button = |pressed| Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        self.step(vec![Event::PointerMoved(pos)]);
+        self.step(vec![button(true)]);
+        self.step(vec![button(false)]);
+        self.step(vec![Event::PointerMoved(pos2(1.0, 719.0))]);
+        self.settle();
+    }
+
     /// Klik v prazno iskalno polje in vpis.
     fn open_search(&mut self, text: &str) {
         self.click("Išči, npr. čebela, lipa ali okvir");
