@@ -1,4 +1,5 @@
 //! Medene nalepke: oblikovanje in tiskanje nalepk za kozarce medu.
+pub mod about;
 pub mod app;
 pub mod barcode;
 pub mod batch;

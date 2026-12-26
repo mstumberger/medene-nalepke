@@ -10,7 +10,7 @@ use medene_nalepke::{app, config::Store, data::safety, model::Fields, output, re
 /// <predloga> je oznaka vgrajene predloge ali pot do datoteke .toml (slike so v mapi ob njej
 /// oziroma v mapi iz `--slike <mapa>`).
 /// Brez argumentov se odpre okno. Okno sprejme še `--mapa <mapa z nastavitvami>` in, za preverjanje
-/// videza, `--zaslon <nov | tisk | vodnik | cebelarji | pomoc | pravila | kopije | videz | uredi:<oznaka dizajna> |
+/// videza, `--zaslon <nov | tisk | vodnik | cebelarji | pomoc | pravila | kopije | videz | o-programu | uredi:<oznaka dizajna> |
 /// podatki:<oznaka dizajna>>`.
 fn cli(args: &[String]) -> Result<(), String> {
     let mut args = args.to_vec();

@@ -300,6 +300,8 @@ Klikni »Več«, nato »Videz...«, in izberi »Svetel« (tako je ob prvem zagon
 sistem« (kot ga ima nastavljen računalnik). Nalepke so v obeh videzih enake. S kljukico »Manj
 animacij« izklopiš gibanje na zaslonu.
 
+V meniju »Več« je tudi »O programu...«: različica programa, licence in povezava za sporočanje napak.
+
 ## Varnostne kopije
 
 Program sam shranjuje vpisane podatke in nastavitve. Če se nenadoma zapre, ob naslednjem zagonu
