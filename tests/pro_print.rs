@@ -1,6 +1,6 @@
 //! Zaslon za tisk in podatki: razveljavitev, strani, serije, CSV, dnevnik, čarovnik za kalibracijo,
 //! papir po meri, obrezne oznake, paketi dizajnov in varnostne kopije. Brez tiskalnika in okna.
-use medene_nalepke::app::{gallery_order, AppState, Series, SeriesField, ShapeFilter, FESTIVE};
+use medene_nalepke::app::{gallery_order, AppState, Series, SeriesField, ShapeFilter, FESTIVE, NEWEST};
 use medene_nalepke::config::{Config, Store};
 use medene_nalepke::data::{csv, log, package, series};
 use medene_nalepke::model::{Date, Fields};
@@ -637,20 +637,16 @@ fn gallery_sorts_and_filters() {
     // vgrajene predtiskane nalepke so pravokotne
     let czs = ["ČZS cvetni prah", "ČZS likerji (liker, medica, žganje)", "ČZS mala (250 g)", "ČZS srednja (450 g)", "ČZS velika (900 g)"];
     // vgrajeni pravokotni dizajni po imenu; "Klasična pravokotna" je edini starejši
-    let before_czs = ["Akacijeva 99 x 93 mm", "Ana", "Božična zvezda 80 mm", "Črna z zlatom 80 mm", "Črtna za laserski tisk 99 x 57 mm"];
+    let before_czs = ["Akacijeva 99 x 93 mm", "Ana", "Božična zvezda 80 mm", "Čebelnjak 95 x 95 mm", "Čmrlj črno-bel 99 x 57 mm", "Črna z zlatom 80 mm", "Črni salon 64 x 72 mm", "Črno-rumeni plakat 99 x 139 mm", "Črtna za laserski tisk 99 x 57 mm"];
     let after_czs = [
-        "Dobrodošla 80 mm", "Gozdni pas okoli kozarca 192 x 62 mm", "Hvala 99 x 57 mm", "Klasična pravokotna", "Kostanjeva 95 mm", "Kraft papir 99 x 68 mm",
-        "Lekarniška pokončna 64 x 72 mm", "Lipova 63,5 x 72 mm", "Ljudska z obrobo 95 mm", "Miklavževa 99 x 93 mm", "Nordijska kvadratna 80 mm",
-        "Pastelni bloki 80 mm", "Plakat 99 x 139 mm", "Poročni lok 63,5 x 72 mm", "Poslovno darilo 192 x 62 mm", "Praznična zimska 80 mm", "Praznični trak čez pokrov 145 x 17 mm", "Prijazna čebelica 80 mm", "Retro sonce 80 mm",
-        "Satje 65 mm", "Sladka kot ti 80 mm", "Trak čez pokrov 145 x 17 mm", "Travniška 99 x 68 mm", "Velikonočne mačice 99 x 68 mm",
-        "Vse najboljše 95 mm", "Zimska vas 99 x 68 mm",
+        "Deteljica 65 x 65 mm", "Dobrodošla 80 mm", "Gozdni pas okoli kozarca 192 x 62 mm", "Hvala 99 x 57 mm", "Klasična pravokotna", "Kmečka hiša 99 x 68 mm", "Kostanjeva 95 mm", "Kraft papir 99 x 68 mm", "Lekarna pri čebeli 64 x 72 mm", "Lekarniška pokončna 64 x 72 mm", "Lipova 63,5 x 72 mm", "Ljudska z obrobo 95 mm", "Miklavževa 99 x 93 mm", "Modri stolpec 192 x 62 mm", "Nordijska kvadratna 80 mm", "Pastelni bloki 80 mm", "Plakat 99 x 139 mm", "Poročni lok 63,5 x 72 mm", "Poslovno darilo 192 x 62 mm", "Praznična zimska 80 mm", "Praznični trak čez pokrov 145 x 17 mm", "Prijazna čebelica 80 mm", "Retro sonce 80 mm", "Satje 65 mm", "Sivkin vrt 64 x 72 mm", "Sladka kot ti 80 mm", "Sodobna bela 80 x 80 mm", "Strojepis na kraftu 99 x 57 mm", "Trak čez pokrov 145 x 17 mm", "Travniška 99 x 68 mm", "Tržnica 99 x 93 mm", "Velikonočne mačice 99 x 68 mm", "Vse najboljše 95 mm", "Zeleni trak čez pokrov 145 x 17 mm", "Zeliščarski list 99 x 68 mm", "Zimska vas 99 x 68 mm",
     ];
     assert_eq!(names(ShapeFilter::Rect, "", &[], false), [&before_czs[..], &czs[..], &after_czs[..], &["Zmaj", "Žaba"]].concat());
-    let unused_first = ["Akacijeva 99 x 93 mm", "Ana", "Božična zvezda 80 mm", "Črna z zlatom 80 mm", "Črtna za laserski tisk 99 x 57 mm"];
+    let unused_first = ["Akacijeva 99 x 93 mm", "Ana", "Božična zvezda 80 mm", "Čebelnjak 95 x 95 mm", "Čmrlj črno-bel 99 x 57 mm", "Črna z zlatom 80 mm", "Črni salon 64 x 72 mm", "Črno-rumeni plakat 99 x 139 mm", "Črtna za laserski tisk 99 x 57 mm"];
     assert_eq!(names(ShapeFilter::Rect, "", &["zmaj", "zaba"], true), [&["Zmaj", "Žaba"], &unused_first[..], &czs[..], &after_czs[..]].concat());
     assert_eq!(names(ShapeFilter::All, "predtiskane", &[], false), czs);
     assert_eq!(names(ShapeFilter::Rect, "zab", &[], false), ["Žaba"]);
-    let ovals = ["Cvetlična ovalna 92 x 76 mm", "Dvojezična ovalna 95 x 53 mm", "Klasična ovalna", "Praznična pentlja 90 x 135 mm", "Svečana ovalna 90 x 135 mm", "Za mamo 92 x 76 mm"];
+    let ovals = ["Butična slonokoščena 92 x 76 mm", "Cvetlična ovalna 92 x 76 mm", "Dvojezična ovalna 95 x 53 mm", "Klasična ovalna", "Makov ples ovalna 90 x 135 mm", "Praznična pentlja 90 x 135 mm", "Stara etiketa 95 x 53 mm", "Svečana ovalna 90 x 135 mm", "Za mamo 92 x 76 mm"];
     assert_eq!(names(ShapeFilter::Ellipse, "", &[], false), ovals);
     assert!(names(ShapeFilter::Ellipse, "zab", &[], false).is_empty());
     assert_eq!(names(ShapeFilter::All, "", &[], false).len(), all.len());
@@ -664,6 +660,14 @@ fn gallery_sorts_and_filters() {
     assert_eq!(names(ShapeFilter::Festive, "bozic", &[], false), ["Božična zvezda 80 mm", "Božični venec 76 mm"]);
     assert!(names(ShapeFilter::Festive, "zab", &[], false).is_empty());
     assert!(ShapeFilter::ALL.contains(&ShapeFilter::Festive));
+    // »Nove«: najnovejši vgrajeni dizajni, v vseh oblikah, brez lastnih
+    let newest = gallery_order(&all, &[], "", ShapeFilter::Newest, false);
+    assert_eq!((newest.len(), NEWEST.len()), (24, 24));
+    assert!(newest.iter().all(|d| d.builtin && NEWEST.contains(&d.id.as_str())));
+    for shape in [ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse] {
+        assert!(newest.iter().any(|d| shape.matches(&d.template.shape)), "{shape:?}");
+    }
+    assert!(ShapeFilter::ALL.contains(&ShapeFilter::Newest));
 }
 
 /// Logotip podjetja je slika SVG v dizajnu; po prenosu v drugo mapo je nalepka videti enako.
