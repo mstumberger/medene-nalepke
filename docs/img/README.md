@@ -22,7 +22,7 @@ calibration screens use a custom sheet, so that no sheet maker's name is shown.
 
 Used by `docs/NAVODILA.md`, numbered in guide order: 01-04 first start wizard, 05-13 choosing,
 filling in and printing, 14-17 position and calibration (11 and 16 are the test page saved as PDF by the
-program itself), 18-19 mixed sheet, 43 more designs in the gallery, 44 clip-art gallery, 20-25 beekeepers, rules, help and backups, 26-29 files and
+program itself), 18-19 mixed sheet, 43 more designs in the gallery, 44 clip-art gallery, 45 new lot, 46 holiday and new design filters, 47 own pictures, 48 style and colour filter, 49 text handles, 56 font picker, 57 printer settings, 20-25 beekeepers, rules, help and backups, 26-29 files and
 design packages, 30-33 pre-printed sheets, 34-36 import of a drawing, 37-41 editor, 42 print shop,
 50-55 typical messages.
 
