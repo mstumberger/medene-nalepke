@@ -6,6 +6,7 @@ use crate::template::*;
 use crate::text::{self, Outline, Run};
 use base64::Engine;
 use std::collections::HashMap;
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use std::f64::consts::PI;
 use std::fmt::Write;
 use std::path::{Component, Path, PathBuf};
@@ -337,14 +338,35 @@ pub fn clean_svg(data: &[u8]) -> Option<(Vec<u8>, f64, f64)> {
 /// Od kod pride slika: datoteka ali knjižnica v programu (ime `slika:...`).
 pub(crate) enum Picture {
     File(PathBuf),
-    Clip(Vec<u8>),
+    Clip(Arc<Cleaned>),
+}
+
+/// Očiščena risba in njeni meri.
+pub(crate) type Cleaned = (Vec<u8>, f64, f64);
+
+/// Pripravljena risba iz knjižnice. Gravure so velike, zato se vsaka (z barvo) pripravi le enkrat.
+fn clip_picture(file: &str) -> Option<Picture> {
+    /// barve so iz datotek predlog, zato zaloga ne sme rasti brez meje
+    const MAX_CACHED: usize = 256;
+    static CACHE: LazyLock<Mutex<HashMap<String, Arc<Cleaned>>>> = LazyLock::new(Mutex::default);
+    let cached = CACHE.lock().unwrap_or_else(PoisonError::into_inner).get(file).cloned();
+    if let Some(picture) = cached {
+        return Some(Picture::Clip(picture));
+    }
+    let picture = Arc::new(clean_svg(&clipart::named_svg(file)?)?);
+    let mut cache = CACHE.lock().unwrap_or_else(PoisonError::into_inner);
+    if cache.len() >= MAX_CACHED {
+        cache.clear();
+    }
+    cache.insert(file.to_string(), Arc::clone(&picture));
+    Some(Picture::Clip(picture))
 }
 
 /// Preverjena slika: vrsta, vsebina za vgradnjo, širina in višina.
 fn load_image(picture: &Picture) -> Option<(&'static str, Vec<u8>, f64, f64)> {
     let path = match picture {
         Picture::File(path) => path,
-        Picture::Clip(svg) => return clean_svg(svg).map(|(data, w, h)| ("image/svg+xml", data, w, h)),
+        Picture::Clip(svg) => return Some(("image/svg+xml", svg.0.clone(), svg.1, svg.2)),
     };
     let mime = image_mime(path)?;
     let meta = std::fs::metadata(path).ok()?;
@@ -377,7 +399,7 @@ pub fn image_aspect(path: &Path) -> Option<f64> {
 
 /// Enako za sliko iz knjižnice (`slika:...`).
 pub fn clip_aspect(file: &str) -> Option<f64> {
-    load_image(&Picture::Clip(clipart::named_svg(file)?)).map(|(_, _, w, h)| w / h)
+    picture_aspect(&clip_picture(file)?)
 }
 
 pub(crate) fn picture_aspect(picture: &Picture) -> Option<f64> {
@@ -392,7 +414,7 @@ pub const PROFILE_LOGO: &str = "{logotip}";
 pub(crate) fn resolve_image(file: &str, assets: Option<&Path>) -> Option<Picture> {
     // slika iz knjižnice: nikoli pot na disku
     if clipart::is_named(file) {
-        return clipart::named_svg(file).map(Picture::Clip);
+        return clip_picture(file);
     }
     resolve_file(file, assets).map(Picture::File)
 }
