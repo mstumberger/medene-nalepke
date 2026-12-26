@@ -92,7 +92,14 @@ Program se odpre v **preprostem načinu**: pokaže samo to, kar potrebuješ za t
 trije koraki: »1 Izberi«, »2 Vpiši podatke« in »3 Natisni«.
 
 Nad nalepkami so gumbi »Vse oblike«, »Okrogle«, »Pravokotne«, »Ovalne«, »Amfore«, »Praznične« in
-»Nove« (najnovejši dizajni z novimi pisavami in slikami) ter iskanje po imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
+»Nove« ter iskanje po imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
+
+- »Praznične« pokaže nalepke za praznike in posebne priložnosti: božič, novo leto, veliko noč,
+  rojstni dan, poroko, zahvalo in podobno (1).
+- »Nove« pokaže najnovejše dizajne z novimi pisavami in slikami (2).
+- Ko želiš spet videti vse, klikni »Vse oblike«.
+
+![Gumba Praznične in Nove nad nalepkami](img/navodila/46-praznicne-in-nove.png)
 
 1. Na kartici nalepke, ki ti je všeč, klikni »Izberi« (ali klikni na sliko).
 
@@ -459,25 +466,52 @@ shrani kot nova.
 
 ## Sličice iz galerije
 
-Programu je priloženih 73 risb: čebele, satje, panji, kozarci in žlice, medonosne rastline,
-venci, trakovi, ločila in okvirji. Ni ti jih treba iskati po spletu in ne potrebuješ interneta.
+Programu je priloženih 231 risb: čebele, satje, panji, med in posoda, rastline, drevesa, venci,
+okvirji, trakovi in drugo. Ni ti jih treba iskati po spletu in ne potrebuješ interneta.
 
 1. Pri vpisu podatkov klikni »Uredi oblikovanje«.
-2. Klikni »+ Dodaj« in nato »Slika iz galerije...«.
-   ![Galerija sličic z iskalnikom in skupinami](img/navodila/44-galerija-slicic.png)
+2. Klikni »+ Dodaj« in nato »Slika iz galerije...«. Odpre se okno »Slike«.
+
+   ![Okno Slike z iskalnikom, skupinami in sličicami](img/navodila/44-galerija-slicic.png)
 
 3. V iskalno polje vpiši, kaj iščeš, na primer `čebela`, `lipa` ali `okvir` (deluje tudi brez
-   šumnikov), ali izberi skupino: Čebele, Satje, Panji, Med in posoda, Rastline, Okraski in okvirji.
+   šumnikov), ali klikni skupino: »Čebele«, »Satje«, »Panji«, »Med in posoda«, »Rastline«, »Drevesa«,
+   »Venci«, »Okvirji«, »Trakovi in značke«, »Ločila in vogali«, »Božič in novo leto«, »Velika noč«,
+   »Praznovanja« ali »Podeželje«.
 4. Klikni sličico (ali pritisni Enter za prvo najdeno). Doda se na sredino nalepke.
 5. Sličico povleci na pravo mesto, z ročaji ji spremeni velikost. Če se zmotiš, pritisni Ctrl+Z.
 6. Klikni »Shrani«.
 
-Sličica je potem navadna slika: shrani se z dizajnom in gre zraven, ko dizajn izvoziš. Barv ji
-program ne zna spremeniti. Drobne gravure so pri širini okoli 12 mm že zelo nežne, zato pred
-tiskom na pole natisni preizkus na navaden papir.
+### Slog in barva
 
-Na predtiskane nalepke ČZS slik ni mogoče dodati. Vse sličice so v javni lasti (CC0), zato jih
-smeš uporabiti na svojih nalepkah brez navedbe avtorja.
+- V vrstici »Slog:« izbereš videz risb: »Vsi«, »Barvne«, »Črtne«, »Gravure« ali »Silhuete« (1).
+- V vrstici »Barva:« klikni barvo, preden klikneš sličico (2). Barva velja za enobarvne risbe,
+  druge ostanejo, kot so. »Izvirna« pomeni barvo, kot je narisana.
+
+![Slog Gravure in zlata barva](img/navodila/48-slog-in-barva.png)
+
+### Moje slike
+
+V galerijo lahko dodaš tudi svoje slike, na primer svoj znak ali fotografijo.
+
+1. V oknu »Slike« klikni »+ Dodaj svojo sliko...« (2).
+2. Izberi datoteko (SVG, PNG ali JPG, največ 10 MB) in potrdi.
+3. Slika je odslej v skupini »Moje slike« (1). Klik nanjo jo doda na nalepko.
+
+![Skupina Moje slike z dvema slikama in gumbom Dodaj svojo sliko](img/navodila/47-moje-slike.png)
+
+- »Preimenuj« da sliki drugo ime.
+- »Odstrani« jo odstrani iz galerije. Nalepke, ki jo že uporabljajo, jo obdržijo, tudi izvirna
+  datoteka na računalniku ostane.
+- Tvoje slike so shranjene v podatkih programa in so tudi v varnostnih kopijah. Skupaj jih je
+  lahko do 60 MB.
+
+Sličica je na nalepki navadna slika: shrani se z dizajnom in gre zraven, ko dizajn izvoziš. Drobne
+gravure so pri širini okoli 12 mm že zelo nežne, zato pred tiskom na pole natisni preizkus na
+navaden papir.
+
+Na predtiskane nalepke ČZS slik ni mogoče dodati. Vse priložene sličice so v javni lasti (CC0),
+zato jih smeš uporabiti na svojih nalepkah brez navedbe avtorja.
 
 ## Za tiskarno
 
