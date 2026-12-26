@@ -19,7 +19,7 @@ mod thumbs;
 pub use editor::EditorScreen;
 pub use print_screen::{labels_phrase, safe_file_name, AppState, PrintScreen, RenderKey, Series, SeriesField};
 pub use session::{Nav, OpenDesign, Session, Undo, Window};
-pub use start::{filter_sheets, gallery_order, shape_text, ShapeFilter, FESTIVE};
+pub use start::{filter_sheets, gallery_order, shape_text, ShapeFilter, FESTIVE, NEWEST};
 pub use thumbs::Thumbs;
 
 use crate::config::Store;

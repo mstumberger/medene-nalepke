@@ -87,7 +87,16 @@ pub const FESTIVE: &[&str] = &[
     "za-mamo-92x76", "rojstni-dan-95", "rojstvo-80", "poroka-evkaliptus-64x72", "jubilej-80", "hvala-99x57", "poslovno-darilo-192x62",
 ];
 
-/// Filter začetnega zaslona po obliki ali priložnosti.
+/// Najnovejši vgrajeni dizajni (ploščica »Nove«).
+pub const NEWEST: &[&str] = &[
+    "butik-slonokoscena-92x76", "butik-temna-80", "crni-salon-64x72", "lekarna-pri-cebeli-64x72", "zeliscarski-list-99x68",
+    "stara-etiketa-95x53", "cmrlj-crno-bel-99x57", "sodobna-bela-80", "zrak-okrogla-60", "stolpec-192x62", "trznica-99x93",
+    "veliki-plakat-99x139", "sejemski-krog-92", "kmecka-hisa-99x68", "tabla-okrogla-80", "sivkin-vrt-64x72", "zlati-podpis-76",
+    "makov-ples-ovalna-90x135", "zeleni-trak-145x17", "soncni-krog-69", "deteljica-65", "strojepis-kraft-99x57", "postni-zig-60",
+    "cebelnjak-95",
+];
+
+/// Filter začetnega zaslona po obliki, priložnosti ali novosti.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum ShapeFilter {
     #[default]
@@ -98,11 +107,13 @@ pub enum ShapeFilter {
     Amphora,
     /// samo vgrajeni dizajni za praznike, ne glede na obliko
     Festive,
+    /// samo najnovejši vgrajeni dizajni, ne glede na obliko
+    Newest,
 }
 
 impl ShapeFilter {
-    pub const ALL: [ShapeFilter; 6] =
-        [ShapeFilter::All, ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Amphora, ShapeFilter::Festive];
+    pub const ALL: [ShapeFilter; 7] =
+        [ShapeFilter::All, ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Amphora, ShapeFilter::Festive, ShapeFilter::Newest];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -112,6 +123,7 @@ impl ShapeFilter {
             ShapeFilter::Ellipse => "Ovalne",
             ShapeFilter::Amphora => "Amfore",
             ShapeFilter::Festive => "Praznične",
+            ShapeFilter::Newest => "Nove",
         }
     }
 
@@ -122,13 +134,14 @@ impl ShapeFilter {
             ShapeFilter::Rect => Icon::Rect,
             ShapeFilter::Ellipse => Icon::Ellipse,
             ShapeFilter::Amphora => Icon::Amphora,
-            ShapeFilter::Festive => return None,
+            ShapeFilter::Festive | ShapeFilter::Newest => return None,
         })
     }
 
     pub fn matches_design(self, d: &TemplateEntry) -> bool {
         match self {
             ShapeFilter::Festive => d.builtin && FESTIVE.contains(&d.id.as_str()),
+            ShapeFilter::Newest => d.builtin && NEWEST.contains(&d.id.as_str()),
             _ => self.matches(&d.template.shape),
         }
     }
@@ -140,8 +153,8 @@ impl ShapeFilter {
             ShapeFilter::Rect => matches!(shape, Shape::Rect { .. }),
             ShapeFilter::Ellipse => matches!(shape, Shape::Ellipse { .. }),
             ShapeFilter::Amphora => matches!(shape, Shape::Amphora { .. }),
-            // priložnost ni lastnost oblike
-            ShapeFilter::Festive => false,
+            // priložnost in novost nista lastnosti oblike
+            ShapeFilter::Festive | ShapeFilter::Newest => false,
         }
     }
 }

@@ -1,0 +1,113 @@
+name = "Stara etiketa 95 x 53 mm"
+description = "Ovalna za kraft papir s pisalnim strojem, čmrljem in prekinjenim robom"
+
+[shape]
+kind = "ellipse"
+width = 95.0
+height = 53.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#D6BA8C"
+stops = [
+  { offset = 0.0, color = "#D6BA8C" },
+  { offset = 1.0, color = "#C29F6C" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 45.6
+ry = 24.6
+stroke = "#241C14"
+stroke_width = 0.55
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 44.2
+ry = 23.2
+stroke = "#241C14"
+stroke_width = 0.2
+style = { dash = [1.1, 0.8] }
+
+[[element]]
+type = "image"
+file = "slika:cmrlj-gravura#241C14"
+x = 0.0
+y = -18.4
+w = 11.0
+h = 7.4
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -8.6
+max_width = 70.0
+runs = [
+  { text = "{VRSTA}", font = "special-elite", weight = 400, size = 6.2, color = "#241C14" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -1.6
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.6, color = "#241C14" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 6.2, color = "#241C14" },
+]
+
+[[element]]
+type = "text"
+id = "rok_lot"
+place = "line"
+y = 3.6
+max_width = 74.0
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#241C14" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = 6.9
+max_width = 74.0
+runs = [
+  { text = "Država porekla: {drzava}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#241C14" },
+]
+
+[[element]]
+type = "text"
+id = "packer_all"
+place = "line"
+y = 10.2
+max_width = 76.0
+runs = [
+  { text = "{oznaka}: {polnilec}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#241C14" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 14.6
+max_width = 54.0
+runs = [
+  { text = "{navodilo_1}", font = "roboto-condensed", weight = 400, size = 2.0, color = "#241C14" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 17.4
+max_width = 54.0
+runs = [
+  { text = "{navodilo_2}", font = "roboto-condensed", weight = 400, size = 2.0, color = "#241C14" },
+]

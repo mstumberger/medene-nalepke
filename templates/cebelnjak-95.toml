@@ -1,0 +1,123 @@
+name = "Čebelnjak 95 x 95 mm"
+description = "Smetanova kvadratna z veliko gravuro čebelnjaka in temno zelenim imenom"
+
+[shape]
+kind = "rect"
+width = 95.0
+height = 95.0
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF6E6"
+stops = [
+  { offset = 0.0, color = "#FBF6E6" },
+  { offset = 1.0, color = "#EFE4C6" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 91.0
+h = 91.0
+stroke = "#25432F"
+stroke_width = 0.6
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 89.2
+h = 89.2
+stroke = "#25432F"
+stroke_width = 0.18
+
+[[element]]
+type = "image"
+file = "slika:cebelnjak-gravura#25432F"
+x = 0.0
+y = -23.5
+w = 62.0
+h = 36.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 2.6
+max_width = 80.0
+runs = [
+  { text = "{vrsta}", font = "bitter", weight = 700, size = 9.0, color = "#25432F" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 7.8
+max_width = 70.0
+runs = [
+  { text = "{podnaslov}", font = "bitter", weight = 400, size = 2.6, color = "#8A5A06", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 17.2
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 3.2, color = "#25432F" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 8.2, color = "#25432F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 23.6
+max_width = 78.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.8, color = "#25432F" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 28.0
+max_width = 78.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.8, color = "#25432F" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 33.4
+max_width = 78.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.8, color = "#25432F" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 37.4
+max_width = 78.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.8, color = "#25432F" },
+]
+
+[[element]]
+type = "text"
+id = "note"
+place = "line"
+y = 42.6
+max_width = 80.0
+runs = [
+  { text = "{navodilo}", font = "source-sans-3", weight = 400, size = 2.3, color = "#25432F" },
+]

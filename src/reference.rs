@@ -54,7 +54,7 @@ pub fn svg(references: &[Reference], (w, h): (f64, f64), assets: Option<&Path>) 
     let mut s = String::new();
     for r in references.iter().take(MAX_REFERENCES).map(Reference::sanitized).filter(|r| r.visible) {
         let Some(path) = render::resolve_image(&r.file, assets) else { continue };
-        let Some(aspect) = render::image_aspect(&path) else { continue };
+        let Some(aspect) = render::picture_aspect(&path) else { continue };
         let rh = (r.w / aspect).min(4.0 * MAX_LABEL_MM);
         let (x, y) = (w / 2.0 + r.x - r.w / 2.0, h / 2.0 + r.y - rh / 2.0);
         if let Some(tag) = render::image_tag(&path, x, y, r.w, rh) {
