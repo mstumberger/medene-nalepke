@@ -1,0 +1,7 @@
+#!/bin/sh
+# Ask the two install questions.
+set -e
+. /usr/share/debconf/confmodule
+db_input high medene-nalepke/menu || true
+db_input high medene-nalepke/desktop-shortcut || true
+db_go || true

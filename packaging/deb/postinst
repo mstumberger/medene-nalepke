@@ -1,0 +1,167 @@
+#!/bin/bash
+# Create or remove the menu item and the desktop shortcut according to the debconf answers.
+#
+# For testing without root, source this file and call mn_apply with MN_TEST_ROOT set to a
+# temporary folder. The variable is ignored when running as root.
+set -e
+
+MN_ROOT=""
+if [ "$(id -u)" -ne 0 ]; then
+    MN_ROOT=${MN_TEST_ROOT:-}
+fi
+MN_SOURCE="$MN_ROOT/usr/share/medene-nalepke/medene-nalepke.desktop"
+MN_MENU="$MN_ROOT/usr/share/applications/medene-nalepke.desktop"
+MN_STATE_DIR="$MN_ROOT/var/lib/medene-nalepke"
+MN_RECORD="$MN_STATE_DIR/shortcut"   # line 1: shortcut path, line 2: its owner
+
+mn_valid_user() {
+    local LC_ALL=C
+    [[ $1 =~ ^[a-z_][a-z0-9_-]*$ ]]
+}
+
+mn_home_of() {
+    if [ -n "$MN_ROOT" ]; then
+        printf '%s\n' "$MN_ROOT/home/$1"
+    else
+        getent passwd "$1" | cut -d: -f6
+    fi
+}
+
+mn_graphical_user() {
+    command -v loginctl >/dev/null 2>&1 || return 1
+    local id rest props
+    while read -r id rest; do
+        props=$(loginctl show-session "$id" -p Active -p Class -p Type -p Name 2>/dev/null) || continue
+        grep -qx 'Active=yes' <<<"$props" || continue
+        grep -qx 'Class=user' <<<"$props" || continue
+        grep -qxE 'Type=(x11|wayland|mir)' <<<"$props" || continue
+        sed -n 's/^Name=//p' <<<"$props"
+        return 0
+    done < <(loginctl list-sessions --no-legend 2>/dev/null)
+    return 1
+}
+
+# Print the installing user, or fail. The first candidate found is the only one considered.
+mn_installing_user() {
+    local user=""
+    if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+        user=$SUDO_USER
+    elif [[ ${PKEXEC_UID:-} =~ ^[1-9][0-9]*$ ]]; then
+        user=$(getent passwd "$PKEXEC_UID" | cut -d: -f1)
+    else
+        user=$(mn_graphical_user) || return 1
+    fi
+    mn_valid_user "$user" && [ "$user" != root ] || return 1
+    printf '%s\n' "$user"
+}
+
+# Run a command with the rights of the user and a clean environment. Everything that reads
+# or writes inside a home folder goes through here, so root never follows a link there.
+mn_as_user() {
+    local user=$1 home uid
+    shift
+    home=$(mn_home_of "$user")
+    [ -n "$home" ] || return 1
+    local -a vars=("HOME=$home" "PATH=/usr/sbin:/usr/bin:/sbin:/bin")
+    if [ -n "$MN_ROOT" ]; then
+        env -i "${vars[@]}" "$@"
+        return
+    fi
+    uid=$(id -u "$user") || return 1
+    if [ -S "/run/user/$uid/bus" ]; then
+        vars+=("XDG_RUNTIME_DIR=/run/user/$uid" "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus")
+    fi
+    runuser -u "$user" -- env -i "${vars[@]}" "$@"
+}
+
+# Accept only an existing directory strictly inside the home folder; print its real path.
+mn_checked_dir() {
+    local user=$1 home=$2 dir=$3 real_home real_dir
+    [[ $dir == /* && $dir != *$'\n'* ]] || return 1
+    real_home=$(mn_as_user "$user" realpath -e -- "$home" 2>/dev/null) || return 1
+    real_dir=$(mn_as_user "$user" realpath -e -- "$dir" 2>/dev/null) || return 1
+    [ "$real_home" != / ] || return 1
+    [[ $real_dir == "$real_home"/* && $real_dir != *$'\n'* ]] || return 1
+    mn_as_user "$user" test -d "$real_dir" || return 1
+    printf '%s\n' "$real_dir"
+}
+
+mn_desktop_dir() {
+    local user=$1 home dir
+    home=$(mn_home_of "$user")
+    [ -n "$home" ] || return 1
+    dir=$(mn_as_user "$user" xdg-user-dir DESKTOP 2>/dev/null) || dir=""
+    mn_checked_dir "$user" "$home" "$dir" || mn_checked_dir "$user" "$home" "$home/Desktop"
+}
+
+# Delete the shortcut this package created, as its owner. Only that one file.
+mn_remove_shortcut() {
+    [ -f "$MN_RECORD" ] && [ ! -L "$MN_RECORD" ] || return 0
+    local path="" user=""
+    { IFS= read -r path; IFS= read -r user; } < "$MN_RECORD" || true
+    if [[ $path == /*/medene-nalepke.desktop ]] && mn_valid_user "$user"; then
+        mn_as_user "$user" rm -f -- "$path" >/dev/null 2>&1 || true
+    fi
+    rm -f -- "$MN_RECORD"
+}
+
+mn_create_shortcut() {
+    local user dir dest old=""
+    user=$(mn_installing_user) || return 0
+    dir=$(mn_desktop_dir "$user") || return 0
+    dest="$dir/medene-nalepke.desktop"
+    if [ -f "$MN_RECORD" ]; then
+        IFS= read -r old < "$MN_RECORD" || true
+        [ "$old" = "$dest" ] || mn_remove_shortcut
+    fi
+    # Never write through a link or into something that is not a plain file.
+    if mn_as_user "$user" test -L "$dest"; then return 0; fi
+    if mn_as_user "$user" test -e "$dest" && ! mn_as_user "$user" test -f "$dest"; then return 0; fi
+    mn_as_user "$user" install -m 0755 -T -- "$MN_SOURCE" "$dest" || return 0
+    mkdir -p -- "$MN_STATE_DIR" || return 0
+    printf '%s\n%s\n' "$dest" "$user" > "$MN_RECORD" || return 0
+    if [ -z "$MN_ROOT" ]; then
+        mn_as_user "$user" gio set "$dest" metadata::trusted true >/dev/null 2>&1 || true
+    fi
+}
+
+mn_refresh_caches() {
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q "$MN_ROOT/usr/share/applications" >/dev/null 2>&1 || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -t -f "$MN_ROOT/usr/share/icons/hicolor" >/dev/null 2>&1 || true
+    fi
+}
+
+# mn_apply <menu: true|false> <shortcut: true|false>
+mn_apply() {
+    if [ "$1" = true ]; then
+        install -D -m 0644 -- "$MN_SOURCE" "$MN_MENU"
+    else
+        rm -f -- "$MN_MENU"
+    fi
+    # The shortcut is a convenience: nothing about it may fail the installation.
+    if [ "$2" = true ]; then
+        mn_create_shortcut || true
+    else
+        mn_remove_shortcut || true
+    fi
+    mn_refresh_caches
+}
+
+mn_main() {
+    [ "${1:-}" = configure ] || return 0
+    . /usr/share/debconf/confmodule
+    local menu shortcut
+    db_get medene-nalepke/menu
+    menu=$RET
+    db_get medene-nalepke/desktop-shortcut
+    shortcut=$RET
+    db_stop
+    mn_apply "$menu" "$shortcut"
+}
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+    mn_main "$@"
+fi

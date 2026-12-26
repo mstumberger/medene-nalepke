@@ -1,0 +1,64 @@
+#!/bin/bash
+# Delete what postinst created: the menu item and the recorded desktop shortcut.
+#
+# For testing without root, source this file and call mn_remove_all / mn_purge_state with
+# MN_TEST_ROOT set to a temporary folder. The variable is ignored when running as root.
+set -e
+
+MN_ROOT=""
+if [ "$(id -u)" -ne 0 ]; then
+    MN_ROOT=${MN_TEST_ROOT:-}
+fi
+MN_MENU="$MN_ROOT/usr/share/applications/medene-nalepke.desktop"
+MN_STATE_DIR="$MN_ROOT/var/lib/medene-nalepke"
+MN_RECORD="$MN_STATE_DIR/shortcut"   # line 1: shortcut path, line 2: its owner
+
+mn_remove_shortcut() {
+    [ -f "$MN_RECORD" ] && [ ! -L "$MN_RECORD" ] || return 0
+    local path="" user="" LC_ALL=C
+    { IFS= read -r path; IFS= read -r user; } < "$MN_RECORD" || true
+    if [[ $path == /*/medene-nalepke.desktop && $user =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+        # As the owner, so that root never follows a link inside a home folder.
+        if [ -n "$MN_ROOT" ]; then
+            rm -f -- "$path" || true
+        else
+            runuser -u "$user" -- rm -f -- "$path" >/dev/null 2>&1 || true
+        fi
+    fi
+    rm -f -- "$MN_RECORD"
+}
+
+mn_remove_all() {
+    rm -f -- "$MN_MENU"
+    mn_remove_shortcut || true
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q "$MN_ROOT/usr/share/applications" >/dev/null 2>&1 || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -t -f "$MN_ROOT/usr/share/icons/hicolor" >/dev/null 2>&1 || true
+    fi
+}
+
+mn_purge_state() {
+    rm -rf -- "$MN_STATE_DIR"
+}
+
+mn_main() {
+    case "${1:-}" in
+        remove)
+            mn_remove_all
+            ;;
+        purge)
+            mn_remove_all
+            mn_purge_state
+            if [ -e /usr/share/debconf/confmodule ]; then
+                . /usr/share/debconf/confmodule
+                db_purge
+            fi
+            ;;
+    esac
+}
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+    mn_main "$@"
+fi
