@@ -7,6 +7,7 @@ use medene_nalepke::app::{theme, App, Session};
 use medene_nalepke::config::{Appearance, Config};
 use medene_nalepke::data::safety;
 use medene_nalepke::model::Fields;
+use medene_nalepke::template::Element;
 use medene_nalepke::profile::Profile;
 use medene_nalepke::sheet::SlotContent;
 use std::sync::Once;
@@ -429,4 +430,36 @@ fn appearance_window_changes_only_the_look() {
     ui.click("Končano");
     assert!(!ui.sees("Kot sistem"));
     assert_eq!(ui.on_sheet(), sheet);
+}
+
+#[test]
+fn a_font_is_chosen_in_the_picker_and_undone() {
+    let mut ui = Ui::new(&format!("uredi:{ROUND}"), |_| {});
+    let fonts = |ui: &Ui| -> Vec<String> {
+        let t = &ui.app.session().current.as_ref().unwrap().template;
+        t.elements.iter().flat_map(|l| if let Element::Text(te) = &l.el { te.runs.iter().map(|r| r.font.clone()).collect() } else { Vec::new() }).collect()
+    };
+    let key = |ui: &mut Ui, key: egui::Key, modifiers: egui::Modifiers| {
+        ui.step(vec![Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }]);
+        ui.settle();
+    };
+    let before = fonts(&ui);
+    ui.click("GOZDNI MED");
+    ui.click("Rokkitt");
+    assert!(ui.sees("Dobri pari") && ui.sees("Serifne"));
+    ui.click("Playfair Display");
+    assert_eq!(fonts(&ui).iter().filter(|f| *f == "playfair-display").count(), 1, "predogled na nalepki");
+    ui.click("Končano");
+    assert!(!ui.sees("Dobri pari"));
+    assert_eq!(ui.cfg().font_recent, ["playfair-display"]);
+    key(&mut ui, egui::Key::Z, egui::Modifiers::COMMAND);
+    assert_eq!(fonts(&ui), before);
+
+    // puščica pokaže naslednjo pisavo, Esc vrne prejšnjo
+    ui.click("Rokkitt");
+    key(&mut ui, egui::Key::ArrowDown, egui::Modifiers::NONE);
+    assert_ne!(fonts(&ui), before);
+    key(&mut ui, egui::Key::Escape, egui::Modifiers::NONE);
+    assert_eq!(fonts(&ui), before);
+    assert!(!ui.sees("Dobri pari") && ui.sees("Vsebina in slog"), "izbirnik zaprt, plast še izbrana");
 }

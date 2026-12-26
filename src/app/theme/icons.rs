@@ -49,6 +49,8 @@ pub enum Icon {
     Moon,
     Screen,
     More,
+    Star,
+    StarFull,
 }
 
 /// Nariše ikono v kvadrat `r`.
@@ -73,6 +75,24 @@ pub fn paint(p: &egui::Painter, r: Rect, icon: Icon, color: impl Into<Color32>) 
         p.rect_stroke(Rect::from_min_max(at(x0, y0), at(x1, y1)), 1.0, s, StrokeKind::Middle);
     };
     match icon {
+        Icon::Star | Icon::StarFull => {
+            let pts: Vec<Pos2> = (0..10)
+                .map(|i| {
+                    let a = -PI / 2.0 + PI * i as f32 / 5.0;
+                    let q = if i % 2 == 0 { 0.48 } else { 0.21 };
+                    at(0.5 + q * a.cos(), 0.54 + q * a.sin())
+                })
+                .collect();
+            if icon == Icon::StarFull {
+                // zvezda ni izbočena: petkotnik v sredini in pet krakov
+                let inner: Vec<Pos2> = pts.iter().skip(1).step_by(2).copied().collect();
+                p.add(Shape::convex_polygon(inner, color, Stroke::NONE));
+                for i in (0..10).step_by(2) {
+                    p.add(Shape::convex_polygon(vec![pts[(i + 9) % 10], pts[i], pts[i + 1]], color, Stroke::NONE));
+                }
+            }
+            p.add(Shape::closed_line(pts, s));
+        }
         Icon::Text => {
             line(&[(0.15, 0.3), (0.15, 0.15), (0.85, 0.15), (0.85, 0.3)]);
             line(&[(0.5, 0.15), (0.5, 0.87)]);

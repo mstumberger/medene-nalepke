@@ -64,6 +64,17 @@ impl History {
         Some(step.template)
     }
 
+    /// Zavrže zadnji korak (preklican predogled) in vrne stanje pred njim; ponoviti ga ni mogoče.
+    pub fn discard(&mut self) -> Option<Template> {
+        self.last = None;
+        self.undo.pop_back().map(|s| s.template)
+    }
+
+    /// Stanje pred zadnjim korakom.
+    pub fn previous(&self) -> Option<&Template> {
+        self.undo.back().map(|s| &s.template)
+    }
+
     pub fn redo(&mut self, current: &Template) -> Option<Template> {
         let step = self.redo.pop()?;
         self.last = None;

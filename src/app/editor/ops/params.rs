@@ -502,6 +502,10 @@ pub fn family_label(name: &str) -> String {
     }
     name.split('-')
         .map(|w| {
+            // kratice v imenih pisav
+            if ["eb", "im", "sc"].contains(&w) {
+                return w.to_uppercase();
+            }
             let mut c = w.chars();
             c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
         })
