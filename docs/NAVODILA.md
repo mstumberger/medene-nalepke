@@ -363,6 +363,10 @@ namestil.«, ni nič narobe s programom, ki ga imaš: uporabljaj ga naprej in to
 Če programa v njegovi mapi ni mogoče zamenjati, je nova različica v mapi Prenosi. Zapri program in
 zaženi datoteko, ki jo napiše okno.
 
+**Če imaš v Linuxu program iz paketa** (`.deb`), te sistem pred namestitvijo vpraša za geslo. Če okno za
+geslo zapreš ali namestitev ne uspe, je preverjen paket v mapi Prenosi. Namestiš ga tako, da ga
+dvoklikneš, ali v terminalu v tej mapi z ukazom, ki ga napiše okno (`sudo apt install ./...`).
+
 **Kaj program pošlje:** ob zagonu, največ enkrat na dan, vpraša spletno stran GitHub, katera različica je
 zadnja. GitHub pri tem vidi naslov IP tvojega računalnika in različico programa. O tebi, tvojih nalepkah
 in računalniku program ne pošlje ničesar. Brez interneta vse drugo deluje enako.

@@ -127,6 +127,24 @@ Get the latest version from the [Releases page](https://github.com/mstumberger/m
 - **Linux:** `medene-nalepke-linux-x86_64`. Run `chmod +x medene-nalepke-linux-x86_64`, then start it.
   Printing needs CUPS.
 
+### Debian or Ubuntu package
+
+Build a `.deb` from a Linux binary you already have (the one from the Releases page, or
+`target/release/medene-nalepke`), then install it:
+
+```
+packaging/deb/build-deb.sh medene-nalepke-linux-x86_64
+cd dist
+sudo apt install ./medene-nalepke_<version>_amd64.deb
+```
+
+The installation asks two questions, both "yes" by default: add the program to the application menu,
+and put a shortcut on your desktop. To change the answers later, run
+`sudo dpkg-reconfigure medene-nalepke`.
+
+A program installed from the package updates itself too: it downloads the new package, checks its
+signature, and the system asks for your password before installing it.
+
 ## Quick start
 
 1. Start the program and answer the first start wizard: your data, your printer, your sheet.
