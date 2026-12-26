@@ -277,6 +277,11 @@ impl Layer {
         if !self.name.trim().is_empty() {
             return self.name.trim().to_string();
         }
+        if let Element::Image { file, .. } = &self.el {
+            if let Some((clip, _)) = crate::clipart::named(file) {
+                return format!("Slika: {}", clip.name);
+            }
+        }
         let fixed = match &self.el {
             Element::Text(t) => {
                 let all: String = t.runs.iter().map(|r| r.text.as_str()).collect();

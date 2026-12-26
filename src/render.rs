@@ -1,5 +1,6 @@
 //! Izris nalepke v SVG (enote mm).
 use crate::barcode;
+use crate::clipart;
 use crate::pyrand::PyRandom;
 use crate::template::*;
 use crate::text::{self, Outline, Run};
@@ -333,8 +334,18 @@ pub fn clean_svg(data: &[u8]) -> Option<(Vec<u8>, f64, f64)> {
     Some((out.into_bytes(), w, h))
 }
 
+/// Od kod pride slika: datoteka ali knjižnica v programu (ime `slika:...`).
+pub(crate) enum Picture {
+    File(PathBuf),
+    Clip(Vec<u8>),
+}
+
 /// Preverjena slika: vrsta, vsebina za vgradnjo, širina in višina.
-fn load_image(path: &Path) -> Option<(&'static str, Vec<u8>, f64, f64)> {
+fn load_image(picture: &Picture) -> Option<(&'static str, Vec<u8>, f64, f64)> {
+    let path = match picture {
+        Picture::File(path) => path,
+        Picture::Clip(svg) => return clean_svg(svg).map(|(data, w, h)| ("image/svg+xml", data, w, h)),
+    };
     let mime = image_mime(path)?;
     let meta = std::fs::metadata(path).ok()?;
     if !meta.is_file() || meta.len() > MAX_IMAGE_BYTES {
@@ -361,7 +372,16 @@ fn load_image(path: &Path) -> Option<(&'static str, Vec<u8>, f64, f64)> {
 
 /// Razmerje širina : višina slike svg, png ali jpg (za velikost okvirja ob dodajanju).
 pub fn image_aspect(path: &Path) -> Option<f64> {
-    load_image(path).map(|(_, _, w, h)| w / h)
+    load_image(&Picture::File(path.to_path_buf())).map(|(_, _, w, h)| w / h)
+}
+
+/// Enako za sliko iz knjižnice (`slika:...`).
+pub fn clip_aspect(file: &str) -> Option<f64> {
+    load_image(&Picture::Clip(clipart::named_svg(file)?)).map(|(_, _, w, h)| w / h)
+}
+
+pub(crate) fn picture_aspect(picture: &Picture) -> Option<f64> {
+    load_image(picture).map(|(_, _, w, h)| w / h)
 }
 
 /// Varnost: ime slike v predlogi je nezaupljivo. Relativno ime velja samo znotraj `assets`
@@ -369,7 +389,15 @@ pub fn image_aspect(path: &Path) -> Option<f64> {
 /// Namesto imena datoteke v `Element::Image`: logotip čebelarja, ki je na nalepki.
 pub const PROFILE_LOGO: &str = "{logotip}";
 
-pub(crate) fn resolve_image(file: &str, assets: Option<&Path>) -> Option<PathBuf> {
+pub(crate) fn resolve_image(file: &str, assets: Option<&Path>) -> Option<Picture> {
+    // slika iz knjižnice: nikoli pot na disku
+    if clipart::is_named(file) {
+        return clipart::named_svg(file).map(Picture::Clip);
+    }
+    resolve_file(file, assets).map(Picture::File)
+}
+
+fn resolve_file(file: &str, assets: Option<&Path>) -> Option<PathBuf> {
     let p = Path::new(file);
     // omrežne poti (\\strežnik\...) bi že ob branju povzročile prijavo na tuj računalnik
     if file.starts_with("\\\\") || file.starts_with("//") || p.components().any(|c| c == Component::ParentDir) {
@@ -387,8 +415,8 @@ pub(crate) fn resolve_image(file: &str, assets: Option<&Path>) -> Option<PathBuf
     (full.starts_with(&dir) && full.is_file() && image_mime(&full).is_some()).then_some(full)
 }
 
-pub(crate) fn image_tag(path: &Path, x: f64, y: f64, w: f64, h: f64) -> Option<String> {
-    let (mime, data, _, _) = load_image(path)?;
+pub(crate) fn image_tag(picture: &Picture, x: f64, y: f64, w: f64, h: f64) -> Option<String> {
+    let (mime, data, _, _) = load_image(picture)?;
     let b64 = base64::engine::general_purpose::STANDARD.encode(data);
     Some(format!(
         r#"<image x="{x:.3}" y="{y:.3}" width="{w:.3}" height="{h:.3}" preserveAspectRatio="xMidYMid meet" xlink:href="data:{mime};base64,{b64}"/>"#
@@ -396,11 +424,11 @@ pub(crate) fn image_tag(path: &Path, x: f64, y: f64, w: f64, h: f64) -> Option<S
 }
 
 /// Slika z izrezom, zrcaljenjem ali raztegom v okviru w × h s središčem (cx, cy).
-fn styled_image(path: &Path, cx: f64, cy: f64, w: f64, h: f64, st: &Style) -> Option<String> {
+fn styled_image(picture: &Picture, cx: f64, cy: f64, w: f64, h: f64, st: &Style) -> Option<String> {
     if !st.flip_h && !st.flip_v && !st.stretch && st.crop.is_none() {
-        return image_tag(path, cx - w / 2.0, cy - h / 2.0, w, h);
+        return image_tag(picture, cx - w / 2.0, cy - h / 2.0, w, h);
     }
-    let (mime, data, iw, ih) = load_image(path)?;
+    let (mime, data, iw, ih) = load_image(picture)?;
     let [l, t, r, b] = st.crop.unwrap_or_default();
     let (vx, vy, vw, vh) = (l * iw, t * ih, (1.0 - l - r) * iw, (1.0 - t - b) * ih);
     let (fw, fh) = if st.stretch {
@@ -422,8 +450,10 @@ fn styled_image(path: &Path, cx: f64, cy: f64, w: f64, h: f64, st: &Style) -> Op
     Some(format!(r#"<g transform="translate({cx:.3} {cy:.3}) scale({sx} {sy}) translate({:.3} {:.3})">{svg}</g>"#, -cx, -cy))
 }
 
-fn image_problem(file: &Path) -> String {
-    let name: String = file.file_name().unwrap_or(file.as_os_str()).to_string_lossy().chars().take(60).collect();
+fn image_problem(file: &str) -> String {
+    let path = Path::new(file);
+    let shown = if clipart::is_named(file) { file.into() } else { path.file_name().unwrap_or(path.as_os_str()).to_string_lossy() };
+    let name: String = shown.chars().filter(|c| !c.is_control()).take(60).collect();
     format!("Slike »{name}« ni mogoče prebrati, zato je ni na nalepki.")
 }
 
@@ -1074,7 +1104,7 @@ fn free_element(layer: &Layer, at: impl Fn(f64, f64) -> (f64, f64, f64), curved:
             let file = if file == PROFILE_LOGO { logo } else { file.as_str() };
             let img = resolve_image(file, o.assets_dir.as_deref()).and_then(|p| styled_image(&p, cx, cy, *w, *h, style));
             let Some(img) = img else {
-                problems.push(image_problem(Path::new(file)));
+                problems.push(image_problem(file));
                 return None;
             };
             let img = if tr.is_empty() { format!("{img}\n") } else { format!("<g{tr}>{img}</g>\n") };
