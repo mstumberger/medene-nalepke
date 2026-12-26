@@ -21,6 +21,7 @@ temnega vklopiš pod [Videz programa](#videz-programa).
 - [Kaj mora biti na nalepki](#kaj-mora-biti-na-nalepki)
 - [Pomoč](#pomoč)
 - [Videz programa](#videz-programa)
+- [Nova različica programa](#nova-različica-programa)
 - [Varnostne kopije](#varnostne-kopije)
 - [Nalepka po e-pošti](#nalepka-po-e-pošti)
 - [Že potiskane nalepke](#že-potiskane-nalepke)
@@ -346,6 +347,34 @@ animacij« izklopiš gibanje na zaslonu.
 
 Klikni »Več«, nato »O programu...«. Tam piše, katero različico programa imaš, in katere so licence.
 Gumb »Sporoči napako ali predlog« odpre stran, kjer lahko sporočiš napako. »Zapri« zapre okno.
+
+## Nova različica programa
+
+Ko izide nova različica, se na vrhu okna pokaže gumb »Nova različica«.
+
+1. Klikni »Nova različica«. Okno pove, kaj je novega.
+2. Klikni »Posodobi in znova zaženi«. Program prenese novo različico, se zapre in se znova odpre.
+   Nalepke in nastavitve ostanejo. Če imaš neshranjene spremembe, te prej vpraša, ali jih shrani.
+3. Če zdaj nimaš časa, klikni »Pozneje«. Gumb »Nova različica« te počaka.
+
+Program namesti samo različico s pravim podpisom. Če napiše »Posodobitev ni varna, zato je nisem
+namestil.«, ni nič narobe s programom, ki ga imaš: uporabljaj ga naprej in to povej tistemu, ki ti pomaga.
+
+Če programa v njegovi mapi ni mogoče zamenjati, je nova različica v mapi Prenosi. Zapri program in
+zaženi datoteko, ki jo napiše okno.
+
+**Kaj program pošlje:** ob zagonu, največ enkrat na dan, vpraša spletno stran GitHub, katera različica je
+zadnja. GitHub pri tem vidi naslov IP tvojega računalnika in različico programa. O tebi, tvojih nalepkah
+in računalniku program ne pošlje ničesar. Brez interneta vse drugo deluje enako.
+
+**Kako to izklopiš:** klikni »Več«, nato »O programu...«, in odstrani kljukico »Samodejno preveri nove
+različice«. Z gumbom »Preveri zdaj« lahko še vedno preveriš sam.
+
+### Program se po posodobitvi ne zažene
+
+Če se nova različica ne zažene, program sam vrne prejšnjo. Če se vseeno nič ne odpre, poglej v mapo s
+programom: datoteki `medene-nalepke.exe.staro` izbriši končnico `.staro` (pokvarjeno
+`medene-nalepke.exe` prej izbriši) in jo zaženi.
 
 ## Varnostne kopije
 

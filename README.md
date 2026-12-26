@@ -79,6 +79,8 @@ and macOS, and an "O programu" (about) window.
 - Series and CSV import (one row, one label)
 - Check of mandatory data before printing and a plain language rules screen
 - Daily automatic backups (the last 10 are kept), crash recovery, export and import of designs
+- Updates: at most once a day the program asks GitHub for the newest release (this can be switched off). It
+  installs one only after a click, and only if its signature and checksum are right
 - An "O programu" (about) window under "Več": version, links to the source code and the issue tracker, licences
 
 **Print**
@@ -121,6 +123,7 @@ Get the latest version from the [Releases page](https://github.com/mstumberger/m
   and double click it. The file is not code signed, so Windows SmartScreen may show
   "Windows protected your PC". Click **More info**, then **Run anyway**. Do this only for a
   file downloaded from this repository; you can compare its checksum with `SHA256SUMS.txt`.
+  Later versions are offered by the program itself.
 - **Linux:** `medene-nalepke-linux-x86_64`. Run `chmod +x medene-nalepke-linux-x86_64`, then start it.
   Printing needs CUPS.
 
@@ -173,6 +176,8 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 
 - Printing on real paper, including alignment on real label sheets
 - Running on Windows: during development the program was only cross compiled and checked by the compiler
+- Updating: tested against a stand-in for GitHub and on Linux; replacing the running program on Windows, what
+  SmartScreen or an antivirus program says about it, and an update from a real release were not tried
 - macOS (not built or tried)
 - Reading printed EAN and QR codes with a scanner
 - Paper sizes other than A4
@@ -191,6 +196,18 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 
 - Release: **Actions - Release - Run workflow**, enter a version such as `v1.0.0`.
   Nothing is built on push or pull request.
+- The version input must equal `v` plus the version in `Cargo.toml` (also in `Cargo.lock`), otherwise the
+  release stops. Raise it in a pull request first. Use plain `v1.2.3`: anything else is never offered as an update.
+- Releases are signed (Ed25519 over `SHA256SUMS.txt`, whose first line names the version). Once, before the first
+  signed release: make a key with
+  `openssl genpkey -algorithm ed25519 -out key.pem` outside the repository, write the output of
+  `openssl pkey -in key.pem -pubout` into `src/update/javni-kljuc.txt` in place of `NI KLJUCA` and commit it, and store
+  `key.pem` as the repository secret `RELEASE_SIGNING_KEY`. Without the secret or the public key the workflow stops.
+- Keep a copy of the private key in a safe place. Programs that are already installed accept only this key: if it is
+  lost, they need one manual download; if it leaks, make a new pair and ask users to download by hand.
+- A program built without a public key only shows that a new version exists; it never installs one.
+- Check a release by hand: `openssl pkeyutl -verify -rawin -pubin -inkey src/update/javni-kljuc.txt -sigfile SHA256SUMS.txt.sig -in SHA256SUMS.txt`,
+  then `sha256sum -c SHA256SUMS.txt`.
 - Website: **Settings - Pages - Deploy from a branch - `main` / `/docs`**.
 
 ## Licence
