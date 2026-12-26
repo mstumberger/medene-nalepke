@@ -1,5 +1,6 @@
 //! Ročaji, premik, velikost in zasuk ene plasti.
 use super::*;
+use crate::render::text_fit;
 // ---------- ročaji ----------
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,10 +59,17 @@ pub fn handles(el: &Element, shape: &Shape, g: &Geom, pad: f64) -> Vec<(Handle, 
             let at = |r: f64, a: f64| (cx + r * a.sin(), cy - r * a.cos());
             let da = pad / ro.max(MIN_SIDE_MM);
             let (top, s, e) = (at(ro + pad, mid), at((ri + ro) / 2.0, a0 - da), at((ri + ro) / 2.0, a1 + da));
+            // vogali: levo je začetek loka, zgoraj je zunanja stran
+            let corner = |hd: Handle| {
+                let (sx, sy) = hd.sign();
+                let p = at(if sy < 0.0 { ro + pad } else { (ri - pad).max(0.0) }, if sx < 0.0 { a0 - da } else { a1 + da });
+                (hd, p.0, p.1)
+            };
             let mut out = vec![(Handle::Radius, top.0, top.1), (Handle::AngleStart, s.0, s.1), (Handle::AngleEnd, e.0, e.1)];
             if shape.is_centred() || matches!(el, Element::Text(t) if !is_line(t)) {
                 out.push((Handle::Centre, cx, cy));
             }
+            out.extend(CORNERS.map(corner));
             out
         }
         (_, Geom::Box { cx, cy, w, h, rot_deg }) => {
@@ -226,9 +234,74 @@ pub fn scale_text(te: &mut TextEl, f: f64) -> f64 {
     f
 }
 
+/// Raztegne črke po eni osi; `side` = trenutna mera okvirja v tej osi. Vrne dejanski faktor: okvir ne
+/// izgine in se ne obrne.
+fn stretch_by(s: &mut Stretch, f: f64, side: f64) -> f64 {
+    if !f.is_finite() || side <= 0.0 {
+        return 1.0;
+    }
+    let old = s.0;
+    let least = (old * (MIN_SIDE_MM / side).min(1.0)).max(MIN_STRETCH);
+    s.0 = r5((old * f).clamp(least, MAX_STRETCH));
+    s.0 / old
+}
+
+/// Širina prostora (mm) za besedilo te širine; zaokrožena navzgor, da se besedilo zaradi nje ne zoži.
+pub(super) fn room_for(width: f64) -> f64 {
+    ((width + 0.002) * 1000.0).ceil() / 1000.0
+}
+
+/// Kar je samodejno prilagajanje pri teh podatkih zožilo ali pomanjšalo, zapiše v velikost in raztezanje.
+/// Slika se ne spremeni; od tu naprej izhaja sprememba velikosti iz tega, kar uporabnik vidi.
+pub fn settle_text(t: &mut Template, idx: usize, values: &Values) {
+    let Some(fit) = text_fit(t, idx, values) else { return };
+    let Element::Text(te) = &mut t.elements[idx].el else { return };
+    if fit.scale < 1.0 {
+        te.runs.iter_mut().for_each(|r| r.size = r3(r.size * fit.scale));
+    }
+    if fit.condense < 1.0 {
+        te.stretch_x.0 = r5(te.stretch_x.0 * fit.condense);
+    }
+    // prelomi vrstic ostanejo isti
+    te.wrap_width = r3(te.wrap_width * fit.condense * fit.scale);
+    te.fit_width = room_for(fit.width);
+    finish(&mut t.elements[idx]);
+}
+
+/// Velikost, ki jo je nastavil uporabnik, obvelja: prostor za besedilo je najmanj tako širok kot
+/// besedilo pri teh podatkih. Daljše besedilo se pozneje še vedno prilagodi temu prostoru.
+pub fn keep_text_size(t: &mut Template, idx: usize, values: &Values) {
+    let Some(fit) = text_fit(t, idx, values) else { return };
+    let Element::Text(te) = &mut t.elements[idx].el else { return };
+    te.fit_width = room_for(fit.full);
+    finish(&mut t.elements[idx]);
+}
+
+/// Uveljavi velikost ali raztezanje, vpisano v lastnostih: `before` je besedilo pred vpisom. Vpisano
+/// velja za to, kar je narisano, zato se prej samodejno zoženo besedilo ne zoži še enkrat.
+/// `width` = vpisana je širina črk.
+pub fn typed_text_size(t: &mut Template, idx: usize, before: &TextEl, width: bool, values: &Values) {
+    let Some(Element::Text(typed)) = t.elements.get(idx).map(|l| l.el.clone()) else { return };
+    t.elements[idx].el = Element::Text(before.clone());
+    settle_text(t, idx, values);
+    let Element::Text(te) = &mut t.elements[idx].el else { return };
+    let mut new = TextEl { wrap_width: te.wrap_width, fit_width: te.fit_width, ..typed };
+    for ((n, old), shown) in new.runs.iter_mut().zip(&before.runs).zip(&te.runs) {
+        if n.size == old.size {
+            n.size = shown.size;
+        }
+    }
+    if !width {
+        new.stretch_x = te.stretch_x;
+    }
+    *te = new;
+    keep_text_size(t, idx, values);
+}
+
 /// Povleče ročaj za (dx, dy) mm na strani. `g` je lega plasti pred vlečenjem.
-/// Okvir: nasprotni ročaj ostane na mestu; besedilo in čebelice se povečajo sorazmerno.
-/// Besedilo v krogu: polmer ali kot. Črta: W in E sta krajišči (`keep_aspect` = koti po 15 stopinj).
+/// Okvir: nasprotni ročaj ostane na mestu; čebelice se povečajo sorazmerno.
+/// Besedilo: ročaj na stranici raztegne črke samo po tej osi, vogal jih poveča sorazmerno
+/// (brez `keep_aspect` prosto po obeh oseh). Besedilo v krogu: še polmer ali kot. Črta: W in E sta krajišči (`keep_aspect` = koti po 15 stopinj).
 pub fn resize_layer(t: &mut Template, idx: usize, g: &Geom, handle: Handle, dx: f64, dy: f64, keep_aspect: bool) {
     if !finite(&[dx, dy]) || idx >= t.elements.len() {
         return;
@@ -253,7 +326,7 @@ pub fn resize_layer(t: &mut Template, idx: usize, g: &Geom, handle: Handle, dx: 
             let v = frame.from_page(q.0, q.1);
             (*moved.0, *moved.1) = (r3(v.0), r3(v.1));
         }
-        (Element::Text(te), Geom::Arc { cx, cy, r, a0, a1, .. }) => {
+        (Element::Text(te), Geom::Arc { cx, cy, r, a0, a1, height, .. }) => {
             let mid = (a0 + a1) / 2.0;
             let turn = |a: f64| {
                 let p = (cx + r * a.sin() + dx, cy - r * a.cos() + dy);
@@ -277,6 +350,31 @@ pub fn resize_layer(t: &mut Template, idx: usize, g: &Geom, handle: Handle, dx: 
                     match &frame {
                         Frame::Amphora(_) if is_line(te) => te.offset = r3(te.offset + da * r),
                         _ => te.center_deg = r3(normal_deg(te.center_deg + da.to_degrees())),
+                    }
+                }
+                (Handle::NW | Handle::NE | Handle::SE | Handle::SW, f) => {
+                    let (sx, sy) = handle.sign();
+                    // osnovnica prve vrstice in sredina besedila ostaneta na mestu
+                    let base = match f {
+                        Frame::Amphora(g) if is_line(te) => amphora_r(g, te),
+                        _ => te.r.max(MIN_RADIUS_MM),
+                    };
+                    let (ri, ro) = arc_band(g).unwrap_or((r, r));
+                    let (edge, rim) = (if sx < 0.0 { a0 } else { a1 }, if sy < 0.0 { ro } else { ri });
+                    let (along, up) = ((edge - mid) * base, rim - base);
+                    let p = (cx + rim * edge.sin() + dx, cy - rim * edge.cos() + dy);
+                    let turn = normal_rad((p.0 - cx).atan2(cy - p.1) - edge);
+                    let (to_along, to_up) = (along + turn * base, (p.0 - cx).hypot(p.1 - cy) - base);
+                    if along == 0.0 || up == 0.0 {
+                        return;
+                    }
+                    if keep_aspect {
+                        let k = scale_text(te, (along * to_along + up * to_up) / (along * along + up * up));
+                        te.wrap_width = r3(te.wrap_width * k);
+                    } else {
+                        let k = stretch_by(&mut te.stretch_x, to_along / along, 2.0 * along.abs());
+                        te.wrap_width = r3(te.wrap_width * k);
+                        stretch_by(&mut te.stretch_y, to_up / up, height);
                     }
                 }
                 _ => return,
@@ -311,10 +409,20 @@ pub fn resize_layer(t: &mut Template, idx: usize, g: &Geom, handle: Handle, dx: 
                     (*x, *y, *rx, *ry) = (r3(v.0), r3(v.1), r3(nw / 2.0), r3(nh / 2.0));
                 }
                 Element::Text(te) => {
-                    let f = scale_text(te, f);
-                    te.wrap_width = r3(te.wrap_width * f);
+                    let (fx, fy) = if keep_aspect && sx != 0.0 && sy != 0.0 {
+                        let f = scale_text(te, f);
+                        (f, f)
+                    } else {
+                        let x = if sx == 0.0 { 1.0 } else { stretch_by(&mut te.stretch_x, 1.0 + gx / w, w) };
+                        let y = if sy == 0.0 { 1.0 } else { stretch_by(&mut te.stretch_y, 1.0 + gy / h, h) };
+                        (x, y)
+                    };
+                    te.wrap_width = r3(te.wrap_width * fx);
+                    // sidro se premakne v oseh besedila, nasprotna stran okvirja ostane na mestu
                     let p = frame.to_page(te.x, te.y);
-                    let q = about(p, f);
+                    let (px, py) = (p.0 - fixed.0, p.1 - fixed.1);
+                    let (ax, ay) = (fx * (px * c + py * s), fy * (py * c - px * s));
+                    let q = (fixed.0 + ax * c - ay * s, fixed.1 + ax * s + ay * c);
                     let v = frame.from_page(q.0, q.1);
                     if te.fit_r > 0.0 {
                         te.fit_y = r3(te.fit_y + v.1 - te.y);
@@ -390,7 +498,7 @@ pub fn shown_scale(te: &TextEl, g: &Geom, values: &Values) -> f64 {
             size: r.size,
             tracking: r.tracking,
             color: String::new(),
-            xscale: 1.0,
+            xscale: te.stretch_x.0,
         })
         .collect();
     let shown = match *g {

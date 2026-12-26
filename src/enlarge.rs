@@ -313,7 +313,9 @@ fn narrow(t: &mut Template, i: usize, k: f64, f: &Fields, assets: Option<&Path>)
     }
     let Element::Text(te) = &mut t.elements[i].el else { return false };
     te.max_width = (w * k * 100.0).floor() / 100.0;
-    !te.no_condense
+    // ožji prostor velja tudi za besedilo, ki mu je širino nastavil uporabnik
+    te.fit_width = te.fit_width.min(te.max_width);
+    !te.no_condense && !te.no_fit
 }
 
 type Moved = [(f64, Option<Mask>)];

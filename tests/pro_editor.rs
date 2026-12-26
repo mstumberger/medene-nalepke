@@ -131,7 +131,7 @@ fn a_set_scales_and_rotates_as_one() {
 
 #[test]
 fn scaling_a_set_keeps_text_sizes_in_proportion_and_within_limits() {
-    let t = doc(round(), vec![text(0.0, -10.0, "A", 30.0), text(0.0, 10.0, "B", 3.0)]);
+    let t = doc(round(), vec![text(0.0, -10.0, "A", 500.0), text(0.0, 10.0, "B", 3.0)]);
     let items = draw(&t).items;
     assert_eq!(ops::scale_limit(&t, &[0, 1], 10.0), 2.0);
     let mut big = t.clone();
@@ -140,7 +140,7 @@ fn scaling_a_set_keeps_text_sizes_in_proportion_and_within_limits() {
         Element::Text(te) => (te.runs[0].size, te.y),
         _ => panic!(),
     };
-    assert_eq!(size(0), (60.0, -20.0));
+    assert_eq!(size(0), (1000.0, -20.0));
     assert_eq!(size(1), (6.0, 20.0));
 }
 

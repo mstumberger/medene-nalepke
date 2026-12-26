@@ -441,6 +441,11 @@ struct Laid {
     total: f64,
     /// razmik med osnovnicami (mm)
     lh: f64,
+    /// raztezanje črk po višini
+    tall: f64,
+    /// samodejno prilagajanje: zoženje črk in nato pomanjšanje (1 = ni)
+    condense: f64,
+    scale: f64,
 }
 
 impl Laid {
@@ -451,7 +456,8 @@ impl Laid {
     fn heights(&self) -> (f64, f64, f64) {
         let Some(r) = self.runs().max_by(|a, b| a.size.total_cmp(&b.size)) else { return (0.0, 0.0, 0.0) };
         let m = text::metrics(&r.family, r.weight, r.italic);
-        (m.ascender * r.size, m.descender * r.size, m.cap_height * r.size)
+        let size = r.size * self.tall;
+        (m.ascender * size, m.descender * size, m.cap_height * size)
     }
     /// Višina od prve do zadnje osnovnice.
     fn drop(&self) -> f64 {
@@ -554,7 +560,71 @@ fn trim_end(line: &mut [Run]) {
 /// Najmočnejše zoženje črk, preden se besedilo začne manjšati.
 pub const MIN_CONDENSE: f64 = 0.65;
 
+/// Kako je besedilo narisano glede na nastavljeno velikost.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Fit {
+    /// samodejno zoženje črk in nato pomanjšanje (1 = ni)
+    pub condense: f64,
+    pub scale: f64,
+    /// narisana širina (mm) in širina brez prilagajanja
+    pub width: f64,
+    pub full: f64,
+}
+
+/// Samodejno prilagajanje besedila `idx` pri teh podatkih; `None`, če plast ni besedilo ali je prazna.
+pub fn text_fit(t: &Template, idx: usize, v: &Values) -> Option<Fit> {
+    let el = t.elements.get(idx)?.el.sanitized();
+    let Element::Text(te) = &el else { return None };
+    let room = match t.shape.sanitized() {
+        Shape::Amphora { width, margin } => amphora_room(&Amph::new(width, margin), te),
+        _ => centred_room(te),
+    };
+    let l = lay(te, v, room, &mut Vec::new())?;
+    Some(Fit { condense: l.condense, scale: l.scale, width: l.total, full: l.total / (l.condense * l.scale) })
+}
+
+/// Prostor za besedilo po obliki nalepke (okrogla, pravokotna, ovalna).
+fn centred_room(te: &TextEl) -> Option<f64> {
+    match te.place {
+        Place::Line | Place::Arc => {
+            let mut lim = f64::INFINITY;
+            if te.max_width > 0.0 {
+                lim = lim.min(te.max_width);
+            }
+            if te.fit_r > 0.0 {
+                lim = lim.min(chord(te.fit_y, te.fit_r));
+            }
+            lim.is_finite().then_some(lim)
+        }
+        Place::ArcTop | Place::ArcBottom => circle_room(te),
+    }
+}
+
+/// Prostor za besedilo na amfori: med poševnima stranicama.
+fn amphora_room(g: &Amph, te: &TextEl) -> Option<f64> {
+    let margin = if te.margin > 0.0 { te.margin } else { 4.2 };
+    match te.place {
+        Place::Line | Place::Arc => Some(g.avail(amphora_text_r(g, te), margin)),
+        Place::ArcTop | Place::ArcBottom => circle_room(te),
+    }
+}
+
+fn circle_room(te: &TextEl) -> Option<f64> {
+    (te.max_deg > 0.0).then(|| te.max_deg.to_radians() * te.r.max(MIN_ARC_R))
+}
+
+/// Globina osnovnice besedila na amfori.
+fn amphora_text_d(g: &Amph, te: &TextEl) -> f64 {
+    if te.from_bottom { g.depth() - te.d } else { te.d }
+}
+
+/// Polmer osnovnice; globina iz predloge ne sme čez središče loka.
+fn amphora_text_r(g: &Amph, te: &TextEl) -> f64 {
+    (g.r_out - amphora_text_d(g, te)).max(1.0)
+}
+
 /// Razreši vezave, izmeri, prelomi in po potrebi zoži ali pomanjša besedilo na `limit` mm.
+/// Širina, ki jo je besedilu dal uporabnik (`fit_width`), ima prednost pred ožjim prostorom.
 fn lay(t: &TextEl, v: &Values, limit: Option<f64>, warnings: &mut Vec<Warning>) -> Option<Laid> {
     let mut runs: Vec<Run> = Vec::new();
     for (i, r) in t.runs.iter().enumerate() {
@@ -566,7 +636,7 @@ fn lay(t: &TextEl, v: &Values, limit: Option<f64>, warnings: &mut Vec<Warning>) 
             size: r.size,
             tracking: r.tracking,
             color: r.color.clone(),
-            xscale: 1.0,
+            xscale: t.stretch_x.0,
         };
         push_caps(&mut runs, run, t.caps_of(i));
     }
@@ -587,13 +657,13 @@ fn lay(t: &TextEl, v: &Values, limit: Option<f64>, warnings: &mut Vec<Warning>) 
     let widest = |lines: &[Vec<Run>]| lines.iter().map(|l| text::width(l)).fold(0.0, f64::max);
     let smallest = |lines: &[Vec<Run>]| lines.iter().flatten().map(|r| r.size).fold(f64::INFINITY, f64::min);
     let mut total = widest(&lines);
-    let mut scale = 1.0;
-    if let Some(lim) = limit {
+    let (mut condense, mut scale) = (1.0, 1.0);
+    if let Some(lim) = limit.filter(|_| !t.no_fit).map(|l| l.max(t.fit_width)) {
         if total > lim {
             // najprej zoži črke (višina ostane), šele nato pomanjšaj pisavo
             if !t.no_condense {
-                let squeeze = (lim / total).max(MIN_CONDENSE);
-                lines = lines.iter().map(|l| text::condensed(l, squeeze)).collect();
+                condense = (lim / total).max(MIN_CONDENSE);
+                lines = lines.iter().map(|l| text::condensed(l, condense)).collect();
                 total = widest(&lines);
             }
             // pisava nikoli ni manjša od najmanjše dovoljene
@@ -602,16 +672,17 @@ fn lay(t: &TextEl, v: &Values, limit: Option<f64>, warnings: &mut Vec<Warning>) 
             total = widest(&lines);
         }
     }
-    let min_size = smallest(&lines);
+    let tall = t.stretch_y.0;
+    let min_size = smallest(&lines) * tall;
     if scale < 0.999 || min_size < MIN_TEXT_MM - 1e-9 {
         let label: String = lines.iter().flatten().map(|r| r.text.as_str()).collect::<String>();
         let label: String = label.trim().chars().take(28).collect();
         warnings.push(Warning { text: label, scale, min_size });
     }
     let size = lines.iter().flatten().map(|r| r.size).fold(0.0, f64::max);
-    let lh = size * if t.line_spacing > 0.0 { t.line_spacing } else { DEFAULT_LINE_SPACING };
+    let lh = size * tall * if t.line_spacing > 0.0 { t.line_spacing } else { DEFAULT_LINE_SPACING };
     let lines = lines.into_iter().map(|runs| Line { width: text::width(&runs), runs }).collect();
-    Some(Laid { lines, total, lh })
+    Some(Laid { lines, total, lh, tall, condense, scale })
 }
 
 fn printed(t: &TextEl, v: &Values, l: &Laid) -> Printed {
@@ -622,10 +693,10 @@ fn printed(t: &TextEl, v: &Values, l: &Laid) -> Printed {
     let quantity = written().filter(|r| !number.is_empty() && r.text.contains(&number));
     let source: String = t.runs.iter().map(|r| r.text.as_str()).collect();
     Printed {
-        quantity_height: quantity.filter(|_| source.contains("{kolicina}")).map(|r| metrics(r).digit_height * r.size).reduce(f64::min),
+        quantity_height: quantity.filter(|_| source.contains("{kolicina}")).map(|r| metrics(r).digit_height * r.size * l.tall).reduce(f64::min),
         source,
         text: l.lines.iter().map(|line| line.runs.iter().map(|r| r.text.as_str()).collect::<String>()).collect::<Vec<_>>().join(" "),
-        x_height: written().map(|r| metrics(r).x_height * r.size).reduce(f64::min).unwrap_or(0.0),
+        x_height: written().map(|r| metrics(r).x_height * r.size * l.tall).reduce(f64::min).unwrap_or(0.0),
     }
 }
 
@@ -650,7 +721,7 @@ fn straight_text(te: &TextEl, l: &Laid, ax: f64, ay: f64, out: &mut String) -> G
     };
     for (i, line) in l.lines.iter().enumerate() {
         let (s, down) = (shift(line.width), l.lh * i as f64);
-        out.push_str(&text::place(&line.runs, line.width, |d| (ax + (d + s) * cs - down * sn, ay + (d + s) * sn + down * cs, rot), ol.as_ref()));
+        out.push_str(&text::place_tall(&line.runs, line.width, l.tall, |d| (ax + (d + s) * cs - down * sn, ay + (d + s) * sn + down * cs, rot), ol.as_ref()));
     }
     let (up, down, _) = l.heights();
     let (s, ly) = (shift(l.total), (down - up) / 2.0 + l.drop() / 2.0);
@@ -667,7 +738,7 @@ fn circle_text(te: &TextEl, l: &Laid, (acx, acy): (f64, f64), mid: f64, bottom: 
         // naslednja vrstica je pod prejšnjo: zgoraj bliže središču, spodaj dlje od njega
         let ri = if bottom { r + l.lh * i as f64 } else { (r - l.lh * i as f64).max(MIN_ARC_R) };
         let turn = if l.lines.len() > 1 { side(te.align) * (half - line.width / 2.0 / ri) } else { 0.0 };
-        out.push_str(&text::place(&line.runs, line.width, |d| {
+        out.push_str(&text::place_tall(&line.runs, line.width, l.tall, |d| {
             let th = if bottom { PI + mid - turn - d / ri } else { mid + turn + d / ri };
             (acx + ri * th.sin(), acy - ri * th.cos(), if bottom { th - PI } else { th })
         }, ol.as_ref()));
@@ -1253,22 +1324,9 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
             laid.push(None);
             continue;
         };
-        let limit = match te.place {
-            Place::Line | Place::Arc => {
-                let mut lim = f64::INFINITY;
-                if te.max_width > 0.0 {
-                    lim = lim.min(te.max_width);
-                }
-                if te.fit_r > 0.0 {
-                    lim = lim.min(chord(te.fit_y, te.fit_r));
-                }
-                lim.is_finite().then_some(lim)
-            }
-            Place::ArcTop | Place::ArcBottom => (te.max_deg > 0.0).then(|| te.max_deg.to_radians() * te.r.max(MIN_ARC_R)),
-        };
         // skrito besedilo ohrani svojo širino (sidro čebelic), opozoril pa ne daje
         let mut hidden = Vec::new();
-        let l = lay(te, v, limit, if layer.visible { &mut warnings } else { &mut hidden });
+        let l = lay(te, v, centred_room(te), if layer.visible { &mut warnings } else { &mut hidden });
         if let Some(l) = &l {
             if layer.visible && layer.opacity > 0.0 {
                 prints.push(printed(te, v, l));
@@ -1600,9 +1658,6 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
     let mut warnings = Vec::new();
     let mut prints = Vec::new();
     let mut problems = Vec::new();
-    let text_d = |te: &TextEl| if te.from_bottom { g.depth() - te.d } else { te.d };
-    // polmer osnovnice; globina iz predloge ne sme čez središče loka
-    let text_r = |te: &TextEl| (g.r_out - text_d(te)).max(1.0);
     let mut laid: Vec<Option<Laid>> = Vec::new();
     // id -> (širina, zamik, globina)
     let mut info: HashMap<&str, (f64, f64, f64)> = HashMap::new();
@@ -1611,19 +1666,14 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
             laid.push(None);
             continue;
         };
-        let margin = if te.margin > 0.0 { te.margin } else { 4.2 };
-        let limit = match te.place {
-            Place::Line | Place::Arc => Some(g.avail(text_r(te), margin)),
-            Place::ArcTop | Place::ArcBottom => (te.max_deg > 0.0).then(|| te.max_deg.to_radians() * te.r.max(MIN_ARC_R)),
-        };
         let mut hidden = Vec::new();
-        let l = lay(te, v, limit, if layer.visible { &mut warnings } else { &mut hidden });
+        let l = lay(te, v, amphora_room(g, te), if layer.visible { &mut warnings } else { &mut hidden });
         if let Some(l) = &l {
             if layer.visible && layer.opacity > 0.0 {
                 prints.push(printed(te, v, l));
             }
             if !te.id.is_empty() {
-                info.insert(te.id.as_str(), (l.total, te.offset, text_d(te)));
+                info.insert(te.id.as_str(), (l.total, te.offset, amphora_text_d(g, te)));
             }
         }
         laid.push(l);
@@ -1782,7 +1832,7 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
             }
             Element::Text(te) => laid.map(|l| match te.place {
                 Place::Line | Place::Arc => {
-                    let r = text_r(te);
+                    let r = amphora_text_r(g, te);
                     let ol = outline_of(te);
                     let half = l.total / 2.0;
                     let mut last = r;
@@ -1791,7 +1841,7 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
                         // več vrstic: poravnava znotraj najdaljše
                         let turn = if l.lines.len() > 1 { side(te.align) * (half / r - line.width / 2.0 / ri) } else { 0.0 };
                         let base = if i == 0 { te.offset } else { te.offset / r * ri };
-                        out.push_str(&text::place(&line.runs, line.width, |q| {
+                        out.push_str(&text::place_tall(&line.runs, line.width, l.tall, |q| {
                             let phi = (q + base) / ri + turn;
                             let (x, y) = g.pt(ri, phi);
                             (x, y, phi)

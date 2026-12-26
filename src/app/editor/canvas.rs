@@ -297,9 +297,11 @@ impl Canvas {
             let k = self.scale();
             // ročaji na sredini stranic le, če je zanje prostor
             let line = matches!(l.el, Element::LineShape { .. });
+            // tudi drobno besedilo se da raztegniti
+            let (wide, high) = if matches!(l.el, Element::Text(_)) { (16.0, 14.0) } else { (40.0, 30.0) };
             list.retain(|(hd, _)| match hd {
-                Handle::N | Handle::S => w * k >= 40.0,
-                Handle::E | Handle::W => line || h * k >= 30.0,
+                Handle::N | Handle::S => w * k >= wide,
+                Handle::E | Handle::W => line || h * k >= high,
                 _ => true,
             });
             if ops::rotation(&l.el, &t.shape).is_some() {
@@ -429,12 +431,9 @@ impl Canvas {
                 let pointer = (start.0 - cx).atan2(cy - start.1).to_degrees();
                 return Some(Drag::Rotate { origin: from, idx, centre: (cx, cy), offset_deg: now - pointer });
             }
-            // samodejno pomanjšano besedilo: vlečenje izhaja iz velikosti, ki jo uporabnik vidi
-            if let (Element::Text(te), Geom::Box { .. }, Some(d)) = (&mut from.elements[idx].el, &geom, &self.drawn) {
-                let shown = ops::shown_scale(te, &geom, &d.fields.values());
-                if shown < 0.999 {
-                    ops::scale_text(te, shown);
-                }
+            // samodejno zoženo ali pomanjšano besedilo: vlečenje izhaja iz tega, kar uporabnik vidi
+            if let (true, Some(d)) = (handle.sign() != (0.0, 0.0), &self.drawn) {
+                ops::settle_text(&mut from, idx, &d.fields.values_for(t));
             }
             return Some(Drag::Handle { origin: from, start, idx, geom, handle });
         }
@@ -503,8 +502,8 @@ impl Canvas {
             }
             Drag::Handle { origin, start, idx, geom, handle } => {
                 let mut t = origin.clone();
-                // slika naj se ne raztegne, zato zanjo velja obratno
-                let keep = mods.shift != matches!(t.elements[*idx].el, Element::Image { .. });
+                // slika in besedilo naj se na vogalu ne raztegneta, zato zanju velja obratno
+                let keep = mods.shift != matches!(t.elements[*idx].el, Element::Image { .. } | Element::Text(_));
                 let (mut dx, mut dy) = (at.0 - start.0, at.1 - start.1);
                 if let (true, false, Geom::Box { rot_deg, .. }) = (snapping, keep, geom) {
                     if *rot_deg == 0.0 && !matches!(t.elements[*idx].el, Element::Text(_) | Element::LineShape { .. }) {
@@ -515,6 +514,10 @@ impl Canvas {
                     }
                 }
                 ops::resize_layer(&mut t, *idx, geom, *handle, dx, dy, keep);
+                if handle.sign() != (0.0, 0.0) {
+                    let values = ed.fields(s).values_for(&t);
+                    ops::keep_text_size(&mut t, *idx, &values);
+                }
                 if snapping && matches!(handle, Handle::AngleStart | Handle::AngleEnd) {
                     self.guides = ops::snap_arc(&mut t, *idx, tolerance);
                 }
@@ -1135,7 +1138,12 @@ fn handle_cursor(h: Handle, g: &Geom) -> CursorIcon {
         },
         _ => {
             let (sx, sy) = h.sign();
-            sx.atan2(-sy).to_degrees() + if let Geom::Box { rot_deg, .. } = *g { rot_deg } else { 0.0 }
+            let turn = match *g {
+                Geom::Box { rot_deg, .. } => rot_deg,
+                Geom::Arc { a0, a1, .. } => (if sx < 0.0 { a0 } else { a1 }).to_degrees(),
+                Geom::Whole => 0.0,
+            };
+            sx.atan2(-sy).to_degrees() + turn
         }
     };
     // osem smeri, nasprotni sta enaki

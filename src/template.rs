@@ -428,6 +428,18 @@ pub enum Align {
 }
 fn is_center(a: &Align) -> bool { *a == Align::Center }
 
+/// Raztezanje črk po eni osi: 1 = naravna oblika pisave.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(transparent)]
+pub struct Stretch(pub f64);
+
+impl Default for Stretch {
+    fn default() -> Self {
+        Stretch(1.0)
+    }
+}
+fn is_natural(s: &Stretch) -> bool { *s == Stretch::default() }
+
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum Place {
@@ -518,6 +530,18 @@ pub struct TextEl {
     /// predolgo besedilo se ne zoži, ampak takoj pomanjša (privzeto se najprej zoži in ohrani višino)
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub no_condense: bool,
+    /// brez samodejnega prilagajanja: besedilo je vedno narisano v nastavljeni velikosti
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub no_fit: bool,
+    /// širina (mm), ki jo je uporabnik dal besedilu, ko mu je sam nastavil velikost; prostor za besedilo
+    /// ni nikoli ožji od nje. 0 = velja samo prostor po obliki nalepke
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub fit_width: f64,
+    /// raztezanje črk po širini in po višini
+    #[serde(default, skip_serializing_if = "is_natural")]
+    pub stretch_x: Stretch,
+    #[serde(default, skip_serializing_if = "is_natural")]
+    pub stretch_y: Stretch,
     /// Line: zasuk okrog sidra (x, y) v stopinjah, + v smeri urinega kazalca
     #[serde(default, skip_serializing_if = "is_zero")]
     pub rotation: f64,
@@ -937,6 +961,10 @@ impl Element {
                     r.color = safe_color(&r.color);
                 }
                 len(&mut t.wrap_width);
+                t.fit_width = num(t.fit_width, 0.0, MAX_FIT_MM, 0.0);
+                for s in [&mut t.stretch_x, &mut t.stretch_y] {
+                    s.0 = num(s.0, MIN_STRETCH, MAX_STRETCH, 1.0);
+                }
                 t.line_spacing = num(t.line_spacing, 0.0, 5.0, 0.0);
                 t.caps.truncate(t.runs.len());
             }
@@ -1015,7 +1043,12 @@ pub const MAX_DATA_CHARS: usize = 1000;
 
 /// Meji velikosti pisave pri izrisu (mm).
 pub const MIN_FONT_MM: f64 = 0.3;
-pub const MAX_FONT_MM: f64 = 100.0;
+/// Tehnična meja: večkrat večje črke od največje nalepke, ki je še smiselna.
+pub const MAX_FONT_MM: f64 = 1000.0;
+/// Meji raztezanja črk (besedilo ne izgine in se ne obrne).
+pub const MIN_STRETCH: f64 = 0.05;
+pub const MAX_STRETCH: f64 = 50.0;
+const MAX_FIT_MM: f64 = 1e6;
 
 impl Template {
     pub fn from_toml(s: &str) -> Result<Self, String> {
@@ -1357,6 +1390,7 @@ pub fn convert(t: &Template, to: &Shape) -> (Template, Vec<String>) {
                     run.size = r((run.size * k).clamp(MIN_FONT_MM, MAX_FONT_MM));
                 }
                 te.stroke_width = r(te.stroke_width * k);
+                te.fit_width = r(te.fit_width * k);
                 (te.wrap_width, te.max_width, te.margin) = (r(te.wrap_width * sx), r(te.max_width * sx), r(te.margin * sx));
                 (te.r, te.cx, te.cy) = (r(te.r * k), px(te.cx), py(te.cy));
                 let size = te.runs.iter().map(|x| x.size).fold(0.0, f64::max);

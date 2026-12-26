@@ -157,12 +157,23 @@ pub fn place(
     pos: impl Fn(f64) -> (f64, f64, f64),
     outline: Option<&Outline>,
 ) -> String {
+    place_tall(runs, total, 1.0, pos, outline)
+}
+
+/// Kot `place`; črke so po višini raztegnjene za `tall`, širina ostane.
+pub fn place_tall(
+    runs: &[Run],
+    total: f64,
+    tall: f64,
+    pos: impl Fn(f64) -> (f64, f64, f64),
+    outline: Option<&Outline>,
+) -> String {
     let mut out = String::new();
     let mut s = -total / 2.0;
     for r in runs {
         let (glyphs, upm, font) = shape(r);
         let k = r.size / upm;
-        let kx = k * r.xscale;
+        let (kx, ky) = (k * r.xscale, k * tall);
         let mut d = String::new();
         for g in &glyphs {
             let a = g.adv * kx;
@@ -177,10 +188,10 @@ pub fn place(
                 m: [
                     c * kx,
                     sn * kx,
-                    sn * k,
-                    -c * k,
-                    ox + c * kx * gx + sn * k * gy,
-                    oy + sn * kx * gx - c * k * gy,
+                    sn * ky,
+                    -c * ky,
+                    ox + c * kx * gx + sn * ky * gy,
+                    oy + sn * kx * gx - c * ky * gy,
                 ],
             };
             font.face.outline_glyph(GlyphId(g.id), &mut b);
