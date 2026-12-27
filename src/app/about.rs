@@ -92,7 +92,7 @@ impl AboutWindow {
     fn body(&mut self, ui: &mut egui::Ui, (sponsors, donate, bank): Support, updates: Option<(&mut Updates, &mut Config)>) {
         Self::heading(ui);
         ui.add_space(6.0);
-        wrapped(ui, "Program za oblikovanje in tiskanje nalepk za kozarce medu. Je brezplačen in z odprto kodo.");
+        wrapped(ui, "Program za oblikovanje in tiskanje nalepk za kozarce medu. Izvorna koda je prosto dostopna.");
         if let Some((updates, cfg)) = updates {
             updates.section(ui, cfg);
         }
@@ -105,7 +105,8 @@ impl AboutWindow {
         });
 
         theme::section_header(ui, "Licence");
-        wrapped(ui, "Program: GPL-3.0-or-later.");
+        wrapped(ui, "Program: Licenca Medene nalepke 1.0.");
+        wrapped(ui, "Za male čebelarje je brezplačen; če imaš več kot 40 panjev, ga uporabljaš v podjetju ali bi ga rad prodajal, prej vprašaj avtorja na GitHubu.");
         wrapped(ui, "Pisave: SIL Open Font License 1.1, Special Elite pa Apache License 2.0.");
         wrapped(ui, "Priložene sličice: CC0 (javna last), z Openclipart.");
         ui.add_space(2.0);
