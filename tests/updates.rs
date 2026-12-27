@@ -743,14 +743,19 @@ mod linux {
     #[test]
     fn running_program_can_be_replaced() {
         let b = Bench::new();
-        fs::copy("/bin/sleep", b.exe()).unwrap();
+        // Lupina teče pod katerim koli imenom in brez drugih programov čaka na vhod. `/bin/sleep` ni
+        // primeren: kjer so osnovni ukazi en sam program, se kopija z drugim imenom takoj konča.
+        fs::copy("/bin/sh", b.exe()).unwrap();
         // drug preizkus lahko ravno zaganja proces in za hip drži to datoteko
         let mut child = (0..50)
             .find_map(|_| {
                 std::thread::sleep(Duration::from_millis(20));
-                std::process::Command::new(b.exe()).arg("30").spawn().ok()
+                std::process::Command::new(b.exe()).args(["-c", "read vrstica"]).stdin(std::process::Stdio::piped()).spawn().ok()
             })
             .unwrap();
+        // da zamenjava zares zadene program, ki teče, in ne takega, ki se je že končal
+        std::thread::sleep(Duration::from_millis(200));
+        assert!(child.try_wait().unwrap().is_none());
         let done = b.engine.install(b.download().unwrap());
         let alive = child.try_wait().unwrap().is_none();
         child.kill().unwrap();
