@@ -46,18 +46,18 @@ stroke_width = 0.2
 type = "text"
 id = "naslov"
 place = "line"
-y = -18.4
+y = -18.8
 x = 17.0
 max_width = 56.0
 runs = [
-  { text = "{vrsta}", font = "im-fell-english", weight = 400, size = 10.0, color = "#3F2F1D" },
+  { text = "{vrsta}", font = "im-fell-english", weight = 400, size = 9.6, color = "#3F2F1D" },
 ]
 
 [[element]]
 type = "text"
 id = "podnaslov"
 place = "line"
-y = -13.6
+y = -13.2
 x = 17.0
 max_width = 52.0
 runs = [

@@ -1,0 +1,101 @@
+name = "Pokrovček kremni 54 mm"
+description = "Za pokrov: nežno satje v smetanasti barvi, za kremni med"
+
+[shape]
+kind = "round"
+diameter = 54.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F6E7C6"
+stops = [
+  { offset = 0.0, color = "#F6E7C6" },
+  { offset = 1.0, color = "#F2E3C3" },
+]
+
+[[element]]
+type = "honeycomb"
+mode = "radial"
+cell = 2.75
+color = "#CFAE74"
+stroke_width = 0.37
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 22.87
+ry = 22.87
+fill = "#FFFDF7"
+stroke = "#8B6226"
+stroke_width = 0.42
+
+[[element]]
+type = "image"
+file = "slika:kozarec-medu-preprost"
+x = 0.0
+y = -15.25
+w = 7.2
+h = 8.05
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -5.72
+max_width = 37.25
+runs = [
+  { text = "{vrsta}", font = "bitter", weight = 900, size = 5.46, color = "#8B6226" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 2.33
+max_width = 42.48
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.29, color = "#4D3A20" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 6.56, color = "#4D3A20" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 6.78
+max_width = 40.66
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.12, color = "#4D3A20" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 9.74
+max_width = 38.02
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.12, color = "#4D3A20" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 12.71
+max_width = 34.16
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.12, color = "#4D3A20" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.67
+max_width = 28.61
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.12, color = "#4D3A20" },
+]

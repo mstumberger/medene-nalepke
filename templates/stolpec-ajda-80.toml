@@ -1,0 +1,144 @@
+name = "Ajdov stolpec 80 mm"
+description = "Rožnat navpični pas z gravuro ajde, besedilo poravnano na levi rob"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFBF7"
+stops = [
+  { offset = 0.0, color = "#FFFBF7" },
+  { offset = 1.0, color = "#FDF9F5" },
+]
+
+[[element]]
+type = "path"
+x = -30.75
+y = 0.0
+w = 22.5
+h = 74.4
+fill = "#C9697A"
+points = [
+  { x = -0.5, y = 0.0, hout = [-0.5, -0.103] },
+  { x = -0.2306, y = -0.2922, hin = [-0.4068, -0.204], hout = [-0.0543, -0.3803] },
+  { x = 0.5, y = -0.5, hin = [0.1984, -0.4522] },
+  { x = 0.5, y = 0.5, hout = [0.1984, 0.4522] },
+  { x = -0.2306, y = 0.2922, hin = [-0.0543, 0.3803], hout = [-0.4068, 0.204] },
+  { x = -0.5, y = 0.0, hin = [-0.5, 0.103] },
+]
+
+[[element]]
+type = "image"
+file = "slika:ajda#FFFFFF"
+x = -28.6
+y = 0.0
+w = 15.0
+h = 38.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -12.5
+x = -15.3
+align = "left"
+max_width = 44.43
+runs = [
+  { text = "{vrsta}", font = "archivo-narrow", weight = 700, size = 7.95, color = "#5B2434" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -15.3
+y1 = -5.8
+x2 = -3.3
+y2 = -5.8
+stroke = "#C9697A"
+stroke_width = 0.8
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.0
+x = -15.3
+align = "left"
+max_width = 51.02
+runs = [
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 9.0, color = "#4A2A30" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 9.9
+x = -15.3
+align = "left"
+max_width = 50.41
+runs = [
+  { text = "Neto količina", font = "archivo-narrow", weight = 400, size = 2.4, color = "#4A2A30" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 16.2
+x = -15.3
+align = "left"
+max_width = 47.88
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.4, color = "#4A2A30" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 19.7
+x = -15.3
+align = "left"
+max_width = 45.82
+runs = [
+  { text = "Država porekla: {drzava}", font = "archivo-narrow", weight = 400, size = 2.4, color = "#4A2A30" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 23.8
+x = -15.3
+align = "left"
+max_width = 42.66
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.4, color = "#4A2A30" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 27.3
+x = -15.3
+align = "left"
+max_width = 39.08
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.4, color = "#4A2A30" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 30.8
+x = -15.3
+align = "left"
+max_width = 34.23
+runs = [
+  { text = "{lot}", font = "archivo-narrow", weight = 400, size = 2.4, color = "#4A2A30" },
+]

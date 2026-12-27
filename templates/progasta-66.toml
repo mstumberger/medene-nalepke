@@ -1,0 +1,126 @@
+name = "Progasta čebela 66 mm"
+description = "Rumeno-črne proge kot na čebeli, vesela nalepka za otroke"
+
+[shape]
+kind = "round"
+diameter = 66.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFCB2E"
+stops = [
+  { offset = 0.0, color = "#FFCB2E" },
+  { offset = 1.0, color = "#FBC82D" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -5.95
+w = 70.0
+h = 13.1
+fill = "#FFF9E6"
+points = [
+  { x = 0.467, y = -0.5, hout = [0.4899, -0.181] },
+  { x = 0.4999, y = 0.5, hin = [0.501, 0.1585] },
+  { x = -0.4999, y = 0.5, hout = [-0.501, 0.1585] },
+  { x = -0.467, y = -0.5, hin = [-0.4899, -0.181] },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 6.5
+w = 69.99
+h = 11.8
+fill = "#2A1D0B"
+points = [
+  { x = 0.5, y = -0.5, hout = [0.499, -0.1581] },
+  { x = 0.4676, y = 0.5, hin = [0.4881, 0.1802] },
+  { x = -0.4676, y = 0.5, hout = [-0.4881, 0.1802] },
+  { x = -0.5, y = -0.5, hin = [-0.499, -0.1581] },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -13.1
+w = 65.38
+h = 1.2
+fill = "#2A1D0B"
+points = [
+  { x = 0.4926, y = -0.5, hout = [0.4952, -0.1692] },
+  { x = 0.5, y = 0.5, hin = [0.4976, 0.1642] },
+  { x = -0.5, y = 0.5, hout = [-0.4976, 0.1642] },
+  { x = -0.4926, y = -0.5, hin = [-0.4952, -0.1692] },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebelica-nasmejana"
+x = 0.0
+y = -22.0
+w = 15.0
+h = 16.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -3.4
+max_width = 54.13
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 8.42, color = "#2A1D0B" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.3
+max_width = 54.88
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 500, size = 2.6, color = "#FFCB2E" },
+  { text = "{kolicina}", font = "barlow", weight = 700, size = 8.0, color = "#FFCB2E" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 16.1
+max_width = 49.09
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow", weight = 500, size = 2.2, color = "#2A1D0B" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 19.05
+max_width = 44.52
+runs = [
+  { text = "{naslov}", font = "barlow", weight = 500, size = 2.2, color = "#2A1D0B" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 22.0
+max_width = 38.54
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow", weight = 500, size = 2.2, color = "#2A1D0B" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 24.95
+max_width = 30.32
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow", weight = 500, size = 2.2, color = "#2A1D0B" },
+]

@@ -21,7 +21,7 @@ fn every_built_in_design_passes_the_rules_with_sample_data() {
 
 #[test]
 fn every_ornament_draws_on_every_shape_in_its_colours() {
-    for (id, _) in &template::BUILTIN[..4] {
+    for id in ["klasicna-okrogla-60", "klasicna-amfora", "klasicna-pravokotna", "klasicna-ovalna"] {
         let shape = template::builtin(id).unwrap().shape;
         for (kind, name, ..) in OrnamentKind::ALL {
             let mut t = template::blank(shape.clone(), name);

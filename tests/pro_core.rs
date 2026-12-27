@@ -4,7 +4,7 @@ use medene_nalepke::app::editor::{add_layer, ops, outline_decorations, Decor, Ne
 use medene_nalepke::barcode;
 use medene_nalepke::model::Fields;
 use medene_nalepke::output;
-use medene_nalepke::render::{clean_svg, render, Amph, Geom, Options, Rendered};
+use medene_nalepke::render::{clean_svg, render, text_fit, Amph, Geom, Options, Rendered};
 use medene_nalepke::template::*;
 use std::fs;
 use std::path::PathBuf;
@@ -278,9 +278,12 @@ fn line_breaks_make_several_lines_with_alignment() {
     assert!((geom_box(&spaced, 0).3 - h1 - 8.0).abs() < 1e-9);
 
     for (align, edge) in [(Align::Left, 0.0), (Align::Right, -1.0), (Align::Center, -0.5)] {
-        let r = draw(&design(rect_shape(), vec![text(TextEl { align, ..paragraph("Med\nGozdni med") })]));
-        let (cx, _, w, _) = geom_box(&r, 0);
-        assert!((cx - w / 2.0 - (30.0 + edge * w)).abs() < 1e-9, "{align:?}");
+        let t = design(rect_shape(), vec![text(TextEl { align, ..paragraph("Med\nGozdni med") })]);
+        // na robu je črnilo; okvir ima še prazen prostor ob skrajnih črkah, na obeh straneh enako
+        let ink = text_fit(&t, 0, &Fields::reference().values()).unwrap().ink;
+        let (cx, _, w, _) = geom_box(&draw(&t), 0);
+        assert!(ink < w && w - ink < 1.0, "{ink} {w}");
+        assert!((cx - ink / 2.0 - (30.0 + edge * ink)).abs() < 1e-9, "{align:?}");
     }
 }
 

@@ -1,0 +1,90 @@
+name = "Pokrovček medeni 45 mm"
+description = "Za pokrov: ime v sredini, podatki tečejo po medenem robu"
+
+[shape]
+kind = "round"
+diameter = 45.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F2B02C"
+stops = [
+  { offset = 0.0, color = "#F2B02C" },
+  { offset = 1.0, color = "#EEAD2B" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 15.4
+ry = 15.4
+fill = "#FFFBEF"
+
+[[element]]
+type = "text"
+id = "rok_por"
+place = "arc_top"
+r = 16.9
+max_deg = 176.0
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   Država porekla: {drzava}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.05, color = "#3A2208" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "arc_bottom"
+r = 18.7
+max_deg = 150.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "archivo-narrow", weight = 400, size = 2.05, color = "#3A2208" },
+]
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-silhueta#3A2208"
+x = 0.0
+y = -8.6
+w = 10.0
+h = 8.2
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 1.2
+max_width = 28.47
+runs = [
+  { text = "{vrsta}", font = "archivo-narrow", weight = 700, size = 5.09, color = "#3A2208" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -6.0
+y1 = 3.0
+x2 = 6.0
+y2 = 3.0
+stroke = "#3A2208"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.2
+max_width = 31.87
+runs = [
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 5.9, color = "#3A2208" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 11.9
+max_width = 16.93
+runs = [
+  { text = "Neto količina", font = "archivo-narrow", weight = 400, size = 2.0, color = "#3A2208" },
+]

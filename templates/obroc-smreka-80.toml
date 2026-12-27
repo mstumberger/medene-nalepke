@@ -1,0 +1,136 @@
+name = "Gozdni obroč 80 mm"
+description = "Ime po loku v temno zelenem obroču, v sredini smrekova vejica s storžem"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#1F4634"
+stops = [
+  { offset = 0.0, color = "#1F4634" },
+  { offset = 1.0, color = "#1C3F2F" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 38.6
+ry = 38.6
+stroke = "#D9A93C"
+stroke_width = 0.35
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 26.6
+ry = 26.6
+fill = "#F7F2E2"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 25.7
+ry = 25.7
+stroke = "#1F4634"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc_top"
+r = 29.3
+max_deg = 176.0
+cx = 0.21
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.4, color = "#FBF6E6", tracking = 0.02 },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "arc_bottom"
+r = 34.2
+max_deg = 150.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "roboto-condensed", weight = 400, size = 2.5, color = "#FBF6E6", tracking = 0.02 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = -31.36
+y = 3.85
+rx = 0.9
+ry = 0.9
+fill = "#D9A93C"
+
+[[element]]
+type = "ellipse_shape"
+x = 31.36
+y = 3.85
+rx = 0.9
+ry = 0.9
+fill = "#D9A93C"
+
+[[element]]
+type = "image"
+file = "slika:smreka-vejica-s-storzem#1F4634"
+x = 0.0
+y = -13.4
+w = 16.0
+h = 18.0
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 7.0
+max_width = 71.2
+runs = [
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 7.0, color = "#22342B" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 10.6
+max_width = 69.83
+runs = [
+  { text = "Neto količina", font = "roboto-condensed", weight = 400, size = 2.2, color = "#22342B" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.2
+max_width = 37.78
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#22342B" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 18.25
+max_width = 31.72
+runs = [
+  { text = "Država porekla: {drzava}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#22342B" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 21.3
+max_width = 22.59
+runs = [
+  { text = "{lot}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#22342B" },
+]

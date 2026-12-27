@@ -1,0 +1,100 @@
+name = "Pokrovček ajdov 54 mm"
+description = "Za pokrov: ajdova vejica na rožnati, spodaj podatki na temni"
+
+[shape]
+kind = "round"
+diameter = 54.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F3C9CC"
+stops = [
+  { offset = 0.0, color = "#F3C9CC" },
+  { offset = 1.0, color = "#EFC6C9" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 15.24
+w = 57.92
+h = 27.52
+fill = "#4A1F2B"
+points = [
+  { x = 0.5, y = -0.5, hout = [0.4934, -0.2302] },
+  { x = 0.3448, y = 0.2101, hin = [0.4379, 0.024], hout = [0.2518, 0.3962] },
+  { x = 0.0, y = 0.5, hin = [0.1284, 0.5] },
+  { x = 0.0, y = 0.5, hout = [-0.1284, 0.5] },
+  { x = -0.3448, y = 0.2101, hin = [-0.2518, 0.3962], hout = [-0.4379, 0.024] },
+  { x = -0.5, y = -0.5, hin = [-0.4934, -0.2302] },
+]
+
+[[element]]
+type = "image"
+file = "slika:ajda#7B2D40"
+x = 0.0
+y = -15.04
+w = 8.47
+h = 12.07
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -2.54
+max_width = 42.73
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 6.64, color = "#5E2132" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 7.94
+max_width = 43.34
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.34, color = "#FFF3EE" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.35, color = "#FFF3EE" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 11.65
+max_width = 40.55
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.17, color = "#FFF3EE" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 14.29
+max_width = 36.86
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.17, color = "#FFF3EE" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 16.94
+max_width = 31.89
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.17, color = "#FFF3EE" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 19.59
+max_width = 24.89
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.17, color = "#FFF3EE" },
+]

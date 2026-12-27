@@ -1,0 +1,122 @@
+name = "Gozdni rob 63,5 mm"
+description = "Smrekov gozd raste iz temno zelenega polja z imenom, nad njim zlato sonce"
+
+[shape]
+kind = "round"
+diameter = 63.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F3E7C6"
+
+[element.style.gradient]
+angle = 90.0
+stops = [
+  { offset = 0.0, color = "#F3E7C6" },
+  { offset = 0.45, color = "#E3D9B4" },
+  { offset = 1.0, color = "#E3D9B4" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 9.0
+y = -17.5
+rx = 6.2
+ry = 6.2
+fill = "#E8A92E"
+
+[[element]]
+type = "image"
+file = "slika:gozd-v-pasu#17382B"
+x = 0.0
+y = -11.2
+w = 60.0
+h = 13.6
+
+[[element]]
+type = "path"
+x = 0.0
+y = 13.08
+w = 67.5
+h = 41.35
+fill = "#17382B"
+points = [
+  { x = 0.4872, y = -0.5, hout = [0.5215, -0.2576] },
+  { x = 0.3913, y = 0.1918, hin = [0.4862, -0.0029], hout = [0.2965, 0.3865] },
+  { x = 0.0, y = 0.5, hin = [0.1524, 0.5] },
+  { x = 0.0, y = 0.5, hout = [-0.1524, 0.5] },
+  { x = -0.3913, y = 0.1918, hin = [-0.2965, 0.3865], hout = [-0.4862, -0.0029] },
+  { x = -0.4872, y = -0.5, hin = [-0.5215, -0.2576] },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 1.2
+max_width = 55.77
+runs = [
+  { text = "{VRSTA}", font = "montserrat", weight = 800, size = 6.27, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 5.0
+max_width = 55.72
+runs = [
+  { text = "{podnaslov}", font = "source-sans-3", weight = 700, size = 2.0, color = "#E9C46A", tracking = 0.3 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 11.7
+max_width = 50.19
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.32, color = "#FFFFFF" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.6, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 15.6
+max_width = 46.76
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.15, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 18.4
+max_width = 42.36
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.15, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 21.2
+max_width = 36.59
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.15, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 24.0
+max_width = 28.66
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.15, color = "#FFFFFF" },
+]

@@ -1,0 +1,160 @@
+name = "Kraft s storžem 66 mm"
+description = "Kremen valovit žig na rjavem papirju s storžem, za smrekov ali hojev med"
+
+[shape]
+kind = "round"
+diameter = 66.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#B78F63"
+stops = [
+  { offset = 0.0, color = "#C39C70" },
+  { offset = 1.0, color = "#A77F54" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 0.0
+w = 62.21
+h = 62.21
+fill = "#F3ECDA"
+points = [
+  { x = 0.0, y = -0.4828, hin = [-0.016, -0.5091], hout = [0.016, -0.5091] },
+  { x = 0.0838, y = -0.4754, hin = [0.0726, -0.5041], hout = [0.1042, -0.4986] },
+  { x = 0.1651, y = -0.4537, hin = [0.1591, -0.4839], hout = [0.1892, -0.4729] },
+  { x = 0.2414, y = -0.4181, hin = [0.2407, -0.4489], hout = [0.2684, -0.4329] },
+  { x = 0.3103, y = -0.3698, hin = [0.315, -0.4003], hout = [0.3395, -0.3797] },
+  { x = 0.3698, y = -0.3103, hin = [0.3797, -0.3395], hout = [0.4003, -0.315] },
+  { x = 0.4181, y = -0.2414, hin = [0.4329, -0.2684], hout = [0.4489, -0.2407] },
+  { x = 0.4537, y = -0.1651, hin = [0.4729, -0.1892], hout = [0.4839, -0.1591] },
+  { x = 0.4754, y = -0.0838, hin = [0.4986, -0.1042], hout = [0.5041, -0.0726] },
+  { x = 0.4828, y = 0.0, hin = [0.5091, -0.016], hout = [0.5091, 0.016] },
+  { x = 0.4754, y = 0.0838, hin = [0.5041, 0.0726], hout = [0.4986, 0.1042] },
+  { x = 0.4537, y = 0.1651, hin = [0.4839, 0.1591], hout = [0.4729, 0.1892] },
+  { x = 0.4181, y = 0.2414, hin = [0.4489, 0.2407], hout = [0.4329, 0.2684] },
+  { x = 0.3698, y = 0.3103, hin = [0.4003, 0.315], hout = [0.3797, 0.3395] },
+  { x = 0.3103, y = 0.3698, hin = [0.3395, 0.3797], hout = [0.315, 0.4003] },
+  { x = 0.2414, y = 0.4181, hin = [0.2684, 0.4329], hout = [0.2407, 0.4489] },
+  { x = 0.1651, y = 0.4537, hin = [0.1892, 0.4729], hout = [0.1591, 0.4839] },
+  { x = 0.0838, y = 0.4754, hin = [0.1042, 0.4986], hout = [0.0726, 0.5041] },
+  { x = 0.0, y = 0.4828, hin = [0.016, 0.5091], hout = [-0.016, 0.5091] },
+  { x = -0.0838, y = 0.4754, hin = [-0.0726, 0.5041], hout = [-0.1042, 0.4986] },
+  { x = -0.1651, y = 0.4537, hin = [-0.1591, 0.4839], hout = [-0.1892, 0.4729] },
+  { x = -0.2414, y = 0.4181, hin = [-0.2407, 0.4489], hout = [-0.2684, 0.4329] },
+  { x = -0.3103, y = 0.3698, hin = [-0.315, 0.4003], hout = [-0.3395, 0.3797] },
+  { x = -0.3698, y = 0.3103, hin = [-0.3797, 0.3395], hout = [-0.4003, 0.315] },
+  { x = -0.4181, y = 0.2414, hin = [-0.4329, 0.2684], hout = [-0.4489, 0.2407] },
+  { x = -0.4537, y = 0.1651, hin = [-0.4729, 0.1892], hout = [-0.4839, 0.1591] },
+  { x = -0.4754, y = 0.0838, hin = [-0.4986, 0.1042], hout = [-0.5041, 0.0726] },
+  { x = -0.4828, y = 0.0, hin = [-0.5091, 0.016], hout = [-0.5091, -0.016] },
+  { x = -0.4754, y = -0.0838, hin = [-0.5041, -0.0726], hout = [-0.4986, -0.1042] },
+  { x = -0.4537, y = -0.1651, hin = [-0.4839, -0.1591], hout = [-0.4729, -0.1892] },
+  { x = -0.4181, y = -0.2414, hin = [-0.4489, -0.2407], hout = [-0.4329, -0.2684] },
+  { x = -0.3698, y = -0.3103, hin = [-0.4003, -0.315], hout = [-0.3797, -0.3395] },
+  { x = -0.3103, y = -0.3698, hin = [-0.3395, -0.3797], hout = [-0.315, -0.4003] },
+  { x = -0.2414, y = -0.4181, hin = [-0.2684, -0.4329], hout = [-0.2407, -0.4489] },
+  { x = -0.1651, y = -0.4537, hin = [-0.1892, -0.4729], hout = [-0.1591, -0.4839] },
+  { x = -0.0838, y = -0.4754, hin = [-0.1042, -0.4986], hout = [-0.0726, -0.5041] },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 28.31
+ry = 28.31
+stroke = "#22382B"
+stroke_width = 0.29
+
+[element.style]
+dash = [1.05, 0.77]
+
+[[element]]
+type = "image"
+file = "slika:storz-gravura#22382B"
+x = 0.0
+y = -17.03
+w = 8.61
+h = 16.26
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -3.25
+max_width = 50.73
+runs = [
+  { text = "{vrsta}", font = "special-elite", weight = 400, size = 6.5, color = "#22382B" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -20.09
+y1 = -0.38
+x2 = 20.09
+y2 = -0.38
+stroke = "#22382B"
+stroke_width = 0.33
+
+[[element]]
+type = "line_shape"
+x1 = -20.09
+y1 = 9.18
+x2 = 20.09
+y2 = 9.18
+stroke = "#22382B"
+stroke_width = 0.33
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.5
+max_width = 57.05
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.27, color = "#22382B" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 6.5, color = "#22382B" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 13.01
+max_width = 46.68
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#22382B" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 15.93
+max_width = 42.77
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#22382B" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 18.84
+max_width = 37.58
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#22382B" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 21.76
+max_width = 30.44
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#22382B" },
+]

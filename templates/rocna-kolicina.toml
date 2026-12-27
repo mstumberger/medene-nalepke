@@ -30,8 +30,8 @@ id = "naslov"
 place = "line"
 y = -10.4
 fit_y = -10.4
-fit_r = 23.0
-runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.2, color = "#5A3A10" }]
+fit_r = 22.6
+runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 4.9, color = "#5A3A10" }]
 
 [[element]]
 type = "text"

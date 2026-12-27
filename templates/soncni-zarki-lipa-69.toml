@@ -1,0 +1,244 @@
+name = "Žarki nad lipo 69 mm"
+description = "Svetlo zeleni žarki in lipov list, vesela nalepka za lipov med"
+
+[shape]
+kind = "round"
+diameter = 69.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#CFE2A0"
+stops = [
+  { offset = 0.0, color = "#CFE2A0" },
+  { offset = 1.0, color = "#CCDE9D" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -20.47
+w = 72.41
+h = 32.0
+fill = "#A9C968"
+points = [
+  { x = 0.0, y = 0.4152 },
+  { x = -0.5, y = 0.5 },
+  { x = -0.4979, y = 0.4658 },
+  { x = -0.4954, y = 0.432 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.489, y = 0.3655 },
+  { x = -0.4852, y = 0.3329 },
+  { x = -0.481, y = 0.3008 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.4715, y = 0.238 },
+  { x = -0.4662, y = 0.2074 },
+  { x = -0.4605, y = 0.1773 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.4481, y = 0.1189 },
+  { x = -0.4415, y = 0.0906 },
+  { x = -0.4345, y = 0.0628 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.4197, y = 0.0092 },
+  { x = -0.4119, y = -0.0167 },
+  { x = -0.4038, y = -0.0419 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.3869, y = -0.0904 },
+  { x = -0.3781, y = -0.1136 },
+  { x = -0.3691, y = -0.1362 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.3504, y = -0.1793 },
+  { x = -0.3408, y = -0.1999 },
+  { x = -0.331, y = -0.2197 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.3109, y = -0.2574 },
+  { x = -0.3005, y = -0.2752 },
+  { x = -0.2901, y = -0.2923 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.2688, y = -0.3245 },
+  { x = -0.2579, y = -0.3396 },
+  { x = -0.2469, y = -0.354 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.2247, y = -0.3807 },
+  { x = -0.2134, y = -0.393 },
+  { x = -0.202, y = -0.4047 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.179, y = -0.4259 },
+  { x = -0.1674, y = -0.4356 },
+  { x = -0.1557, y = -0.4445 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.1321, y = -0.4604 },
+  { x = -0.1203, y = -0.4674 },
+  { x = -0.1084, y = -0.4736 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.0845, y = -0.4842 },
+  { x = -0.0725, y = -0.4885 },
+  { x = -0.0604, y = -0.4921 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.0363, y = -0.4974 },
+  { x = -0.0242, y = -0.499 },
+  { x = -0.0121, y = -0.5 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.0121, y = -0.5 },
+  { x = 0.0242, y = -0.499 },
+  { x = 0.0363, y = -0.4974 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.0604, y = -0.4921 },
+  { x = 0.0725, y = -0.4885 },
+  { x = 0.0845, y = -0.4842 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.1084, y = -0.4736 },
+  { x = 0.1203, y = -0.4674 },
+  { x = 0.1321, y = -0.4604 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.1557, y = -0.4445 },
+  { x = 0.1674, y = -0.4356 },
+  { x = 0.179, y = -0.4259 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.202, y = -0.4047 },
+  { x = 0.2134, y = -0.393 },
+  { x = 0.2247, y = -0.3807 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.2469, y = -0.354 },
+  { x = 0.2579, y = -0.3396 },
+  { x = 0.2688, y = -0.3245 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.2901, y = -0.2923 },
+  { x = 0.3005, y = -0.2752 },
+  { x = 0.3109, y = -0.2574 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.331, y = -0.2197 },
+  { x = 0.3408, y = -0.1999 },
+  { x = 0.3504, y = -0.1793 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.3691, y = -0.1362 },
+  { x = 0.3781, y = -0.1136 },
+  { x = 0.3869, y = -0.0904 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.4038, y = -0.0419 },
+  { x = 0.4119, y = -0.0167 },
+  { x = 0.4197, y = 0.0092 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.4345, y = 0.0628 },
+  { x = 0.4415, y = 0.0906 },
+  { x = 0.4481, y = 0.1189 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.4605, y = 0.1773 },
+  { x = 0.4662, y = 0.2074 },
+  { x = 0.4715, y = 0.238 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.481, y = 0.3008 },
+  { x = 0.4852, y = 0.3329 },
+  { x = 0.489, y = 0.3655 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.4954, y = 0.432 },
+  { x = 0.4979, y = 0.4658 },
+  { x = 0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 14.03
+w = 73.0
+h = 44.93
+fill = "#FCFDF1"
+points = [
+  { x = 0.4865, y = -0.5, hout = [0.5218, -0.2583] },
+  { x = 0.3923, y = 0.1914, hin = [0.4871, -0.0036], hout = [0.2975, 0.3863] },
+  { x = 0.0, y = 0.5, hin = [0.1529, 0.5] },
+  { x = 0.0, y = 0.5, hout = [-0.1529, 0.5] },
+  { x = -0.3923, y = 0.1914, hin = [-0.2975, 0.3863], hout = [-0.4871, -0.0036] },
+  { x = -0.4865, y = -0.5, hin = [-0.5218, -0.2583] },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -15.86
+w = 27.79
+h = 15.05
+fill = "#FCFDF1"
+points = [
+  { x = -0.5, y = 0.5, hout = [-0.5, -0.0159] },
+  { x = 0.0, y = -0.5, hin = [-0.2759, -0.5], hout = [0.2759, -0.5] },
+  { x = 0.5, y = 0.5, hin = [0.5, -0.0159] },
+]
+
+[[element]]
+type = "image"
+file = "slika:lipov-list#4F8A2A"
+x = 0.0
+y = -14.95
+w = 10.54
+h = 11.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 3.26
+max_width = 60.61
+runs = [
+  { text = "{VRSTA}", font = "bebas-neue", weight = 400, size = 11.5, color = "#3F6B22" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -24.92
+y1 = 5.75
+x2 = 24.92
+y2 = 5.75
+stroke = "#3F6B22"
+stroke_width = 0.48
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 12.84
+max_width = 55.18
+runs = [
+  { text = "Neto količina: ", font = "archivo-narrow", weight = 400, size = 2.38, color = "#2D4219" },
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 6.71, color = "#2D4219" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 17.44
+max_width = 50.88
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.2, color = "#2D4219" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 20.6
+max_width = 45.76
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.2, color = "#2D4219" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 23.77
+max_width = 38.98
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.2, color = "#2D4219" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 26.93
+max_width = 29.41
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.2, color = "#2D4219" },
+]

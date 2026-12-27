@@ -92,6 +92,21 @@ pub fn width(runs: &[Run]) -> f64 {
         .sum()
 }
 
+/// Prazen prostor pred črnilom prve črke in za črnilom zadnje (mm), skupaj z razmikom za zadnjo črko.
+/// Presledek na začetku ali koncu nima črnila in ostane: z njim uporabnik besedilo namerno odmakne.
+pub fn bearings(runs: &[Run]) -> (f64, f64) {
+    let of = |r: &Run, last: bool| {
+        let (glyphs, upm, font) = shape(r);
+        let k = r.size / upm * r.xscale;
+        let glyph = if last { glyphs.last() } else { glyphs.first() }?;
+        let ink = font.face.glyph_bounding_box(GlyphId(glyph.id))?;
+        Some(if last { (glyph.adv - glyph.xo - f64::from(ink.x_max)) * k + r.tracking * r.size * r.xscale } else { (glyph.xo + f64::from(ink.x_min)) * k })
+    };
+    let first = runs.iter().find(|r| !r.text.is_empty()).and_then(|r| of(r, false));
+    let last = runs.iter().rfind(|r| !r.text.is_empty()).and_then(|r| of(r, true));
+    (first.unwrap_or(0.0), last.unwrap_or(0.0))
+}
+
 /// Vse velikosti pomnoži s `sc`.
 pub fn scaled(runs: &[Run], sc: f64) -> Vec<Run> {
     runs.iter()

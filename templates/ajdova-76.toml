@@ -26,9 +26,9 @@ type = "text"
 id = "naslov"
 place = "line"
 y = -17.0
-max_width = 57.0
+max_width = 53.0
 runs = [
-  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.3, color = "#9A3B22", tracking = 0.0 },
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 6.5, color = "#9A3B22", tracking = 0.0 },
 ]
 
 [[element]]

@@ -1,0 +1,129 @@
+name = "Stara tiskarna 88 mm"
+description = "Kot naslovnica starega časopisa: ime med močnimi črtami, črna in rdeča"
+
+[shape]
+kind = "round"
+diameter = 88.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F5EFDF"
+stops = [
+  { offset = 0.0, color = "#F5EFDF" },
+  { offset = 1.0, color = "#F1EBDB" },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-s-strani-lesorez#201A14"
+x = 0.0
+y = -28.0
+w = 22.0
+h = 17.0
+
+[[element]]
+type = "line_shape"
+x1 = -36.0
+y1 = -17.6
+x2 = 36.0
+y2 = -17.6
+stroke = "#201A14"
+stroke_width = 0.9
+
+[[element]]
+type = "line_shape"
+x1 = -36.5
+y1 = -16.2
+x2 = 36.5
+y2 = -16.2
+stroke = "#201A14"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.8
+max_width = 73.99
+runs = [
+  { text = "{vrsta}", font = "abril-fatface", weight = 400, size = 11.4, color = "#8E1F17" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -39.0
+y1 = -0.6
+x2 = 39.0
+y2 = -0.6
+stroke = "#201A14"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = -39.0
+y1 = 0.8
+x2 = 39.0
+y2 = 0.8
+stroke = "#201A14"
+stroke_width = 0.9
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 11.0
+max_width = 77.17
+runs = [
+  { text = "Neto količina: ", font = "libre-baskerville", weight = 400, size = 2.21, color = "#201A14" },
+  { text = "{kolicina}", font = "libre-baskerville", weight = 700, size = 7.4, color = "#201A14" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -35.0
+y1 = 14.4
+x2 = 35.0
+y2 = 14.4
+stroke = "#201A14"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 19.4
+max_width = 70.89
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "libre-baskerville", weight = 400, size = 2.05, color = "#201A14" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 23.2
+max_width = 66.05
+runs = [
+  { text = "{naslov}", font = "libre-baskerville", weight = 400, size = 2.05, color = "#201A14" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 27.0
+max_width = 59.88
+runs = [
+  { text = "{oznaka}: {ime}", font = "libre-baskerville", weight = 400, size = 2.05, color = "#201A14" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 30.8
+max_width = 51.88
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "libre-baskerville", weight = 400, size = 2.05, color = "#201A14" },
+]

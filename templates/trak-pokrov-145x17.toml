@@ -126,7 +126,7 @@ id = "naslov"
 place = "line"
 y = 0.6
 x = -43.8
-max_width = 47.0
+max_width = 46.0
 runs = [
   { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.4, color = "#FFF3D6", tracking = 0.01 },
 ]

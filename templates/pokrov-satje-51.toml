@@ -1,0 +1,101 @@
+name = "Pokrovček s satjem 51 mm"
+description = "Za pokrov: satje po robu in čebela, za med s satjem"
+
+[shape]
+kind = "round"
+diameter = 51.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F0A920"
+stops = [
+  { offset = 0.0, color = "#F0A920" },
+  { offset = 1.0, color = "#ECA61F" },
+]
+
+[[element]]
+type = "honeycomb"
+mode = "radial"
+cell = 2.6
+color = "#B06E08"
+stroke_width = 0.35
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 21.6
+ry = 21.6
+fill = "#FFFBF0"
+stroke = "#8A4F08"
+stroke_width = 0.4
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-od-zgoraj"
+x = 0.0
+y = -14.4
+w = 10.0
+h = 8.2
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -5.4
+max_width = 35.18
+runs = [
+  { text = "{vrsta}", font = "bitter", weight = 900, size = 5.16, color = "#8A4F08" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 2.2
+max_width = 40.12
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.16, color = "#46290A" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 6.2, color = "#46290A" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 6.4
+max_width = 38.4
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.0, color = "#46290A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 9.2
+max_width = 35.9
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.0, color = "#46290A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 12.0
+max_width = 32.26
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.0, color = "#46290A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 14.8
+max_width = 27.02
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.0, color = "#46290A" },
+]

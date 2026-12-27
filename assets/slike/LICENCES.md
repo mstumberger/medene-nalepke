@@ -1,9 +1,10 @@
 # Slike v knjižnici (assets/slike/*.svg)
 
-Vse slike so z Openclipart in so pod CC0 1.0 Public Domain Dedication
+Slike so z Openclipart ali pa so izvirne risbe, narejene za ta program (v stolpcu »vir«
+»izvirna risba za ta program«, brez avtorja). Vse so pod CC0 1.0 Public Domain Dedication
 (https://creativecommons.org/publicdomain/zero/1.0/). Stran https://openclipart.org/share pravi:
 "Every clipart on Openclipart is released under the Creative Commons Zero 1.0 Public Domain Dedication."
-Licenco je navedla tudi vsaka posamezna stran (prebrano 2026-12-24 in 2026-12-25). CC0 je izjava tistega, ki je
+Licenco je navedla tudi vsaka posamezna stran (prebrano 2026-12-24, 2026-12-25 in 2026-12-27). CC0 je izjava tistega, ki je
 sliko naložil; prvotnih virov, ki jih nekatere strani omenjajo, nismo preverjali.
 
 Spremembe: odstranjeni metapodatki, komentarji in podatki urejevalnikov, poti zaokrožene in
@@ -11,7 +12,9 @@ poenostavljene, risalna površina (viewBox) obrezana na risbo. Pri sliki sivka j
 vejica, ozadje je odstranjeno. Pri sliki vzorec-sestkotniki je risalna površina povečana, da zajame
 ves vzorec. Pri sliki satje-s-kapljami je črno ozadje odstranjeno, risba pa je črna namesto bela.
 Pri slikah cebela-okrasna-silhueta in gore-silhueta (pripis vira pod
-risbo) je odvečni del odstranjen.
+risbo) je odvečni del odstranjen. Pri slikah, dodanih 2026-12-27, so prelivi zamenjani s povprečno
+barvo, filtri (sence) odstranjeni, iz slik cmrlj-na-cvetu-gravura in cebela-na-cvetu-gravura je ohranjena
+ena žuželka iz zbirke, pri cebela-crna-znak je odstranjen napis pod risbo, pri stiri-cebele pa ozadje.
 
 | datoteka | ime | vir | avtor | licenca | naslov na viru | prebrano |
 |---|---|---|---|---|---|---|
@@ -246,3 +249,74 @@ risbo) je odvečni del odstranjen.
 | kmecka-hisa.svg | Kmečka hiša, gravura | https://openclipart.org/detail/299933 | @Firkin | CC0 1.0 | Country cottage | 2026-12-25 |
 | ljudski-cvetni-okras.svg | Ljudski cvetni okras | https://openclipart.org/detail/256555 | @Susa | CC0 1.0 | Flower ornament folk art | 2026-12-25 |
 | ljudski-ptici.svg | Ljudski okras s pticama | https://openclipart.org/detail/225426 | @spacefem | CC0 1.0 | Folk art birds | 2026-12-25 |
+| kranjska-sivka-od-zgoraj.svg | Kranjska sivka, delavka | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka, delavka | 2026-12-27 |
+| kranjska-sivka-silhueta.svg | Kranjska sivka, delavka, silhueta | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka, delavka, silhueta | 2026-12-27 |
+| kranjska-sivka-crtna.svg | Kranjska sivka, delavka, črtna | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka, delavka, črtna | 2026-12-27 |
+| kranjska-sivka-matica.svg | Kranjska sivka, matica | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka, matica | 2026-12-27 |
+| kranjska-sivka-matica-silhueta.svg | Kranjska sivka, matica, silhueta | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka, matica, silhueta | 2026-12-27 |
+| kranjska-sivka-matica-crtna.svg | Kranjska sivka, matica, črtna | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka, matica, črtna | 2026-12-27 |
+| kranjska-sivka-trot.svg | Kranjska sivka, trot | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka, trot | 2026-12-27 |
+| kranjska-sivka-trot-silhueta.svg | Kranjska sivka, trot, silhueta | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka, trot, silhueta | 2026-12-27 |
+| kranjska-sivka-trot-crtna.svg | Kranjska sivka, trot, črtna | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka, trot, črtna | 2026-12-27 |
+| kranjska-sivka-s-strani.svg | Kranjska sivka s strani | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka s strani | 2026-12-27 |
+| kranjska-sivka-s-strani-silhueta.svg | Kranjska sivka s strani, silhueta | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka s strani, silhueta | 2026-12-27 |
+| kranjska-sivka-v-letu.svg | Kranjska sivka v letu | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka v letu | 2026-12-27 |
+| kranjska-sivka-v-letu-silhueta.svg | Kranjska sivka v letu, silhueta | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka v letu, silhueta | 2026-12-27 |
+| kranjska-sivka-na-cvetu.svg | Kranjska sivka na cvetu | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka na cvetu | 2026-12-27 |
+| kranjska-sivka-na-satju.svg | Kranjska sivka na satju | izvirna risba za ta program | - | CC0 1.0 | Kranjska sivka na satju | 2026-12-27 |
+| cebelja-druzina.svg | Delavka, matica in trot | izvirna risba za ta program | - | CC0 1.0 | Delavka, matica in trot | 2026-12-27 |
+| cebelja-druzina-silhueta.svg | Delavka, matica in trot, silhueta | izvirna risba za ta program | - | CC0 1.0 | Delavka, matica in trot, silhueta | 2026-12-27 |
+| cebele-v-letu-s-potjo.svg | Čebele v letu s potjo | izvirna risba za ta program | - | CC0 1.0 | Čebele v letu s potjo | 2026-12-27 |
+| cebela-od-zgoraj-lesorez.svg | Čebela od zgoraj, lesorez | https://openclipart.org/detail/7085 | @johnny_automatic | CC0 1.0 | bee top view | 2026-12-27 |
+| cebela-s-strani-lesorez.svg | Čebela s strani, lesorez | https://openclipart.org/detail/789 | @PeterM | CC0 1.0 | Bee | 2026-12-27 |
+| cebela-na-satju-gravura.svg | Čebela na satju, gravura | https://openclipart.org/detail/214699 | @johnny_automatic | CC0 1.0 | Honeybee on comb | 2026-12-27 |
+| cmrlj-na-cvetu-gravura.svg | Čmrlj na cvetu, gravura | https://openclipart.org/detail/337131 | @GDJ | CC0 1.0 | Large Collection Of Vintage Insects | 2026-12-27 |
+| cebela-na-cvetu-gravura.svg | Čebela na cvetu, gravura | https://openclipart.org/detail/337131 | @GDJ | CC0 1.0 | Large Collection Of Vintage Insects | 2026-12-27 |
+| cebela-crtna-z-zilami.svg | Čebela z žilami na krilih | https://openclipart.org/detail/317012 | @oksmith | CC0 1.0 | Bee (#2) | 2026-12-27 |
+| cebela-ornamentna.svg | Ornamentna čebela | https://openclipart.org/detail/316062 | @oksmith | CC0 1.0 | Bee (#1) | 2026-12-27 |
+| cebela-crna-znak.svg | Črna čebela, znak | https://openclipart.org/detail/319768 | @liftarn | CC0 1.0 | Bee silhouette | 2026-12-27 |
+| cebela-realisticna.svg | Medonosna čebela s strani | https://openclipart.org/detail/172634 | @frankes | CC0 1.0 | Honeybee | 2026-12-27 |
+| stiri-cebele.svg | Štiri čebele | https://openclipart.org/detail/339656 | @j4p4n | CC0 1.0 | Beehive and Bees | 2026-12-27 |
+| panj-az-poslikan.svg | AŽ panj | izvirna risba za ta program | - | CC0 1.0 | AŽ panj | 2026-12-27 |
+| panj-az-crtni.svg | AŽ panj, črtni | izvirna risba za ta program | - | CC0 1.0 | AŽ panj, črtni | 2026-12-27 |
+| panji-az-skladovnica.svg | Skladovnica AŽ panjev | izvirna risba za ta program | - | CC0 1.0 | Skladovnica AŽ panjev | 2026-12-27 |
+| panji-az-skladovnica-crtna.svg | Skladovnica AŽ panjev, črtna | izvirna risba za ta program | - | CC0 1.0 | Skladovnica AŽ panjev, črtna | 2026-12-27 |
+| cebelnjak-slovenski.svg | Slovenski čebelnjak | izvirna risba za ta program | - | CC0 1.0 | Slovenski čebelnjak | 2026-12-27 |
+| cebelnjak-crtni.svg | Čebelnjak, črtni | izvirna risba za ta program | - | CC0 1.0 | Čebelnjak, črtni | 2026-12-27 |
+| cebelnjak-silhueta.svg | Čebelnjak, silhueta | izvirna risba za ta program | - | CC0 1.0 | Čebelnjak, silhueta | 2026-12-27 |
+| panjska-koncnica-okrasna.svg | Panjska končnica, okrasna | izvirna risba za ta program | - | CC0 1.0 | Panjska končnica, okrasna | 2026-12-27 |
+| panjska-koncnica-okvir.svg | Panjska končnica, okvir | izvirna risba za ta program | - | CC0 1.0 | Panjska končnica, okvir | 2026-12-27 |
+| panj-nakladni-crtni.svg | Nakladni panj, črtni | izvirna risba za ta program | - | CC0 1.0 | Nakladni panj, črtni | 2026-12-27 |
+| panj-kos-silhueta.svg | Slamnati koš, silhueta | izvirna risba za ta program | - | CC0 1.0 | Slamnati koš, silhueta | 2026-12-27 |
+| panj-kos-s-cebelami-lesorez.svg | Koš s čebelami, lesorez | https://openclipart.org/detail/290571 | @j4p4n | CC0 1.0 | Beehive | 2026-12-27 |
+| cebelarski-dimnik.svg | Čebelarski dimnik | izvirna risba za ta program | - | CC0 1.0 | Čebelarski dimnik | 2026-12-27 |
+| cebelarski-dimnik-silhueta.svg | Čebelarski dimnik, silhueta | izvirna risba za ta program | - | CC0 1.0 | Čebelarski dimnik, silhueta | 2026-12-27 |
+| cebelarski-dimnik-crtni.svg | Čebelarski dimnik, črtni | izvirna risba za ta program | - | CC0 1.0 | Čebelarski dimnik, črtni | 2026-12-27 |
+| cebelarsko-dleto.svg | Čebelarsko dleto | izvirna risba za ta program | - | CC0 1.0 | Čebelarsko dleto | 2026-12-27 |
+| cebelarsko-omelo.svg | Čebelarsko omelo | izvirna risba za ta program | - | CC0 1.0 | Čebelarsko omelo | 2026-12-27 |
+| sat-v-okvirju.svg | Sat v okvirju | izvirna risba za ta program | - | CC0 1.0 | Sat v okvirju | 2026-12-27 |
+| sat-v-okvirju-crtni.svg | Sat v okvirju, črtni | izvirna risba za ta program | - | CC0 1.0 | Sat v okvirju, črtni | 2026-12-27 |
+| tocilo-za-med.svg | Točilo za med | izvirna risba za ta program | - | CC0 1.0 | Točilo za med | 2026-12-27 |
+| tocilo-za-med-crtno.svg | Točilo za med, črtno | izvirna risba za ta program | - | CC0 1.0 | Točilo za med, črtno | 2026-12-27 |
+| cebelarski-klobuk.svg | Čebelarski klobuk s pajčolanom | izvirna risba za ta program | - | CC0 1.0 | Čebelarski klobuk s pajčolanom | 2026-12-27 |
+| cebelarski-klobuk-crtni.svg | Čebelarski klobuk, črtni | izvirna risba za ta program | - | CC0 1.0 | Čebelarski klobuk, črtni | 2026-12-27 |
+| roj-na-veji.svg | Roj na veji | izvirna risba za ta program | - | CC0 1.0 | Roj na veji | 2026-12-27 |
+| maticnik-na-satu.svg | Matičnik na satu | izvirna risba za ta program | - | CC0 1.0 | Matičnik na satu | 2026-12-27 |
+| satje-z-zalego-in-pelodom.svg | Satje z zalego in cvetnim prahom | izvirna risba za ta program | - | CC0 1.0 | Satje z zalego in cvetnim prahom | 2026-12-27 |
+| satje-crtno.svg | Satje, črtno | izvirna risba za ta program | - | CC0 1.0 | Satje, črtno | 2026-12-27 |
+| satje-gruca-silhueta.svg | Gruča celic, silhueta | izvirna risba za ta program | - | CC0 1.0 | Gruča celic, silhueta | 2026-12-27 |
+| satje-sijoce.svg | Sijoče satje | https://openclipart.org/detail/245783 | @cyberscooty | CC0 1.0 | Beehive | 2026-12-27 |
+| cvetni-prah-v-skodeli.svg | Cvetni prah v skodeli | izvirna risba za ta program | - | CC0 1.0 | Cvetni prah v skodeli | 2026-12-27 |
+| kozarec-z-zlico-znak.svg | Kozarec in žlica za med, znak | https://openclipart.org/detail/292529 | @cactus_cowboy | CC0 1.0 | honey jar | 2026-12-27 |
+| sveca-iz-voska-stozcasta.svg | Stožčasta voščena sveča | https://openclipart.org/detail/176842 | @jesseakc | CC0 1.0 | Beeswax Taper Candle | 2026-12-27 |
+| lipa-veja-s-cvetjem.svg | Lipova veja s cvetjem | https://openclipart.org/detail/238181 | @Firkin | CC0 1.0 | Lime tree (low resolution) | 2026-12-27 |
+| regrat-rastlina-s-korenino.svg | Regrat s korenino, risba | https://openclipart.org/detail/230883 | @Firkin | CC0 1.0 | Common dandelion | 2026-12-27 |
+| zajbelj-crtni.svg | Žajbelj, črtni | https://openclipart.org/detail/277317 | @Firkin | CC0 1.0 | Sage 2 | 2026-12-27 |
+| zajbelj-silhueta.svg | Žajbelj, silhueta | https://openclipart.org/detail/241192 | @Firkin | CC0 1.0 | Sage (silhouette) | 2026-12-27 |
+| materina-dusica.svg | Materina dušica | https://openclipart.org/detail/241232 | @Firkin | CC0 1.0 | Wild thyme (low resolution) | 2026-12-27 |
+| facelija.svg | Facelija | https://openclipart.org/detail/230427 | @Firkin | CC0 1.0 | Tall phacelia | 2026-12-27 |
+| vrbova-veja-z-macicami.svg | Vrbova veja z mačicami | https://openclipart.org/detail/129229 | @wpiszczek | CC0 1.0 | Willow buds | 2026-12-27 |
+| storz-z-iglicami-crtni.svg | Storž z iglicami, črtni | https://openclipart.org/detail/245395 | @frankes | CC0 1.0 | conifer cone - lineart | 2026-12-27 |
+| smreka-temnozelena.svg | Temnozelena smreka | https://openclipart.org/detail/140917 | @artokem | CC0 1.0 | Spruce | 2026-12-27 |
+| gozd-v-pasu.svg | Pas smrekovega gozda | https://openclipart.org/detail/353111 | @Eggib | CC0 1.0 | Silhouette of forest | 2026-12-27 |
+| kostanj-drevo-silhueta.svg | Kostanjevo drevo, silhueta | https://openclipart.org/detail/188786 | @IggyOblomov | CC0 1.0 | Chestnut Tree | 2026-12-27 |

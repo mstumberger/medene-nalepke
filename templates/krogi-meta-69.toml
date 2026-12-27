@@ -1,0 +1,100 @@
+name = "Zeleni krogi 69 mm"
+description = "Trije krogi v svežih zelenih odtenkih, za lipov ali akacijev med"
+
+[shape]
+kind = "round"
+diameter = 69.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#4E8A68"
+stops = [
+  { offset = 0.0, color = "#4E8A68" },
+  { offset = 1.0, color = "#467C5E" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 2.49
+rx = 30.86
+ry = 30.86
+fill = "#A9D0B0"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 4.79
+rx = 27.41
+ry = 27.41
+fill = "#F6FBF3"
+
+[[element]]
+type = "image"
+file = "slika:lipov-list#4E8A68"
+x = 0.0
+y = -13.8
+w = 11.5
+h = 12.94
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -0.77
+max_width = 47.91
+runs = [
+  { text = "{vrsta}", font = "poppins", weight = 700, size = 6.33, color = "#1F3B2C" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.2
+max_width = 47.91
+runs = [
+  { text = "Neto količina: ", font = "poppins", weight = 400, size = 2.07, color = "#1F3B2C" },
+  { text = "{kolicina}", font = "poppins", weight = 700, size = 6.33, color = "#1F3B2C" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 14.57
+max_width = 45.03
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "poppins", weight = 400, size = 2.0, color = "#1F3B2C" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 17.63
+max_width = 43.12
+runs = [
+  { text = "{naslov}", font = "poppins", weight = 400, size = 2.0, color = "#1F3B2C" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 20.7
+max_width = 39.28
+runs = [
+  { text = "{oznaka}: {ime}", font = "poppins", weight = 400, size = 2.0, color = "#1F3B2C" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 23.77
+max_width = 34.49
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "poppins", weight = 400, size = 2.0, color = "#1F3B2C" },
+]

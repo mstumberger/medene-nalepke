@@ -1,0 +1,139 @@
+name = "Medved in med 88 mm"
+description = "Medved z loncem medu in oblaček z imenom, otroška nalepka"
+
+[shape]
+kind = "round"
+diameter = 88.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FCE6A9"
+stops = [
+  { offset = 0.0, color = "#FCE6A9" },
+  { offset = 1.0, color = "#F8E2A6" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 34.25
+w = 73.44
+h = 23.49
+fill = "#8CBF5A"
+points = [
+  { x = -0.5, y = -0.2792, hin = [-0.3817, 0.2115], hout = [-0.4444, -0.3283] },
+  { x = -0.3333, y = -0.4019, hin = [-0.3889, -0.3692], hout = [-0.2778, -0.4346] },
+  { x = -0.1667, y = -0.4755, hin = [-0.2222, -0.4591], hout = [-0.1111, -0.4918] },
+  { x = 0.0, y = -0.5, hin = [-0.0556, -0.5], hout = [0.0556, -0.5] },
+  { x = 0.1667, y = -0.4755, hin = [0.1111, -0.4918], hout = [0.2222, -0.4591] },
+  { x = 0.3333, y = -0.4019, hin = [0.2778, -0.4346], hout = [0.3889, -0.3692] },
+  { x = 0.5, y = -0.2792, hin = [0.4444, -0.3283], hout = [0.3817, 0.2115] },
+  { x = 0.0, y = 0.5, hin = [0.1965, 0.5], hout = [-0.1965, 0.5] },
+]
+
+[[element]]
+type = "path"
+x = 2.0
+y = -17.05
+w = 63.0
+h = 30.9
+fill = "#FFFFFF"
+stroke = "#4A2A14"
+stroke_width = 0.5
+points = [
+  { x = -0.381, y = -0.5 },
+  { x = 0.3651, y = -0.5 },
+  { x = 0.5, y = -0.2249, hin = [0.5, -0.5] },
+  { x = 0.5, y = 0.0502, hout = [0.5, 0.3091] },
+  { x = 0.3651, y = 0.3091 },
+  { x = -0.0794, y = 0.3091 },
+  { x = -0.1905, y = 0.5 },
+  { x = -0.1825, y = 0.3091 },
+  { x = -0.3651, y = 0.3091 },
+  { x = -0.5, y = 0.0502, hin = [-0.5, 0.3091] },
+  { x = -0.5, y = -0.2249, hout = [-0.5, -0.5] },
+  { x = -0.381, y = -0.5 },
+]
+
+[[element]]
+type = "image"
+file = "slika:medved-z-medom"
+x = -19.5
+y = 14.0
+w = 29.0
+h = 30.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -16.6
+x = 2.0
+max_width = 55.99
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 8.6, color = "#B5531C" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 1.6
+x = -1.5
+align = "left"
+max_width = 41.89
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 500, size = 2.59, color = "#4A2A14" },
+  { text = "{kolicina}", font = "barlow", weight = 700, size = 7.4, color = "#4A2A14" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "line"
+y = 6.0
+x = -1.5
+align = "left"
+max_width = 41.6
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "barlow", weight = 500, size = 2.4, color = "#4A2A14" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 9.15
+x = -1.5
+align = "left"
+max_width = 40.96
+runs = [
+  { text = "Država porekla: {drzava}", font = "barlow", weight = 500, size = 2.4, color = "#4A2A14" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 12.3
+x = -1.5
+align = "left"
+max_width = 40.05
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow", weight = 500, size = 2.4, color = "#4A2A14" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 15.45
+x = -1.5
+align = "left"
+max_width = 32.99
+wrap_width = 33.0
+line_spacing = 1.25
+runs = [
+  { text = "{naslov}", font = "barlow", weight = 500, size = 2.4, color = "#4A2A14" },
+]

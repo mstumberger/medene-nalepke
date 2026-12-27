@@ -1,0 +1,125 @@
+name = "Miklavževa 99 x 93 mm, brez prevoda"
+description = "Škorenj, mandarine, orehi in bonboni pod zvezdnim nebom; brez angleškega imena"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 93.1
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFF3DA"
+stops = [
+  { offset = 0.0, color = "#FFFBEF" },
+  { offset = 1.0, color = "#FBE7BF" },
+]
+
+[[element]]
+type = "ornament"
+kind = "nicholas_boot"
+color = "#1F2A55"
+color2 = "#F2B518"
+
+[[element]]
+type = "text"
+id = "voscilo"
+place = "line"
+y = -32.4
+max_width = 56.0
+runs = [
+  { text = "Od Miklavža", font = "rokkitt", weight = 800, size = 8.6, color = "#FFD75E", tracking = 0.01 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -14.2
+max_width = 80.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 9.6, color = "#9C1F25", tracking = 0.01 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = -3.08
+y = -10.92
+rx = 0.49
+ry = 0.49
+fill = "#1F2A55"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.00
+y = -10.92
+rx = 0.70
+ry = 0.70
+fill = "#1F2A55"
+
+[[element]]
+type = "ellipse_shape"
+x = 3.08
+y = -10.92
+rx = 0.49
+ry = 0.49
+fill = "#1F2A55"
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -2.6
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.0, color = "#3A2414" },
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 7.2, color = "#3A2414" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 4.6
+max_width = 70.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#3A2414", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 8.2
+max_width = 70.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#3A2414", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "polnilec"
+place = "line"
+y = 11.8
+max_width = 70.0
+runs = [
+  { text = "{oznaka}: ", font = "barlow-condensed", weight = 600, size = 2.8, color = "#3A2414" },
+  { text = "{polnilec}", font = "barlow-condensed", weight = 600, size = 2.8, color = "#3A2414" },
+]
+
+[[element]]
+type = "text"
+id = "navodilo_1"
+place = "line"
+y = 20.8
+max_width = 42.0
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#3A2414", tracking = 0.0 },
+]
+[[element]]
+type = "text"
+id = "navodilo_2"
+place = "line"
+y = 24.1
+max_width = 42.0
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.6, color = "#3A2414", tracking = 0.0 },
+]

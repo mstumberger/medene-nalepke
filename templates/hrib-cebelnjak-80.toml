@@ -1,0 +1,148 @@
+name = "Čebelnjak na hribu 80 mm"
+description = "Poslikan čebelnjak med zelenimi griči, razgledniški slovenski motiv"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#CDE7F0"
+
+[element.style.gradient]
+angle = 90.0
+stops = [
+  { offset = 0.0, color = "#CDE7F0" },
+  { offset = 0.55, color = "#F8F3D8" },
+  { offset = 1.0, color = "#F8F3D8" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = -16.0
+y = -22.0
+rx = 5.2
+ry = 5.2
+fill = "#F4B63A"
+
+[[element]]
+type = "path"
+x = 0.0
+y = 14.6
+w = 83.97
+h = 54.79
+fill = "#8DB85A"
+points = [
+  { x = -0.4909, y = -0.412, hin = [-0.5193, -0.1877], hout = [-0.45, -0.3971] },
+  { x = -0.3682, y = -0.3796, hin = [-0.4091, -0.3852], hout = [-0.3272, -0.3741] },
+  { x = -0.2454, y = -0.382, hin = [-0.2863, -0.375], hout = [-0.2044, -0.3891] },
+  { x = -0.1226, y = -0.4179, hin = [-0.1635, -0.4024], hout = [-0.0817, -0.4334] },
+  { x = 0.0002, y = -0.4657, hin = [-0.0407, -0.451], hout = [0.0411, -0.4804] },
+  { x = 0.123, y = -0.497, hin = [0.0821, -0.4919], hout = [0.1639, -0.5021] },
+  { x = 0.2458, y = -0.4931, hin = [0.2048, -0.5006], hout = [0.2867, -0.4855] },
+  { x = 0.3686, y = -0.4563, hin = [0.3276, -0.472], hout = [0.4095, -0.4406] },
+  { x = 0.4913, y = -0.4086, hin = [0.4504, -0.423], hout = [0.519, -0.1841] },
+  { x = 0.3846, y = 0.2234, hin = [0.4798, 0.0476], hout = [0.2893, 0.3991] },
+  { x = -0.0012, y = 0.5, hin = [0.1479, 0.5005], hout = [-0.1502, 0.4995] },
+  { x = -0.3861, y = 0.2207, hin = [-0.2913, 0.3971], hout = [-0.4808, 0.0443] },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebelnjak-slovenski"
+x = 4.0
+y = -18.4
+w = 24.0
+h = 19.0
+
+[[element]]
+type = "image"
+file = "slika:lipa-drevo#4F7A33"
+x = 22.0
+y = -16.4
+w = 13.0
+h = 14.0
+
+[[element]]
+type = "path"
+x = 0.0
+y = 17.64
+w = 83.97
+h = 48.69
+fill = "#2F6B3A"
+points = [
+  { x = -0.4978, y = -0.4431, hin = [-0.5111, -0.2], hout = [-0.4564, -0.4479] },
+  { x = -0.3735, y = -0.4649, hin = [-0.4149, -0.4561], hout = [-0.332, -0.4738] },
+  { x = -0.2491, y = -0.4898, hin = [-0.2906, -0.4831], hout = [-0.2077, -0.4964] },
+  { x = -0.1248, y = -0.5, hin = [-0.1663, -0.5003], hout = [-0.0834, -0.4997] },
+  { x = -0.0005, y = -0.4883, hin = [-0.0419, -0.4953], hout = [0.041, -0.4813] },
+  { x = 0.1239, y = -0.4631, hin = [0.0824, -0.4718], hout = [0.1653, -0.4543] },
+  { x = 0.2482, y = -0.4422, hin = [0.2068, -0.4465], hout = [0.2897, -0.4379] },
+  { x = 0.3725, y = -0.4405, hin = [0.3311, -0.4372], hout = [0.414, -0.4437] },
+  { x = 0.4969, y = -0.4592, hin = [0.4554, -0.4507], hout = [0.5128, -0.2165] },
+  { x = 0.3745, y = 0.2092, hin = [0.4683, 0.0263], hout = [0.2806, 0.392] },
+  { x = 0.0047, y = 0.5, hin = [0.1463, 0.4977], hout = [-0.1369, 0.5023] },
+  { x = -0.3682, y = 0.2212, hin = [-0.2724, 0.401], hout = [-0.464, 0.0414] },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 7.6
+max_width = 70.64
+runs = [
+  { text = "{VRSTA}", font = "montserrat", weight = 800, size = 6.6, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 17.0
+max_width = 63.05
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.48, color = "#FFFFFF" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.0, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 22.4
+max_width = 57.14
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.3, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 25.5
+max_width = 51.55
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.3, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 28.6
+max_width = 44.41
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.3, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 31.7
+max_width = 34.81
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.3, color = "#FFFFFF" },
+]

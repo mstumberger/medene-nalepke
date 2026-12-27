@@ -1,0 +1,121 @@
+name = "Lekarniška ajda 63,5 mm"
+description = "Starinska etiketa z gravuro čmrlja na cvetu, za ajdov med"
+
+[shape]
+kind = "round"
+diameter = 63.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F4E6DC"
+stops = [
+  { offset = 0.0, color = "#F4E6DC" },
+  { offset = 1.0, color = "#F0E2D8" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 30.06
+ry = 30.06
+stroke = "#40221F"
+stroke_width = 0.58
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 28.89
+ry = 28.89
+stroke = "#40221F"
+stroke_width = 0.16
+
+[[element]]
+type = "image"
+file = "slika:cmrlj-na-cvetu-gravura#40221F"
+x = 0.0
+y = -19.69
+w = 12.7
+h = 12.07
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -6.35
+max_width = 49.71
+runs = [
+  { text = "{vrsta}", font = "im-fell-english", weight = 400, size = 6.98, color = "#8C2F3E" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -21.7
+y1 = -0.64
+x2 = 21.7
+y2 = -0.64
+stroke = "#40221F"
+stroke_width = 0.21
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -2.12
+max_width = 56.27
+runs = [
+  { text = "{podnaslov}", font = "archivo-narrow", weight = 400, size = 2.12, color = "#40221F", tracking = 0.28 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.93
+max_width = 54.77
+runs = [
+  { text = "Neto količina: ", font = "archivo-narrow", weight = 400, size = 2.34, color = "#40221F" },
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 6.56, color = "#40221F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 10.79
+max_width = 52.09
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.17, color = "#40221F" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 14.02
+max_width = 48.78
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.17, color = "#40221F" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 17.78
+max_width = 43.42
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.17, color = "#40221F" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 21.01
+max_width = 37.03
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.17, color = "#40221F" },
+]

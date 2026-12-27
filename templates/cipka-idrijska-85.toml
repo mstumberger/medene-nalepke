@@ -1,0 +1,103 @@
+name = "Idrijska čipka 85 mm"
+description = "Bel čipkast rob na nežno modri podlagi, za akacijev ali lipov med"
+
+[shape]
+kind = "round"
+diameter = 85.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#3F6C8F"
+stops = [
+  { offset = 0.0, color = "#3F6C8F" },
+  { offset = 1.0, color = "#396181" },
+]
+
+[[element]]
+type = "image"
+file = "slika:okvir-okrogli-cipka#FFFFFF"
+x = 0.0
+y = 0.0
+w = 81.0
+h = 81.0
+
+[[element]]
+type = "image"
+file = "slika:cebela-razpeta-gravura#FFFFFF"
+x = 0.0
+y = -18.0
+w = 15.0
+h = 10.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -5.0
+max_width = 50.85
+fit_y = -5.0
+fit_r = 25.32
+runs = [
+  { text = "{vrsta}", font = "lobster", weight = 400, size = 8.6, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -9.0
+y1 = -1.9
+x2 = 9.0
+y2 = -1.9
+stroke = "#FFFFFF"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.8
+max_width = 53.23
+runs = [
+  { text = "Neto količina: ", font = "lora", weight = 400, size = 2.32, color = "#FFFFFF" },
+  { text = "{kolicina}", font = "lora", weight = 700, size = 6.2, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 10.6
+max_width = 50.52
+runs = [
+  { text = "Država porekla: {drzava}", font = "lora", weight = 400, size = 2.15, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 13.7
+max_width = 47.3
+runs = [
+  { text = "{naslov}", font = "lora", weight = 400, size = 2.15, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "line"
+y = 16.8
+max_width = 42.97
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "lora", weight = 400, size = 2.15, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 19.9
+max_width = 37.14
+runs = [
+  { text = "{oznaka}: {ime}", font = "lora", weight = 400, size = 2.15, color = "#FFFFFF" },
+]

@@ -3,11 +3,11 @@ mod common;
 
 use common::Temp;
 use eframe::egui::{self, pos2, vec2, Event, Pos2, Rect, Shape};
-use medene_nalepke::app::{theme, App, Session};
+use medene_nalepke::app::{theme, App, Session, NEWEST};
 use medene_nalepke::config::{Appearance, Config};
 use medene_nalepke::data::safety;
 use medene_nalepke::model::Fields;
-use medene_nalepke::template::Element;
+use medene_nalepke::template::{all_builtin, builtin, Element};
 use medene_nalepke::profile::Profile;
 use medene_nalepke::sheet::SlotContent;
 use std::sync::Once;
@@ -346,11 +346,47 @@ fn selection_rings_are_only_in_advanced_mode() {
     assert_eq!(rings(&ui), 0);
 }
 
+/// Ploščice s filtri in preklop razvrščanja se ne prekrivajo in ne segajo čez rob okna.
+#[test]
+fn gallery_filters_and_sorting_fit_side_by_side() {
+    for size in WINDOWS {
+        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), size, |_| {});
+        ui.click("1 Izberi");
+        let chips = ["Vse oblike", "Okrogle", "Pravokotne", "Ovalne", "Amfore", "Praznične", "Nove", "Z angleščino"];
+        // polovica roba ploščice in ikona ob besedilu
+        let boxes: Vec<Rect> = chips.iter().chain(&["po imenu", "po zadnji uporabi"]).map(|t| ui.at(t).expand2(vec2(11.0, 6.0))).collect();
+        for (i, a) in boxes.iter().enumerate() {
+            assert!(a.left() >= 0.0 && a.right() <= size.x, "{size:?}: {a:?}");
+            assert!(boxes[i + 1..].iter().all(|b| !a.intersects(*b)), "{size:?}: {i} se prekriva");
+        }
+        ui.click("Z angleščino");
+        // klasična amfora je na začetku seznama in nima angleškega imena
+        assert!(ui.sees("Klasična okrogla 60 mm") && !ui.sees("Klasična amfora"));
+        assert!(!ui.texts().iter().any(|(t, _)| t.ends_with("brez prevoda")));
+    }
+}
+
+/// Različica brez prevoda je takoj za izvirnikom, »Okrogle« in »Nove« pa seznam res zožita.
+#[test]
+fn gallery_shows_twins_together_and_narrows_to_round_and_new() {
+    let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(1360.0, 1400.0), |_| {});
+    ui.click("1 Izberi");
+    let (first, twin) = (ui.at("Klasična okrogla 60 mm"), ui.at("Klasična okrogla 60 mm, brez prevoda"));
+    // ista vrsta kartic; daljše ime gre lahko v dve vrstici, zato se primerja zgornji rob
+    assert!((first.top() - twin.top()).abs() < 2.0 && first.left() < twin.left(), "{first:?} {twin:?}");
+    assert!(twin.left() < ui.at("Klasična amfora").left());
+    ui.click("Okrogle");
+    assert!(ui.sees("Klasična okrogla 60 mm, brez prevoda") && !ui.sees("Klasična amfora") && !ui.sees("Klasična pravokotna"));
+    ui.click("Nove");
+    assert!(ui.sees(&builtin(NEWEST[0]).unwrap().name) && !ui.sees("Klasična okrogla 60 mm, brez prevoda"));
+}
+
 #[test]
 fn names_on_design_cards_are_readable() {
     for width in [1100.0, 1360.0] {
         // kartice pod robom okna se ne rišejo, zato je okno višje od celega seznama
-        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(width, 9000.0), |_| {});
+        let designs = all_builtin().count();
+        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(width, 200.0 * designs as f32), |_| {});
         ui.click("1 Izberi");
         let mut list = Vec::new();
         ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));

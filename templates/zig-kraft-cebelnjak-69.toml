@@ -1,0 +1,160 @@
+name = "Kraft s čebelnjakom 69 mm"
+description = "Kremen valovit žig na rjavem papirju z risbo čebelnjaka"
+
+[shape]
+kind = "round"
+diameter = 69.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#C49A6C"
+stops = [
+  { offset = 0.0, color = "#CDA679" },
+  { offset = 1.0, color = "#B98D5E" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 0.0
+w = 65.04
+h = 65.04
+fill = "#F6EBD6"
+points = [
+  { x = 0.0, y = -0.4828, hin = [-0.016, -0.5091], hout = [0.016, -0.5091] },
+  { x = 0.0838, y = -0.4754, hin = [0.0726, -0.5041], hout = [0.1042, -0.4986] },
+  { x = 0.1651, y = -0.4537, hin = [0.1591, -0.4839], hout = [0.1892, -0.4729] },
+  { x = 0.2414, y = -0.4181, hin = [0.2407, -0.4489], hout = [0.2684, -0.4329] },
+  { x = 0.3103, y = -0.3698, hin = [0.315, -0.4003], hout = [0.3395, -0.3797] },
+  { x = 0.3698, y = -0.3103, hin = [0.3797, -0.3395], hout = [0.4003, -0.315] },
+  { x = 0.4181, y = -0.2414, hin = [0.4329, -0.2684], hout = [0.4489, -0.2407] },
+  { x = 0.4537, y = -0.1651, hin = [0.4729, -0.1892], hout = [0.4839, -0.1591] },
+  { x = 0.4754, y = -0.0838, hin = [0.4986, -0.1042], hout = [0.5041, -0.0726] },
+  { x = 0.4828, y = 0.0, hin = [0.5091, -0.016], hout = [0.5091, 0.016] },
+  { x = 0.4754, y = 0.0838, hin = [0.5041, 0.0726], hout = [0.4986, 0.1042] },
+  { x = 0.4537, y = 0.1651, hin = [0.4839, 0.1591], hout = [0.4729, 0.1892] },
+  { x = 0.4181, y = 0.2414, hin = [0.4489, 0.2407], hout = [0.4329, 0.2684] },
+  { x = 0.3698, y = 0.3103, hin = [0.4003, 0.315], hout = [0.3797, 0.3395] },
+  { x = 0.3103, y = 0.3698, hin = [0.3395, 0.3797], hout = [0.315, 0.4003] },
+  { x = 0.2414, y = 0.4181, hin = [0.2684, 0.4329], hout = [0.2407, 0.4489] },
+  { x = 0.1651, y = 0.4537, hin = [0.1892, 0.4729], hout = [0.1591, 0.4839] },
+  { x = 0.0838, y = 0.4754, hin = [0.1042, 0.4986], hout = [0.0726, 0.5041] },
+  { x = 0.0, y = 0.4828, hin = [0.016, 0.5091], hout = [-0.016, 0.5091] },
+  { x = -0.0838, y = 0.4754, hin = [-0.0726, 0.5041], hout = [-0.1042, 0.4986] },
+  { x = -0.1651, y = 0.4537, hin = [-0.1591, 0.4839], hout = [-0.1892, 0.4729] },
+  { x = -0.2414, y = 0.4181, hin = [-0.2407, 0.4489], hout = [-0.2684, 0.4329] },
+  { x = -0.3103, y = 0.3698, hin = [-0.315, 0.4003], hout = [-0.3395, 0.3797] },
+  { x = -0.3698, y = 0.3103, hin = [-0.3797, 0.3395], hout = [-0.4003, 0.315] },
+  { x = -0.4181, y = 0.2414, hin = [-0.4329, 0.2684], hout = [-0.4489, 0.2407] },
+  { x = -0.4537, y = 0.1651, hin = [-0.4729, 0.1892], hout = [-0.4839, 0.1591] },
+  { x = -0.4754, y = 0.0838, hin = [-0.4986, 0.1042], hout = [-0.5041, 0.0726] },
+  { x = -0.4828, y = 0.0, hin = [-0.5091, 0.016], hout = [-0.5091, -0.016] },
+  { x = -0.4754, y = -0.0838, hin = [-0.5041, -0.0726], hout = [-0.4986, -0.1042] },
+  { x = -0.4537, y = -0.1651, hin = [-0.4839, -0.1591], hout = [-0.4729, -0.1892] },
+  { x = -0.4181, y = -0.2414, hin = [-0.4489, -0.2407], hout = [-0.4329, -0.2684] },
+  { x = -0.3698, y = -0.3103, hin = [-0.4003, -0.315], hout = [-0.3797, -0.3395] },
+  { x = -0.3103, y = -0.3698, hin = [-0.3395, -0.3797], hout = [-0.315, -0.4003] },
+  { x = -0.2414, y = -0.4181, hin = [-0.2684, -0.4329], hout = [-0.2407, -0.4489] },
+  { x = -0.1651, y = -0.4537, hin = [-0.1892, -0.4729], hout = [-0.1591, -0.4839] },
+  { x = -0.0838, y = -0.4754, hin = [-0.1042, -0.4986], hout = [-0.0726, -0.5041] },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 29.6
+ry = 29.6
+stroke = "#3B2314"
+stroke_width = 0.3
+
+[element.style]
+dash = [1.1, 0.8]
+
+[[element]]
+type = "image"
+file = "slika:cebelnjak-silhueta#3B2314"
+x = 0.0
+y = -17.8
+w = 19.0
+h = 16.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -3.4
+max_width = 53.03
+runs = [
+  { text = "{vrsta}", font = "special-elite", weight = 400, size = 6.8, color = "#3B2314" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -21.0
+y1 = -0.4
+x2 = 21.0
+y2 = -0.4
+stroke = "#3B2314"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = -21.0
+y1 = 9.6
+x2 = 21.0
+y2 = 9.6
+stroke = "#3B2314"
+stroke_width = 0.35
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.8
+max_width = 59.96
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.38, color = "#3B2314" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 6.8, color = "#3B2314" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 13.6
+max_width = 48.8
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.2, color = "#3B2314" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 16.65
+max_width = 44.72
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.2, color = "#3B2314" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 19.7
+max_width = 39.29
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.2, color = "#3B2314" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 22.75
+max_width = 31.83
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.2, color = "#3B2314" },
+]

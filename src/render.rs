@@ -485,9 +485,15 @@ const MAX_RUN_CHARS: usize = 2000;
 struct Line {
     runs: Vec<Run>,
     width: f64,
+    /// premik (mm), da je poravnano črnilo in ne širina s praznim prostorom ob skrajnih črkah
+    nudge: f64,
 }
 
 struct Laid {
+    /// premik okvirja, da je črnilo najširše vrstice natanko na njegovi sredini
+    nudge: f64,
+    /// širina tega črnila (mm)
+    ink: f64,
     lines: Vec<Line>,
     /// širina najdaljše vrstice
     total: f64,
@@ -621,6 +627,8 @@ pub struct Fit {
     /// narisana širina (mm) in širina brez prilagajanja
     pub width: f64,
     pub full: f64,
+    /// širina črnila najširše vrstice, brez praznega prostora ob robovih (mm)
+    pub ink: f64,
 }
 
 /// Samodejno prilagajanje besedila `idx` pri teh podatkih; `None`, če plast ni besedilo ali je prazna.
@@ -632,7 +640,7 @@ pub fn text_fit(t: &Template, idx: usize, v: &Values) -> Option<Fit> {
         _ => centred_room(te),
     };
     let l = lay(te, v, room, &mut Vec::new())?;
-    Some(Fit { condense: l.condense, scale: l.scale, width: l.total, full: l.total / (l.condense * l.scale) })
+    Some(Fit { condense: l.condense, scale: l.scale, width: l.total, full: l.total / (l.condense * l.scale), ink: l.ink })
 }
 
 /// Prostor za besedilo po obliki nalepke (okrogla, pravokotna, ovalna).
@@ -733,8 +741,23 @@ fn lay(t: &TextEl, v: &Values, limit: Option<f64>, warnings: &mut Vec<Warning>) 
     }
     let size = lines.iter().flatten().map(|r| r.size).fold(0.0, f64::max);
     let lh = size * tall * if t.line_spacing > 0.0 { t.line_spacing } else { DEFAULT_LINE_SPACING };
-    let lines = lines.into_iter().map(|runs| Line { width: text::width(&runs), runs }).collect();
-    Some(Laid { lines, total, lh, tall, condense, scale })
+    let lines = lines
+        .into_iter()
+        .map(|runs| {
+            let (left, right) = text::bearings(&runs);
+            let nudge = match t.align {
+                Align::Left => -left,
+                Align::Center => (right - left) / 2.0,
+                Align::Right => right,
+            };
+            Line { width: text::width(&runs), runs, nudge }
+        })
+        .collect::<Vec<_>>();
+    let empty = lines.iter().max_by(|a, b| a.width.total_cmp(&b.width)).map_or(0.0, |l| {
+        let (left, right) = text::bearings(&l.runs);
+        left + right
+    });
+    Some(Laid { nudge: side(t.align) * empty / 2.0, ink: total - empty, lines, total, lh, tall, condense, scale })
 }
 
 fn printed(t: &TextEl, v: &Values, l: &Laid) -> Printed {
@@ -772,11 +795,11 @@ fn straight_text(te: &TextEl, l: &Laid, ax: f64, ay: f64, out: &mut String) -> G
         Align::Right => -w / 2.0,
     };
     for (i, line) in l.lines.iter().enumerate() {
-        let (s, down) = (shift(line.width), l.lh * i as f64);
+        let (s, down) = (shift(line.width) + line.nudge, l.lh * i as f64);
         out.push_str(&text::place_tall(&line.runs, line.width, l.tall, |d| (ax + (d + s) * cs - down * sn, ay + (d + s) * sn + down * cs, rot), ol.as_ref()));
     }
     let (up, down, _) = l.heights();
-    let (s, ly) = (shift(l.total), (down - up) / 2.0 + l.drop() / 2.0);
+    let (s, ly) = (shift(l.total) + l.nudge, (down - up) / 2.0 + l.drop() / 2.0);
     Geom::Box { cx: ax + s * cs - ly * sn, cy: ay + s * sn + ly * cs, w: l.total, h: up + down + l.drop(), rot_deg: te.rotation }
 }
 
@@ -791,6 +814,8 @@ fn circle_text(te: &TextEl, l: &Laid, (acx, acy): (f64, f64), mid: f64, bottom: 
         let ri = if bottom { r + l.lh * i as f64 } else { (r - l.lh * i as f64).max(MIN_ARC_R) };
         let turn = if l.lines.len() > 1 { side(te.align) * (half - line.width / 2.0 / ri) } else { 0.0 };
         out.push_str(&text::place_tall(&line.runs, line.width, l.tall, |d| {
+            // sredina okvirja je na nastavljenem kotu
+            let d = d + line.nudge - l.nudge;
             let th = if bottom { PI + mid - turn - d / ri } else { mid + turn + d / ri };
             (acx + ri * th.sin(), acy - ri * th.cos(), if bottom { th - PI } else { th })
         }, ol.as_ref()));
@@ -1894,7 +1919,7 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
                         let turn = if l.lines.len() > 1 { side(te.align) * (half / r - line.width / 2.0 / ri) } else { 0.0 };
                         let base = if i == 0 { te.offset } else { te.offset / r * ri };
                         out.push_str(&text::place_tall(&line.runs, line.width, l.tall, |q| {
-                            let phi = (q + base) / ri + turn;
+                            let phi = (q + line.nudge - l.nudge + base) / ri + turn;
                             let (x, y) = g.pt(ri, phi);
                             (x, y, phi)
                         }, ol.as_ref()));

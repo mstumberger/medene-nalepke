@@ -1,0 +1,216 @@
+name = "Načrt dimnika 76 mm"
+description = "Čebelarski dimnik kot tehnična risba na zeleni mreži"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#23514A"
+stops = [
+  { offset = 0.0, color = "#23514A" },
+  { offset = 1.0, color = "#204943" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 0.0
+w = 79.96
+h = 79.96
+closed = false
+stroke = "#BFDCD2"
+stroke_width = 0.13
+points = [
+  { x = -0.4752, y = -0.1554 },
+  { x = -0.4752, y = 0.1554 },
+  { x = -0.1554, y = -0.4752, start = true },
+  { x = 0.1554, y = -0.4752 },
+  { x = -0.4277, y = -0.259, start = true },
+  { x = -0.4277, y = 0.259 },
+  { x = -0.259, y = -0.4277, start = true },
+  { x = 0.259, y = -0.4277 },
+  { x = -0.3802, y = -0.3248, start = true },
+  { x = -0.3802, y = 0.3248 },
+  { x = -0.3248, y = -0.3802, start = true },
+  { x = 0.3248, y = -0.3802 },
+  { x = -0.3327, y = -0.3733, start = true },
+  { x = -0.3327, y = 0.3733 },
+  { x = -0.3733, y = -0.3327, start = true },
+  { x = 0.3733, y = -0.3327 },
+  { x = -0.2851, y = -0.4107, start = true },
+  { x = -0.2851, y = 0.4107 },
+  { x = -0.4107, y = -0.2851, start = true },
+  { x = 0.4107, y = -0.2851 },
+  { x = -0.2376, y = -0.4399, start = true },
+  { x = -0.2376, y = 0.4399 },
+  { x = -0.4399, y = -0.2376, start = true },
+  { x = 0.4399, y = -0.2376 },
+  { x = -0.1901, y = -0.4625, start = true },
+  { x = -0.1901, y = 0.4625 },
+  { x = -0.4625, y = -0.1901, start = true },
+  { x = 0.4625, y = -0.1901 },
+  { x = -0.1426, y = -0.4792, start = true },
+  { x = -0.1426, y = 0.4792 },
+  { x = -0.4792, y = -0.1426, start = true },
+  { x = 0.4792, y = -0.1426 },
+  { x = -0.095, y = -0.4909, start = true },
+  { x = -0.095, y = 0.4909 },
+  { x = -0.4909, y = -0.095, start = true },
+  { x = 0.4909, y = -0.095 },
+  { x = -0.0475, y = -0.4977, start = true },
+  { x = -0.0475, y = 0.4977 },
+  { x = -0.4977, y = -0.0475, start = true },
+  { x = 0.4977, y = -0.0475 },
+  { x = 0.0, y = -0.5, start = true },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0, start = true },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0475, y = -0.4977, start = true },
+  { x = 0.0475, y = 0.4977 },
+  { x = -0.4977, y = 0.0475, start = true },
+  { x = 0.4977, y = 0.0475 },
+  { x = 0.095, y = -0.4909, start = true },
+  { x = 0.095, y = 0.4909 },
+  { x = -0.4909, y = 0.095, start = true },
+  { x = 0.4909, y = 0.095 },
+  { x = 0.1426, y = -0.4792, start = true },
+  { x = 0.1426, y = 0.4792 },
+  { x = -0.4792, y = 0.1426, start = true },
+  { x = 0.4792, y = 0.1426 },
+  { x = 0.1901, y = -0.4625, start = true },
+  { x = 0.1901, y = 0.4625 },
+  { x = -0.4625, y = 0.1901, start = true },
+  { x = 0.4625, y = 0.1901 },
+  { x = 0.2376, y = -0.4399, start = true },
+  { x = 0.2376, y = 0.4399 },
+  { x = -0.4399, y = 0.2376, start = true },
+  { x = 0.4399, y = 0.2376 },
+  { x = 0.2851, y = -0.4107, start = true },
+  { x = 0.2851, y = 0.4107 },
+  { x = -0.4107, y = 0.2851, start = true },
+  { x = 0.4107, y = 0.2851 },
+  { x = 0.3327, y = -0.3733, start = true },
+  { x = 0.3327, y = 0.3733 },
+  { x = -0.3733, y = 0.3327, start = true },
+  { x = 0.3733, y = 0.3327 },
+  { x = 0.3802, y = -0.3248, start = true },
+  { x = 0.3802, y = 0.3248 },
+  { x = -0.3248, y = 0.3802, start = true },
+  { x = 0.3248, y = 0.3802 },
+  { x = 0.4277, y = -0.259, start = true },
+  { x = 0.4277, y = 0.259 },
+  { x = -0.259, y = 0.4277, start = true },
+  { x = 0.259, y = 0.4277 },
+  { x = 0.4752, y = -0.1554, start = true },
+  { x = 0.4752, y = 0.1554 },
+  { x = -0.1554, y = 0.4752, start = true },
+  { x = 0.1554, y = 0.4752 },
+]
+layer_opacity = 0.45
+
+[[element]]
+type = "path"
+x = 0.0
+y = 18.48
+w = 80.0
+h = 43.04
+fill = "#23514A"
+points = [
+  { x = 0.4986, y = -0.5, hout = [0.5091, -0.242] },
+  { x = 0.3668, y = 0.2023, hin = [0.4614, 0.0125], hout = [0.2721, 0.3921] },
+  { x = 0.0, y = 0.5, hin = [0.1392, 0.5] },
+  { x = 0.0, y = 0.5, hout = [-0.1392, 0.5] },
+  { x = -0.3668, y = 0.2023, hin = [-0.2721, 0.3921], hout = [-0.4614, 0.0125] },
+  { x = -0.4986, y = -0.5, hin = [-0.5091, -0.242] },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 36.29
+ry = 36.29
+stroke = "#FFFFFF"
+stroke_width = 0.38
+
+[[element]]
+type = "image"
+file = "slika:cebelarski-dimnik-crtni#FFFFFF"
+x = 0.0
+y = -19.19
+w = 17.1
+h = 19.0
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -3.04
+w = 58.9
+h = 11.78
+fill = "#23514A"
+stroke = "#FFFFFF"
+stroke_width = 0.38
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.19
+max_width = 54.14
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 800, size = 6.46, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 12.92
+max_width = 47.49
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.56, color = "#FFFFFF" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 7.03, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 17.86
+max_width = 47.49
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.38, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 21.09
+max_width = 47.49
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.38, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 24.32
+max_width = 47.49
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.38, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 27.55
+max_width = 47.49
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.38, color = "#FFFFFF" },
+]

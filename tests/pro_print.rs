@@ -1,7 +1,7 @@
 //! Zaslon za tisk in podatki: razveljavitev, strani, serije, CSV, dnevnik, čarovnik za kalibracijo,
 //! papir po meri, obrezne oznake, paketi dizajnov in varnostne kopije. Brez tiskalnika in okna.
 use medene_nalepke::app::{gallery_order, AppState, Series, SeriesField, ShapeFilter, FESTIVE, NEWEST};
-use medene_nalepke::config::{Config, Store};
+use medene_nalepke::config::{Config, Store, TemplateEntry};
 use medene_nalepke::data::{csv, log, package, series};
 use medene_nalepke::model::{Date, Fields};
 use medene_nalepke::output::{self, Format};
@@ -641,33 +641,51 @@ fn gallery_sorts_and_filters() {
     let after_czs = [
         "Deteljica 65 x 65 mm", "Dobrodošla 80 mm", "Gozdni pas okoli kozarca 192 x 62 mm", "Hvala 99 x 57 mm", "Klasična pravokotna", "Kmečka hiša 99 x 68 mm", "Kostanjeva 95 mm", "Kraft papir 99 x 68 mm", "Lekarna pri čebeli 64 x 72 mm", "Lekarniška pokončna 64 x 72 mm", "Lipova 63,5 x 72 mm", "Ljudska z obrobo 95 mm", "Miklavževa 99 x 93 mm", "Modri stolpec 192 x 62 mm", "Nordijska kvadratna 80 mm", "Pastelni bloki 80 mm", "Plakat 99 x 139 mm", "Poročni lok 63,5 x 72 mm", "Poslovno darilo 192 x 62 mm", "Praznična zimska 80 mm", "Praznični trak čez pokrov 145 x 17 mm", "Prijazna čebelica 80 mm", "Retro sonce 80 mm", "Satje 65 mm", "Sivkin vrt 64 x 72 mm", "Sladka kot ti 80 mm", "Sodobna bela 80 x 80 mm", "Strojepis na kraftu 99 x 57 mm", "Trak čez pokrov 145 x 17 mm", "Travniška 99 x 68 mm", "Tržnica 99 x 93 mm", "Velikonočne mačice 99 x 68 mm", "Vse najboljše 95 mm", "Zeleni trak čez pokrov 145 x 17 mm", "Zeliščarski list 99 x 68 mm", "Zimska vas 99 x 68 mm",
     ];
-    assert_eq!(names(ShapeFilter::Rect, "", &[], false), [&before_czs[..], &czs[..], &after_czs[..], &["Zmaj", "Žaba"]].concat());
-    let unused_first = ["Akacijeva 99 x 93 mm", "Ana", "Božična zvezda 80 mm", "Čebelnjak 95 x 95 mm", "Čmrlj črno-bel 99 x 57 mm", "Črna z zlatom 80 mm", "Črni salon 64 x 72 mm", "Črno-rumeni plakat 99 x 139 mm", "Črtna za laserski tisk 99 x 57 mm"];
-    assert_eq!(names(ShapeFilter::Rect, "", &["zmaj", "zaba"], true), [&["Zmaj", "Žaba"], &unused_first[..], &czs[..], &after_czs[..]].concat());
+    // za vsakim dizajnom s prevodom stoji isti dizajn brez njega; ti prevoda nimajo
+    let single = ["Ana", "Dobrodošla 80 mm", "Praznični trak čez pokrov 145 x 17 mm", "Zeleni trak čez pokrov 145 x 17 mm", "Stara etiketa 95 x 53 mm"];
+    let pairs = |list: &[&str]| -> Vec<String> {
+        let other = |n: &str| if n.starts_with("Dvojezična") { n.replace("Dvo", "Eno") } else { format!("{n}, brez prevoda") };
+        list.iter().flat_map(|n| if single.contains(n) { vec![n.to_string()] } else { vec![n.to_string(), other(n)] }).collect()
+    };
+    let plain = |list: &[&str]| -> Vec<String> { list.iter().map(|n| n.to_string()).collect() };
+    let (before_czs, after_czs, own) = (pairs(&before_czs), pairs(&after_czs), plain(&["Zmaj", "Žaba"]));
+    let czs = plain(&czs);
+    assert_eq!(names(ShapeFilter::Rect, "", &[], false), [&before_czs[..], &czs[..], &after_czs[..], &own[..]].concat());
+    assert_eq!(names(ShapeFilter::Rect, "", &["zmaj", "zaba"], true), [&own[..], &before_czs[..], &czs[..], &after_czs[..]].concat());
     assert_eq!(names(ShapeFilter::All, "predtiskane", &[], false), czs);
     assert_eq!(names(ShapeFilter::Rect, "zab", &[], false), ["Žaba"]);
     let ovals = ["Butična slonokoščena 92 x 76 mm", "Cvetlična ovalna 92 x 76 mm", "Dvojezična ovalna 95 x 53 mm", "Klasična ovalna", "Makov ples ovalna 90 x 135 mm", "Praznična pentlja 90 x 135 mm", "Stara etiketa 95 x 53 mm", "Svečana ovalna 90 x 135 mm", "Za mamo 92 x 76 mm"];
-    assert_eq!(names(ShapeFilter::Ellipse, "", &[], false), ovals);
+    assert_eq!(names(ShapeFilter::Ellipse, "", &[], false), pairs(&ovals));
     assert!(names(ShapeFilter::Ellipse, "zab", &[], false).is_empty());
     assert_eq!(names(ShapeFilter::All, "", &[], false).len(), all.len());
     // »Praznične«: vsi prazniki, v vseh oblikah, brez lastnih dizajnov
     let festive = gallery_order(&all, &[], "", ShapeFilter::Festive, false);
-    assert_eq!(festive.len(), FESTIVE.len());
-    assert!(festive.iter().all(|d| d.builtin && FESTIVE.contains(&d.id.as_str())));
+    let original = |d: &TemplateEntry| d.id.strip_suffix("-sl").unwrap_or(&d.id).to_string();
+    assert_eq!(festive.iter().filter(|d| !d.id.ends_with("-sl")).count(), FESTIVE.len());
+    assert_eq!(festive.iter().filter(|d| d.id.ends_with("-sl")).count(), 17);
+    assert!(festive.iter().all(|d| d.builtin && FESTIVE.contains(&original(d).as_str())));
     for shape in [ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse] {
         assert!(festive.iter().any(|d| shape.matches(&d.template.shape)), "{shape:?}");
     }
-    assert_eq!(names(ShapeFilter::Festive, "bozic", &[], false), ["Božična zvezda 80 mm", "Božični venec 76 mm"]);
+    assert_eq!(names(ShapeFilter::Festive, "bozic", &[], false), pairs(&["Božična zvezda 80 mm", "Božični venec 76 mm"]));
     assert!(names(ShapeFilter::Festive, "zab", &[], false).is_empty());
     assert!(ShapeFilter::ALL.contains(&ShapeFilter::Festive));
-    // »Nove«: najnovejši vgrajeni dizajni, v vseh oblikah, brez lastnih
+    // »Nove«: najnovejši vgrajeni dizajni (nove okrogle nalepke), brez lastnih
     let newest = gallery_order(&all, &[], "", ShapeFilter::Newest, false);
-    assert_eq!((newest.len(), NEWEST.len()), (24, 24));
+    assert_eq!((newest.len(), NEWEST.len()), (101, 101));
     assert!(newest.iter().all(|d| d.builtin && NEWEST.contains(&d.id.as_str())));
-    for shape in [ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse] {
-        assert!(newest.iter().any(|d| shape.matches(&d.template.shape)), "{shape:?}");
-    }
+    assert!(newest.iter().all(|d| ShapeFilter::Round.matches(&d.template.shape)));
+    // »Okrogle«: vse nove so med njimi, drugih oblik ni
+    let round = gallery_order(&all, &[], "", ShapeFilter::Round, false);
+    assert!(round.iter().all(|d| matches!(d.template.shape, Shape::Round { .. })));
+    assert!(newest.iter().all(|d| round.iter().any(|r| r.id == d.id)));
     assert!(ShapeFilter::ALL.contains(&ShapeFilter::Newest));
+    // »Z angleščino«: dizajni, ki imajo svojo različico brez prevoda, in deset novih okroglih; oblika ne odloča
+    let english = gallery_order(&all, &[], "", ShapeFilter::English, false);
+    assert_eq!(english.len(), 77);
+    assert!(english.iter().all(|d| NEWEST.contains(&d.id.as_str()) || all.iter().any(|o| o.id == format!("{}-sl", d.id))));
+    assert!(names(ShapeFilter::English, "zab", &[], false).is_empty());
+    assert!(ShapeFilter::ALL.contains(&ShapeFilter::English));
 }
 
 /// Logotip podjetja je slika SVG v dizajnu; po prenosu v drugo mapo je nalepka videti enako.

@@ -1,0 +1,113 @@
+name = "Temne kaplje 72 mm"
+description = "Temen gozdni med teče čez svetlo podlago, za gozdni ali kostanjev med"
+
+[shape]
+kind = "round"
+diameter = 72.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F8F3E8"
+stops = [
+  { offset = 0.0, color = "#F8F3E8" },
+  { offset = 1.0, color = "#F4EFE4" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -19.78
+w = 69.81
+h = 36.42
+points = [
+  { x = -0.5, y = 0.1314, hin = [-0.4437, -0.1199], hout = [-0.4701, 0.1314] },
+  { x = -0.4335, y = 0.5, hin = [-0.4663, 0.5], hout = [-0.4006, 0.5] },
+  { x = -0.3468, y = 0.1648, hin = [-0.3796, 0.1648], hout = [-0.3139, 0.1648] },
+  { x = -0.2511, y = 0.2966, hin = [-0.284, 0.2966], hout = [-0.2182, 0.2966] },
+  { x = -0.1495, y = 0.1534, hin = [-0.1823, 0.1534], hout = [-0.1166, 0.1534] },
+  { x = -0.0538, y = 0.268, hin = [-0.0867, 0.268], hout = [-0.0209, 0.268] },
+  { x = 0.0508, y = 0.1534, hin = [0.0179, 0.1534], hout = [0.0837, 0.1534] },
+  { x = 0.1584, y = 0.3367, hin = [0.1256, 0.3367], hout = [0.1913, 0.3367] },
+  { x = 0.269, y = 0.1591, hin = [0.2362, 0.1591], hout = [0.3019, 0.1591] },
+  { x = 0.4275, y = 0.4742, hin = [0.3946, 0.4742], hout = [0.4604, 0.4742] },
+  { x = 0.5, y = 0.1314, hin = [0.4701, 0.1314], hout = [0.4437, -0.1199] },
+  { x = 0.2061, y = -0.4223, hin = [0.3381, -0.3187], hout = [0.074, -0.5259] },
+  { x = -0.2061, y = -0.4223, hin = [-0.074, -0.5259], hout = [-0.3381, -0.3187] },
+]
+
+[element.style.gradient]
+angle = 90.0
+stops = [
+  { offset = 0.0, color = "#6B3413" },
+  { offset = 1.0, color = "#2E1409" },
+]
+
+[[element]]
+type = "image"
+file = "slika:jelka-silhueta#F0C36A"
+x = 0.0
+y = -23.58
+w = 14.61
+h = 14.09
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.63
+max_width = 52.16
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 8.11, color = "#6B2F0F" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.81
+max_width = 61.02
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 500, size = 2.42, color = "#33200F" },
+  { text = "{kolicina}", font = "barlow", weight = 700, size = 7.51, color = "#33200F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.23
+max_width = 57.16
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow", weight = 500, size = 2.24, color = "#33200F" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 18.57
+max_width = 52.93
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow", weight = 500, size = 2.24, color = "#33200F" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 21.91
+max_width = 47.4
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow", weight = 500, size = 2.24, color = "#33200F" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 25.25
+max_width = 40.03
+runs = [
+  { text = "{naslov}", font = "barlow", weight = 500, size = 2.24, color = "#33200F" },
+]

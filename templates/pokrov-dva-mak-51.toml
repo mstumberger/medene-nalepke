@@ -1,0 +1,100 @@
+name = "Pokrovček koralen 51 mm"
+description = "Za pokrov: koralno polje z belo čebelo, spodaj podatki"
+
+[shape]
+kind = "round"
+diameter = 51.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#D5533B"
+stops = [
+  { offset = 0.0, color = "#D5533B" },
+  { offset = 1.0, color = "#C04B35" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 14.45
+w = 54.93
+h = 26.1
+fill = "#FFFAF2"
+points = [
+  { x = 0.5, y = -0.5, hout = [0.4935, -0.2302] },
+  { x = 0.3449, y = 0.2101, hin = [0.4379, 0.024], hout = [0.2518, 0.3962] },
+  { x = 0.0, y = 0.5, hin = [0.1284, 0.5] },
+  { x = 0.0, y = 0.5, hout = [-0.1284, 0.5] },
+  { x = -0.3449, y = 0.2101, hin = [-0.2518, 0.3962], hout = [-0.4379, 0.024] },
+  { x = -0.5, y = -0.5, hin = [-0.4935, -0.2302] },
+]
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-v-letu-silhueta#FFFFFF"
+x = 0.0
+y = -14.2
+w = 12.5
+h = 10.4
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -2.4
+max_width = 39.84
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 6.19, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 7.5
+max_width = 40.52
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.21, color = "#3B211B" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.0, color = "#3B211B" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 11.0
+max_width = 37.86
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.05, color = "#3B211B" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 13.5
+max_width = 34.33
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.05, color = "#3B211B" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 16.0
+max_width = 29.56
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.05, color = "#3B211B" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 18.5
+max_width = 22.79
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.05, color = "#3B211B" },
+]

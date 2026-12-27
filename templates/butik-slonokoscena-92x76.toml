@@ -45,8 +45,8 @@ h = 8.0
 type = "text"
 id = "naslov"
 place = "line"
-y = -13.0
-max_width = 70.0
+y = -13.3
+max_width = 64.0
 runs = [
   { text = "{vrsta}", font = "cormorant-garamond", weight = 700, size = 10.4, color = "#2B2620" },
 ]
@@ -55,7 +55,7 @@ runs = [
 type = "text"
 id = "podnaslov"
 place = "line"
-y = -8.2
+y = -7.7
 max_width = 56.0
 runs = [
   { text = "{podnaslov}", font = "montserrat", weight = 400, size = 2.3, color = "#8A6A22", tracking = 0.34 },
@@ -64,9 +64,9 @@ runs = [
 [[element]]
 type = "line_shape"
 x1 = -9.0
-y1 = -4.9
+y1 = -4.6
 x2 = 9.0
-y2 = -4.9
+y2 = -4.6
 stroke = "#8A6A22"
 stroke_width = 0.25
 

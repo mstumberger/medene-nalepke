@@ -1,0 +1,114 @@
+name = "Cvetlična kapa 60 mm"
+description = "Zgoraj toplo rumeno polje s kranjsko sivko, spodaj čisti podatki na beli"
+
+[shape]
+kind = "round"
+diameter = 60.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFDF6"
+stops = [
+  { offset = 0.0, color = "#FFFDF6" },
+  { offset = 1.0, color = "#FBF9F2" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -16.6
+w = 63.95
+h = 30.8
+fill = "#F2B42C"
+points = [
+  { x = 0.0, y = -0.5, hout = [0.1295, -0.5] },
+  { x = 0.3471, y = -0.2093, hin = [0.2539, -0.3958], hout = [0.4403, -0.0229] },
+  { x = 0.5, y = 0.5, hin = [0.4951, 0.2314] },
+  { x = -0.5, y = 0.5, hout = [-0.4951, 0.2314] },
+  { x = -0.3471, y = -0.2093, hin = [-0.4403, -0.0229], hout = [-0.2539, -0.3958] },
+  { x = 0.0, y = -0.5, hin = [-0.1295, -0.5] },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -0.8
+w = 63.99
+h = 0.8
+fill = "#3A2208"
+points = [
+  { x = 0.4997, y = -0.5, hout = [0.4998, -0.1668] },
+  { x = 0.5, y = 0.5, hin = [0.4999, 0.1666] },
+  { x = -0.5, y = 0.5, hout = [-0.4999, 0.1666] },
+  { x = -0.4997, y = -0.5, hin = [-0.4998, -0.1668] },
+]
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-v-letu-silhueta#3A2208"
+x = 0.0
+y = -18.4
+w = 14.5
+h = 12.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -5.6
+max_width = 45.66
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 7.1, color = "#3A2208" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 7.4
+max_width = 50.14
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.32, color = "#3A2208" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.8, color = "#3A2208" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 12.2
+max_width = 46.83
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.15, color = "#3A2208" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 15.35
+max_width = 42.81
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.15, color = "#3A2208" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 18.9
+max_width = 36.5
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.15, color = "#3A2208" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 22.05
+max_width = 28.34
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.15, color = "#3A2208" },
+]

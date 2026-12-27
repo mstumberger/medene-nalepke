@@ -49,7 +49,7 @@ place = "line"
 y = -6.2
 max_width = 45.0
 runs = [
-  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.6, color = "#3D2A22", tracking = 0.01 },
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.45, color = "#3D2A22", tracking = 0.01 },
 ]
 
 [[element]]

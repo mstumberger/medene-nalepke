@@ -1,0 +1,124 @@
+name = "Sivkini vejici 72 mm"
+description = "Dve vejici sivke ob podatkih in elegantno ime, za cvetlični med"
+
+[shape]
+kind = "round"
+diameter = 72.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF8FC"
+stops = [
+  { offset = 0.0, color = "#FBF8FC" },
+  { offset = 1.0, color = "#F9F6FA" },
+]
+
+[[element]]
+type = "image"
+file = "slika:sivka-vejica"
+x = -25.0
+y = 9.5
+w = 7.0
+h = 36.0
+
+[[element]]
+type = "image"
+file = "slika:sivka-vejica"
+x = 25.0
+y = 9.5
+w = 7.0
+h = 36.0
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-od-zgoraj"
+x = 0.0
+y = -23.6
+w = 10.0
+h = 7.8
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -12.8
+max_width = 46.39
+runs = [
+  { text = "{vrsta}", font = "cormorant-garamond", weight = 700, size = 8.21, color = "#5B3F86" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 1.0
+max_width = 35.99
+runs = [
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.0, color = "#3D3350" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 4.4
+max_width = 35.99
+runs = [
+  { text = "Neto količina", font = "source-sans-3", weight = 400, size = 2.2, color = "#3D3350" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 10.4
+max_width = 35.99
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.2, color = "#3D3350" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 13.4
+max_width = 35.99
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.2, color = "#3D3350" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 16.4
+max_width = 35.99
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.2, color = "#3D3350" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 19.8
+max_width = 35.99
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.2, color = "#3D3350" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 22.8
+max_width = 32.99
+wrap_width = 33.0
+line_spacing = 1.25
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.2, color = "#3D3350" },
+]

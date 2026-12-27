@@ -1,0 +1,84 @@
+name = "Let nad makom 69 mm"
+description = "Koralno rdeča z belimi čebelami v letu, za cvetlični med"
+
+[shape]
+kind = "round"
+diameter = 69.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#B93A2E"
+stops = [
+  { offset = 0.0, color = "#B93A2E" },
+  { offset = 1.0, color = "#A63429" },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebele-v-letu-s-potjo#FFF3DC"
+x = 0.0
+y = -18.78
+w = 36.42
+h = 19.65
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -1.53
+max_width = 59.01
+runs = [
+  { text = "{vrsta}", font = "quicksand", weight = 700, size = 8.24, color = "#FFE3A0" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 7.48
+max_width = 59.61
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 500, size = 2.12, color = "#FFF7EA" },
+  { text = "{kolicina}", font = "barlow", weight = 700, size = 6.52, color = "#FFF7EA" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 13.03
+max_width = 56.13
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow", weight = 500, size = 2.0, color = "#FFF7EA" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 16.24
+max_width = 52.56
+runs = [
+  { text = "{naslov}", font = "barlow", weight = 500, size = 2.0, color = "#FFF7EA" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 19.45
+max_width = 47.88
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow", weight = 500, size = 2.0, color = "#FFF7EA" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 22.66
+max_width = 41.71
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow", weight = 500, size = 2.0, color = "#FFF7EA" },
+]

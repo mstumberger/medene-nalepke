@@ -1,0 +1,108 @@
+name = "Kovanec s košem 85 mm"
+description = "Slamnati panj s čebelami v medenih tonih, ime v loku nad njim"
+
+[shape]
+kind = "round"
+diameter = 85.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F4C95B"
+stops = [
+  { offset = 0.0, color = "#FADD8B" },
+  { offset = 1.0, color = "#EFB93B" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 40.76
+ry = 40.76
+stroke = "#7A4310"
+stroke_width = 0.48
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 34.39
+ry = 34.39
+stroke = "#7A4310"
+stroke_width = 0.19
+
+[[element]]
+type = "text"
+id = "rok_por"
+place = "arc_top"
+r = 36.22
+max_deg = 172.0
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.41, color = "#3E2106" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "arc_bottom"
+r = 38.06
+max_deg = 150.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "roboto-condensed", weight = 400, size = 2.41, color = "#3E2106" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = -37.01
+y = 4.54
+rx = 0.77
+ry = 0.77
+fill = "#7A4310"
+
+[[element]]
+type = "ellipse_shape"
+x = 37.01
+y = 4.54
+rx = 0.77
+ry = 0.77
+fill = "#7A4310"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc_top"
+r = 25.89
+max_deg = 170.0
+cx = 0.25
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.31, color = "#3E2106" },
+]
+
+[[element]]
+type = "image"
+file = "slika:panj-kos-silhueta#3E2106"
+x = 0.0
+y = -1.93
+w = 30.91
+h = 25.11
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 21.83
+max_width = 62.2
+runs = [
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 8.11, color = "#3E2106" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 26.08
+max_width = 57.33
+runs = [
+  { text = "Neto količina", font = "roboto-condensed", weight = 400, size = 2.41, color = "#3E2106" },
+]

@@ -80,23 +80,52 @@ pub fn filter_sheets(sheets: &[SheetDef], query: &str) -> Vec<usize> {
         .collect()
 }
 
-/// Vgrajeni dizajni za praznike in priložnosti (ploščica »Praznične«).
+/// Vgrajeni dizajni za praznike in priložnosti (ploščica »Praznične«); velja tudi za njihove različice
+/// brez prevoda (`-sl`).
 pub const FESTIVE: &[&str] = &[
     "darilo-okrogla", "praznicna-80", "porocna-80", "bozic-zvezda-80", "bozic-venec-76", "bozic-vas-99x68", "bozic-pentlja-90x135",
     "praznicni-trak-145x17", "novo-leto-80", "miklavz-99x93", "velika-noc-macice-99x68", "velika-noc-pirhi-88", "valentinova-80",
     "za-mamo-92x76", "rojstni-dan-95", "rojstvo-80", "poroka-evkaliptus-64x72", "jubilej-80", "hvala-99x57", "poslovno-darilo-192x62",
 ];
 
-/// Najnovejši vgrajeni dizajni (ploščica »Nove«).
+/// Najnovejši vgrajeni dizajni (ploščica »Nove«): nove okrogle nalepke, v istem vrstnem redu kot na
+/// koncu `BUILTIN`.
 pub const NEWEST: &[&str] = &[
-    "butik-slonokoscena-92x76", "butik-temna-80", "crni-salon-64x72", "lekarna-pri-cebeli-64x72", "zeliscarski-list-99x68",
-    "stara-etiketa-95x53", "cmrlj-crno-bel-99x57", "sodobna-bela-80", "zrak-okrogla-60", "stolpec-192x62", "trznica-99x93",
-    "veliki-plakat-99x139", "sejemski-krog-92", "kmecka-hisa-99x68", "tabla-okrogla-80", "sivkin-vrt-64x72", "zlati-podpis-76",
-    "makov-ples-ovalna-90x135", "zeleni-trak-145x17", "soncni-krog-69", "deteljica-65", "strojepis-kraft-99x57", "postni-zig-60",
-    "cebelnjak-95",
+    "koncnica-rumena-80", "koncnica-modra-76", "koncnica-rdeca-80", "lekarna-lesorez-60", "lekarna-ajda-63", "lekarna-zajbelj-60",
+    "obroc-smreka-80", "obroc-lipa-76", "obroc-kostanj-80", "kapa-cvetlicna-60", "kapa-regrat-60", "pas-satje-63",
+    "pas-kostanj-60", "pas-dimnik-63", "stolpec-ajda-80", "stolpec-zajbelj-80", "stolpec-satje-76", "kot-geometrija-69",
+    "kot-akacija-72", "gozdni-rob-63", "gozdna-noc-60", "zlata-matica-76", "zlata-lipa-72", "zlati-kostanj-76",
+    "sestkotnik-med-80", "sestkotnik-crn-80", "zig-kraft-cebelnjak-69", "zig-kraft-storz-66", "kovanec-sivka-88",
+    "kovanec-kos-85", "plakat-krepka-88", "plakat-rdeca-85", "venec-pomlad-88", "cipka-idrijska-85", "cipka-rozete-88",
+    "cvet-soncnica-76", "cvet-marjetica-72", "cvet-regrat-76", "vejici-sivka-72", "vejici-klas-76", "vejici-ajda-72",
+    "travnik-regrat-80", "travnik-marjetice-76", "progasta-66", "oblak-63", "medved-88", "trak-cebelnjak-76", "trak-smreka-80",
+    "trak-zlati-kos-76", "pecat-zlati-60", "pecat-modri-63", "kozarec-med-85", "kozarec-modri-88", "kaplje-medu-69",
+    "kaplje-gozd-72", "letnice-hrast-76", "letnice-hoja-72", "hrib-cebelnjak-80", "hrib-gore-85", "karo-rdeci-69",
+    "karo-zeleni-66", "karo-modri-69", "emajl-modri-60", "emajl-zeleni-63", "krogi-medeni-72", "krogi-meta-69", "deko-crna-80",
+    "deko-smaragd-76", "vezenina-rdeca-80", "ptici-modra-76", "ptici-rdeca-72", "druzina-sivka-80", "druzina-bela-85",
+    "let-cebele-72", "let-cebele-mak-69", "dva-stolpca-matica-88", "dva-stolpca-tocilo-92", "tri-celice-80",
+    "tri-celice-kostanj-76", "panji-v-vrsti-80", "casopis-88", "orodje-kraft-66", "orodje-belo-63", "nacrt-panj-80",
+    "nacrt-dimnik-76", "soncni-zarki-72", "soncni-zarki-lipa-69", "pokrov-obroc-medeni-45", "pokrov-obroc-gozdni-48",
+    "pokrov-obroc-crni-45", "pokrov-40-bel", "pokrov-40-temen", "pokrov-42-lipa", "pokrov-satje-51", "pokrov-satje-kremni-54",
+    "pokrov-lok-moder-48", "pokrov-lok-kostanj-51", "pokrov-dva-mak-51", "pokrov-dva-ajda-54", "pokrov-cvet-roza-54",
+    "pokrov-cvet-akacija-54",
 ];
 
-/// Filter začetnega zaslona po obliki, priložnosti ali novosti.
+/// Širina (pt), od katere gredo ploščice s filtri in preklop razvrščanja v isto vrsto.
+const CHIPS_AND_SORT_W: f32 = 1270.0;
+
+/// Desno poravnan preklop razvrščanja.
+fn sort_switch(ui: &mut egui::Ui, s: &mut Session) {
+    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        ui.add_space(14.0);
+        theme::segmented(ui, &mut s.cfg.sort_recent, &[(false, "po imenu"), (true, "po zadnji uporabi")]);
+        if ui.available_width() > 90.0 {
+            ui.label(theme::muted("Razvrsti:"));
+        }
+    });
+}
+
+/// Filter začetnega zaslona po obliki, priložnosti, novosti ali prevodu.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum ShapeFilter {
     #[default]
@@ -109,11 +138,13 @@ pub enum ShapeFilter {
     Festive,
     /// samo najnovejši vgrajeni dizajni, ne glede na obliko
     Newest,
+    /// dizajni z angleškim prevodom, tudi uporabnikovi
+    English,
 }
 
 impl ShapeFilter {
-    pub const ALL: [ShapeFilter; 7] =
-        [ShapeFilter::All, ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Amphora, ShapeFilter::Festive, ShapeFilter::Newest];
+    pub const ALL: [ShapeFilter; 8] =
+        [ShapeFilter::All, ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Amphora, ShapeFilter::Festive, ShapeFilter::Newest, ShapeFilter::English];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -124,6 +155,7 @@ impl ShapeFilter {
             ShapeFilter::Amphora => "Amfore",
             ShapeFilter::Festive => "Praznične",
             ShapeFilter::Newest => "Nove",
+            ShapeFilter::English => "Z angleščino",
         }
     }
 
@@ -134,14 +166,15 @@ impl ShapeFilter {
             ShapeFilter::Rect => Icon::Rect,
             ShapeFilter::Ellipse => Icon::Ellipse,
             ShapeFilter::Amphora => Icon::Amphora,
-            ShapeFilter::Festive | ShapeFilter::Newest => return None,
+            ShapeFilter::Festive | ShapeFilter::Newest | ShapeFilter::English => return None,
         })
     }
 
     pub fn matches_design(self, d: &TemplateEntry) -> bool {
         match self {
-            ShapeFilter::Festive => d.builtin && FESTIVE.contains(&d.id.as_str()),
+            ShapeFilter::Festive => d.builtin && FESTIVE.contains(&d.id.strip_suffix("-sl").unwrap_or(&d.id)),
             ShapeFilter::Newest => d.builtin && NEWEST.contains(&d.id.as_str()),
+            ShapeFilter::English => d.template.has_english(),
             _ => self.matches(&d.template.shape),
         }
     }
@@ -153,8 +186,8 @@ impl ShapeFilter {
             ShapeFilter::Rect => matches!(shape, Shape::Rect { .. }),
             ShapeFilter::Ellipse => matches!(shape, Shape::Ellipse { .. }),
             ShapeFilter::Amphora => matches!(shape, Shape::Amphora { .. }),
-            // priložnost in novost nista lastnosti oblike
-            ShapeFilter::Festive | ShapeFilter::Newest => false,
+            // priložnost, novost in prevod niso lastnosti oblike
+            ShapeFilter::Festive | ShapeFilter::Newest | ShapeFilter::English => false,
         }
     }
 }
@@ -169,17 +202,21 @@ pub fn design_text(t: &Template) -> String {
 }
 
 /// Napis na kartici: dolgo ime gre v drugo vrstico, šele nato se skrajša.
-fn two_lines(ui: &egui::Ui, text: &str, font: egui::FontId, color: theme::Token, width: f32) -> std::sync::Arc<egui::Galley> {
+fn lines(ui: &egui::Ui, text: &str, font: egui::FontId, color: theme::Token, width: f32, rows: usize) -> std::sync::Arc<egui::Galley> {
     let mut job = egui::text::LayoutJob::simple(text.to_string(), font, color.get(), width);
-    job.wrap.max_rows = 2;
+    job.wrap.max_rows = rows;
     ui.fonts(|f| f.layout_job(job))
 }
+
+/// Največ vrstic imena na kartici. Imena vgrajenih dizajnov (z mero in »brez prevoda«) morajo biti
+/// vidna v celoti; vrsta kartic se zviša po najdaljšem.
+const NAME_ROWS: usize = 4;
 
 /// Ime dizajna in njegova oblika.
 fn captions(ui: &egui::Ui, d: &TemplateEntry, width: f32) -> [std::sync::Arc<egui::Galley>; 2] {
     [
-        two_lines(ui, &d.name, theme::bold(theme::LABEL), theme::TEXT, width),
-        two_lines(ui, &design_text(&d.template), egui::FontId::proportional(theme::HINT), theme::MUTED, width),
+        lines(ui, &d.name, theme::bold(theme::LABEL), theme::TEXT, width, NAME_ROWS),
+        lines(ui, &design_text(&d.template), egui::FontId::proportional(theme::HINT), theme::MUTED, width, 2),
     ]
 }
 
@@ -367,6 +404,8 @@ impl StartScreen {
             });
         });
         ui.add_space(4.0);
+        // v ozkem oknu razvrščanje ne gre ob vse ploščice, zato dobi svojo vrsto
+        let one_row = ui.available_width() >= CHIPS_AND_SORT_W;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
             for f in ShapeFilter::ALL {
@@ -374,14 +413,13 @@ impl StartScreen {
                     self.filter = f;
                 }
             }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.add_space(14.0);
-                theme::segmented(ui, &mut s.cfg.sort_recent, &[(false, "po imenu"), (true, "po zadnji uporabi")]);
-                if ui.available_width() > 90.0 {
-                    ui.label(theme::muted("Razvrsti:"));
-                }
-            });
+            if one_row {
+                sort_switch(ui, s);
+            }
         });
+        if !one_row {
+            ui.horizontal(|ui| sort_switch(ui, s));
+        }
     }
 
     fn files_menu(&mut self, ui: &mut egui::Ui, s: &mut Session) {

@@ -1,0 +1,206 @@
+name = "Kozarec na modri 88 mm"
+description = "Kozarec s čebelo na nežno modrem satju, za akacijev med"
+
+[shape]
+kind = "round"
+diameter = 88.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#A9D3DE"
+stops = [
+  { offset = 0.0, color = "#A9D3DE" },
+  { offset = 1.0, color = "#A6D0DA" },
+]
+
+[[element]]
+type = "honeycomb"
+mode = "radial"
+cell = 4.35
+color = "#6FA9B8"
+stroke_width = 0.36
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 3.62
+w = 59.01
+h = 59.01
+corner_r = 8.28
+fill = "#FFFFFF"
+stroke = "#28566A"
+stroke_width = 0.93
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -30.23
+w = 51.76
+h = 8.9
+corner_r = 1.86
+fill = "#F6E3A8"
+stroke = "#28566A"
+stroke_width = 0.93
+
+[[element]]
+type = "line_shape"
+x1 = -20.71
+y1 = -33.13
+x2 = -20.71
+y2 = -27.54
+stroke = "#28566A"
+stroke_width = 0.36
+
+[[element]]
+type = "line_shape"
+x1 = -15.53
+y1 = -33.13
+x2 = -15.53
+y2 = -27.54
+stroke = "#28566A"
+stroke_width = 0.36
+
+[[element]]
+type = "line_shape"
+x1 = -10.35
+y1 = -33.13
+x2 = -10.35
+y2 = -27.54
+stroke = "#28566A"
+stroke_width = 0.36
+
+[[element]]
+type = "line_shape"
+x1 = -5.18
+y1 = -33.13
+x2 = -5.18
+y2 = -27.54
+stroke = "#28566A"
+stroke_width = 0.36
+
+[[element]]
+type = "line_shape"
+x1 = 0.0
+y1 = -33.13
+x2 = 0.0
+y2 = -27.54
+stroke = "#28566A"
+stroke_width = 0.36
+
+[[element]]
+type = "line_shape"
+x1 = 5.18
+y1 = -33.13
+x2 = 5.18
+y2 = -27.54
+stroke = "#28566A"
+stroke_width = 0.36
+
+[[element]]
+type = "line_shape"
+x1 = 10.35
+y1 = -33.13
+x2 = 10.35
+y2 = -27.54
+stroke = "#28566A"
+stroke_width = 0.36
+
+[[element]]
+type = "line_shape"
+x1 = 15.53
+y1 = -33.13
+x2 = 15.53
+y2 = -27.54
+stroke = "#28566A"
+stroke_width = 0.36
+
+[[element]]
+type = "line_shape"
+x1 = 20.71
+y1 = -33.13
+x2 = 20.71
+y2 = -27.54
+stroke = "#28566A"
+stroke_width = 0.36
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-od-zgoraj"
+x = 0.0
+y = -17.81
+w = 16.56
+h = 13.25
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -1.86
+max_width = 52.95
+fit_y = -1.86
+fit_r = 25.94
+runs = [
+  { text = "{vrsta}", font = "lobster", weight = 400, size = 9.21, color = "#1F6A84" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 2.9
+max_width = 51.75
+runs = [
+  { text = "{podnaslov}", font = "source-sans-3", weight = 700, size = 2.17, color = "#28475A", tracking = 0.26 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 12.01
+max_width = 51.75
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.57, color = "#28475A" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.66, color = "#28475A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 17.81
+max_width = 51.75
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.38, color = "#28475A" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 21.22
+max_width = 51.75
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.38, color = "#28475A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 24.64
+max_width = 51.75
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.38, color = "#28475A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 28.06
+max_width = 51.75
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.38, color = "#28475A" },
+]

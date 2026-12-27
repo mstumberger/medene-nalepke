@@ -1,0 +1,124 @@
+name = "Polje in čebela 76 mm"
+description = "Dva žitna klasa ob podatkih v toplih poljskih barvah"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF1DA"
+stops = [
+  { offset = 0.0, color = "#FBF1DA" },
+  { offset = 1.0, color = "#F7EDD7" },
+]
+
+[[element]]
+type = "image"
+file = "slika:klas-silhueta#C9912B"
+x = -26.39
+y = 9.5
+w = 9.5
+h = 33.78
+
+[[element]]
+type = "image"
+file = "slika:klas-silhueta#C9912B"
+x = 26.39
+y = 9.5
+w = 9.5
+h = 33.78
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "image"
+file = "slika:cebela-silhueta#8A5A12"
+x = 0.0
+y = -24.91
+w = 11.61
+h = 8.44
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -13.51
+max_width = 49.64
+runs = [
+  { text = "{vrsta}", font = "cormorant-garamond", weight = 700, size = 8.79, color = "#8A5A12" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 1.06
+max_width = 37.99
+runs = [
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.39, color = "#4B3413" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 4.64
+max_width = 37.99
+runs = [
+  { text = "Neto količina", font = "source-sans-3", weight = 400, size = 2.32, color = "#4B3413" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 10.98
+max_width = 37.99
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.32, color = "#4B3413" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 14.14
+max_width = 37.99
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.32, color = "#4B3413" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 17.31
+max_width = 37.99
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.32, color = "#4B3413" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 20.9
+max_width = 37.99
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.32, color = "#4B3413" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 24.07
+max_width = 34.82
+wrap_width = 34.83
+line_spacing = 1.25
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.32, color = "#4B3413" },
+]

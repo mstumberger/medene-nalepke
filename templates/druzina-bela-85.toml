@@ -1,0 +1,111 @@
+name = "Čebelja družina v beli 85 mm"
+description = "Tri bele čebele na temno modri, naravoslovna nalepka za hojev med"
+
+[shape]
+kind = "round"
+diameter = 85.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#1B2F45"
+stops = [
+  { offset = 0.0, color = "#1B2F45" },
+  { offset = 1.0, color = "#182A3E" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 40.38
+ry = 40.38
+stroke = "#D9B25A"
+stroke_width = 0.27
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -18.59
+max_width = 56.97
+runs = [
+  { text = "{vrsta}", font = "lora", weight = 700, size = 8.37, color = "#F6F1E1" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -31.34
+y1 = -14.24
+x2 = 31.34
+y2 = -14.24
+stroke = "#D9B25A"
+stroke_width = 0.27
+
+[[element]]
+type = "image"
+file = "slika:cebelja-druzina-silhueta#F6F1E1"
+x = 0.0
+y = -2.02
+w = 61.62
+h = 22.31
+
+[[element]]
+type = "line_shape"
+x1 = -31.88
+y1 = 10.2
+x2 = 31.88
+y2 = 10.2
+stroke = "#D9B25A"
+stroke_width = 0.27
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 18.7
+max_width = 66.78
+runs = [
+  { text = "Neto količina: ", font = "lora", weight = 400, size = 2.52, color = "#F6F1E1" },
+  { text = "{kolicina}", font = "lora", weight = 700, size = 7.22, color = "#F6F1E1" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 23.8
+max_width = 61.28
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "lora", weight = 400, size = 2.34, color = "#F6F1E1" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 27.04
+max_width = 55.52
+runs = [
+  { text = "{naslov}", font = "lora", weight = 400, size = 2.34, color = "#F6F1E1" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 30.28
+max_width = 48.22
+runs = [
+  { text = "{oznaka}: {ime}", font = "lora", weight = 400, size = 2.34, color = "#F6F1E1" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 33.52
+max_width = 38.52
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "lora", weight = 400, size = 2.34, color = "#F6F1E1" },
+]

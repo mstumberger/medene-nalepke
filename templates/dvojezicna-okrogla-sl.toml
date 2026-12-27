@@ -1,0 +1,115 @@
+name = "Enojezična 60 mm"
+description = "Samo slovensko, s sončnimi žarki"
+
+[shape]
+kind = "round"
+diameter = 60.0
+bleed = 3.0
+
+[[element]]
+type = "background"
+color = "#FBC73E"
+
+[[element]]
+type = "ornament"
+kind = "sunburst"
+color = "#F5B41F"
+color2 = "#FFE9A6"
+
+[[element]]
+type = "ellipse_shape"
+rx = 26.6
+ry = 26.6
+fill = "#FFF9EA"
+stroke = "#7A4E12"
+stroke_width = 0.4
+
+[[element]]
+type = "text"
+id = "polnilec"
+place = "arc_top"
+r = 23.6
+max_deg = 200.0
+runs = [{ text = "{oznaka}: ", font = "barlow", weight = 600, size = 2.4, color = "#1D1D1B" }, { text = "{polnilec}", font = "barlow", weight = 700, size = 2.4, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = -13.4
+max_width = 26.0
+runs = [{ text = "{lot}", font = "jetbrains-mono", weight = 500, size = 2.3, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.6
+fit_y = -8.0
+fit_r = 22.3
+runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.1, color = "#2F5D1E" }]
+
+[[element]]
+type = "ellipse_shape"
+x = -2.42
+y = -1.4
+rx = 0.39
+ry = 0.39
+fill = "#C4821A"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.00
+y = -1.4
+rx = 0.55
+ry = 0.55
+fill = "#C4821A"
+
+[[element]]
+type = "ellipse_shape"
+x = 2.42
+y = -1.4
+rx = 0.39
+ry = 0.39
+fill = "#C4821A"
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.4
+fit_y = 5.4
+fit_r = 25.0
+runs = [{ text = "Neto količina: ", font = "barlow", weight = 600, size = 2.3, color = "#1D1D1B" }, { text = "{kolicina}", font = "barlow", weight = 800, size = 6.0, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "rok_napis"
+place = "line"
+y = 10.2
+max_width = 44.0
+runs = [{ text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "poreklo"
+place = "line"
+y = 13.4
+max_width = 38.0
+runs = [{ text = "Država porekla: {drzava}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "navodilo1"
+place = "line"
+y = 17.8
+max_width = 34.0
+runs = [{ text = "{navodilo_1}", font = "barlow-condensed", weight = 500, size = 2.2, color = "#1D1D1B" }]
+
+[[element]]
+type = "text"
+id = "navodilo2"
+place = "line"
+y = 20.6
+max_width = 28.0
+runs = [{ text = "{navodilo_2}", font = "barlow-condensed", weight = 500, size = 2.2, color = "#1D1D1B" }]

@@ -1,0 +1,124 @@
+name = "Orodje na beli 63,5 mm"
+description = "Prekrižana dleto in omelo z oranžnim imenom, preprosta in jasna"
+
+[shape]
+kind = "round"
+diameter = 63.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBFAF6"
+stops = [
+  { offset = 0.0, color = "#FBFAF6" },
+  { offset = 1.0, color = "#F7F6F2" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 29.44
+ry = 29.44
+stroke = "#23262A"
+stroke_width = 0.67
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 28.29
+ry = 28.29
+stroke = "#23262A"
+stroke_width = 0.19
+
+[[element]]
+type = "image"
+file = "slika:cebelarsko-dleto#23262A"
+x = 0.0
+y = -14.82
+w = 20.2
+h = 16.36
+rotation = 5.0
+
+[[element]]
+type = "image"
+file = "slika:cebelarsko-omelo#23262A"
+x = 0.0
+y = -14.82
+w = 21.17
+h = 15.39
+rotation = 17.0
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -0.58
+max_width = 51.94
+runs = [
+  { text = "{vrsta}", font = "alfa-slab-one", weight = 400, size = 5.97, color = "#B8480F" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -6.73
+y1 = 1.92
+x2 = 6.73
+y2 = 1.92
+stroke = "#B8480F"
+stroke_width = 0.67
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.24
+max_width = 52.52
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.39, color = "#23262A" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.54, color = "#23262A" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 13.66
+max_width = 46.46
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.21, color = "#23262A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 16.5
+max_width = 42.48
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.21, color = "#23262A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 19.34
+max_width = 37.22
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.21, color = "#23262A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 22.18
+max_width = 30.04
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.21, color = "#23262A" },
+]

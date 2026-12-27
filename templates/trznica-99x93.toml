@@ -38,25 +38,25 @@ runs = [
 type = "image"
 file = "slika:cebela-velika-gravura#191512"
 x = 0.0
-y = -15.5
-w = 34.0
-h = 20.0
+y = -16.8
+w = 32.0
+h = 18.8
 
 [[element]]
 type = "text"
 id = "naslov"
 place = "line"
-y = 2.8
+y = 3.4
 max_width = 88.0
 runs = [
-  { text = "{VRSTA}", font = "alfa-slab-one", weight = 400, size = 9.6, color = "#191512" },
+  { text = "{VRSTA}", font = "alfa-slab-one", weight = 400, size = 9.3, color = "#191512" },
 ]
 
 [[element]]
 type = "text"
 id = "podnaslov"
 place = "line"
-y = 8.2
+y = 8.6
 max_width = 70.0
 runs = [
   { text = "{podnaslov}", font = "barlow-condensed", weight = 600, size = 3.4, color = "#A8231C", tracking = 0.3 },

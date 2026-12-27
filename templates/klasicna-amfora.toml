@@ -78,14 +78,14 @@ d = 9.9
 type = "text"
 id = "lot"
 place = "arc"
-d = 13.1
+d = 12.9
 runs = [{ text = "{lot}", font = "jetbrains-mono", weight = 500, size = 2.3, tracking = 0.14, color = "#1D1D1B" }]
 
 [[element]]
 type = "text"
 id = "rok"
 place = "arc"
-d = 15.9
+d = 15.4
 runs = [
   { text = "Uporabno najmanj do ", font = "barlow", weight = 600, size = 2.5, color = "#1D1D1B" },
   { text = "{rok}", font = "barlow", weight = 700, size = 2.5, color = "#1D1D1B" },
@@ -95,7 +95,7 @@ runs = [
 type = "text"
 id = "neto"
 place = "arc"
-d = 21.1
+d = 20.2
 runs = [
   { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.0, color = "#1D1D1B" },
   { text = "{kolicina}", font = "barlow", weight = 700, size = 5.8, color = "#1D1D1B" },
@@ -105,11 +105,11 @@ runs = [
 type = "text"
 id = "naslov"
 place = "arc"
-d = 28.3
+d = 27.8
 margin = 6.4
 stroke = "#1D1D1B"
 stroke_width = 0.42
-runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.1, tracking = 0.01, color = "#5C9027" }]
+runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 6.8, tracking = 0.01, color = "#5C9027" }]
 
 [[element]]
 type = "text"

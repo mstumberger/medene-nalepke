@@ -1,0 +1,149 @@
+name = "Kostanjeve celice 76 mm"
+description = "Tri celice s kostanjem in listom, za kostanjev med"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF3E6"
+stops = [
+  { offset = 0.0, color = "#FBF3E6" },
+  { offset = 1.0, color = "#F7EFE2" },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -15.67
+max_width = 50.84
+runs = [
+  { text = "{vrsta}", font = "poppins", weight = 700, size = 6.99, color = "#5A2A16" },
+]
+
+[[element]]
+type = "path"
+x = -20.54
+y = 1.14
+w = 19.75
+h = 22.8
+fill = "#E9CFA6"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 1.14
+w = 19.75
+h = 22.8
+fill = "#5A2A16"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 20.54
+y = 1.14
+w = 19.75
+h = 22.8
+fill = "#E9CFA6"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "image"
+file = "slika:kostanji-kup"
+x = -20.54
+y = 1.14
+w = 13.3
+h = 12.35
+
+[[element]]
+type = "image"
+file = "slika:kostanjev-list"
+x = 20.54
+y = 1.14
+w = 12.35
+h = 13.3
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 2.28
+max_width = 18.04
+runs = [
+  { text = "{kolicina}", font = "poppins", weight = 700, size = 5.89, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 5.89
+max_width = 16.14
+runs = [
+  { text = "Neto količina", font = "poppins", weight = 400, size = 2.0, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 18.24
+max_width = 58.32
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "poppins", weight = 400, size = 2.0, color = "#3F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 21.52
+max_width = 53.55
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "poppins", weight = 400, size = 2.0, color = "#3F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 24.79
+max_width = 47.42
+runs = [
+  { text = "{oznaka}: {ime}", font = "poppins", weight = 400, size = 2.0, color = "#3F1F10" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 28.07
+max_width = 39.29
+runs = [
+  { text = "{naslov}", font = "poppins", weight = 400, size = 2.0, color = "#3F1F10" },
+]

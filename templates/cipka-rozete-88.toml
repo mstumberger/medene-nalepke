@@ -1,0 +1,104 @@
+name = "Čipka z rozetami 88 mm"
+description = "Rjav krog z rozetami kot na stari razglednici, za kostanjev med"
+
+[shape]
+kind = "round"
+diameter = 88.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F7EBD8"
+stops = [
+  { offset = 0.0, color = "#F7EBD8" },
+  { offset = 1.0, color = "#F3E7D5" },
+]
+
+[[element]]
+type = "image"
+file = "slika:okvir-okrogli-rozete#7B4A2A"
+x = 0.0
+y = 0.0
+w = 83.86
+h = 83.86
+
+[[element]]
+type = "image"
+file = "slika:divji-kostanj-cvet#7B4A2A"
+x = 0.0
+y = -18.64
+w = 10.87
+h = 11.91
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -5.18
+max_width = 49.07
+fit_y = -5.18
+fit_r = 24.48
+runs = [
+  { text = "{vrsta}", font = "lobster", weight = 400, size = 8.7, color = "#8E3B1D" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -0.62
+max_width = 53.63
+runs = [
+  { text = "{podnaslov}", font = "lora", weight = 400, size = 2.07, color = "#4A2A17", tracking = 0.24 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.0
+max_width = 51.67
+runs = [
+  { text = "Neto količina: ", font = "lora", weight = 400, size = 2.4, color = "#4A2A17" },
+  { text = "{kolicina}", font = "lora", weight = 700, size = 6.42, color = "#4A2A17" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 10.97
+max_width = 48.66
+runs = [
+  { text = "Država porekla: {drzava}", font = "lora", weight = 400, size = 2.23, color = "#4A2A17" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 14.18
+max_width = 45.07
+runs = [
+  { text = "{naslov}", font = "lora", weight = 400, size = 2.23, color = "#4A2A17" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "line"
+y = 17.39
+max_width = 40.15
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "lora", weight = 400, size = 2.23, color = "#4A2A17" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 20.6
+max_width = 33.32
+runs = [
+  { text = "{oznaka}: {ime}", font = "lora", weight = 400, size = 2.23, color = "#4A2A17" },
+]

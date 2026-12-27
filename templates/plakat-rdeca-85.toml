@@ -1,0 +1,118 @@
+name = "Rdeči plakat 85 mm"
+description = "Velik napis na beli z rdečim pasom za količino, za sejem in stojnico"
+
+[shape]
+kind = "round"
+diameter = 85.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFF9EF"
+stops = [
+  { offset = 0.0, color = "#FFF9EF" },
+  { offset = 1.0, color = "#FBF5EB" },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-minimalna-crna#B3261E"
+x = 0.0
+y = -28.01
+w = 12.56
+h = 12.56
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.35
+max_width = 67.9
+runs = [
+  { text = "{VRSTA}", font = "bebas-neue", weight = 400, size = 14.45, color = "#B3261E" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 3.86
+w = 89.0
+h = 9.47
+fill = "#B3261E"
+points = [
+  { x = 0.4999, y = -0.5, hout = [0.5006, -0.1645] },
+  { x = 0.4906, y = 0.5, hin = [0.4975, 0.1708] },
+  { x = -0.4906, y = 0.5, hout = [-0.4975, 0.1708] },
+  { x = -0.4999, y = -0.5, hin = [-0.5006, -0.1645] },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.28
+max_width = 76.52
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.9, color = "#FFF9EF" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 8.31, color = "#FFF9EF" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.16
+max_width = 71.69
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.37, color = "#B3261E" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 18.64
+max_width = 68.22
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.37, color = "#B3261E" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 22.7
+max_width = 62.96
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.37, color = "#B3261E" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 26.18
+max_width = 57.17
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.37, color = "#B3261E" },
+]
+
+[[element]]
+type = "text"
+id = "nav1"
+place = "line"
+y = 30.23
+max_width = 48.38
+runs = [
+  { text = "{navodilo_1}", font = "barlow-condensed", weight = 500, size = 2.27, color = "#B3261E" },
+]
+
+[[element]]
+type = "text"
+id = "nav2"
+place = "line"
+y = 33.71
+max_width = 37.9
+runs = [
+  { text = "{navodilo_2}", font = "barlow-condensed", weight = 500, size = 2.27, color = "#B3261E" },
+]

@@ -1,0 +1,111 @@
+name = "Čebelja družina 80 mm"
+description = "Delavka, matica in trot kranjske sivke v eni vrsti, kot iz učbenika"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF8EF"
+stops = [
+  { offset = 0.0, color = "#FBF8EF" },
+  { offset = 1.0, color = "#F7F4EB" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 38.0
+ry = 38.0
+stroke = "#B58A3C"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -17.5
+max_width = 52.92
+runs = [
+  { text = "{vrsta}", font = "lora", weight = 700, size = 7.78, color = "#2D2219" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -29.5
+y1 = -13.4
+x2 = 29.5
+y2 = -13.4
+stroke = "#B58A3C"
+stroke_width = 0.25
+
+[[element]]
+type = "image"
+file = "slika:cebelja-druzina"
+x = 0.0
+y = -1.9
+w = 58.0
+h = 21.0
+
+[[element]]
+type = "line_shape"
+x1 = -30.0
+y1 = 9.6
+x2 = 30.0
+y2 = 9.6
+stroke = "#B58A3C"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 17.6
+max_width = 62.39
+runs = [
+  { text = "Neto količina: ", font = "lora", weight = 400, size = 2.38, color = "#2D2219" },
+  { text = "{kolicina}", font = "lora", weight = 700, size = 6.8, color = "#2D2219" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 22.4
+max_width = 57.17
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "lora", weight = 400, size = 2.2, color = "#2D2219" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 25.45
+max_width = 51.7
+runs = [
+  { text = "{naslov}", font = "lora", weight = 400, size = 2.2, color = "#2D2219" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 28.5
+max_width = 44.74
+runs = [
+  { text = "{oznaka}: {ime}", font = "lora", weight = 400, size = 2.2, color = "#2D2219" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 31.55
+max_width = 35.44
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "lora", weight = 400, size = 2.2, color = "#2D2219" },
+]

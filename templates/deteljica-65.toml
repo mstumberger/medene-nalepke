@@ -19,8 +19,8 @@ stops = [
 [[element]]
 type = "image"
 file = "slika:detelja#1F4D39"
-x = 20.5
-y = -21.5
+x = 21.6
+y = -22.6
 w = 15.0
 h = 19.0
 rotation = 14.0

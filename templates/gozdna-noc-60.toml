@@ -1,0 +1,121 @@
+name = "Gozdna noč 60 mm"
+description = "Lunina noč nad smrekovim gozdom, za hojev ali smrekov med"
+
+[shape]
+kind = "round"
+diameter = 60.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#24405A"
+
+[element.style.gradient]
+angle = 90.0
+stops = [
+  { offset = 0.0, color = "#24405A" },
+  { offset = 0.45, color = "#6F90A3" },
+  { offset = 1.0, color = "#6F90A3" },
+]
+
+[[element]]
+type = "path"
+x = 6.58
+y = -17.39
+w = 7.87
+h = 11.72
+fill = "#F2EBC9"
+points = [
+  { x = 0.4993, y = -0.4699, hout = [0.271, -0.5257] },
+  { x = -0.1825, y = -0.4096, hin = [0.0165, -0.5032], hout = [-0.3815, -0.316] },
+  { x = -0.5, y = 0.0, hin = [-0.5, -0.1631], hout = [-0.5, 0.1631] },
+  { x = -0.1825, y = 0.4096, hin = [-0.3815, 0.316], hout = [0.0165, 0.5032] },
+  { x = 0.4993, y = 0.4699, hin = [0.271, 0.5257], hout = [0.2655, 0.3656] },
+  { x = 0.1245, y = 0.0, hin = [0.1245, 0.1891], hout = [0.1245, -0.1891] },
+  { x = 0.5, y = -0.4702, hin = [0.2655, -0.3656] },
+]
+
+[[element]]
+type = "image"
+file = "slika:gozd-v-pasu#0F1E2B"
+x = 0.0
+y = -10.58
+w = 56.69
+h = 12.85
+
+[[element]]
+type = "path"
+x = 0.0
+y = 12.41
+w = 64.0
+h = 39.18
+fill = "#0F1E2B"
+points = [
+  { x = 0.4872, y = -0.5, hout = [0.5214, -0.2575] },
+  { x = 0.3912, y = 0.1919, hin = [0.4861, -0.0028], hout = [0.2964, 0.3866] },
+  { x = 0.0, y = 0.5, hin = [0.1523, 0.5] },
+  { x = 0.0, y = 0.5, hout = [-0.1523, 0.5] },
+  { x = -0.3912, y = 0.1919, hin = [-0.2964, 0.3866], hout = [-0.4861, -0.0028] },
+  { x = -0.4872, y = -0.5, hin = [-0.5214, -0.2575] },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 1.13
+max_width = 52.27
+runs = [
+  { text = "{VRSTA}", font = "montserrat", weight = 800, size = 5.88, color = "#F4F1E4" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 10.02
+max_width = 48.03
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.19, color = "#F4F1E4" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.35, color = "#F4F1E4" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 14.74
+max_width = 43.73
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.03, color = "#F4F1E4" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 17.39
+max_width = 39.53
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.03, color = "#F4F1E4" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 20.03
+max_width = 34.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.03, color = "#F4F1E4" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 22.68
+max_width = 26.34
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.03, color = "#F4F1E4" },
+]

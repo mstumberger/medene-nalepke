@@ -92,12 +92,16 @@ Vodnik lahko preskočiš z gumbom »Preskoči«. Pozneje ga znova odpreš z »Ve
 Program se odpre v **preprostem načinu**: pokaže samo to, kar potrebuješ za tisk. Na vrhu okna so
 trije koraki: »1 Izberi«, »2 Vpiši podatke« in »3 Natisni«.
 
-Nad nalepkami so gumbi »Vse oblike«, »Okrogle«, »Pravokotne«, »Ovalne«, »Amfore«, »Praznične« in
-»Nove« ter iskanje po imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
+Nad nalepkami so gumbi »Vse oblike«, »Okrogle«, »Pravokotne«, »Ovalne«, »Amfore«, »Praznične«,
+»Nove« in »Z angleščino« ter iskanje po imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
 
 - »Praznične« pokaže nalepke za praznike in posebne priložnosti: božič, novo leto, veliko noč,
   rojstni dan, poroko, zahvalo in podobno (1).
-- »Nove« pokaže najnovejše dizajne z novimi pisavami in slikami (2).
+- »Nove« pokaže najnovejše dizajne: 101 novo okroglo nalepko premera od 40 do 92 mm, med njimi 14 majhnih
+  za na pokrov (2).
+- »Z angleščino« pokaže nalepke, na katerih je pod imenom medu tudi angleško ime. Takoj za
+  njo je ista nalepka brez prevoda, z dodatkom »brez prevoda« v imenu; samo deset novih okroglih z
+  angleškim imenom te različice nima.
 - Ko želiš spet videti vse, klikni »Vse oblike«.
 
 ![Gumba Praznične in Nove nad nalepkami](img/navodila/46-praznicne-in-nove.png)
@@ -549,7 +553,7 @@ Programu je priloženih 37 pisav.
 
 ## Sličice iz galerije
 
-Programu je priloženih 231 risb: čebele, satje, panji, med in posoda, rastline, drevesa, venci,
+Programu je priloženih 302 risb: čebele, satje, panji, čebelarstvo, med in posoda, rastline, drevesa, venci,
 okvirji, trakovi in drugo. Ni ti jih treba iskati po spletu in ne potrebuješ interneta.
 
 1. Pri vpisu podatkov klikni »Uredi oblikovanje«.
@@ -558,7 +562,7 @@ okvirji, trakovi in drugo. Ni ti jih treba iskati po spletu in ne potrebuješ in
    ![Okno Slike z iskalnikom, skupinami in sličicami](img/navodila/44-galerija-slicic.png)
 
 3. V iskalno polje vpiši, kaj iščeš, na primer `čebela`, `lipa` ali `okvir` (deluje tudi brez
-   šumnikov), ali klikni skupino: »Čebele«, »Satje«, »Panji«, »Med in posoda«, »Rastline«, »Drevesa«,
+   šumnikov), ali klikni skupino: »Čebele«, »Satje«, »Panji«, »Čebelarstvo«, »Med in posoda«, »Rastline«, »Drevesa«,
    »Venci«, »Okvirji«, »Trakovi in značke«, »Ločila in vogali«, »Božič in novo leto«, »Velika noč«,
    »Praznovanja« ali »Podeželje«.
 4. Klikni sličico (ali pritisni Enter za prvo najdeno). Doda se na sredino nalepke.
@@ -666,7 +670,7 @@ datoteko natisni drugje (2 pove, da tiskalnik ni izbran).
 
 ### Dizajni
 
-- Vgrajenih je 74 predlog za prazne nalepke (okrogle, ovalne, pravokotne in amfora) in 5 za že
+- Vgrajenih je 242 predlog za prazne nalepke (okrogle, ovalne, pravokotne in amfora) in 5 za že
   potiskane pole ČZS. Ne moreš jih pokvariti: spremenjen dizajn se shrani kot nov.
 - **Podjetniško darilo** ima prostor za logotip. Vanj pride logotip izbranega čebelarja
   (**Čebelarji**); brez njega se na tem mestu ne natisne nič.

@@ -1,0 +1,90 @@
+name = "Pokrovček gozdni 48 mm"
+description = "Za pokrov: smreka v sredini, podatki po temno zelenem robu"
+
+[shape]
+kind = "round"
+diameter = 48.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#1E4736"
+stops = [
+  { offset = 0.0, color = "#1E4736" },
+  { offset = 1.0, color = "#1B4031" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 16.43
+ry = 16.43
+fill = "#F8F4E4"
+
+[[element]]
+type = "text"
+id = "rok_por"
+place = "arc_top"
+r = 18.03
+max_deg = 176.0
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   Država porekla: {drzava}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.19, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "arc_bottom"
+r = 19.95
+max_deg = 150.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "archivo-narrow", weight = 400, size = 2.19, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "image"
+file = "slika:jelka-silhueta#1E4736"
+x = 0.0
+y = -9.17
+w = 8.96
+h = 9.17
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 1.28
+max_width = 30.37
+runs = [
+  { text = "{vrsta}", font = "archivo-narrow", weight = 700, size = 5.43, color = "#1E4736" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -6.4
+y1 = 3.2
+x2 = 6.4
+y2 = 3.2
+stroke = "#1E4736"
+stroke_width = 0.27
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.81
+max_width = 34.53
+runs = [
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 6.29, color = "#1E3A2C" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 12.69
+max_width = 18.06
+runs = [
+  { text = "Neto količina", font = "archivo-narrow", weight = 400, size = 2.13, color = "#1E3A2C" },
+]

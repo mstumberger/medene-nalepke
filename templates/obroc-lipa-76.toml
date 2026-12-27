@@ -1,0 +1,136 @@
+name = "Lipov obroč 76 mm"
+description = "Ime po loku v lipovo zelenem obroču in cvetoča lipova veja"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#5E7F2E"
+stops = [
+  { offset = 0.0, color = "#5E7F2E" },
+  { offset = 1.0, color = "#557229" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 36.67
+ry = 36.67
+stroke = "#F4DC6E"
+stroke_width = 0.33
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 25.27
+ry = 25.27
+fill = "#FCFAEC"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 24.41
+ry = 24.41
+stroke = "#5E7F2E"
+stroke_width = 0.24
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc_top"
+r = 27.84
+max_deg = 176.0
+cx = 0.21
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.03, color = "#FFFFFF", tracking = 0.02 },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "arc_bottom"
+r = 32.49
+max_deg = 150.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "roboto-condensed", weight = 400, size = 2.38, color = "#FFFFFF", tracking = 0.02 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = -29.8
+y = 3.66
+rx = 0.85
+ry = 0.85
+fill = "#F4DC6E"
+
+[[element]]
+type = "ellipse_shape"
+x = 29.8
+y = 3.66
+rx = 0.85
+ry = 0.85
+fill = "#F4DC6E"
+
+[[element]]
+type = "image"
+file = "slika:lipa-veja-s-cvetjem"
+x = 0.0
+y = -12.73
+w = 19.0
+h = 19.0
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.65
+max_width = 67.3
+runs = [
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 6.65, color = "#33421C" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 10.07
+max_width = 65.99
+runs = [
+  { text = "Neto količina", font = "roboto-condensed", weight = 400, size = 2.09, color = "#33421C" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 14.44
+max_width = 35.89
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.18, color = "#33421C" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 17.34
+max_width = 30.13
+runs = [
+  { text = "Država porekla: {drzava}", font = "roboto-condensed", weight = 400, size = 2.18, color = "#33421C" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 20.23
+max_width = 21.46
+runs = [
+  { text = "{lot}", font = "roboto-condensed", weight = 400, size = 2.18, color = "#33421C" },
+]

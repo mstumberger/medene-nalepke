@@ -1,0 +1,153 @@
+name = "Travnik regrata 80 mm"
+description = "Cvetoči regrat na travniku ob spodnjem robu, za regratov med"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#EAF4F7"
+stops = [
+  { offset = 0.0, color = "#EAF4F7" },
+  { offset = 1.0, color = "#E6F0F3" },
+]
+
+[[element]]
+type = "path"
+x = -0.05
+y = 32.45
+w = 68.19
+h = 19.09
+fill = "#7FB058"
+points = [
+  { x = -0.5, y = -0.4193, hin = [-0.3846, 0.1564], hout = [-0.4583, -0.441] },
+  { x = -0.375, y = -0.477, hin = [-0.4167, -0.4622], hout = [-0.3333, -0.4919] },
+  { x = -0.25, y = -0.5, hin = [-0.2917, -0.5004], hout = [-0.2083, -0.4996] },
+  { x = -0.125, y = -0.4751, hin = [-0.1667, -0.4905], hout = [-0.0833, -0.4597] },
+  { x = 0.0, y = -0.4166, hin = [-0.0417, -0.4382], hout = [0.0417, -0.3949] },
+  { x = 0.125, y = -0.3578, hin = [0.0833, -0.3734], hout = [0.1667, -0.3423] },
+  { x = 0.25, y = -0.3324, hin = [0.2083, -0.333], hout = [0.2917, -0.3319] },
+  { x = 0.375, y = -0.3548, hin = [0.3333, -0.3401], hout = [0.4167, -0.3696] },
+  { x = 0.5, y = -0.4123, hin = [0.4583, -0.3907], hout = [0.384, 0.1618] },
+  { x = -0.0005, y = 0.5, hin = [0.1977, 0.5014], hout = [-0.1987, 0.4986] },
+]
+
+[[element]]
+type = "image"
+file = "slika:regrat-botanicni"
+x = -17.0
+y = 22.5
+w = 15.0
+h = 17.0
+
+[[element]]
+type = "image"
+file = "slika:regrat-botanicni"
+x = 16.5
+y = 23.0
+w = 15.0
+h = 16.0
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "image"
+file = "slika:regrat-botanicni"
+x = 0.0
+y = 25.0
+w = 13.0
+h = 14.0
+
+[[element]]
+type = "path"
+x = 0.0
+y = 35.35
+w = 61.19
+h = 13.29
+fill = "#4E8B34"
+points = [
+  { x = -0.5, y = -0.4956, hin = [-0.3703, 0.1397], hout = [-0.4583, -0.5054] },
+  { x = -0.375, y = -0.4771, hin = [-0.4167, -0.4985], hout = [-0.3333, -0.4557] },
+  { x = -0.25, y = -0.3821, hin = [-0.2917, -0.4201], hout = [-0.2083, -0.344] },
+  { x = -0.125, y = -0.2753, hin = [-0.1667, -0.3041], hout = [-0.0833, -0.2464] },
+  { x = 0.0, y = -0.2292, hin = [-0.0417, -0.2292], hout = [0.0417, -0.2292] },
+  { x = 0.125, y = -0.2753, hin = [0.0833, -0.2464], hout = [0.1667, -0.3041] },
+  { x = 0.25, y = -0.3821, hin = [0.2083, -0.344], hout = [0.2917, -0.4201] },
+  { x = 0.375, y = -0.4771, hin = [0.3333, -0.4557], hout = [0.4167, -0.4985] },
+  { x = 0.5, y = -0.4956, hin = [0.4583, -0.5054], hout = [0.3703, 0.1397] },
+  { x = 0.0, y = 0.5, hin = [0.1894, 0.5], hout = [-0.1894, 0.5] },
+]
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-v-letu"
+x = 0.0
+y = -30.0
+w = 12.0
+h = 10.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -13.6
+max_width = 51.19
+fit_y = -13.6
+fit_r = 28.45
+runs = [
+  { text = "{vrsta}", font = "pacifico", weight = 400, size = 7.4, color = "#2F6B2A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -3.4
+max_width = 70.53
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.54, color = "#23421F" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 8.0, color = "#23421F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 2.2
+max_width = 73.08
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.35, color = "#23421F" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 5.7
+max_width = 72.21
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.35, color = "#23421F" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 9.2
+max_width = 70.64
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.35, color = "#23421F" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 12.7
+max_width = 68.32
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.35, color = "#23421F" },
+]

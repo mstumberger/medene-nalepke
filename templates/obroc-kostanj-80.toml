@@ -1,0 +1,136 @@
+name = "Kostanjev obroč 80 mm"
+description = "Ime po loku v kostanjevo rjavem obroču, v sredini kostanj v ježici"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#5A2A18"
+stops = [
+  { offset = 0.0, color = "#5A2A18" },
+  { offset = 1.0, color = "#512616" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 38.6
+ry = 38.6
+stroke = "#D98E32"
+stroke_width = 0.35
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 26.6
+ry = 26.6
+fill = "#FAF0DE"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 25.7
+ry = 25.7
+stroke = "#5A2A18"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc_top"
+r = 29.3
+max_deg = 176.0
+cx = 0.21
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 7.4, color = "#FFF1D2", tracking = 0.02 },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "arc_bottom"
+r = 34.2
+max_deg = 150.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "roboto-condensed", weight = 400, size = 2.5, color = "#FFF1D2", tracking = 0.02 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = -31.36
+y = 3.85
+rx = 0.9
+ry = 0.9
+fill = "#D98E32"
+
+[[element]]
+type = "ellipse_shape"
+x = 31.36
+y = 3.85
+rx = 0.9
+ry = 0.9
+fill = "#D98E32"
+
+[[element]]
+type = "image"
+file = "slika:kostanj-v-jezici"
+x = 0.0
+y = -13.4
+w = 19.0
+h = 17.0
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 7.0
+max_width = 71.2
+runs = [
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 7.0, color = "#47220F" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 10.6
+max_width = 69.83
+runs = [
+  { text = "Neto količina", font = "roboto-condensed", weight = 400, size = 2.2, color = "#47220F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.2
+max_width = 37.78
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#47220F" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 18.25
+max_width = 31.72
+runs = [
+  { text = "Država porekla: {drzava}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#47220F" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 21.3
+max_width = 22.59
+runs = [
+  { text = "{lot}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#47220F" },
+]

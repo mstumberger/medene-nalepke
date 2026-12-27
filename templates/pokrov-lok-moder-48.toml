@@ -1,0 +1,103 @@
+name = "Pokrovček moder 48 mm"
+description = "Za pokrov: ime v loku nad čebelo, modra na beli"
+
+[shape]
+kind = "round"
+diameter = 48.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#FDFDFD" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 22.4
+ry = 22.4
+stroke = "#1F4E85"
+stroke_width = 0.45
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc_top"
+r = 14.1
+max_deg = 166.0
+cx = 0.08
+runs = [
+  { text = "{VRSTA}", font = "oswald", weight = 700, size = 4.8, color = "#1F4E85" },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-okrasna-silhueta#1F4E85"
+x = 0.0
+y = -7.6
+w = 13.0
+h = 8.4
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 1.6
+max_width = 40.66
+runs = [
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.35, color = "#1F3652" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 4.7
+max_width = 39.97
+runs = [
+  { text = "Neto količina", font = "source-sans-3", weight = 400, size = 2.0, color = "#1F3652" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 8.6
+max_width = 37.08
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.0, color = "#1F3652" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 11.1
+max_width = 34.19
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.0, color = "#1F3652" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 13.6
+max_width = 30.2
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.0, color = "#1F3652" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 16.1
+max_width = 24.61
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.0, color = "#1F3652" },
+]

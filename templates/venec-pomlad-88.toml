@@ -1,0 +1,94 @@
+name = "Pomladni venec 88 mm"
+description = "Cvetlični venec okrog pisanega imena, za cvetlični med"
+
+[shape]
+kind = "round"
+diameter = 88.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFDF8"
+stops = [
+  { offset = 0.0, color = "#FFFDF8" },
+  { offset = 1.0, color = "#FDFBF6" },
+]
+
+[[element]]
+type = "image"
+file = "slika:venec-pomladni"
+x = 0.0
+y = 0.0
+w = 84.0
+h = 84.0
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-v-letu"
+x = 0.0
+y = -15.6
+w = 11.0
+h = 9.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -3.5
+max_width = 46.17
+fit_y = -3.5
+fit_r = 22.75
+runs = [
+  { text = "{vrsta}", font = "dancing-script", weight = 700, size = 9.11, color = "#B3262E" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.4
+max_width = 48.39
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.38, color = "#33415C" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#33415C" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 11.2
+max_width = 44.6
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.2, color = "#33415C" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 14.35
+max_width = 40.67
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.2, color = "#33415C" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "line"
+y = 17.5
+max_width = 35.21
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.2, color = "#33415C" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 20.65
+max_width = 27.31
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.2, color = "#33415C" },
+]

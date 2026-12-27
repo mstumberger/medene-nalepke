@@ -1,5 +1,6 @@
 //! Dodani vgrajeni dizajni: vsak se naloži, nariše in z vzorčnimi podatki ustreza pravilom, tudi z
 //! dolgimi imeni medu.
+use medene_nalepke::app::NEWEST;
 use medene_nalepke::fonts::CATEGORIES;
 use medene_nalepke::model::Fields;
 use medene_nalepke::render::{render, Options};
@@ -8,7 +9,8 @@ use medene_nalepke::template::{builtin, Element, Shape, BUILTIN};
 use medene_nalepke::{clipart, output, rules};
 use std::collections::BTreeSet;
 
-/// Dizajni, ki so bili v programu že prej; ostanejo na začetku in v istem vrstnem redu.
+/// Dizajni, ki so bili v programu že prej; ostanejo na začetku in v istem vrstnem redu (za njimi so
+/// njihove različice brez prevoda).
 const EARLIER: [&str; 9] = [
     "klasicna-okrogla-60",
     "klasicna-amfora",
@@ -21,25 +23,66 @@ const EARLIER: [&str; 9] = [
     "rocna-kolicina",
 ];
 
-/// Dizajni z novimi pisavami in slikami iz knjižnice (zadnji v seznamu).
-const PRO: usize = 24;
+/// Dizajni z novimi pisavami in slikami iz knjižnice, ki so bili najnovejši pred okroglimi.
+const PRO: [&str; 24] = [
+    "butik-slonokoscena-92x76", "butik-temna-80", "crni-salon-64x72", "lekarna-pri-cebeli-64x72", "zeliscarski-list-99x68",
+    "stara-etiketa-95x53", "cmrlj-crno-bel-99x57", "sodobna-bela-80", "zrak-okrogla-60", "stolpec-192x62", "trznica-99x93",
+    "veliki-plakat-99x139", "sejemski-krog-92", "kmecka-hisa-99x68", "tabla-okrogla-80", "sivkin-vrt-64x72", "zlati-podpis-76",
+    "makov-ples-ovalna-90x135", "zeleni-trak-145x17", "soncni-krog-69", "deteljica-65", "strojepis-kraft-99x57", "postni-zig-60",
+    "cebelnjak-95",
+];
+
+/// Nove okrogle nalepke z angleškim imenom medu; te nimajo različice brez prevoda, ker so vse druge
+/// nove nalepke že brez njega.
+const NEW_ENGLISH: [&str; 10] = [
+    "lekarna-ajda-63", "stolpec-zajbelj-80", "gozdni-rob-63", "zlata-lipa-72", "cipka-rozete-88", "vejici-ajda-72",
+    "kozarec-modri-88", "hrib-gore-85", "deko-crna-80", "ptici-modra-76",
+];
 
 const NAMES: [&str; 4] = ["Gozdni med", "Cvetlični med", "Med lipa kostanj", "Pozno cvetlični med"];
 
 fn added() -> impl Iterator<Item = &'static str> {
-    BUILTIN.iter().skip(EARLIER.len()).map(|b| b.0)
+    BUILTIN.iter().map(|b| b.0).filter(|id| !EARLIER.contains(id))
+}
+
+/// Dizajni z novimi pisavami in slikami ter najnovejši okrogli.
+fn with_pictures() -> impl Iterator<Item = &'static str> {
+    PRO.into_iter().chain(NEWEST.iter().copied())
 }
 
 #[test]
 fn earlier_designs_keep_their_place_and_new_ones_follow() {
-    let first: Vec<&str> = BUILTIN.iter().take(EARLIER.len()).map(|b| b.0).collect();
+    let first: Vec<&str> = BUILTIN.iter().map(|b| b.0).filter(|id| !id.ends_with("-sl")).take(EARLIER.len()).collect();
     assert_eq!(first, EARLIER);
-    assert_eq!(added().count(), 65);
+    assert_eq!(added().count(), 233);
     let ids: BTreeSet<&str> = BUILTIN.iter().map(|b| b.0).collect();
     let names: BTreeSet<String> = ids.iter().map(|id| builtin(id).unwrap().name).collect();
     assert_eq!((ids.len(), names.len()), (BUILTIN.len(), BUILTIN.len()), "oznake in imena so različni");
     let rectangles = added().filter(|id| matches!(builtin(id).unwrap().shape, Shape::Rect { .. })).count();
     assert!(rectangles >= 14, "{rectangles}");
+}
+
+/// V galeriji stoji različica brez prevoda takoj za svojim izvirnikom, ne vse na kupu.
+#[test]
+fn a_twin_without_english_stands_right_after_its_original() {
+    let mut twins = 0;
+    for (i, (id, _)) in BUILTIN.iter().enumerate() {
+        let Some(original) = id.strip_suffix("-sl") else { continue };
+        assert_eq!(BUILTIN[i - 1].0, original);
+        twins += 1;
+    }
+    assert_eq!(twins, 67);
+}
+
+/// »Nove« so natanko zadnji dizajni v seznamu: same okrogle nalepke, od katerih jih ima le nekaj prevod.
+#[test]
+fn the_newest_designs_are_round_and_few_carry_english() {
+    let last: Vec<&str> = BUILTIN[BUILTIN.len() - NEWEST.len()..].iter().map(|b| b.0).collect();
+    assert_eq!(last, NEWEST);
+    assert_eq!(NEWEST.len(), 101);
+    assert!(NEWEST.iter().all(|id| matches!(builtin(id).unwrap().shape, Shape::Round { .. })));
+    let english: Vec<&str> = NEWEST.iter().copied().filter(|id| builtin(id).unwrap().has_english()).collect();
+    assert_eq!(english, NEW_ENGLISH);
 }
 
 #[test]
@@ -63,7 +106,9 @@ fn every_added_design_passes_the_rules_with_long_honey_names() {
             let r = render(&t, &f.values_for(&t), &Options::default());
             let found = rules::check(&t, &f, &r);
             // ime se sme le zožiti, ne pa pomanjšati
-            if !(found.is_empty() && r.problems.is_empty() && r.warnings.is_empty()) {
+            // prazen okvir za ročni vpis dobi natanko eno opozorilo, tako kot njegov izvirnik
+            let by_hand = id == "rocna-kolicina-sl" && found.len() == 1 && found[0].text.starts_with("Na nalepki je prazen okvir");
+            if !((found.is_empty() || by_hand) && r.problems.is_empty() && r.warnings.is_empty()) {
                 wrong.push(format!("{id} {kind}: {found:?} {:?} {:?}", r.problems, r.warnings));
             }
             let pm = output::rasterize(&r.svg(true), 2.0, false).unwrap();
@@ -77,7 +122,7 @@ fn every_added_design_passes_the_rules_with_long_honey_names() {
 #[test]
 fn newest_designs_pass_the_rules_with_a_long_packer_line() {
     let mut wrong = Vec::new();
-    for (id, _) in &BUILTIN[BUILTIN.len() - PRO..] {
+    for id in with_pictures() {
         let t = builtin(id).unwrap();
         for kind in NAMES {
             let mut f = Fields::reference();
@@ -101,7 +146,7 @@ fn newest_designs_pass_the_rules_with_a_long_packer_line() {
 #[test]
 fn newest_designs_use_gallery_pictures_and_plain_fonts_for_the_law_text() {
     let plain: Vec<&str> = CATEGORIES.iter().take(3).flat_map(|c| c.1.iter().copied()).collect();
-    for (id, _) in &BUILTIN[BUILTIN.len() - PRO..] {
+    for id in with_pictures() {
         let t = builtin(id).unwrap();
         assert!(t.elements.iter().any(|l| matches!(&l.el, Element::Image { file, .. } if clipart::named(file).is_some())), "{id}");
         let keys = ["{kolicina}", "{rok}", "{lot}", "{drzava}", "{ime}", "{polnilec}", "{naslov}", "{navodilo"];
@@ -111,5 +156,30 @@ fn newest_designs_use_gallery_pictures_and_plain_fonts_for_the_law_text() {
                 assert!(te.runs.iter().all(|r| plain.contains(&r.font.as_str())), "{id}: {}", te.id);
             }
         }
+    }
+}
+
+/// Dizajn s prevodom (razen novih okroglih) ima dvojnika brez njega (`-sl`): ista oblika in isti obvezni podatki, brez
+/// ene same angleške besede in brez praznega mesta, kjer je bil prevod.
+#[test]
+fn every_design_with_english_has_a_twin_without_it() {
+    let english: Vec<&str> =
+        BUILTIN.iter().map(|b| b.0).filter(|id| !NEW_ENGLISH.contains(id) && builtin(id).unwrap().has_english()).collect();
+    let twins: Vec<&str> = BUILTIN.iter().filter_map(|b| b.0.strip_suffix("-sl")).collect();
+    assert_eq!(english.len(), 67);
+    assert_eq!(english, twins, "v istem vrstnem redu kot izvirniki");
+    for id in english {
+        let (a, b) = (builtin(id).unwrap(), builtin(&format!("{id}-sl")).unwrap());
+        assert_eq!(a.shape, b.shape, "{id}");
+        assert!(!b.has_english(), "{id}");
+        let text = b.all_text();
+        for word in ["Net weight", "Best before", "Origin", "origin", "Honey", "HONEY"] {
+            assert!(!text.contains(word), "{id}: {word}");
+        }
+        for key in ["{kolicina}", "{rok}", "{lot}", "{drzava}", "{ime}", "{navodilo"] {
+            assert!(!a.all_text().contains(key) || text.contains(key), "{id}: {key}");
+        }
+        assert_ne!(a.elements, b.elements, "{id}");
+        assert!(!b.name.to_lowercase().contains("dvojezi"), "{id}: {}", b.name);
     }
 }
