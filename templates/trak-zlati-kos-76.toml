@@ -1,0 +1,166 @@
+name = "Medeni trak s košem 76 mm"
+description = "Medeno rumen trak in slamnat panj na travi, topla klasična nalepka"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFF6DD"
+stops = [
+  { offset = 0.0, color = "#FFF6DD" },
+  { offset = 1.0, color = "#FBF2D9" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 35.8
+ry = 35.8
+stroke = "#C9922E"
+stroke_width = 0.35
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 35.0
+ry = 35.0
+stroke = "#C9922E"
+stroke_width = 0.15
+
+[[element]]
+type = "image"
+file = "slika:panj-kos-na-travi"
+x = 0.0
+y = -20.6
+w = 26.0
+h = 19.0
+
+[[element]]
+type = "path"
+x = -30.1
+y = -3.0
+w = 9.2
+h = 12.0
+fill = "#E0A021"
+points = [
+  { x = 0.5, y = -0.5 },
+  { x = -0.5, y = -0.5 },
+  { x = -0.1739, y = 0.0 },
+  { x = -0.5, y = 0.5 },
+  { x = 0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = -27.0
+y = 1.9
+w = 3.0
+h = 2.2
+fill = "#8A5A0C"
+points = [
+  { x = 0.5, y = -0.5 },
+  { x = -0.5, y = -0.5 },
+  { x = 0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 30.1
+y = -3.0
+w = 9.2
+h = 12.0
+fill = "#E0A021"
+points = [
+  { x = -0.5, y = -0.5 },
+  { x = 0.5, y = -0.5 },
+  { x = 0.1739, y = 0.0 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 27.0
+y = 1.9
+w = 3.0
+h = 2.2
+fill = "#8A5A0C"
+points = [
+  { x = -0.5, y = -0.5 },
+  { x = 0.5, y = -0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -5.2
+w = 57.0
+h = 12.0
+fill = "#E0A021"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -2.4
+max_width = 54.49
+runs = [
+  { text = "{VRSTA}", font = "oswald", weight = 700, size = 7.1, color = "#3B2408" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 12.6
+max_width = 63.09
+runs = [
+  { text = "Neto količina: ", font = "zilla-slab", weight = 400, size = 2.59, color = "#3B2408" },
+  { text = "{kolicina}", font = "oswald", weight = 700, size = 7.2, color = "#3B2408" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 18.0
+max_width = 58.49
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "zilla-slab", weight = 400, size = 2.4, color = "#3B2408" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 21.3
+max_width = 53.73
+runs = [
+  { text = "{naslov}", font = "zilla-slab", weight = 400, size = 2.4, color = "#3B2408" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 24.6
+max_width = 47.6
+runs = [
+  { text = "{oznaka}: {ime}", font = "zilla-slab", weight = 400, size = 2.4, color = "#3B2408" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 27.9
+max_width = 39.47
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "zilla-slab", weight = 400, size = 2.4, color = "#3B2408" },
+]

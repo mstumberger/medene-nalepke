@@ -1,0 +1,134 @@
+name = "Ajdovi vejici 72 mm"
+description = "Gravuri cvetoče ajde ob podatkih, za ajdov med"
+
+[shape]
+kind = "round"
+diameter = 72.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FCF3F0"
+stops = [
+  { offset = 0.0, color = "#FCF3F0" },
+  { offset = 1.0, color = "#F8EFEC" },
+]
+
+[[element]]
+type = "image"
+file = "slika:ajda#A85A66"
+x = -25.0
+y = 10.0
+w = 12.0
+h = 32.0
+
+[[element]]
+type = "image"
+file = "slika:ajda#A85A66"
+x = 25.0
+y = 10.0
+w = 12.0
+h = 32.0
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "image"
+file = "slika:cebela-razpeta-gravura#4B2A2A"
+x = 0.0
+y = -23.6
+w = 12.0
+h = 8.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -12.8
+max_width = 46.39
+runs = [
+  { text = "{vrsta}", font = "cormorant-garamond", weight = 700, size = 8.21, color = "#9B3A4C" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = -7.8
+max_width = 62.5
+runs = [
+  { text = "{podnaslov}", font = "source-sans-3", weight = 700, size = 2.0, color = "#4B2A2A", tracking = 0.26 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 1.0
+max_width = 35.99
+runs = [
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.0, color = "#4B2A2A" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 4.4
+max_width = 35.99
+runs = [
+  { text = "Neto količina", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B2A2A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 10.4
+max_width = 35.99
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B2A2A" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 13.4
+max_width = 35.99
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B2A2A" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 16.4
+max_width = 35.99
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B2A2A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 19.8
+max_width = 35.99
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B2A2A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 22.8
+max_width = 32.99
+wrap_width = 33.0
+line_spacing = 1.25
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B2A2A" },
+]

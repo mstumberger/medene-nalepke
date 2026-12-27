@@ -1,0 +1,103 @@
+name = "Zelena emajlirana tabla 63,5 mm"
+description = "Zelena hišna tabla s čebelnjakom in obokanim belim imenom"
+
+[shape]
+kind = "round"
+diameter = 63.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#1F5B43"
+stops = [
+  { offset = 0.0, color = "#1F5B43" },
+  { offset = 1.0, color = "#1C523C" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 29.95
+ry = 29.95
+stroke = "#FFFFFF"
+stroke_width = 0.95
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 28.47
+ry = 28.47
+stroke = "#FFFFFF"
+stroke_width = 0.26
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc_top"
+r = 18.63
+max_deg = 170.0
+cx = 0.08
+runs = [
+  { text = "{VRSTA}", font = "oswald", weight = 700, size = 5.93, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebelnjak-silhueta#FFFFFF"
+x = 0.0
+y = -10.16
+w = 13.76
+h = 11.11
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 4.45
+max_width = 52.73
+runs = [
+  { text = "Neto količina: ", font = "oswald", weight = 400, size = 2.29, color = "#FFFFFF" },
+  { text = "{kolicina}", font = "oswald", weight = 700, size = 7.41, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 10.37
+max_width = 49.62
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "oswald", weight = 400, size = 2.12, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 13.92
+max_width = 45.86
+runs = [
+  { text = "{naslov}", font = "oswald", weight = 400, size = 2.12, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 17.46
+max_width = 40.54
+runs = [
+  { text = "{oznaka}: {ime}", font = "oswald", weight = 400, size = 2.12, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 21.01
+max_width = 32.92
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "oswald", weight = 400, size = 2.12, color = "#FFFFFF" },
+]

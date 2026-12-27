@@ -1,0 +1,93 @@
+name = "Pokrovček bel 40 mm"
+description = "Najmanjša nalepka za pokrov z vsemi obveznimi podatki, bela"
+
+[shape]
+kind = "round"
+diameter = 40.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#FDFDFD" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 18.4
+ry = 18.4
+stroke = "#E3A32B"
+stroke_width = 0.35
+
+[[element]]
+type = "image"
+file = "slika:cebela-minimalna-crna#B9720A"
+x = 0.0
+y = -12.7
+w = 5.6
+h = 5.6
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -5.0
+max_width = 26.55
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 800, size = 3.69, color = "#B9720A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 1.3
+max_width = 32.56
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.0, color = "#262320" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 5.8, color = "#262320" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 4.6
+max_width = 31.7
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.0, color = "#262320" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 7.05
+max_width = 29.69
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.0, color = "#262320" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 9.5
+max_width = 26.64
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.0, color = "#262320" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 11.95
+max_width = 22.15
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.0, color = "#262320" },
+]

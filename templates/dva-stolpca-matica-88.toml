@@ -1,0 +1,131 @@
+name = "Matica med stolpcema 88 mm"
+description = "Velika matica v sredini, podatki urejeno levo in desno od nje"
+
+[shape]
+kind = "round"
+diameter = 88.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F8F4E8"
+stops = [
+  { offset = 0.0, color = "#F8F4E8" },
+  { offset = 1.0, color = "#F4F0E4" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 42.0
+ry = 42.0
+stroke = "#A67A2E"
+stroke_width = 0.6
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -19.5
+max_width = 56.3
+runs = [
+  { text = "{vrsta}", font = "playfair-display", weight = 700, size = 8.63, color = "#2C2118" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -30.0
+y1 = -15.6
+x2 = 30.0
+y2 = -15.6
+stroke = "#A67A2E"
+stroke_width = 0.3
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-matica"
+x = 0.0
+y = 2.4
+w = 28.0
+h = 33.0
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = -3.0
+x = -14.6
+align = "right"
+max_width = 22.49
+wrap_width = 19.0
+line_spacing = 1.45
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.25, color = "#2C2118" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 5.6
+x = -14.6
+align = "right"
+max_width = 22.49
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.25, color = "#2C2118" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = -3.0
+x = 14.6
+align = "left"
+max_width = 22.49
+wrap_width = 17.4
+line_spacing = 1.45
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.25, color = "#2C2118" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -30.0
+y1 = 20.4
+x2 = 30.0
+y2 = 20.4
+stroke = "#A67A2E"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 28.2
+max_width = 54.8
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.43, color = "#2C2118" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.6, color = "#2C2118" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 32.4
+max_width = 47.63
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.25, color = "#2C2118" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 35.4
+max_width = 37.98
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.25, color = "#2C2118" },
+]

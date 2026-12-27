@@ -1,0 +1,216 @@
+name = "Zelen karo 66 mm"
+description = "Zelen kariran prtiček s cvetočo lipovo vejo, za lipov med"
+
+[shape]
+kind = "round"
+diameter = 66.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#FDFDFD" },
+]
+
+[[element]]
+type = "path"
+x = -1.29
+y = -22.55
+w = 59.4
+h = 24.81
+fill = "#5F8F3A"
+points = [
+  { x = -0.5, y = 0.5 },
+  { x = -0.5, y = 0.2573 },
+  { x = -0.4565, y = 0.088 },
+  { x = -0.4565, y = 0.5 },
+  { x = -0.413, y = 0.5, start = true },
+  { x = -0.413, y = -0.0405 },
+  { x = -0.3696, y = -0.1434 },
+  { x = -0.3696, y = 0.5 },
+  { x = -0.3261, y = 0.5, start = true },
+  { x = -0.3261, y = -0.2276 },
+  { x = -0.2826, y = -0.2969 },
+  { x = -0.2826, y = 0.5 },
+  { x = -0.2391, y = 0.5, start = true },
+  { x = -0.2391, y = -0.354 },
+  { x = -0.1957, y = -0.4003 },
+  { x = -0.1957, y = 0.5 },
+  { x = -0.1522, y = 0.5, start = true },
+  { x = -0.1522, y = -0.4371 },
+  { x = -0.1087, y = -0.465 },
+  { x = -0.1087, y = 0.5 },
+  { x = -0.0652, y = 0.5, start = true },
+  { x = -0.0652, y = -0.4845 },
+  { x = -0.0217, y = -0.4961 },
+  { x = -0.0217, y = 0.5 },
+  { x = 0.0217, y = 0.5, start = true },
+  { x = 0.0217, y = -0.5 },
+  { x = 0.0652, y = -0.4961 },
+  { x = 0.0652, y = 0.5 },
+  { x = 0.1087, y = 0.5, start = true },
+  { x = 0.1087, y = -0.4845 },
+  { x = 0.1522, y = -0.465 },
+  { x = 0.1522, y = 0.5 },
+  { x = 0.1957, y = 0.5, start = true },
+  { x = 0.1957, y = -0.4371 },
+  { x = 0.2391, y = -0.4003 },
+  { x = 0.2391, y = 0.5 },
+  { x = 0.2826, y = 0.5, start = true },
+  { x = 0.2826, y = -0.354 },
+  { x = 0.3261, y = -0.2969 },
+  { x = 0.3261, y = 0.5 },
+  { x = 0.3696, y = 0.5, start = true },
+  { x = 0.3696, y = -0.2276 },
+  { x = 0.413, y = -0.1434 },
+  { x = 0.413, y = 0.5 },
+  { x = 0.4565, y = 0.5, start = true },
+  { x = 0.4565, y = -0.0405 },
+  { x = 0.5, y = 0.088 },
+  { x = 0.5, y = 0.5 },
+]
+layer_opacity = 0.55
+
+[[element]]
+type = "path"
+x = 0.0
+y = -21.76
+w = 66.9
+h = 23.24
+fill = "#5F8F3A"
+points = [
+  { x = -0.5, y = 0.5 },
+  { x = -0.4866, y = 0.3889 },
+  { x = 0.4866, y = 0.3889 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.4697, y = 0.2778, start = true },
+  { x = -0.4489, y = 0.1667 },
+  { x = 0.4489, y = 0.1667 },
+  { x = 0.4697, y = 0.2778 },
+  { x = -0.4235, y = 0.0556, start = true },
+  { x = -0.3927, y = -0.0556 },
+  { x = 0.3927, y = -0.0556 },
+  { x = 0.4235, y = 0.0556 },
+  { x = -0.3552, y = -0.1667, start = true },
+  { x = -0.3083, y = -0.2778 },
+  { x = 0.3083, y = -0.2778 },
+  { x = 0.3552, y = -0.1667 },
+  { x = -0.247, y = -0.3889, start = true },
+  { x = -0.1548, y = -0.5 },
+  { x = 0.1548, y = -0.5 },
+  { x = 0.247, y = -0.3889 },
+]
+layer_opacity = 0.55
+
+[[element]]
+type = "path"
+x = 0.0
+y = 12.43
+w = 69.99
+h = 45.14
+fill = "#FFFEF4"
+points = [
+  { x = 0.4786, y = -0.5, hout = [0.5244, -0.2651] },
+  { x = 0.4015, y = 0.1867, hin = [0.4959, -0.0104], hout = [0.3072, 0.3838] },
+  { x = 0.0, y = 0.5, hin = [0.1583, 0.5] },
+  { x = 0.0, y = 0.5, hout = [-0.1583, 0.5] },
+  { x = -0.4015, y = 0.1867, hin = [-0.3072, 0.3838], hout = [-0.4959, -0.0104] },
+  { x = -0.4786, y = -0.5, hin = [-0.5244, -0.2651] },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -9.76
+w = 67.44
+h = 0.77
+fill = "#4B7429"
+points = [
+  { x = 0.4967, y = -0.5, hout = [0.4978, -0.1678] },
+  { x = 0.5, y = 0.5, hin = [0.4989, 0.1656] },
+  { x = -0.5, y = 0.5, hout = [-0.4989, 0.1656] },
+  { x = -0.4967, y = -0.5, hin = [-0.4978, -0.1678] },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -16.64
+rx = 11.1
+ry = 11.1
+fill = "#FFFEF4"
+stroke = "#4B7429"
+stroke_width = 0.57
+
+[[element]]
+type = "image"
+file = "slika:lipa-veja-s-cvetjem"
+x = 0.0
+y = -16.64
+w = 15.3
+h = 16.26
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 2.87
+max_width = 59.01
+fit_y = 2.87
+fit_r = 29.04
+runs = [
+  { text = "{vrsta}", font = "lobster", weight = 400, size = 8.99, color = "#4B7429" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 11.48
+max_width = 53.2
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.27, color = "#2D3F1D" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 6.7, color = "#2D3F1D" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 16.26
+max_width = 48.9
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#2D3F1D" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 19.23
+max_width = 44.25
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#2D3F1D" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 22.19
+max_width = 38.15
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#2D3F1D" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 25.16
+max_width = 29.7
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.1, color = "#2D3F1D" },
+]

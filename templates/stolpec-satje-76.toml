@@ -1,0 +1,144 @@
+name = "Stolpec s satjem 76 mm"
+description = "Medeni navpični pas s črtnim satjem, urejena sodobna nalepka"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFEFA"
+stops = [
+  { offset = 0.0, color = "#FFFEFA" },
+  { offset = 1.0, color = "#FDFCF8" },
+]
+
+[[element]]
+type = "path"
+x = -29.26
+y = 0.0
+w = 21.48
+h = 70.9
+fill = "#E9A21B"
+points = [
+  { x = -0.5, y = 0.0, hout = [-0.5, -0.1031] },
+  { x = -0.2305, y = -0.2923, hin = [-0.4068, -0.2041], hout = [-0.0542, -0.3804] },
+  { x = 0.5, y = -0.5, hin = [0.1984, -0.4523] },
+  { x = 0.5, y = 0.5, hout = [0.1984, 0.4523] },
+  { x = -0.2305, y = 0.2923, hin = [-0.0542, 0.3804], hout = [-0.4068, 0.2041] },
+  { x = -0.5, y = 0.0, hin = [-0.5, 0.1031] },
+]
+
+[[element]]
+type = "image"
+file = "slika:satje-gruca-silhueta#FFFFFF"
+x = -27.36
+y = 0.0
+w = 14.25
+h = 28.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -11.88
+x = -14.54
+align = "left"
+max_width = 41.94
+runs = [
+  { text = "{vrsta}", font = "archivo-narrow", weight = 700, size = 7.51, color = "#2B2118" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -14.54
+y1 = -5.51
+x2 = -3.13
+y2 = -5.51
+stroke = "#E9A21B"
+stroke_width = 0.76
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.7
+x = -14.54
+align = "left"
+max_width = 48.3
+runs = [
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 8.55, color = "#2B2118" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 9.4
+x = -14.54
+align = "left"
+max_width = 47.72
+runs = [
+  { text = "Neto količina", font = "archivo-narrow", weight = 400, size = 2.28, color = "#2B2118" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.39
+x = -14.54
+align = "left"
+max_width = 45.29
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.28, color = "#2B2118" },
+]
+
+[[element]]
+type = "text"
+id = "porB"
+place = "line"
+y = 18.71
+x = -14.54
+align = "left"
+max_width = 43.33
+runs = [
+  { text = "Država porekla: {drzava}", font = "archivo-narrow", weight = 400, size = 2.28, color = "#2B2118" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 22.61
+x = -14.54
+align = "left"
+max_width = 40.3
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.28, color = "#2B2118" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 25.93
+x = -14.54
+align = "left"
+max_width = 36.87
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.28, color = "#2B2118" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 29.26
+x = -14.54
+align = "left"
+max_width = 32.19
+runs = [
+  { text = "{lot}", font = "archivo-narrow", weight = 400, size = 2.28, color = "#2B2118" },
+]

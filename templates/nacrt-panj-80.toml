@@ -1,0 +1,216 @@
+name = "Načrt panja 80 mm"
+description = "AŽ panj kot tehnična risba na modri mreži, za ljubitelje čebelarstva"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#1D4372"
+stops = [
+  { offset = 0.0, color = "#1D4372" },
+  { offset = 1.0, color = "#1A3C67" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 0.0
+w = 83.96
+h = 83.96
+closed = false
+stroke = "#BFD4EA"
+stroke_width = 0.14
+points = [
+  { x = -0.4764, y = -0.1517 },
+  { x = -0.4764, y = 0.1517 },
+  { x = -0.1517, y = -0.4764, start = true },
+  { x = 0.1517, y = -0.4764 },
+  { x = -0.4288, y = -0.2572, start = true },
+  { x = -0.4288, y = 0.2572 },
+  { x = -0.2572, y = -0.4288, start = true },
+  { x = 0.2572, y = -0.4288 },
+  { x = -0.3811, y = -0.3236, start = true },
+  { x = -0.3811, y = 0.3236 },
+  { x = -0.3236, y = -0.3811, start = true },
+  { x = 0.3236, y = -0.3811 },
+  { x = -0.3335, y = -0.3725, start = true },
+  { x = -0.3335, y = 0.3725 },
+  { x = -0.3725, y = -0.3335, start = true },
+  { x = 0.3725, y = -0.3335 },
+  { x = -0.2859, y = -0.4102, start = true },
+  { x = -0.2859, y = 0.4102 },
+  { x = -0.4102, y = -0.2859, start = true },
+  { x = 0.4102, y = -0.2859 },
+  { x = -0.2382, y = -0.4396, start = true },
+  { x = -0.2382, y = 0.4396 },
+  { x = -0.4396, y = -0.2382, start = true },
+  { x = 0.4396, y = -0.2382 },
+  { x = -0.1906, y = -0.4623, start = true },
+  { x = -0.1906, y = 0.4623 },
+  { x = -0.4623, y = -0.1906, start = true },
+  { x = 0.4623, y = -0.1906 },
+  { x = -0.1429, y = -0.4791, start = true },
+  { x = -0.1429, y = 0.4791 },
+  { x = -0.4791, y = -0.1429, start = true },
+  { x = 0.4791, y = -0.1429 },
+  { x = -0.0953, y = -0.4908, start = true },
+  { x = -0.0953, y = 0.4908 },
+  { x = -0.4908, y = -0.0953, start = true },
+  { x = 0.4908, y = -0.0953 },
+  { x = -0.0476, y = -0.4977, start = true },
+  { x = -0.0476, y = 0.4977 },
+  { x = -0.4977, y = -0.0476, start = true },
+  { x = 0.4977, y = -0.0476 },
+  { x = 0.0, y = -0.5, start = true },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0, start = true },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0476, y = -0.4977, start = true },
+  { x = 0.0476, y = 0.4977 },
+  { x = -0.4977, y = 0.0476, start = true },
+  { x = 0.4977, y = 0.0476 },
+  { x = 0.0953, y = -0.4908, start = true },
+  { x = 0.0953, y = 0.4908 },
+  { x = -0.4908, y = 0.0953, start = true },
+  { x = 0.4908, y = 0.0953 },
+  { x = 0.1429, y = -0.4791, start = true },
+  { x = 0.1429, y = 0.4791 },
+  { x = -0.4791, y = 0.1429, start = true },
+  { x = 0.4791, y = 0.1429 },
+  { x = 0.1906, y = -0.4623, start = true },
+  { x = 0.1906, y = 0.4623 },
+  { x = -0.4623, y = 0.1906, start = true },
+  { x = 0.4623, y = 0.1906 },
+  { x = 0.2382, y = -0.4396, start = true },
+  { x = 0.2382, y = 0.4396 },
+  { x = -0.4396, y = 0.2382, start = true },
+  { x = 0.4396, y = 0.2382 },
+  { x = 0.2859, y = -0.4102, start = true },
+  { x = 0.2859, y = 0.4102 },
+  { x = -0.4102, y = 0.2859, start = true },
+  { x = 0.4102, y = 0.2859 },
+  { x = 0.3335, y = -0.3725, start = true },
+  { x = 0.3335, y = 0.3725 },
+  { x = -0.3725, y = 0.3335, start = true },
+  { x = 0.3725, y = 0.3335 },
+  { x = 0.3811, y = -0.3236, start = true },
+  { x = 0.3811, y = 0.3236 },
+  { x = -0.3236, y = 0.3811, start = true },
+  { x = 0.3236, y = 0.3811 },
+  { x = 0.4288, y = -0.2572, start = true },
+  { x = 0.4288, y = 0.2572 },
+  { x = -0.2572, y = 0.4288, start = true },
+  { x = 0.2572, y = 0.4288 },
+  { x = 0.4764, y = -0.1517, start = true },
+  { x = 0.4764, y = 0.1517 },
+  { x = -0.1517, y = 0.4764, start = true },
+  { x = 0.1517, y = 0.4764 },
+]
+layer_opacity = 0.45
+
+[[element]]
+type = "path"
+x = 0.0
+y = 19.4
+w = 84.0
+h = 45.2
+fill = "#1D4372"
+points = [
+  { x = 0.4986, y = -0.5, hout = [0.5092, -0.242] },
+  { x = 0.3668, y = 0.2023, hin = [0.4614, 0.0125], hout = [0.2722, 0.3921] },
+  { x = 0.0, y = 0.5, hin = [0.1392, 0.5] },
+  { x = 0.0, y = 0.5, hout = [-0.1392, 0.5] },
+  { x = -0.3668, y = 0.2023, hin = [-0.2722, 0.3921], hout = [-0.4614, 0.0125] },
+  { x = -0.4986, y = -0.5, hin = [-0.5092, -0.242] },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 38.2
+ry = 38.2
+stroke = "#FFFFFF"
+stroke_width = 0.4
+
+[[element]]
+type = "image"
+file = "slika:panj-az-crtni#FFFFFF"
+x = 0.0
+y = -20.2
+w = 16.0
+h = 20.0
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -3.2
+w = 62.0
+h = 12.4
+fill = "#1D4372"
+stroke = "#FFFFFF"
+stroke_width = 0.4
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.2
+max_width = 56.99
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 800, size = 6.8, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 13.6
+max_width = 49.99
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.7, color = "#FFFFFF" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 7.4, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 18.8
+max_width = 49.99
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.5, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 22.2
+max_width = 49.99
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.5, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 25.6
+max_width = 49.99
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.5, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 29.0
+max_width = 49.99
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.5, color = "#FFFFFF" },
+]

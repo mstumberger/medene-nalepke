@@ -1,0 +1,110 @@
+name = "Zlata matica 76 mm"
+description = "Črna nalepka z zlato matico in elegantnim imenom, za darilo"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#12100D"
+stops = [
+  { offset = 0.0, color = "#26211A" },
+  { offset = 1.0, color = "#12100D" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 36.2
+ry = 36.2
+stroke = "#D4AE5C"
+stroke_width = 0.4
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 35.1
+ry = 35.1
+stroke = "#D4AE5C"
+stroke_width = 0.15
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-matica-silhueta#D4AE5C"
+x = 0.0
+y = -24.3
+w = 15.81
+h = 20.46
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.4
+max_width = 62.86
+runs = [
+  { text = "{vrsta}", font = "cormorant-garamond", weight = 700, size = 10.5, color = "#F7F0DE" },
+]
+
+[[element]]
+type = "image"
+file = "slika:locilo-elegantno#D4AE5C"
+x = 0.0
+y = 1.6
+w = 30.0
+h = 5.0
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 12.0
+max_width = 63.58
+runs = [
+  { text = "Neto količina: ", font = "eb-garamond", weight = 400, size = 2.81, color = "#F7F0DE" },
+  { text = "{kolicina}", font = "eb-garamond", weight = 700, size = 7.4, color = "#F7F0DE" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 17.6
+max_width = 58.93
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "eb-garamond", weight = 400, size = 2.6, color = "#F7F0DE" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 21.0
+max_width = 54.14
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "eb-garamond", weight = 400, size = 2.6, color = "#F7F0DE" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 24.7
+max_width = 47.29
+runs = [
+  { text = "{oznaka}: {ime}", font = "eb-garamond", weight = 400, size = 2.6, color = "#F7F0DE" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 28.1
+max_width = 38.75
+runs = [
+  { text = "{naslov}", font = "eb-garamond", weight = 400, size = 2.6, color = "#F7F0DE" },
+]

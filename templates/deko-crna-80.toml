@@ -1,0 +1,208 @@
+name = "Art deco črna 80 mm"
+description = "Zlata pahljača na črni v slogu dvajsetih let, za posebno darilo"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#141311"
+stops = [
+  { offset = 0.0, color = "#141311" },
+  { offset = 1.0, color = "#12110F" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -24.3
+w = 45.2
+h = 22.6
+closed = false
+stroke = "#D8B25A"
+stroke_width = 0.4
+points = [
+  { x = -0.2478, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+  { x = -0.2457, y = 0.4353, start = true },
+  { x = -0.4036, y = 0.3937 },
+  { x = -0.2393, y = 0.3717, start = true },
+  { x = -0.483, y = 0.2412 },
+  { x = -0.2289, y = 0.3104, start = true },
+  { x = -0.3761, y = 0.1884 },
+  { x = -0.2146, y = 0.2522, start = true },
+  { x = -0.433, y = 0.0 },
+  { x = -0.1966, y = 0.1983, start = true },
+  { x = -0.323, y = 0.0044 },
+  { x = -0.1752, y = 0.1496, start = true },
+  { x = -0.3536, y = -0.2071 },
+  { x = -0.1508, y = 0.1068, start = true },
+  { x = -0.2478, y = -0.1459 },
+  { x = -0.1239, y = 0.0708, start = true },
+  { x = -0.25, y = -0.366 },
+  { x = -0.0948, y = 0.0421, start = true },
+  { x = -0.1558, y = -0.2522 },
+  { x = -0.0641, y = 0.0213, start = true },
+  { x = -0.1294, y = -0.4659 },
+  { x = -0.0323, y = 0.0087, start = true },
+  { x = -0.0531, y = -0.3072 },
+  { x = 0.0, y = 0.0044, start = true },
+  { x = 0.0, y = -0.5 },
+  { x = 0.0323, y = 0.0087, start = true },
+  { x = 0.0531, y = -0.3072 },
+  { x = 0.0641, y = 0.0213, start = true },
+  { x = 0.1294, y = -0.4659 },
+  { x = 0.0948, y = 0.0421, start = true },
+  { x = 0.1558, y = -0.2522 },
+  { x = 0.1239, y = 0.0708, start = true },
+  { x = 0.25, y = -0.366 },
+  { x = 0.1508, y = 0.1068, start = true },
+  { x = 0.2478, y = -0.1459 },
+  { x = 0.1752, y = 0.1496, start = true },
+  { x = 0.3536, y = -0.2071 },
+  { x = 0.1966, y = 0.1983, start = true },
+  { x = 0.323, y = 0.0044 },
+  { x = 0.2146, y = 0.2522, start = true },
+  { x = 0.433, y = 0.0 },
+  { x = 0.2289, y = 0.3104, start = true },
+  { x = 0.3761, y = 0.1884 },
+  { x = 0.2393, y = 0.3717, start = true },
+  { x = 0.483, y = 0.2412 },
+  { x = 0.2457, y = 0.4353, start = true },
+  { x = 0.4036, y = 0.3937 },
+  { x = 0.2478, y = 0.5, start = true },
+  { x = 0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -18.1
+w = 20.4
+h = 10.2
+closed = false
+stroke = "#D8B25A"
+stroke_width = 0.5
+points = [
+  { x = -0.5, y = 0.5, hout = [-0.5, 0.1427] },
+  { x = -0.25, y = -0.366, hin = [-0.4047, -0.1874], hout = [-0.0953, -0.5447] },
+  { x = 0.25, y = -0.366, hin = [0.0953, -0.5447], hout = [0.4047, -0.1874] },
+  { x = 0.5, y = 0.5, hin = [0.5, 0.1427] },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-crna-znak#D8B25A"
+x = 0.0
+y = -17.8
+w = 14.0
+h = 9.0
+
+[[element]]
+type = "line_shape"
+x1 = -33.0
+y1 = -13.0
+x2 = 33.0
+y2 = -13.0
+stroke = "#D8B25A"
+stroke_width = 0.5
+
+[[element]]
+type = "line_shape"
+x1 = -33.4
+y1 = -11.6
+x2 = 33.4
+y2 = -11.6
+stroke = "#D8B25A"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -3.4
+max_width = 65.99
+runs = [
+  { text = "{VRSTA}", font = "righteous", weight = 400, size = 7.81, color = "#D8B25A" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 0.4
+max_width = 73.24
+runs = [
+  { text = "{podnaslov}", font = "montserrat", weight = 400, size = 2.1, color = "#F6EEDA", tracking = 0.3 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -33.4
+y1 = 2.6
+x2 = 33.4
+y2 = 2.6
+stroke = "#D8B25A"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = -33.0
+y1 = 4.0
+x2 = 33.0
+y2 = 4.0
+stroke = "#D8B25A"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 12.2
+max_width = 67.87
+runs = [
+  { text = "Neto količina: ", font = "montserrat", weight = 400, size = 2.27, color = "#F6EEDA" },
+  { text = "{kolicina}", font = "montserrat", weight = 700, size = 6.8, color = "#F6EEDA" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 17.8
+max_width = 63.49
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "montserrat", weight = 400, size = 2.1, color = "#F6EEDA" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 21.2
+max_width = 59.05
+runs = [
+  { text = "{naslov}", font = "montserrat", weight = 400, size = 2.1, color = "#F6EEDA" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 24.6
+max_width = 53.39
+runs = [
+  { text = "{oznaka}: {ime}", font = "montserrat", weight = 400, size = 2.1, color = "#F6EEDA" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 28.0
+max_width = 46.07
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "montserrat", weight = 400, size = 2.1, color = "#F6EEDA" },
+]

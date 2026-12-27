@@ -1,0 +1,93 @@
+name = "Pokrovček z lipo 42 mm"
+description = "Majhna zelena nalepka za pokrov z lipovim listom"
+
+[shape]
+kind = "round"
+diameter = 42.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#EFF5DF"
+stops = [
+  { offset = 0.0, color = "#EFF5DF" },
+  { offset = 1.0, color = "#EBF1DB" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 19.32
+ry = 19.32
+stroke = "#8DB25C"
+stroke_width = 0.37
+
+[[element]]
+type = "image"
+file = "slika:lipov-list#5E8F35"
+x = 0.0
+y = -13.33
+w = 5.67
+h = 6.3
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -5.25
+max_width = 28.41
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 800, size = 3.95, color = "#47702A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 1.37
+max_width = 34.54
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.1, color = "#2C3F1C" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.09, color = "#2C3F1C" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 4.83
+max_width = 33.64
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#2C3F1C" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 7.4
+max_width = 31.55
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#2C3F1C" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 9.97
+max_width = 28.4
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#2C3F1C" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 12.55
+max_width = 23.75
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#2C3F1C" },
+]

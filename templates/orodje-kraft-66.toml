@@ -1,0 +1,124 @@
+name = "Čebelarsko orodje 66 mm"
+description = "Prekrižana dleto in omelo na rjavem papirju, močna delavniška nalepka"
+
+[shape]
+kind = "round"
+diameter = 66.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#CFAB7E"
+stops = [
+  { offset = 0.0, color = "#CFAB7E" },
+  { offset = 1.0, color = "#CCA87C" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 30.6
+ry = 30.6
+stroke = "#2E1D10"
+stroke_width = 0.7
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 29.4
+ry = 29.4
+stroke = "#2E1D10"
+stroke_width = 0.2
+
+[[element]]
+type = "image"
+file = "slika:cebelarsko-dleto#2E1D10"
+x = 0.0
+y = -15.4
+w = 21.0
+h = 17.0
+rotation = 5.0
+
+[[element]]
+type = "image"
+file = "slika:cebelarsko-omelo#2E1D10"
+x = 0.0
+y = -15.4
+w = 22.0
+h = 16.0
+rotation = 17.0
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -0.6
+max_width = 53.99
+runs = [
+  { text = "{vrsta}", font = "alfa-slab-one", weight = 400, size = 6.2, color = "#2E1D10" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -7.0
+y1 = 2.0
+x2 = 7.0
+y2 = 2.0
+stroke = "#2E1D10"
+stroke_width = 0.7
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.6
+max_width = 54.87
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.48, color = "#2E1D10" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.8, color = "#2E1D10" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 14.2
+max_width = 48.29
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#2E1D10" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 17.15
+max_width = 44.15
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#2E1D10" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 20.1
+max_width = 38.69
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#2E1D10" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 23.05
+max_width = 31.22
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#2E1D10" },
+]

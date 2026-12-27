@@ -1,0 +1,108 @@
+name = "Kovanec s sivko 88 mm"
+description = "Velika kranjska sivka v sredini, podatki tečejo po robu kot na kovancu"
+
+[shape]
+kind = "round"
+diameter = 88.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F9F3E3"
+stops = [
+  { offset = 0.0, color = "#F9F3E3" },
+  { offset = 1.0, color = "#F5EFDF" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 42.2
+ry = 42.2
+stroke = "#B07A2A"
+stroke_width = 0.5
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 35.6
+ry = 35.6
+stroke = "#B07A2A"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "rok_por"
+place = "arc_top"
+r = 37.5
+max_deg = 172.0
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.5, color = "#33241A" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "arc_bottom"
+r = 39.4
+max_deg = 150.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "roboto-condensed", weight = 400, size = 2.5, color = "#33241A" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = -38.31
+y = 4.7
+rx = 0.8
+ry = 0.8
+fill = "#B07A2A"
+
+[[element]]
+type = "ellipse_shape"
+x = 38.31
+y = 4.7
+rx = 0.8
+ry = 0.8
+fill = "#B07A2A"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc_top"
+r = 26.8
+max_deg = 170.0
+cx = 0.25
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 8.6, color = "#33241A" },
+]
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-od-zgoraj"
+x = 0.0
+y = -3.0
+w = 36.0
+h = 29.5
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 22.6
+max_width = 64.69
+runs = [
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 8.4, color = "#33241A" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 27.0
+max_width = 59.68
+runs = [
+  { text = "Neto količina", font = "roboto-condensed", weight = 400, size = 2.5, color = "#33241A" },
+]

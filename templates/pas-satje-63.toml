@@ -1,0 +1,126 @@
+name = "Pas s satjem 63,5 mm"
+description = "Širok medeni pas z imenom in sijoče satje nad njim, za med s satjem"
+
+[shape]
+kind = "round"
+diameter = 63.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFF8E6"
+stops = [
+  { offset = 0.0, color = "#FFF8E6" },
+  { offset = 1.0, color = "#FBF4E2" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -4.9
+w = 67.5
+h = 12.6
+fill = "#C97B12"
+points = [
+  { x = 0.4717, y = -0.5, hout = [0.4927, -0.1792] },
+  { x = 0.4996, y = 0.5, hin = [0.5022, 0.1602] },
+  { x = -0.4996, y = 0.5, hout = [-0.5022, 0.1602] },
+  { x = -0.4717, y = -0.5, hin = [-0.4927, -0.1792] },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -12.1
+w = 63.24
+h = 0.6
+fill = "#E8B23C"
+points = [
+  { x = 0.4964, y = -0.5, hout = [0.4976, -0.1679] },
+  { x = 0.5, y = 0.5, hin = [0.4988, 0.1655] },
+  { x = -0.5, y = 0.5, hout = [-0.4988, 0.1655] },
+  { x = -0.4964, y = -0.5, hin = [-0.4976, -0.1679] },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 2.3
+w = 67.38
+h = 0.6
+fill = "#E8B23C"
+points = [
+  { x = 0.5, y = -0.5, hout = [0.4998, -0.1665] },
+  { x = 0.4994, y = 0.5, hin = [0.4996, 0.1669] },
+  { x = -0.4994, y = 0.5, hout = [-0.4996, 0.1669] },
+  { x = -0.5, y = -0.5, hin = [-0.4998, -0.1665] },
+]
+
+[[element]]
+type = "image"
+file = "slika:satje-sijoce"
+x = 0.0
+y = -20.0
+w = 19.0
+h = 13.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -2.4
+max_width = 53.7
+runs = [
+  { text = "{vrsta}", font = "alfa-slab-one", weight = 400, size = 6.2, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.8
+max_width = 52.07
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.32, color = "#4A2C0A" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.4, color = "#4A2C0A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 14.4
+max_width = 48.33
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.15, color = "#4A2C0A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 17.35
+max_width = 44.14
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.15, color = "#4A2C0A" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 20.6
+max_width = 37.97
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.15, color = "#4A2C0A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 23.55
+max_width = 30.15
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.15, color = "#4A2C0A" },
+]

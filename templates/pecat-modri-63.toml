@@ -1,0 +1,127 @@
+name = "Modri pečat 63,5 mm"
+description = "Moder zobat pečat na beli podlagi, urejena klasična značka"
+
+[shape]
+kind = "round"
+diameter = 63.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#FDFDFD" },
+]
+
+[[element]]
+type = "field"
+stops = [
+  { offset = 0.0, color = "#1F4E79" },
+  { offset = 1.0, color = "#17406A" },
+]
+r_base = 30.27
+r_tip = 28.47
+teeth = 60
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 26.88
+ry = 26.88
+fill = "#FFFFFF"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 26.04
+ry = 26.04
+stroke = "#1F4E79"
+stroke_width = 0.21
+
+[[element]]
+type = "dots"
+color = "#1F4E79"
+dot_r = 0.3
+r = 27.73
+count = 72
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-silhueta#1F4E79"
+x = 0.0
+y = -18.41
+w = 12.17
+h = 10.05
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -6.98
+max_width = 43.19
+runs = [
+  { text = "{VRSTA}", font = "cormorant-garamond", weight = 700, size = 5.45, color = "#1F4E79" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -14.82
+y1 = -4.23
+x2 = 14.82
+y2 = -4.23
+stroke = "#1F4E79"
+stroke_width = 0.26
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 3.17
+max_width = 49.05
+runs = [
+  { text = "Neto količina: ", font = "archivo-narrow", weight = 400, size = 2.4, color = "#1D2F42" },
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 6.35, color = "#1D2F42" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 7.83
+max_width = 47.06
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.22, color = "#1D2F42" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 10.85
+max_width = 44.46
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.22, color = "#1D2F42" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 13.86
+max_width = 40.81
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.22, color = "#1D2F42" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 16.88
+max_width = 35.8
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.22, color = "#1D2F42" },
+]

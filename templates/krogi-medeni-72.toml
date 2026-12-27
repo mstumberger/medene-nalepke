@@ -1,0 +1,100 @@
+name = "Medeni krogi 72 mm"
+description = "Trije krogi v odtenkih medu, ki se spodaj stikajo, čisto sodobna"
+
+[shape]
+kind = "round"
+diameter = 72.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#E08E12"
+stops = [
+  { offset = 0.0, color = "#E08E12" },
+  { offset = 1.0, color = "#DC8C12" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 2.6
+rx = 32.2
+ry = 32.2
+fill = "#F6B73C"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 5.0
+rx = 28.6
+ry = 28.6
+fill = "#FFF6DF"
+
+[[element]]
+type = "image"
+file = "slika:cebela-geometrijska"
+x = 0.0
+y = -14.4
+w = 17.0
+h = 13.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -0.8
+max_width = 49.99
+runs = [
+  { text = "{vrsta}", font = "poppins", weight = 700, size = 6.6, color = "#3B220A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.6
+max_width = 49.99
+runs = [
+  { text = "Neto količina: ", font = "poppins", weight = 400, size = 2.16, color = "#3B220A" },
+  { text = "{kolicina}", font = "poppins", weight = 700, size = 6.6, color = "#3B220A" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 15.2
+max_width = 46.99
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "poppins", weight = 400, size = 2.0, color = "#3B220A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 18.4
+max_width = 44.99
+runs = [
+  { text = "{naslov}", font = "poppins", weight = 400, size = 2.0, color = "#3B220A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 21.6
+max_width = 40.99
+runs = [
+  { text = "{oznaka}: {ime}", font = "poppins", weight = 400, size = 2.0, color = "#3B220A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 24.8
+max_width = 35.99
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "poppins", weight = 400, size = 2.0, color = "#3B220A" },
+]

@@ -1,0 +1,120 @@
+name = "Zlata lipa 72 mm"
+description = "Temno zelena z zlatim lipovim drevesom, za slovesen lipov med"
+
+[shape]
+kind = "round"
+diameter = 72.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#14281C"
+stops = [
+  { offset = 0.0, color = "#23422F" },
+  { offset = 1.0, color = "#14281C" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 34.29
+ry = 34.29
+stroke = "#D9BC6C"
+stroke_width = 0.38
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 33.25
+ry = 33.25
+stroke = "#D9BC6C"
+stroke_width = 0.14
+
+[[element]]
+type = "image"
+file = "slika:lipa-drevo#D9BC6C"
+x = 0.0
+y = -23.02
+w = 19.38
+h = 18.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.17
+max_width = 59.07
+runs = [
+  { text = "{vrsta}", font = "cormorant-garamond", weight = 700, size = 9.95, color = "#F6F2E0" },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "line"
+y = 0.95
+max_width = 65.22
+runs = [
+  { text = "{podnaslov}", font = "eb-garamond", weight = 400, size = 2.29, color = "#D9BC6C", tracking = 0.27 },
+]
+
+[[element]]
+type = "image"
+file = "slika:locilo-kaligrafsko#D9BC6C"
+x = 0.0
+y = 4.45
+w = 28.42
+h = 4.74
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 13.26
+max_width = 58.05
+runs = [
+  { text = "Neto količina: ", font = "eb-garamond", weight = 400, size = 2.66, color = "#F6F2E0" },
+  { text = "{kolicina}", font = "eb-garamond", weight = 700, size = 7.01, color = "#F6F2E0" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 17.76
+max_width = 54.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "eb-garamond", weight = 400, size = 2.46, color = "#F6F2E0" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 20.84
+max_width = 49.25
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "eb-garamond", weight = 400, size = 2.46, color = "#F6F2E0" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 24.21
+max_width = 42.47
+runs = [
+  { text = "{oznaka}: {ime}", font = "eb-garamond", weight = 400, size = 2.46, color = "#F6F2E0" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 27.28
+max_width = 33.99
+runs = [
+  { text = "{naslov}", font = "eb-garamond", weight = 400, size = 2.46, color = "#F6F2E0" },
+]

@@ -1,0 +1,196 @@
+name = "Kozarec medu 85 mm"
+description = "Narisan kozarec na satju, na njem ime in vsi podatki"
+
+[shape]
+kind = "round"
+diameter = 85.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F6B93B"
+stops = [
+  { offset = 0.0, color = "#F6B93B" },
+  { offset = 1.0, color = "#F2B63A" },
+]
+
+[[element]]
+type = "honeycomb"
+mode = "radial"
+cell = 4.2
+color = "#C97F12"
+stroke_width = 0.35
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 3.5
+w = 57.0
+h = 57.0
+corner_r = 8.0
+fill = "#FFFBEF"
+stroke = "#5A3410"
+stroke_width = 0.9
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -29.2
+w = 50.0
+h = 8.6
+corner_r = 1.8
+fill = "#FFFFFF"
+stroke = "#5A3410"
+stroke_width = 0.9
+
+[[element]]
+type = "line_shape"
+x1 = -20.0
+y1 = -32.0
+x2 = -20.0
+y2 = -26.6
+stroke = "#5A3410"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = -15.0
+y1 = -32.0
+x2 = -15.0
+y2 = -26.6
+stroke = "#5A3410"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = -10.0
+y1 = -32.0
+x2 = -10.0
+y2 = -26.6
+stroke = "#5A3410"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = -5.0
+y1 = -32.0
+x2 = -5.0
+y2 = -26.6
+stroke = "#5A3410"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = 0.0
+y1 = -32.0
+x2 = 0.0
+y2 = -26.6
+stroke = "#5A3410"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = 5.0
+y1 = -32.0
+x2 = 5.0
+y2 = -26.6
+stroke = "#5A3410"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = 10.0
+y1 = -32.0
+x2 = 10.0
+y2 = -26.6
+stroke = "#5A3410"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = 15.0
+y1 = -32.0
+x2 = 15.0
+y2 = -26.6
+stroke = "#5A3410"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = 20.0
+y1 = -32.0
+x2 = 20.0
+y2 = -26.6
+stroke = "#5A3410"
+stroke_width = 0.35
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-na-satju"
+x = 0.0
+y = -16.4
+w = 16.0
+h = 15.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -1.2
+max_width = 51.19
+fit_y = -1.2
+fit_r = 25.02
+runs = [
+  { text = "{vrsta}", font = "lobster", weight = 400, size = 9.2, color = "#B4560F" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.6
+max_width = 49.99
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.48, color = "#4A2A0E" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.4, color = "#4A2A0E" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.8
+max_width = 49.99
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.3, color = "#4A2A0E" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 19.1
+max_width = 49.99
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.3, color = "#4A2A0E" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 22.4
+max_width = 49.99
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.3, color = "#4A2A0E" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 25.7
+max_width = 49.99
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.3, color = "#4A2A0E" },
+]

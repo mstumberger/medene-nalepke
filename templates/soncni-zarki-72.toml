@@ -1,0 +1,244 @@
+name = "Sončni žarki 72 mm"
+description = "Žarki kot na starih zabojčkih za sadje, čebela v soncu"
+
+[shape]
+kind = "round"
+diameter = 72.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F9C74A"
+stops = [
+  { offset = 0.0, color = "#F9C74A" },
+  { offset = 1.0, color = "#F5C449" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -21.32
+w = 75.38
+h = 33.29
+fill = "#EE9B2A"
+points = [
+  { x = 0.0, y = 0.4152 },
+  { x = -0.5, y = 0.5 },
+  { x = -0.4979, y = 0.4658 },
+  { x = -0.4953, y = 0.4319 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.489, y = 0.3654 },
+  { x = -0.4852, y = 0.3328 },
+  { x = -0.481, y = 0.3007 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.4714, y = 0.2379 },
+  { x = -0.4661, y = 0.2073 },
+  { x = -0.4604, y = 0.1772 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.4481, y = 0.1188 },
+  { x = -0.4414, y = 0.0904 },
+  { x = -0.4344, y = 0.0627 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.4196, y = 0.0091 },
+  { x = -0.4118, y = -0.0168 },
+  { x = -0.4037, y = -0.042 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.3868, y = -0.0905 },
+  { x = -0.378, y = -0.1137 },
+  { x = -0.369, y = -0.1363 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.3503, y = -0.1794 },
+  { x = -0.3407, y = -0.2 },
+  { x = -0.3309, y = -0.2199 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.3107, y = -0.2575 },
+  { x = -0.3004, y = -0.2753 },
+  { x = -0.29, y = -0.2924 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.2687, y = -0.3246 },
+  { x = -0.2578, y = -0.3397 },
+  { x = -0.2468, y = -0.3541 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.2246, y = -0.3808 },
+  { x = -0.2133, y = -0.3931 },
+  { x = -0.2019, y = -0.4047 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.1789, y = -0.426 },
+  { x = -0.1673, y = -0.4356 },
+  { x = -0.1556, y = -0.4446 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.1321, y = -0.4604 },
+  { x = -0.1202, y = -0.4674 },
+  { x = -0.1083, y = -0.4736 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.0844, y = -0.4842 },
+  { x = -0.0724, y = -0.4885 },
+  { x = -0.0604, y = -0.4921 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = -0.0363, y = -0.4974 },
+  { x = -0.0242, y = -0.499 },
+  { x = -0.0121, y = -0.5 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.0121, y = -0.5 },
+  { x = 0.0242, y = -0.499 },
+  { x = 0.0363, y = -0.4974 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.0604, y = -0.4921 },
+  { x = 0.0724, y = -0.4885 },
+  { x = 0.0844, y = -0.4842 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.1083, y = -0.4736 },
+  { x = 0.1202, y = -0.4674 },
+  { x = 0.1321, y = -0.4604 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.1556, y = -0.4446 },
+  { x = 0.1673, y = -0.4356 },
+  { x = 0.1789, y = -0.426 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.2019, y = -0.4047 },
+  { x = 0.2133, y = -0.3931 },
+  { x = 0.2246, y = -0.3808 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.2468, y = -0.3541 },
+  { x = 0.2578, y = -0.3397 },
+  { x = 0.2687, y = -0.3246 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.29, y = -0.2924 },
+  { x = 0.3004, y = -0.2753 },
+  { x = 0.3107, y = -0.2575 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.3309, y = -0.2199 },
+  { x = 0.3407, y = -0.2 },
+  { x = 0.3503, y = -0.1794 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.369, y = -0.1363 },
+  { x = 0.378, y = -0.1137 },
+  { x = 0.3868, y = -0.0905 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.4037, y = -0.042 },
+  { x = 0.4118, y = -0.0168 },
+  { x = 0.4196, y = 0.0091 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.4344, y = 0.0627 },
+  { x = 0.4414, y = 0.0904 },
+  { x = 0.4481, y = 0.1188 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.4604, y = 0.1772 },
+  { x = 0.4661, y = 0.2073 },
+  { x = 0.4714, y = 0.2379 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.481, y = 0.3007 },
+  { x = 0.4852, y = 0.3328 },
+  { x = 0.489, y = 0.3654 },
+  { x = 0.0, y = 0.4152, start = true },
+  { x = 0.4953, y = 0.4319 },
+  { x = 0.4979, y = 0.4658 },
+  { x = 0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 14.6
+w = 76.0
+h = 46.8
+fill = "#FFF6DF"
+points = [
+  { x = 0.4864, y = -0.5, hout = [0.5218, -0.2583] },
+  { x = 0.3924, y = 0.1913, hin = [0.4872, -0.0036], hout = [0.2975, 0.3863] },
+  { x = 0.0, y = 0.5, hin = [0.153, 0.5] },
+  { x = 0.0, y = 0.5, hout = [-0.153, 0.5] },
+  { x = -0.3924, y = 0.1913, hin = [-0.2975, 0.3863], hout = [-0.4872, -0.0036] },
+  { x = -0.4864, y = -0.5, hin = [-0.5218, -0.2583] },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -16.55
+w = 29.0
+h = 15.7
+fill = "#FFF6DF"
+points = [
+  { x = -0.5, y = 0.5, hout = [-0.5, -0.0159] },
+  { x = 0.0, y = -0.5, hin = [-0.2759, -0.5], hout = [0.2759, -0.5] },
+  { x = 0.5, y = 0.5, hin = [0.5, -0.0159] },
+]
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-v-letu-silhueta#4A2412"
+x = 0.0
+y = -15.6
+w = 15.0
+h = 12.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 3.4
+max_width = 63.59
+runs = [
+  { text = "{VRSTA}", font = "bebas-neue", weight = 400, size = 12.0, color = "#A8321E" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -26.0
+y1 = 6.0
+x2 = 26.0
+y2 = 6.0
+stroke = "#A8321E"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 13.4
+max_width = 57.91
+runs = [
+  { text = "Neto količina: ", font = "archivo-narrow", weight = 400, size = 2.48, color = "#4A2412" },
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 7.0, color = "#4A2412" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 18.2
+max_width = 53.45
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.3, color = "#4A2412" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 21.5
+max_width = 48.15
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.3, color = "#4A2412" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 24.8
+max_width = 41.14
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.3, color = "#4A2412" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 28.1
+max_width = 31.3
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.3, color = "#4A2412" },
+]

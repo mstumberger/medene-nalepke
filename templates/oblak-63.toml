@@ -1,0 +1,100 @@
+name = "Čebelica na obisku 63,5 mm"
+description = "Svetlo modra nalepka z belim oblakom in dojenčkom čebelico"
+
+[shape]
+kind = "round"
+diameter = 63.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#BFE3F2"
+stops = [
+  { offset = 0.0, color = "#BFE3F2" },
+  { offset = 1.0, color = "#BCDFEE" },
+]
+
+[[element]]
+type = "path"
+x = -0.04
+y = -6.59
+w = 53.95
+h = 18.38
+fill = "#FFFFFF"
+points = [
+  { x = -0.37, y = 0.5, hin = [-0.5275, 0.5], hout = [-0.5275, 0.5] },
+  { x = -0.4256, y = -0.0551, hin = [-0.5368, 0.0592], hout = [-0.407, -0.4306] },
+  { x = -0.1753, y = -0.251, hin = [-0.2773, -0.485], hout = [-0.0919, -0.5667] },
+  { x = 0.1491, y = -0.2837, hin = [0.0564, -0.5884], hout = [0.2418, -0.4905] },
+  { x = 0.4179, y = -0.0442, hin = [0.4086, -0.4034], hout = [0.5383, 0.0592] },
+  { x = 0.3715, y = 0.5, hin = [0.5291, 0.5], hout = [0.3715, 0.5] },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebelica-dojencek"
+x = 0.0
+y = -20.8
+w = 14.5
+h = 13.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -2.4
+max_width = 43.99
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 6.84, color = "#D9582B" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 10.2
+max_width = 51.63
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 500, size = 2.27, color = "#1F3B57" },
+  { text = "{kolicina}", font = "barlow", weight = 700, size = 6.8, color = "#1F3B57" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 15.4
+max_width = 47.05
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow", weight = 500, size = 2.1, color = "#1F3B57" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 18.3
+max_width = 42.56
+runs = [
+  { text = "{naslov}", font = "barlow", weight = 500, size = 2.1, color = "#1F3B57" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 21.2
+max_width = 36.62
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow", weight = 500, size = 2.1, color = "#1F3B57" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 24.1
+max_width = 28.36
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow", weight = 500, size = 2.1, color = "#1F3B57" },
+]

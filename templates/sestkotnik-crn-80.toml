@@ -1,0 +1,149 @@
+name = "Črni šestkotnik 80 mm"
+description = "Črn šestkotnik z zlatimi črtami na temnem satju, močna sodobna nalepka"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#24211C"
+stops = [
+  { offset = 0.0, color = "#24211C" },
+  { offset = 1.0, color = "#201E19" },
+]
+
+[[element]]
+type = "honeycomb"
+mode = "radial"
+cell = 4.6
+color = "#C99A3A"
+stroke_width = 0.45
+
+[[element]]
+type = "path"
+x = 0.0
+y = 0.0
+w = 64.43
+h = 74.4
+fill = "#C99A3A"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 0.0
+w = 62.35
+h = 72.0
+fill = "#171512"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 0.0
+w = 60.28
+h = 69.6
+stroke = "#C99A3A"
+stroke_width = 0.3
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-crna-znak#E3B453"
+x = 0.0
+y = -21.0
+w = 19.0
+h = 12.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -6.0
+max_width = 56.99
+runs = [
+  { text = "{vrsta}", font = "righteous", weight = 400, size = 8.4, color = "#F8EFD9" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -16.0
+y1 = -2.8
+x2 = 16.0
+y2 = -2.8
+stroke = "#C99A3A"
+stroke_width = 0.4
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.8
+max_width = 71.71
+runs = [
+  { text = "Neto količina: ", font = "roboto-condensed", weight = 400, size = 2.48, color = "#F8EFD9" },
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 7.4, color = "#F8EFD9" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 11.6
+max_width = 53.99
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#F8EFD9" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 14.9
+max_width = 53.99
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#F8EFD9" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 18.9
+max_width = 43.99
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#F8EFD9" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 22.2
+max_width = 32.99
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#F8EFD9" },
+]

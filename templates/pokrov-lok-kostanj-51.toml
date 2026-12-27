@@ -1,0 +1,103 @@
+name = "Pokrovček kostanjev 51 mm"
+description = "Za pokrov: ime v loku nad kostanjem v ježici"
+
+[shape]
+kind = "round"
+diameter = 51.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F8ECD8"
+stops = [
+  { offset = 0.0, color = "#F8ECD8" },
+  { offset = 1.0, color = "#F4E8D5" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 23.8
+ry = 23.8
+stroke = "#7A2F16"
+stroke_width = 0.48
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc_top"
+r = 14.98
+max_deg = 166.0
+cx = 0.06
+runs = [
+  { text = "{VRSTA}", font = "oswald", weight = 700, size = 5.1, color = "#7A2F16" },
+]
+
+[[element]]
+type = "image"
+file = "slika:kostanj-v-jezici"
+x = 0.0
+y = -8.07
+w = 11.69
+h = 9.99
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 1.7
+max_width = 43.67
+runs = [
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.59, color = "#42200F" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 4.99
+max_width = 42.9
+runs = [
+  { text = "Neto količina", font = "source-sans-3", weight = 400, size = 2.12, color = "#42200F" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 9.14
+max_width = 39.87
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.12, color = "#42200F" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 11.79
+max_width = 36.83
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.12, color = "#42200F" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 14.45
+max_width = 32.66
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.12, color = "#42200F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 17.11
+max_width = 26.84
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.12, color = "#42200F" },
+]

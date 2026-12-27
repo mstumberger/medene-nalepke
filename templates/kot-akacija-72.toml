@@ -1,0 +1,104 @@
+name = "Akacijeva vejica 72 mm"
+description = "Svetla nalepka z gravuro akacije in besedilom ob levem robu"
+
+[shape]
+kind = "round"
+diameter = 72.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F7FAF3"
+stops = [
+  { offset = 0.0, color = "#F7FAF3" },
+  { offset = 1.0, color = "#F3F6EF" },
+]
+
+[[element]]
+type = "image"
+file = "slika:akacija#6E8B3D"
+x = 11.48
+y = -20.35
+w = 17.74
+h = 22.43
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -0.63
+x = -20.03
+align = "left"
+max_width = 51.78
+runs = [
+  { text = "{vrsta}", font = "montserrat", weight = 800, size = 6.47, color = "#2A3B22" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -15.86
+y = 3.03
+w = 8.35
+h = 0.94
+fill = "#A9BE6B"
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 11.69
+x = -20.03
+align = "left"
+max_width = 49.83
+runs = [
+  { text = "Neto količina: ", font = "montserrat", weight = 400, size = 2.31, color = "#2A3B22" },
+  { text = "{kolicina}", font = "montserrat", weight = 700, size = 6.89, color = "#2A3B22" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 16.28
+x = -20.03
+align = "left"
+max_width = 48.03
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "montserrat", weight = 400, size = 2.14, color = "#2A3B22" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 19.36
+x = -20.03
+align = "left"
+max_width = 45.93
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "montserrat", weight = 400, size = 2.14, color = "#2A3B22" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 22.43
+x = -20.03
+align = "left"
+max_width = 43.25
+runs = [
+  { text = "{oznaka}: {ime}", font = "montserrat", weight = 400, size = 2.14, color = "#2A3B22" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 25.51
+x = -20.03
+align = "left"
+max_width = 39.74
+runs = [
+  { text = "{naslov}", font = "montserrat", weight = 400, size = 2.14, color = "#2A3B22" },
+]
