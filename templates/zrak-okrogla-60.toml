@@ -36,7 +36,7 @@ type = "text"
 id = "naslov"
 place = "line"
 y = -11.0
-max_width = 46.0
+max_width = 43.4
 runs = [
   { text = "{VRSTA}", font = "raleway", weight = 800, size = 4.6, color = "#2A2A2C", tracking = 0.04 },
 ]

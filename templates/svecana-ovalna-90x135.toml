@@ -136,7 +136,7 @@ type = "text"
 id = "poreklo"
 place = "line"
 y = 38.8
-max_width = 60.0
+max_width = 50.0
 runs = [
   { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 600, size = 3.2, color = "#F8F1DC", tracking = 0.0 },
 ]

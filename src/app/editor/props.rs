@@ -206,7 +206,8 @@ impl Props {
         let shape = t.shape.clone();
         // ---- vsebina in slog ----
         let values = ed.fields(s).values_for(t);
-        let condense = text_fit(t, idx, &values).map_or(1.0, |f| f.condense);
+        let fit = text_fit(t, idx, &values);
+        let condense = fit.map_or(1.0, |f| f.condense);
         let Element::Text(te) = &mut t.elements[idx].el else { return };
         heading(ui, "Vsebina in slog");
         ui.horizontal(|ui| {
@@ -350,7 +351,7 @@ impl Props {
             });
             if align != te.align {
                 match &geom {
-                    Some(g) => ops::set_align(te, g, align),
+                    Some(g) => ops::set_align(te, g, fit.map_or(0.0, |f| f.ink), align),
                     None => te.align = align,
                 }
                 ch.step("Poravnava besedila");

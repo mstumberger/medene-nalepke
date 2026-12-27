@@ -23,10 +23,10 @@ type = "text"
 id = "naslov"
 place = "line"
 y = 0.4
-x = -44.0
-max_width = 35.0
+x = -44.5
+max_width = 33.0
 runs = [
-  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 4.4, color = "#FFFFFF", tracking = 0.01 },
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 4.0, color = "#FFFFFF", tracking = 0.01 },
 ]
 
 [[element]]
@@ -34,7 +34,7 @@ type = "text"
 id = "voscilo"
 place = "line"
 y = 5.6
-x = -44.0
+x = -44.5
 max_width = 39.0
 runs = [
   { text = "Vesele praznike", font = "rokkitt", weight = 800, size = 3.2, color = "#F2CE72", tracking = 0.01 },

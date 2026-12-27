@@ -72,12 +72,12 @@ runs = [{ text = "{lot}", font = "jetbrains-mono", weight = 500, size = 2.3, tra
 type = "text"
 id = "naslov"
 place = "line"
-y = 0.6
+y = 0.3
 fit_y = -4.4
 fit_r = 20.8
 stroke = "#1D1D1B"
 stroke_width = 0.42
-runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 6.3, tracking = 0.01, color = "#4E7D1E" }]
+runs = [{ text = "{VRSTA}", font = "rokkitt", weight = 900, size = 5.3, tracking = 0.01, color = "#4E7D1E" }]
 
 [[element]]
 type = "text"

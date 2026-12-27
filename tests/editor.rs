@@ -4,7 +4,7 @@ use medene_nalepke::app::editor::history::{History, MAX_STEPS, MERGE_TIME};
 use medene_nalepke::app::editor::ops::{self, Edge, Guide, Handle, Rect, ZMove};
 use medene_nalepke::app::editor::{add_layer, decorations, Decor, NewLayer, FIELDS};
 use medene_nalepke::model::Fields;
-use medene_nalepke::render::{image_aspect, render, Geom, Options, Rendered};
+use medene_nalepke::render::{image_aspect, render, text_fit, Geom, Options, Rendered};
 use medene_nalepke::template::{blank, builtin, Align, Element, HoneyMode, Layer, Place, RunDef, Shape, Template, TextEl};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -164,9 +164,11 @@ fn move_changes_exactly_the_position_of_each_kind() {
 fn moving_a_line_moves_its_width_limit_too() {
     let mut t = builtin("klasicna-okrogla-60").unwrap();
     let i = t.elements.iter().position(|l| matches!(&l.el, Element::Text(te) if te.id == "naslov")).unwrap();
+    let (y, fit_y) = (text(&t, i).y, text(&t, i).fit_y);
+    assert!(text(&t, i).fit_r > 0.0);
     ops::move_layer(&mut t, i, 0.0, 1.0);
-    near(text(&t, i).y, 1.6);
-    near(text(&t, i).fit_y, -3.4);
+    near(text(&t, i).y, y + 1.0);
+    near(text(&t, i).fit_y, fit_y + 1.0);
 }
 
 #[test]
@@ -692,15 +694,21 @@ fn text_goes_to_a_circle_and_back_with_its_content() {
 #[test]
 fn changing_alignment_leaves_the_text_in_place() {
     let mut t = doc(round(), vec![line(2.0, 0.0)]);
-    let g = show(&t).items[0].unwrap();
+    // razmik za zadnjo črko se pri poravnavi ne šteje
+    if let Element::Text(te) = &mut t.elements[0].el {
+        te.runs[0].tracking = 0.3;
+    }
+    let first = show(&t).items[0].unwrap();
     for a in [Align::Left, Align::Right, Align::Center] {
         let g = show(&t).items[0].unwrap();
+        let ink = text_fit(&t, 0, &Fields::reference().values()).unwrap().ink;
         let Element::Text(te) = &mut t.elements[0].el else { panic!() };
-        ops::set_align(te, &g, a);
+        ops::set_align(te, &g, ink, a);
         assert_eq!(te.align, a);
+        // po vsakem koraku, ne šele na koncu
+        let (Geom::Box { cx: was, .. }, Some(Geom::Box { cx: now, .. })) = (first, show(&t).items[0]) else { panic!() };
+        near(was, now);
     }
-    let (Geom::Box { cx: a, .. }, Some(Geom::Box { cx: b, .. })) = (g, show(&t).items[0]) else { panic!() };
-    near(a, b);
 }
 
 #[test]

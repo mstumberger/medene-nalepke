@@ -26,10 +26,10 @@ color2 = "#8A4318"
 type = "text"
 id = "naslov"
 place = "line"
-y = -6.0
+y = -4.4
 max_width = 82.0
 runs = [
-  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 10.0, color = "#8A4318", tracking = 0.01 },
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 9.9, color = "#8A4318", tracking = 0.01 },
 ]
 stroke = "#FFF6E4"
 stroke_width = 0.8
@@ -38,7 +38,7 @@ stroke_width = 0.8
 type = "text"
 id = "podnaslov"
 place = "line"
-y = 0.2
+y = 1.6
 max_width = 60.0
 runs = [
   { text = "{podnaslov}", font = "barlow", weight = 800, size = 3.0, color = "#57722A", tracking = 0.35 },
@@ -48,7 +48,7 @@ runs = [
 type = "text"
 id = "neto"
 place = "line"
-y = 10.0
+y = 10.8
 runs = [
   { text = "Neto količina: ", font = "barlow", weight = 600, size = 3.1, color = "#38200F" },
   { text = "{kolicina}", font = "barlow", weight = 800, size = 7.0, color = "#38200F" },
@@ -90,7 +90,7 @@ type = "text"
 id = "navodilo"
 place = "line"
 y = 29.8
-x = -16.0
+x = 0.0
 max_width = 46.0
 runs = [
   { text = "{navodilo_1}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#8A4318", tracking = 0.0 },
@@ -101,7 +101,7 @@ type = "text"
 id = "navodilo2"
 place = "line"
 y = 32.8
-x = -16.0
+x = 0.0
 max_width = 46.0
 runs = [
   { text = "{navodilo_2}", font = "barlow-condensed", weight = 600, size = 2.4, color = "#8A4318", tracking = 0.0 },

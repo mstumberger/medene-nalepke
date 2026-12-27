@@ -53,7 +53,7 @@ x = -34.0
 max_width = 71.0
 align = "left"
 runs = [
-  { text = "{VRSTA}", font = "work-sans", weight = 700, size = 9.0, color = "#172A4A" },
+  { text = "{VRSTA}", font = "work-sans", weight = 700, size = 8.65, color = "#172A4A" },
 ]
 
 [[element]]

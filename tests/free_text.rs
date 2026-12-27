@@ -236,6 +236,7 @@ fn ink(svg: &str, page: f64) -> [f64; 4] {
 fn side_handles_change_only_the_width_and_top_handles_only_the_height() {
     let mut w = title();
     let before = w.geom();
+    let font = text(w.t(), w.idx).runs[0].size;
     let (w0, h0) = size(&before);
     for h in EDGES {
         let (sx, sy) = h.sign();
@@ -249,7 +250,7 @@ fn side_handles_change_only_the_width_and_top_handles_only_the_height() {
             close_at(corner(&g, opposite(h)), corner(&before, opposite(h)), 0.02);
             // velikost pisave ostane, spremeni se samo raztezanje v tej osi
             let te = text(w.t(), w.idx);
-            assert_eq!(te.runs[0].size, 6.3);
+            assert_eq!(te.runs[0].size, font);
             assert_eq!(te.stretch_y == Stretch(1.0), sy == 0.0, "{h:?}");
             w.undo();
             assert_eq!(w.geom(), before);
@@ -445,7 +446,7 @@ fn long_names_still_fit_an_untouched_design_and_the_frame_the_user_made() {
     w.undo();
 
     // širše: daljše ime ostane v širini, ki jo je nastavil uporabnik
-    w.drag(Handle::SE, 8.0, 1.5, Modifiers::NONE);
+    w.drag(Handle::SE, 16.0, 3.0, Modifiers::NONE);
     let mine = size(&w.geom()).0;
     assert!(mine > 46.0);
     let g = w.s.render_design(w.t(), &long(&w), "").items[w.idx].unwrap();

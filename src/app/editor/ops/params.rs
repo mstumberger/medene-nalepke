@@ -557,12 +557,13 @@ pub fn run_params(r: &mut crate::template::RunDef) -> Vec<Param<'_>> {
 }
 
 /// Spremeni, na kateri del besedila se nanaša x; besedilo ostane na mestu.
-pub fn set_align(te: &mut TextEl, g: &Geom, align: Align) {
-    let Geom::Box { w, .. } = *g else { return };
+/// `ink` = širina črnila (`render::Fit::ink`), ker se poravna črnilo in ne okvir.
+pub fn set_align(te: &mut TextEl, g: &Geom, ink: f64, align: Align) {
+    let Geom::Box { .. } = *g else { return };
     let at = |a: Align| match a {
-        Align::Left => -w / 2.0,
+        Align::Left => -ink / 2.0,
         Align::Center => 0.0,
-        Align::Right => w / 2.0,
+        Align::Right => ink / 2.0,
     };
     let d = at(align) - at(te.align);
     let (s, c) = te.rotation.to_radians().sin_cos();
