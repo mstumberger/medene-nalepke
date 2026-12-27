@@ -1,5 +1,6 @@
 name = "Strojepis na kraftu 99 x 57 mm"
 description = "Kraft nalepka kot tipkan listek z gravuro panja na stojalu"
+preview_kind = "Lipov med"
 
 [shape]
 kind = "rect"

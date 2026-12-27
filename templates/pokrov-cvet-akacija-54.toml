@@ -1,5 +1,6 @@
 name = "Pokrovček bel cvet 54 mm"
 description = "Za pokrov: beli cvetni listi na zeleni, za akacijev ali lipov med"
+preview_kind = "Akacijev med"
 
 [shape]
 kind = "round"

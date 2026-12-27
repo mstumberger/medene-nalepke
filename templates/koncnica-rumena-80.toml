@@ -1,5 +1,6 @@
 name = "Panjska končnica rumena 80 mm"
 description = "Ime medu na rumeni panjski končnici, nad njo poslikan čebelnjak"
+preview_kind = "Ognjičev med"
 
 [shape]
 kind = "round"

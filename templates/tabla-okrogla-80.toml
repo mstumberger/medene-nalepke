@@ -1,5 +1,6 @@
 name = "Šolska tabla 80 mm"
 description = "Temna kot tabla, z ročno pisavo v kredi in marjeticama"
+preview_kind = "Hojev med"
 
 [shape]
 kind = "round"

@@ -1,0 +1,126 @@
+name = "Diagonala 80 mm"
+description = "Rumeno in antracitno polje se srečata po diagonali, geometrijska čebela v kotu"
+preview_kind = "Regratov med"
+
+[shape]
+kind = "rect"
+width = 80.0
+height = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#23272E"
+stops = [
+  { offset = 0.0, color = "#23272E" },
+  { offset = 1.0, color = "#1B1E24" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -20.0
+w = 86.0
+h = 46.0
+fill = "#F6C21C"
+points = [
+  { x = -0.5, y = -0.5 },
+  { x = 0.5, y = -0.5 },
+  { x = 0.5, y = 0.1087 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -4.8
+w = 86.0
+h = 20.4
+fill = "#FFFFFF"
+points = [
+  { x = 0.5, y = -0.5 },
+  { x = 0.5, y = -0.3824 },
+  { x = -0.5, y = 0.5 },
+  { x = -0.5, y = 0.3824 },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-geometrijska"
+x = 25.5
+y = -28.5
+w = 16.0
+h = 12.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -13.6
+x = -35.5
+align = "left"
+max_width = 57.7
+runs = [
+  { text = "{vrsta}", font = "poppins", weight = 700, size = 7.9, color = "#23272E" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 16.6
+x = -35.5
+align = "left"
+max_width = 60.0
+runs = [
+  { text = "Neto količina: ", font = "poppins", weight = 400, size = 2.26, color = "#FFFFFF" },
+  { text = "{kolicina}", font = "poppins", weight = 700, size = 7.6, color = "#F6C21C" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 22.4
+x = -35.5
+align = "left"
+max_width = 70.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "poppins", weight = 400, size = 2.02, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 25.55
+x = -35.5
+align = "left"
+max_width = 70.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "poppins", weight = 400, size = 2.02, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 28.7
+x = -35.5
+align = "left"
+max_width = 70.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "poppins", weight = 400, size = 2.02, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 31.85
+x = -35.5
+align = "left"
+max_width = 70.0
+runs = [
+  { text = "{naslov}", font = "poppins", weight = 400, size = 2.02, color = "#FFFFFF" },
+]

@@ -1,0 +1,102 @@
+name = "Retro napis 95 x 53 mm"
+description = "Rdeča kot stara pločevinasta tabla, bel pisan napis in dve zvezdi"
+preview_kind = "Regratov med"
+
+[shape]
+kind = "ellipse"
+width = 95.0
+height = 53.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#A9231F"
+stops = [
+  { offset = 0.0, color = "#A9231F" },
+  { offset = 1.0, color = "#8E1B18" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 45.3
+ry = 24.3
+stroke = "#FFF4E2"
+stroke_width = 0.9
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-v-letu-silhueta#FFD36B"
+x = 0.0
+y = -17.4
+w = 9.5
+h = 8.6
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -2.8
+max_width = 71.0
+fit_r = 34.7
+runs = [
+  { text = "{vrsta}", font = "lobster", weight = 400, size = 10.5, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "image"
+file = "slika:zvezda-silhueta#FFD36B"
+x = -37.6
+y = 2.6
+w = 4.2
+h = 4.2
+
+[[element]]
+type = "image"
+file = "slika:zvezda-silhueta#FFD36B"
+x = 37.6
+y = 2.6
+w = 4.2
+h = 4.2
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.2
+max_width = 82.64
+runs = [
+  { text = "Neto količina: ", font = "oswald", weight = 400, size = 2.26, color = "#FFF4E2" },
+  { text = "{kolicina}", font = "oswald", weight = 700, size = 6.4, color = "#FFD36B" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "line"
+y = 11.2
+max_width = 72.87
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "oswald", weight = 400, size = 2.02, color = "#FFF4E2" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 14.4
+max_width = 63.33
+runs = [
+  { text = "Država porekla: {drzava}", font = "oswald", weight = 400, size = 2.02, color = "#FFF4E2" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "line"
+y = 17.6
+max_width = 48.97
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "oswald", weight = 400, size = 2.02, color = "#FFF4E2" },
+]

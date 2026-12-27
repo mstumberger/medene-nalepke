@@ -2,12 +2,12 @@
 //! dolgimi imeni medu.
 use medene_nalepke::app::NEWEST;
 use medene_nalepke::fonts::CATEGORIES;
-use medene_nalepke::model::Fields;
+use medene_nalepke::model::{english_for, Fields, HONEY_TYPES};
 use medene_nalepke::render::{render, Options};
 use medene_nalepke::sheet;
-use medene_nalepke::template::{builtin, Element, Shape, BUILTIN};
+use medene_nalepke::template::{builtin, preview_kind, Element, Shape, BUILTIN};
 use medene_nalepke::{clipart, output, rules};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Dizajni, ki so bili v programu že prej; ostanejo na začetku in v istem vrstnem redu (za njimi so
 /// njihove različice brez prevoda).
@@ -32,12 +32,20 @@ const PRO: [&str; 24] = [
     "cebelnjak-95",
 ];
 
-/// Nove okrogle nalepke z angleškim imenom medu; te nimajo različice brez prevoda, ker so vse druge
-/// nove nalepke že brez njega.
-const NEW_ENGLISH: [&str; 10] = [
+/// Okrogle nalepke z angleškim imenom medu; te nimajo različice brez prevoda, ker so vse druge
+/// nalepke iste skupine že brez njega.
+const ROUND_ENGLISH: [&str; 10] = [
     "lekarna-ajda-63", "stolpec-zajbelj-80", "gozdni-rob-63", "zlata-lipa-72", "cipka-rozete-88", "vejici-ajda-72",
     "kozarec-modri-88", "hrib-gore-85", "deko-crna-80", "ptici-modra-76",
 ];
+
+/// Najnovejše nalepke z angleškim imenom medu; tudi te nimajo različice brez prevoda.
+const NEW_ENGLISH: [&str; 6] = [
+    "amfora-crna-78", "porcelan-95x53", "stevilcnica-80", "herbarij-arnika-99x68", "osmerokotnik-80", "polmesec-76",
+];
+
+/// Prvi in zadnji od 101 okroglih dizajnov, ki stojijo tik pred najnovejšimi.
+const ROUND: (&str, &str) = ("koncnica-rumena-80", "pokrov-cvet-akacija-54");
 
 const NAMES: [&str; 4] = ["Gozdni med", "Cvetlični med", "Med lipa kostanj", "Pozno cvetlični med"];
 
@@ -45,16 +53,22 @@ fn added() -> impl Iterator<Item = &'static str> {
     BUILTIN.iter().map(|b| b.0).filter(|id| !EARLIER.contains(id))
 }
 
-/// Dizajni z novimi pisavami in slikami ter najnovejši okrogli.
+/// 101 okroglih dizajnov, ki so bili najnovejši pred zdajšnjimi.
+fn earlier_round() -> impl Iterator<Item = &'static str> {
+    let at = |id: &str| BUILTIN.iter().position(|b| b.0 == id).unwrap();
+    BUILTIN[at(ROUND.0)..=at(ROUND.1)].iter().map(|b| b.0)
+}
+
+/// Dizajni z novimi pisavami in slikami, okrogli za njimi in najnovejši.
 fn with_pictures() -> impl Iterator<Item = &'static str> {
-    PRO.into_iter().chain(NEWEST.iter().copied())
+    PRO.into_iter().chain(earlier_round()).chain(NEWEST.iter().copied())
 }
 
 #[test]
 fn earlier_designs_keep_their_place_and_new_ones_follow() {
     let first: Vec<&str> = BUILTIN.iter().map(|b| b.0).filter(|id| !id.ends_with("-sl")).take(EARLIER.len()).collect();
     assert_eq!(first, EARLIER);
-    assert_eq!(added().count(), 233);
+    assert_eq!((BUILTIN.len(), added().count()), (282, 273));
     let ids: BTreeSet<&str> = BUILTIN.iter().map(|b| b.0).collect();
     let names: BTreeSet<String> = ids.iter().map(|id| builtin(id).unwrap().name).collect();
     assert_eq!((ids.len(), names.len()), (BUILTIN.len(), BUILTIN.len()), "oznake in imena so različni");
@@ -74,15 +88,48 @@ fn a_twin_without_english_stands_right_after_its_original() {
     assert_eq!(twins, 67);
 }
 
-/// »Nove« so natanko zadnji dizajni v seznamu: same okrogle nalepke, od katerih jih ima le nekaj prevod.
+/// »Nove« so natanko zadnji dizajni v seznamu: vse oblike, prevod ima le nekaj njih. Pred njimi stojijo
+/// okrogle nalepke.
 #[test]
-fn the_newest_designs_are_round_and_few_carry_english() {
+fn the_newest_designs_come_in_every_shape_and_few_carry_english() {
     let last: Vec<&str> = BUILTIN[BUILTIN.len() - NEWEST.len()..].iter().map(|b| b.0).collect();
     assert_eq!(last, NEWEST);
-    assert_eq!(NEWEST.len(), 101);
-    assert!(NEWEST.iter().all(|id| matches!(builtin(id).unwrap().shape, Shape::Round { .. })));
+    assert_eq!(NEWEST.len(), 40);
+    let count = |is: fn(&Shape) -> bool| NEWEST.iter().filter(|id| is(&builtin(id).unwrap().shape)).count();
+    let shapes = [
+        count(|s| matches!(s, Shape::Round { .. })),
+        count(|s| matches!(s, Shape::Rect { .. })),
+        count(|s| matches!(s, Shape::Ellipse { .. })),
+        count(|s| matches!(s, Shape::Amphora { .. })),
+    ];
+    assert_eq!(shapes, [14, 12, 8, 6]);
+    assert_eq!(BUILTIN[BUILTIN.len() - NEWEST.len() - 1].0, ROUND.1);
+    assert_eq!(earlier_round().count(), 101);
+    assert!(earlier_round().all(|id| matches!(builtin(id).unwrap().shape, Shape::Round { .. })));
     let english: Vec<&str> = NEWEST.iter().copied().filter(|id| builtin(id).unwrap().has_english()).collect();
     assert_eq!(english, NEW_ENGLISH);
+    let english: Vec<&str> = earlier_round().filter(|id| builtin(id).unwrap().has_english()).collect();
+    assert_eq!(english, ROUND_ENGLISH);
+}
+
+/// Galerija kaže različne vrste medu: vsak vgrajeni dizajn ima svojo, z ustreznim prevodom, sosednja
+/// izvirnika pa nikoli iste.
+#[test]
+fn the_catalogue_shows_many_honey_types() {
+    let mut count: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut before = None;
+    for (id, _) in BUILTIN {
+        let kind = preview_kind(id).unwrap_or_else(|| panic!("{id}: ni vrste medu za sliko v galeriji"));
+        assert!(HONEY_TYPES.iter().any(|h| h.0 == kind), "{id}: {kind}");
+        assert!(english_for(kind).is_some(), "{id}: {kind}");
+        // različica brez prevoda sme kazati isto kot njen izvirnik, ker je na sliki ista rastlina
+        assert!(before != Some(kind) || id.ends_with("-sl"), "{id}: {kind} kot sosednja kartica");
+        before = Some(kind);
+        *count.entry(kind).or_default() += 1;
+    }
+    assert!(count.len() >= 10, "{count:?}");
+    assert!(count.values().all(|n| n * 4 <= BUILTIN.len()), "{count:?}");
+    assert_eq!(preview_kind("ni-takega-dizajna"), None);
 }
 
 #[test]
@@ -91,7 +138,9 @@ fn every_added_design_has_a_description_and_fits_a_built_in_sheet() {
     for id in added() {
         let t = builtin(id).unwrap();
         assert!(!t.description.is_empty(), "{id}");
-        assert!(sheets.iter().any(|s| s.accepts(&t)), "{id}: ni pole za {:?}", t.shape);
+        // amfora se izreže po črti in nima svoje pole
+        let by_line = matches!(t.shape, Shape::Amphora { .. });
+        assert!(by_line || sheets.iter().any(|s| s.accepts(&t)), "{id}: ni pole za {:?}", t.shape);
     }
 }
 
@@ -159,12 +208,12 @@ fn newest_designs_use_gallery_pictures_and_plain_fonts_for_the_law_text() {
     }
 }
 
-/// Dizajn s prevodom (razen novih okroglih) ima dvojnika brez njega (`-sl`): ista oblika in isti obvezni podatki, brez
+/// Dizajn s prevodom (razen okroglih in najnovejših) ima dvojnika brez njega (`-sl`): ista oblika in isti obvezni podatki, brez
 /// ene same angleške besede in brez praznega mesta, kjer je bil prevod.
 #[test]
 fn every_design_with_english_has_a_twin_without_it() {
     let english: Vec<&str> =
-        BUILTIN.iter().map(|b| b.0).filter(|id| !NEW_ENGLISH.contains(id) && builtin(id).unwrap().has_english()).collect();
+        BUILTIN.iter().map(|b| b.0).filter(|id| !ROUND_ENGLISH.contains(id) && !NEW_ENGLISH.contains(id) && builtin(id).unwrap().has_english()).collect();
     let twins: Vec<&str> = BUILTIN.iter().filter_map(|b| b.0.strip_suffix("-sl")).collect();
     assert_eq!(english.len(), 67);
     assert_eq!(english, twins, "v istem vrstnem redu kot izvirniki");

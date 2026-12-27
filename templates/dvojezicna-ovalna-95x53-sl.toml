@@ -1,5 +1,6 @@
 name = "Enojezična ovalna 95 x 53 mm"
 description = "Samo slovensko, temno modra z zlatim robom"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "ellipse"

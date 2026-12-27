@@ -1,5 +1,6 @@
 name = "Stolpec s satjem 76 mm"
 description = "Medeni navpični pas s črtnim satjem, urejena sodobna nalepka"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Zlata lipa 72 mm"
 description = "Temno zelena z zlatim lipovim drevesom, za slovesen lipov med"
+preview_kind = "Lipov med"
 
 [shape]
 kind = "round"

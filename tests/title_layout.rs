@@ -12,14 +12,15 @@
 use medene_nalepke::model::Fields;
 use medene_nalepke::output::rasterize;
 use medene_nalepke::render::{render, text_fit, Options, Rendered};
-use medene_nalepke::template::{builtin, Align, Element, Template, TextEl, BUILTIN};
+use medene_nalepke::template::{builtin, preview_kind, Align, Element, Template, TextEl, BUILTIN};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-pub const NAMES: [&str; 14] = [
+pub const NAMES: [&str; 15] = [
     "Gozdni med", "Cvetlični med", "Akacijev med", "Lipov med", "Kostanjev med", "Hojev med", "Smrekov med", "Ajdov med",
     "Med lipa kostanj", "Pozno cvetlični med", "Regratov med", "Med oljne ogrščice", "Kremni med", "Med s satjem",
+    "Ognjičev med",
 ];
 /// Točk na milimeter.
 const PX: f64 = 8.0;
@@ -238,6 +239,15 @@ fn the_honey_name_sits_right_on_every_design_with_every_name() {
     let designs: Vec<(String, Template)> = BUILTIN.iter().map(|(id, _)| (id.to_string(), builtin(id).unwrap())).collect();
     let wrong = all_problems(&designs);
     assert!(wrong.is_empty(), "{} težav:\n{}", wrong.len(), wrong.join("\n"));
+}
+
+/// Tudi ime, ki ga kaže slika v galeriji, je med preverjenimi, zato velja zanj isto pravilo.
+#[test]
+fn the_name_in_the_catalogue_is_one_of_the_checked_names() {
+    for (id, _) in BUILTIN {
+        let kind = preview_kind(id).unwrap();
+        assert!(NAMES.contains(&kind), "{id}: {kind}");
+    }
 }
 
 /// Pravilo mora res najti slabo postavljeno ime, sicer zgornji test ne pove ničesar.

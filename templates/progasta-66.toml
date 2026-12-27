@@ -1,5 +1,6 @@
 name = "Progasta čebela 66 mm"
 description = "Rumeno-črne proge kot na čebeli, vesela nalepka za otroke"
+preview_kind = "Kremni med"
 
 [shape]
 kind = "round"

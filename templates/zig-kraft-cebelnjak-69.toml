@@ -1,5 +1,6 @@
 name = "Kraft s čebelnjakom 69 mm"
 description = "Kremen valovit žig na rjavem papirju z risbo čebelnjaka"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "round"

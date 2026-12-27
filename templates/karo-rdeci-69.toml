@@ -1,5 +1,6 @@
 name = "Rdeč karo 69 mm"
 description = "Kariran prtiček kot na domačem kozarcu in kranjska sivka v krogu"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Zimska vas 99 x 68 mm"
 description = "Zasnežena vas s cerkvijo pod nočnim nebom, črtna risba"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "rect"

@@ -1,5 +1,6 @@
 name = "Makov ples ovalna 90 x 135 mm"
 description = "Visoka pudrasta ovalna z risbo maka in eno pisano besedo"
+preview_kind = "Cvetlični med"
 
 [shape]
 kind = "ellipse"

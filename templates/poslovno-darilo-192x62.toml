@@ -1,5 +1,6 @@
 name = "Poslovno darilo 192 x 62 mm"
 description = "Ovoj za kozarec: vaš logotip, zahvala partnerjem in mirne zlate črte"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "rect"

@@ -1,0 +1,126 @@
+name = "Črna z zlatom ovalna 95 x 53 mm"
+description = "Črna ovalna z zlatim robom in zlatim imenom v širokih črkah"
+preview_kind = "Hojev med"
+
+[shape]
+kind = "ellipse"
+width = 95.0
+height = 53.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#171513"
+stops = [
+  { offset = 0.0, color = "#171513" },
+  { offset = 1.0, color = "#0D0C0B" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 45.1
+ry = 24.1
+stroke = "#D3AE62"
+stroke_width = 0.5
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 44.2
+ry = 23.2
+stroke = "#D3AE62"
+stroke_width = 0.15
+
+[[element]]
+type = "image"
+file = "slika:cebela-crna-znak#D3AE62"
+x = 0.0
+y = -18.0
+w = 11.0
+h = 6.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.4
+max_width = 71.03
+runs = [
+  { text = "{VRSTA}", font = "cormorant-garamond", weight = 700, size = 8.0, color = "#E6C67F", tracking = 0.04 },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -3.0
+y1 = -1.0
+x2 = -26.0
+y2 = -1.0
+stroke = "#D3AE62"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = 3.0
+y1 = -1.0
+x2 = 26.0
+y2 = -1.0
+stroke = "#D3AE62"
+stroke_width = 0.2
+
+[[element]]
+type = "path"
+x = 0.0
+y = -1.0
+w = 1.8
+h = 1.8
+fill = "#D3AE62"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.4
+max_width = 83.73
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.58, color = "#F2E8D2" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.2, color = "#F2E8D2" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "line"
+y = 10.2
+max_width = 75.03
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#F2E8D2" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 13.3
+max_width = 66.81
+runs = [
+  { text = "Država porekla: {drzava}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#F2E8D2" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "line"
+y = 16.4
+max_width = 54.82
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#F2E8D2" },
+]

@@ -1,0 +1,154 @@
+name = "Velike črke 99 x 68 mm"
+description = "Ime čez vso levo polovico v velikih črkah na opečnati, podatki v mirnem stolpcu"
+preview_kind = "Kostanjev med"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 67.7
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F6EBDD"
+stops = [
+  { offset = 0.0, color = "#F6EBDD" },
+  { offset = 1.0, color = "#F2E7D9" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -20.6
+y = 0.0
+w = 62.0
+h = 72.0
+fill = "#A8432B"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.0
+x = -44.8
+align = "left"
+max_width = 50.0
+wrap_width = 50.0
+line_spacing = 0.93
+runs = [
+  { text = "{VRSTA}", font = "bebas-neue", weight = 400, size = 18.0, color = "#FFF3E2" },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-crna-znak#A8432B"
+x = 30.2
+y = -22.5
+w = 15.0
+h = 10.0
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -5.2
+x = 15.2
+align = "left"
+max_width = 30.2
+runs = [
+  { text = "{kolicina}", font = "barlow", weight = 700, size = 8.2, color = "#2A1812" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = -1.2
+x = 15.2
+align = "left"
+max_width = 30.2
+runs = [
+  { text = "Neto količina", font = "barlow", weight = 500, size = 2.3, color = "#2A1812" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = 15.2
+y1 = 2.0
+x2 = 45.4
+y2 = 2.0
+stroke = "#A8432B"
+stroke_width = 0.35
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 7.2
+x = 15.2
+align = "left"
+max_width = 30.2
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow", weight = 500, size = 2.1, color = "#2A1812" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 10.4
+x = 15.2
+align = "left"
+max_width = 30.2
+runs = [
+  { text = "Država porekla:", font = "barlow", weight = 500, size = 2.1, color = "#2A1812" },
+]
+
+[[element]]
+type = "text"
+id = "drzava"
+place = "line"
+y = 13.4
+x = 15.2
+align = "left"
+max_width = 30.2
+runs = [
+  { text = "{drzava}", font = "barlow", weight = 500, size = 2.1, color = "#2A1812" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 16.4
+x = 15.2
+align = "left"
+max_width = 30.2
+runs = [
+  { text = "{lot}", font = "barlow", weight = 500, size = 2.1, color = "#2A1812" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 20.7
+x = 15.2
+align = "left"
+max_width = 30.2
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow", weight = 500, size = 2.1, color = "#2A1812" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 23.7
+x = 15.2
+align = "left"
+max_width = 30.2
+wrap_width = 30.2
+line_spacing = 1.3
+runs = [
+  { text = "{naslov}", font = "barlow", weight = 500, size = 2.1, color = "#2A1812" },
+]

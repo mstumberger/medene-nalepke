@@ -1,5 +1,6 @@
 name = "Krepki napis 88 mm"
 description = "Ime čez celo nalepko v velikih črkah, vidno z druge strani stojnice"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "round"

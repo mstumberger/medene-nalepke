@@ -1,5 +1,6 @@
 name = "Rdeča vezenina 80 mm"
 description = "Križni vbodi in ljudske rože v rdeči na lanenem ozadju"
+preview_kind = "Kremni med"
 
 [shape]
 kind = "round"

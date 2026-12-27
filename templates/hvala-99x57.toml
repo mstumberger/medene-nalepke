@@ -1,5 +1,6 @@
 name = "Hvala 99 x 57 mm"
 description = "Zahvala učiteljem, zdravnikom in sodelavcem, z zelenim stolpcem in šopkom"
+preview_kind = "Regratov med"
 
 [shape]
 kind = "rect"

@@ -1,5 +1,6 @@
 name = "Zlata matica 76 mm"
 description = "Črna nalepka z zlato matico in elegantnim imenom, za darilo"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "round"

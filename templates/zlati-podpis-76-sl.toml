@@ -1,5 +1,6 @@
 name = "Zlati podpis 76 mm, brez prevoda"
 description = "Temno modra z zlato pisano besedo in klasičnim serifnim imenom; brez angleškega imena"
+preview_kind = "Hojev med"
 
 [shape]
 kind = "round"

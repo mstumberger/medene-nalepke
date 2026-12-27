@@ -1,5 +1,6 @@
 name = "Akacijeva vejica 72 mm"
 description = "Svetla nalepka z gravuro akacije in besedilom ob levem robu"
+preview_kind = "Akacijev med"
 
 [shape]
 kind = "round"

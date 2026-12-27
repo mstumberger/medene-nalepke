@@ -381,6 +381,40 @@ fn gallery_shows_twins_together_and_narrows_to_round_and_new() {
     assert!(ui.sees(&builtin(NEWEST[0]).unwrap().name) && !ui.sees("Klasična okrogla 60 mm, brez prevoda"));
 }
 
+/// Galerija kaže različne vrste medu, izbrani dizajn in lastni dizajni pa vedno uporabnikovo.
+#[test]
+fn the_catalogue_varies_but_the_chosen_design_keeps_the_users_honey() {
+    for (kind, subtitle) in [("Gozdni med", "FOREST HONEY"), ("Pozno cvetlični med", "LATE BLOSSOM HONEY")] {
+        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(1360.0, 1400.0), |c| {
+            (c.fields.kind, c.fields.subtitle) = (kind.into(), subtitle.into());
+        });
+        let s = ui.app.session();
+        let mut shown = std::collections::BTreeSet::new();
+        // predtiskane nalepke imajo lastne izdelke (liker, cvetni prah) in ostanejo, kot so
+        for d in s.designs.iter().filter(|d| d.builtin && d.template.overprint.is_none()) {
+            let (card, own) = (s.catalogue_fields(d), s.card_fields(d));
+            assert_eq!((own.kind.as_str(), own.subtitle.as_str()), (kind, subtitle), "{}", d.id);
+            shown.insert(card.kind.clone());
+            // razen vrste medu in prevoda je na sliki vse uporabnikovo
+            assert_eq!(Fields { kind: own.kind.clone(), subtitle: own.subtitle.clone(), ..card }, own, "{}", d.id);
+        }
+        assert!(shown.len() >= 10, "{shown:?}");
+        // lasten dizajn kaže uporabnikove podatke, tudi če ima oznako vgrajenega
+        let mut own = s.designs.iter().find(|d| d.id == NEWEST[0]).unwrap().clone();
+        assert_ne!(s.catalogue_fields(&own).kind, kind);
+        own.builtin = false;
+        assert_eq!(s.catalogue_fields(&own).kind, kind);
+
+        ui.click("1 Izberi");
+        ui.click("Nove");
+        let name = builtin(NEWEST[0]).unwrap().name;
+        ui.click(&name);
+        let s = ui.app.session();
+        assert_eq!(s.current.as_ref().unwrap().id, NEWEST[0]);
+        assert_eq!((s.cfg.fields.kind.as_str(), s.cfg.fields.subtitle.as_str()), (kind, subtitle));
+    }
+}
+
 #[test]
 fn names_on_design_cards_are_readable() {
     for width in [1100.0, 1360.0] {

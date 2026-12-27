@@ -1,5 +1,6 @@
 name = "Klasična ovalna"
 description = "Oranžna ovalna z rjavim zobčastim robom, satovjem ob straneh in zelenim naslovom"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "ellipse"

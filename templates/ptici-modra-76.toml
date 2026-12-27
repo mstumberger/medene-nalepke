@@ -1,5 +1,6 @@
 name = "Modri ptici 76 mm"
 description = "Ljudski ptici na vejici v modri barvi in pisano ime, za akacijev med"
+preview_kind = "Akacijev med"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Matica med stolpcema 88 mm"
 description = "Velika matica v sredini, podatki urejeno levo in desno od nje"
+preview_kind = "Ognjičev med"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Za mamo 92 x 76 mm"
 description = "Ovalna s šopkoma tulipanov in marjetic, za materinski dan in 8. marec"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "ellipse"

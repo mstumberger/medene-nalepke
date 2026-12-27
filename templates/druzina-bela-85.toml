@@ -1,5 +1,6 @@
 name = "Čebelja družina v beli 85 mm"
 description = "Tri bele čebele na temno modri, naravoslovna nalepka za hojev med"
+preview_kind = "Hojev med"
 
 [shape]
 kind = "round"

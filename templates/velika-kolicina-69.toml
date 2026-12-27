@@ -1,0 +1,102 @@
+name = "Velika količina 69 mm"
+description = "Količina je glavna: velika številka na rumeni, ime v črnem pasu"
+preview_kind = "Lipov med"
+
+[shape]
+kind = "round"
+diameter = 69.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F7C62B"
+stops = [
+  { offset = 0.0, color = "#F7C62B" },
+  { offset = 1.0, color = "#F0BB16" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -10.6
+w = 80.0
+h = 13.0
+fill = "#1A1A1A"
+
+[[element]]
+type = "image"
+file = "slika:cebela-crna-znak#1A1A1A"
+x = 0.0
+y = -24.4
+w = 13.0
+h = 8.3
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -7.7
+max_width = 54.55
+runs = [
+  { text = "{VRSTA}", font = "barlow", weight = 800, size = 7.56, color = "#F7C62B" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 8.2
+max_width = 57.58
+runs = [
+  { text = "{kolicina}", font = "barlow", weight = 800, size = 12.6, color = "#1A1A1A" },
+]
+
+[[element]]
+type = "text"
+id = "besedi"
+place = "line"
+y = 11.8
+max_width = 56.67
+runs = [
+  { text = "Neto količina", font = "barlow", weight = 500, size = 2.2, color = "#1A1A1A" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "line"
+y = 16.2
+max_width = 51.52
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "barlow", weight = 500, size = 2.1, color = "#1A1A1A" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 19.2
+max_width = 47.08
+runs = [
+  { text = "Država porekla: {drzava}", font = "barlow", weight = 500, size = 2.1, color = "#1A1A1A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 22.2
+max_width = 41.33
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow", weight = 500, size = 2.1, color = "#1A1A1A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 25.2
+max_width = 33.57
+runs = [
+  { text = "{naslov}", font = "barlow", weight = 500, size = 2.1, color = "#1A1A1A" },
+]

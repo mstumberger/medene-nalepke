@@ -1,11 +1,11 @@
 //! Skupno stanje vseh zaslonov: nastavitve, dizajni, pole in odprt dizajn. Brez okna.
 use crate::config::{Config, Record, Store, TemplateEntry};
 use crate::data::safety::{self, Draft};
-use crate::model::Fields;
+use crate::model::{english_for, Fields};
 use crate::clipart;
 use crate::render::{self, Options, Rendered, PROFILE_LOGO};
 use crate::sheet::{Job, SheetDef};
-use crate::template::{Shape, Template};
+use crate::template::{preview_kind, Shape, Template};
 use std::path::PathBuf;
 
 /// Pola, ki je izbrana, dokler uporabnik ne izbere druge.
@@ -341,6 +341,17 @@ impl Session {
     /// Vsebina za sličico dizajna v seznamu: prilagojena njegovemu izdelku.
     pub fn card_fields(&self, d: &TemplateEntry) -> Fields {
         self.cfg.preview_fields(&d.id, &d.template)
+    }
+
+    /// Vsebina za sličico v katalogu: vgrajeni dizajni pokažejo vsak svojo vrsto medu s prevodom, da
+    /// galerija ni videti enolična. Samo za sliko: izbrani dizajn dobi uporabnikove podatke.
+    pub fn catalogue_fields(&self, d: &TemplateEntry) -> Fields {
+        let mut f = self.card_fields(d);
+        if let Some(kind) = preview_kind(&d.id).filter(|_| d.builtin) {
+            f.kind = kind.into();
+            f.subtitle = english_for(kind).unwrap_or_default().into();
+        }
+        f
     }
 
     /// Dizajn, kot je narisan v predogledih (brez popravka svetlosti).

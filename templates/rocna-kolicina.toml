@@ -1,5 +1,6 @@
 name = "Z vpisom količine 60 mm"
 description = "Venec s cvetjem; količino vpišeš s pisalom v prazen okvir"
+preview_kind = "Gozdni med"
 
 [shape]
 kind = "round"

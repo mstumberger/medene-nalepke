@@ -1,0 +1,86 @@
+name = "Češnjeva veja 69 mm"
+description = "Cvetoča češnjeva veja čez zgornji del na nežno rožnati"
+preview_kind = "Cvetlični med"
+
+[shape]
+kind = "round"
+diameter = 69.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFF6F5"
+stops = [
+  { offset = 0.0, color = "#FFF6F5" },
+  { offset = 1.0, color = "#FBE3E2" },
+]
+
+[[element]]
+type = "image"
+file = "slika:cvetoca-veja"
+x = 8.0
+y = -20.6
+w = 36.0
+h = 30.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.8
+max_width = 61.01
+fit_r = 29.7
+runs = [
+  { text = "{vrsta}", font = "dancing-script", weight = 700, size = 9.0, color = "#B23A5A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 9.0
+max_width = 58.1
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.41, color = "#5A2A38" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.4, color = "#5A2A38" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 13.8
+max_width = 52.73
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.15, color = "#5A2A38" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 16.9
+max_width = 48.85
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.15, color = "#5A2A38" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 20.0
+max_width = 43.78
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.15, color = "#5A2A38" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 23.1
+max_width = 37.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.15, color = "#5A2A38" },
+]

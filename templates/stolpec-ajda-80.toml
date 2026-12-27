@@ -1,5 +1,6 @@
 name = "Ajdov stolpec 80 mm"
 description = "Rožnat navpični pas z gravuro ajde, besedilo poravnano na levi rob"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Nordijska kvadratna 80 mm"
 description = "Veliko beline, drobni vejici v vogalih in mirne tanke črke"
+preview_kind = "Ognjičev med"
 
 [shape]
 kind = "rect"

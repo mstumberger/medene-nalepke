@@ -1,5 +1,6 @@
 name = "Ajdovi vejici 72 mm"
 description = "Gravuri cvetoče ajde ob podatkih, za ajdov med"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "round"

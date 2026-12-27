@@ -1,0 +1,117 @@
+name = "Lesorez s košem 99 x 93 mm"
+description = "Velik lesorez slamnatega panja s čebelami, oker in črna kot stara knjiga"
+preview_kind = "Med oljne ogrščice"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 93.1
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F2DFAE"
+stops = [
+  { offset = 0.0, color = "#F2DFAE" },
+  { offset = 1.0, color = "#EBD193" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 92.3
+h = 86.3
+stroke = "#1F1811"
+stroke_width = 0.9
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 89.1
+h = 83.1
+stroke = "#1F1811"
+stroke_width = 0.2
+
+[[element]]
+type = "image"
+file = "slika:panj-kos-s-cebelami-lesorez#1F1811"
+x = -22.8
+y = -15.8
+w = 37.0
+h = 45.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -26.6
+x = 19.6
+max_width = 45.0
+wrap_width = 45.0
+line_spacing = 1.02
+runs = [
+  { text = "{vrsta}", font = "abril-fatface", weight = 400, size = 11.4, color = "#8C2A14" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.0
+x = 19.6
+max_width = 45.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 3.02, color = "#1F1811" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 8.4, color = "#1F1811" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -41.5
+y1 = 12.0
+x2 = 41.5
+y2 = 12.0
+stroke = "#1F1811"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 18.6
+max_width = 84.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.7, color = "#1F1811" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 23.3
+max_width = 84.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.7, color = "#1F1811" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "line"
+y = 28.9
+max_width = 84.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "source-sans-3", weight = 400, size = 2.7, color = "#1F1811" },
+]
+
+[[element]]
+type = "text"
+id = "nav"
+place = "line"
+y = 33.6
+max_width = 84.0
+runs = [
+  { text = "{navodilo}", font = "source-sans-3", weight = 400, size = 2.7, color = "#1F1811" },
+]

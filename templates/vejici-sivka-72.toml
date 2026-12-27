@@ -1,5 +1,6 @@
 name = "Sivkini vejici 72 mm"
 description = "Dve vejici sivke ob podatkih in elegantno ime, za cvetlični med"
+preview_kind = "Cvetlični med"
 
 [shape]
 kind = "round"

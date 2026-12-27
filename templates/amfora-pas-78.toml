@@ -1,0 +1,121 @@
+name = "Amfora s kostanjevim pasom 78 mm"
+description = "Dva odtenka: zgoraj kostanjevo rjava z imenom, spodaj svetel del s podatki"
+preview_kind = "Kostanjev med"
+
+[shape]
+kind = "amphora"
+width = 78.0
+margin = 1.0
+
+[[element]]
+type = "background"
+color = "#FBF1DF"
+stops = [
+  { offset = 0.0, color = "#FBF1DF" },
+  { offset = 1.0, color = "#F5E5C9" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 10.8726
+w = 80.4275
+h = 23.7453
+fill = "#6B2E16"
+points = [
+  { x = -0.5, y = -0.284, hout = [-0.1721, -0.572] },
+  { x = 0.5, y = -0.284, hin = [0.1721, -0.572] },
+  { x = 0.4415, y = 0.5, hout = [0.152, 0.2448] },
+  { x = -0.4415, y = 0.5, hin = [-0.152, 0.2448] },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 20.9574
+w = 71.0191
+h = 5.5148
+fill = "#D98E32"
+points = [
+  { x = -0.5, y = 0.3242, hout = [-0.1721, -0.7747] },
+  { x = 0.5, y = 0.3242, hin = [0.1721, -0.7747] },
+  { x = 0.4966, y = 0.5, hout = [0.1709, -0.5916] },
+  { x = -0.4966, y = 0.5, hin = [-0.1709, -0.5916] },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc"
+d = 12.6
+margin = 4.63
+runs = [
+  { text = "{VRSTA}", font = "alfa-slab-one", weight = 400, size = 6.65, color = "#FFF1D6" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "arc"
+d = 26.4
+margin = 4.78
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.46, color = "#43200F" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.38, color = "#43200F" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "arc"
+d = 30.8
+margin = 4.53
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.2, color = "#43200F" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "arc"
+d = 33.85
+margin = 4.53
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.2, color = "#43200F" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "arc"
+d = 36.9
+margin = 4.53
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.2, color = "#43200F" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "arc"
+d = 39.95
+margin = 4.53
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.2, color = "#43200F" },
+]
+
+[[element]]
+type = "image"
+file = "slika:kostanj-v-jezici"
+x = -27.0
+y = 24.4
+w = 6.6
+h = 5.4
+
+[[element]]
+type = "image"
+file = "slika:kostanj-v-jezici"
+x = 27.0
+y = 24.4
+w = 6.6
+h = 5.4

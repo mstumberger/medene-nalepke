@@ -1,5 +1,6 @@
 name = "Okrogla rumena 60 mm"
 description = "Kot klasična, v rumenih barvah"
+preview_kind = "Ognjičev med"
 
 [shape]
 kind = "round"

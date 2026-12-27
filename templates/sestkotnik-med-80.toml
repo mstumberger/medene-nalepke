@@ -1,5 +1,6 @@
 name = "Šestkotnik na satju 80 mm"
 description = "Bel šestkotnik na medenem satju, za med s satjem ali cvetlični med"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Praznična zimska 80 mm, brez prevoda"
 description = "Temno rdeča s snežinkami in zlatimi zvezdami za darila; brez angleškega imena"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "rect"

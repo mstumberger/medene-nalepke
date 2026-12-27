@@ -1,5 +1,6 @@
 name = "Velikonočni pirhi 88 mm"
 description = "Trije pirhi z ljudskimi vzorci v travi in zeleni vejici"
+preview_kind = "Med oljne ogrščice"
 
 [shape]
 kind = "round"

@@ -1,0 +1,120 @@
+name = "Tanka črta 99 x 42 mm"
+description = "Nizka bela nalepka: ime levo, podatki desno, vmes ena sama tanka črta"
+preview_kind = "Akacijev med"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 42.3
+corner_r = 2.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#FDFDFD" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = 2.6
+y1 = -14.5
+x2 = 2.6
+y2 = 14.5
+stroke = "#9DB08A"
+stroke_width = 0.3
+
+[[element]]
+type = "image"
+file = "slika:cebela-minimalna-crna#7F9A62"
+x = -23.0
+y = -11.2
+w = 11.0
+h = 8.6
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 3.4
+x = -22.0
+max_width = 43.1
+runs = [
+  { text = "{vrsta}", font = "quicksand", weight = 700, size = 6.34, color = "#26302A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 12.6
+x = -22.0
+max_width = 43.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.3, color = "#26302A" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.38, color = "#26302A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = -10.2
+x = 6.4
+align = "left"
+max_width = 39.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.05, color = "#26302A" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = -6.9
+x = 6.4
+align = "left"
+max_width = 39.0
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.05, color = "#26302A" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = -3.6
+x = 6.4
+align = "left"
+max_width = 39.0
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.05, color = "#26302A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 1.3
+x = 6.4
+align = "left"
+max_width = 39.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.05, color = "#26302A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 4.6
+x = 6.4
+align = "left"
+max_width = 39.0
+wrap_width = 39.0
+line_spacing = 1.3
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.05, color = "#26302A" },
+]

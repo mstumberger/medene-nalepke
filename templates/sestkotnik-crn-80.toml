@@ -1,5 +1,6 @@
 name = "Črni šestkotnik 80 mm"
 description = "Črn šestkotnik z zlatimi črtami na temnem satju, močna sodobna nalepka"
+preview_kind = "Hojev med"
 
 [shape]
 kind = "round"

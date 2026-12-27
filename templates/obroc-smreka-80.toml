@@ -1,5 +1,6 @@
 name = "Gozdni obroč 80 mm"
 description = "Ime po loku v temno zelenem obroču, v sredini smrekova vejica s storžem"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "round"

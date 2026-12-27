@@ -1,5 +1,6 @@
 name = "Kovanec s košem 85 mm"
 description = "Slamnati panj s čebelami v medenih tonih, ime v loku nad njim"
+preview_kind = "Regratov med"
 
 [shape]
 kind = "round"

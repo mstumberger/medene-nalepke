@@ -1,0 +1,148 @@
+name = "Travniška amfora 78 mm"
+description = "Nebo, zelen travnik in marjetice ob spodnjem robu"
+preview_kind = "Cvetlični med"
+
+[shape]
+kind = "amphora"
+width = 78.0
+margin = 1.0
+
+[[element]]
+type = "background"
+color = "#EAF6FB"
+stops = [
+  { offset = 0.0, color = "#EAF6FB" },
+  { offset = 1.0, color = "#D5ECF6" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 42.3461
+w = 61.9046
+h = 11.0923
+fill = "#7FB04A"
+points = [
+  { x = -0.5, y = -0.1413, hout = [-0.1722, -0.6196] },
+  { x = 0.5, y = -0.1413, hin = [0.1722, -0.6196] },
+  { x = 0.471, y = 0.5, hout = [0.1622, 0.0486] },
+  { x = -0.471, y = 0.5, hin = [-0.1622, 0.0486] },
+]
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = -23.5
+y = 37.6
+w = 6.48
+h = 9.0
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = -16.5
+y = 37.6
+w = 5.33
+h = 7.4
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = -8.6
+y = 37.6
+w = 6.19
+h = 8.6
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = 0.0
+y = 37.6
+w = 5.18
+h = 7.2
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = 8.6
+y = 37.6
+w = 6.19
+h = 8.6
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = 16.5
+y = 37.6
+w = 5.33
+h = 7.4
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = 23.5
+y = 37.6
+w = 6.48
+h = 9.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc"
+d = 10.2
+margin = 5.12
+offset = -0.1
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 700, size = 8.0, color = "#2F6B2A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "arc"
+d = 17.4
+margin = 4.78
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.41, color = "#1F3D1C" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.38, color = "#1F3D1C" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "arc"
+d = 21.4
+margin = 4.53
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.15, color = "#1F3D1C" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "arc"
+d = 24.3
+margin = 4.53
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.15, color = "#1F3D1C" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "arc"
+d = 27.2
+margin = 4.53
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.15, color = "#1F3D1C" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "arc"
+d = 30.1
+margin = 4.53
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.15, color = "#1F3D1C" },
+]

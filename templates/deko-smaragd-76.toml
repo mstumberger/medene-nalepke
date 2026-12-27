@@ -1,5 +1,6 @@
 name = "Art deco smaragd 76 mm"
 description = "Zlata pahljača na smaragdno zeleni, za gozdni ali hojev med"
+preview_kind = "Hojev med"
 
 [shape]
 kind = "round"

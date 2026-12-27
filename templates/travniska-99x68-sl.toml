@@ -1,5 +1,6 @@
 name = "Travniška 99 x 68 mm, brez prevoda"
 description = "Nebesno ozadje, narisan travnik in ime v temno zeleni barvi; brez angleškega imena"
+preview_kind = "Cvetlični med"
 
 [shape]
 kind = "rect"

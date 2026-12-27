@@ -3,6 +3,8 @@
 use crate::model::Group;
 use crate::reference::{Reference, MAX_REFERENCES};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::sync::OnceLock;
 
 fn d_true() -> bool { true }
 fn one() -> f64 { 1.0 }
@@ -1369,6 +1371,46 @@ pub const BUILTIN: &[(&str, &str)] = &[
     ("pokrov-dva-ajda-54", include_str!("../templates/pokrov-dva-ajda-54.toml")),
     ("pokrov-cvet-roza-54", include_str!("../templates/pokrov-cvet-roza-54.toml")),
     ("pokrov-cvet-akacija-54", include_str!("../templates/pokrov-cvet-akacija-54.toml")),
+    ("jantarni-rob-99x57", include_str!("../templates/jantarni-rob-99x57.toml")),
+    ("cetrtine-80", include_str!("../templates/cetrtine-80.toml")),
+    ("amfora-crna-78", include_str!("../templates/amfora-crna-78.toml")),
+    ("cesnjeva-veja-69", include_str!("../templates/cesnjeva-veja-69.toml")),
+    ("smrekova-ovalna-90x62", include_str!("../templates/smrekova-ovalna-90x62.toml")),
+    ("velike-crke-99x68", include_str!("../templates/velike-crke-99x68.toml")),
+    ("polno-satje-80", include_str!("../templates/polno-satje-80.toml")),
+    ("porcelan-95x53", include_str!("../templates/porcelan-95x53.toml")),
+    ("diagonala-80", include_str!("../templates/diagonala-80.toml")),
+    ("stevilcnica-80", include_str!("../templates/stevilcnica-80.toml")),
+    ("herbarij-arnika-99x68", include_str!("../templates/herbarij-arnika-99x68.toml")),
+    ("amfora-lipa-78", include_str!("../templates/amfora-lipa-78.toml")),
+    ("terakota-92x76", include_str!("../templates/terakota-92x76.toml")),
+    ("pikcasta-66", include_str!("../templates/pikcasta-66.toml")),
+    ("osmerokotnik-80", include_str!("../templates/osmerokotnik-80.toml")),
+    ("obrazec-76", include_str!("../templates/obrazec-76.toml")),
+    ("lesorez-kos-99x93", include_str!("../templates/lesorez-kos-99x93.toml")),
+    ("retro-napis-95x53", include_str!("../templates/retro-napis-95x53.toml")),
+    ("medeni-valovi-72", include_str!("../templates/medeni-valovi-72.toml")),
+    ("stampiljka-kraft-64x72", include_str!("../templates/stampiljka-kraft-64x72.toml")),
+    ("amfora-bela-78", include_str!("../templates/amfora-bela-78.toml")),
+    ("plastnice-85", include_str!("../templates/plastnice-85.toml")),
+    ("razglednica-105x74", include_str!("../templates/razglednica-105x74.toml")),
+    ("ajdovo-polje-92x76", include_str!("../templates/ajdovo-polje-92x76.toml")),
+    ("crno-bela-63", include_str!("../templates/crno-bela-63.toml")),
+    ("ovoj-satje-200x60", include_str!("../templates/ovoj-satje-200x60.toml")),
+    ("zastavica-72", include_str!("../templates/zastavica-72.toml")),
+    ("soncnicno-polje-90x135", include_str!("../templates/soncnicno-polje-90x135.toml")),
+    ("secesija-64x72", include_str!("../templates/secesija-64x72.toml")),
+    ("amfora-kraft-78", include_str!("../templates/amfora-kraft-78.toml")),
+    ("okno-v-poletje-80", include_str!("../templates/okno-v-poletje-80.toml")),
+    ("tanka-crta-99x42", include_str!("../templates/tanka-crta-99x42.toml")),
+    ("velik-cvet-80", include_str!("../templates/velik-cvet-80.toml")),
+    ("matica-sepija-90x62", include_str!("../templates/matica-sepija-90x62.toml")),
+    ("velika-kolicina-69", include_str!("../templates/velika-kolicina-69.toml")),
+    ("solski-zvezek-99x68", include_str!("../templates/solski-zvezek-99x68.toml")),
+    ("crna-ovalna-95x53", include_str!("../templates/crna-ovalna-95x53.toml")),
+    ("amfora-pas-78", include_str!("../templates/amfora-pas-78.toml")),
+    ("polmesec-76", include_str!("../templates/polmesec-76.toml")),
+    ("amfora-travnik-78", include_str!("../templates/amfora-travnik-78.toml")),
 ];
 
 /// Besedilo za kupljene predtiskane pole: (id, TOML). Lege so iz spletnega orodja, ne izmerjene.
@@ -1389,6 +1431,24 @@ pub fn builtin(id: &str) -> Option<Template> {
     all_builtin()
         .find(|(i, _)| *i == id)
         .map(|(_, s)| Template::from_toml(s).expect("vgrajena predloga je veljavna"))
+}
+
+/// Vrsta medu, s katero galerija pokaže vgrajeni dizajn: vrstica `preview_kind = "..."` v glavi njegove
+/// datoteke (neobvezna). Je podatek kataloga, ne dizajna: `Template` je nima, zato ne pride na tisk,
+/// v kopijo ali v izvoženo datoteko.
+pub fn preview_kind(id: &str) -> Option<&'static str> {
+    static KINDS: OnceLock<HashMap<&'static str, String>> = OnceLock::new();
+    #[derive(Deserialize)]
+    struct Head {
+        #[serde(default)]
+        preview_kind: Option<String>,
+    }
+    let kinds = KINDS.get_or_init(|| {
+        // dovolj je glava pred prvo tabelo; cele predloge ni treba brati še enkrat
+        let head = |s: &str| toml::from_str::<Head>(s.split("\n[").next().unwrap_or_default()).ok()?.preview_kind;
+        all_builtin().filter_map(|(id, s)| Some((*id, head(s)?))).collect()
+    });
+    kinds.get(id).map(String::as_str)
 }
 
 /// Vezave, ki se izpišejo v angleščini.

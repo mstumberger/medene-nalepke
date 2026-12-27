@@ -1,5 +1,6 @@
 name = "Pokrovček medeni 45 mm"
 description = "Za pokrov: ime v sredini, podatki tečejo po medenem robu"
+preview_kind = "Med oljne ogrščice"
 
 [shape]
 kind = "round"

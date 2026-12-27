@@ -1,5 +1,6 @@
 name = "Črno-rumeni plakat 99 x 139 mm, brez prevoda"
 description = "Velik plakat za večje kozarce: rumena gravura čebele in visoke črke na črni; brez angleškega imena"
+preview_kind = "Gozdni med"
 
 [shape]
 kind = "rect"

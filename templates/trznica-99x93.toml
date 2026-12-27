@@ -1,5 +1,6 @@
 name = "Tržnica 99 x 93 mm"
 description = "Krepka stojniška nalepka: gorčično rumena, rdeč pas in težke črke"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "rect"

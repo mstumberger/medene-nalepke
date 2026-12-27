@@ -1,5 +1,6 @@
 name = "Art deco črna 80 mm"
 description = "Zlata pahljača na črni v slogu dvajsetih let, za posebno darilo"
+preview_kind = "Kostanjev med"
 
 [shape]
 kind = "round"

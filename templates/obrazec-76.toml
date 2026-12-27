@@ -1,0 +1,214 @@
+name = "Skladiščni listek 76 mm"
+description = "Podatki v tanki tabeli kot na skladiščnem listku, črna in rdeča"
+preview_kind = "Smrekov med"
+
+[shape]
+kind = "round"
+diameter = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F7F5EE"
+stops = [
+  { offset = 0.0, color = "#F7F5EE" },
+  { offset = 1.0, color = "#F3F1EA" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 36.0
+ry = 36.0
+stroke = "#22242A"
+stroke_width = 0.3
+
+[[element]]
+type = "image"
+file = "slika:smreka-vejica-s-storzem#22242A"
+x = 0.0
+y = -25.2
+w = 11.0
+h = 14.0
+rotation = 62.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -9.4
+max_width = 60.67
+runs = [
+  { text = "{vrsta}", font = "zilla-slab", weight = 700, size = 8.6, color = "#B3261E" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -32.4
+y1 = -5.6
+x2 = 32.4
+y2 = -5.6
+stroke = "#22242A"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = -33.0
+y1 = 3.8
+x2 = 33.0
+y2 = 3.8
+stroke = "#22242A"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = -32.4
+y1 = 9.4
+x2 = 32.4
+y2 = 9.4
+stroke = "#22242A"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = -31.4
+y1 = 15.0
+x2 = 31.4
+y2 = 15.0
+stroke = "#22242A"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = -28.0
+y1 = 20.6
+x2 = 28.0
+y2 = 20.6
+stroke = "#22242A"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = -10.4
+y1 = -5.6
+x2 = -10.4
+y2 = 20.6
+stroke = "#22242A"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "oznaka-neto"
+place = "line"
+y = 0.4
+x = -12.0
+align = "right"
+max_width = 20.0
+runs = [
+  { text = "Neto količina", font = "roboto-condensed", weight = 400, size = 2.2, color = "#22242A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 1.5
+x = -8.6
+align = "left"
+max_width = 36.0
+runs = [
+  { text = "{kolicina}", font = "roboto-condensed", weight = 700, size = 7.0, color = "#22242A" },
+]
+
+[[element]]
+type = "text"
+id = "oznaka-lot"
+place = "line"
+y = 18.6
+x = -12.0
+align = "right"
+max_width = 17.0
+runs = [
+  { text = "Lot", font = "roboto-condensed", weight = 400, size = 2.2, color = "#22242A" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 18.6
+x = -8.6
+align = "left"
+max_width = 30.0
+runs = [
+  { text = "{lot}", font = "roboto-condensed", weight = 700, size = 2.3, color = "#22242A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 7.4
+x = -8.6
+align = "left"
+max_width = 36.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#22242A" },
+]
+
+[[element]]
+type = "text"
+id = "oznaka-rok"
+place = "line"
+y = 7.4
+x = -12.0
+align = "right"
+max_width = 20.0
+runs = [
+  { text = "Rok uporabe", font = "roboto-condensed", weight = 400, size = 2.2, color = "#22242A" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 13.0
+x = -8.6
+align = "left"
+max_width = 37.5
+runs = [
+  { text = "Država porekla: {drzava}", font = "roboto-condensed", weight = 400, size = 2.3, color = "#22242A" },
+]
+
+[[element]]
+type = "text"
+id = "oznaka-por"
+place = "line"
+y = 13.0
+x = -12.0
+align = "right"
+max_width = 20.0
+runs = [
+  { text = "Poreklo", font = "roboto-condensed", weight = 400, size = 2.2, color = "#22242A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 24.4
+max_width = 44.76
+runs = [
+  { text = "{oznaka}: {ime}", font = "roboto-condensed", weight = 400, size = 2.2, color = "#22242A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 27.6
+max_width = 36.39
+runs = [
+  { text = "{naslov}", font = "roboto-condensed", weight = 400, size = 2.2, color = "#22242A" },
+]

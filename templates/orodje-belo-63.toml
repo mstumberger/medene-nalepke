@@ -1,5 +1,6 @@
 name = "Orodje na beli 63,5 mm"
 description = "Prekrižana dleto in omelo z oranžnim imenom, preprosta in jasna"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "round"

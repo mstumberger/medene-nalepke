@@ -1,5 +1,6 @@
 name = "Lekarniška pokončna 64 x 72 mm"
 description = "Star apotekarski list s tankimi okviri in rdečim imenom"
+preview_kind = "Kremni med"
 
 [shape]
 kind = "rect"

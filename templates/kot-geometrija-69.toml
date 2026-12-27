@@ -1,5 +1,6 @@
 name = "Geometrijska čebela 69 mm"
 description = "Bela nalepka z geometrijsko čebelo in eno samo medeno črto"
+preview_kind = "Kremni med"
 
 [shape]
 kind = "round"

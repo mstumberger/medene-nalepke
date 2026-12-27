@@ -1,5 +1,6 @@
 name = "Panji v vrsti 80 mm"
 description = "Pet poslikanih panjskih čel čez sredino, živahna slovenska nalepka"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "round"

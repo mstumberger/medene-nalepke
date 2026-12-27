@@ -1,5 +1,6 @@
 name = "Trak z gozdom 80 mm"
 description = "Zelen trak z imenom in smreka nad njim, za smrekov ali gozdni med"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "round"

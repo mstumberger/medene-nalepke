@@ -1,5 +1,6 @@
 name = "Medeni krogi 72 mm"
 description = "Trije krogi v odtenkih medu, ki se spodaj stikajo, čisto sodobna"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Panjska končnica modra 76 mm"
 description = "Modra panjska končnica z belimi rožami in kranjsko sivko, lepa za akacijev med"
+preview_kind = "Akacijev med"
 
 [shape]
 kind = "round"

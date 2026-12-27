@@ -1,5 +1,6 @@
 name = "Božični venec 76 mm"
 description = "Venec iz bodike in smreke z rdečimi jagodami in pentljo"
+preview_kind = "Ognjičev med"
 
 [shape]
 kind = "round"

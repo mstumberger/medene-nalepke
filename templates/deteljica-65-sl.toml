@@ -1,5 +1,6 @@
 name = "Deteljica 65 x 65 mm, brez prevoda"
 description = "Meta zelena z gravuro detelje in mehkimi zaobljenimi črkami; brez angleškega imena"
+preview_kind = "Cvetlični med"
 
 [shape]
 kind = "rect"

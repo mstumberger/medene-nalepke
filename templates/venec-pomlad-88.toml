@@ -1,5 +1,6 @@
 name = "Pomladni venec 88 mm"
 description = "Cvetlični venec okrog pisanega imena, za cvetlični med"
+preview_kind = "Cvetlični med"
 
 [shape]
 kind = "round"

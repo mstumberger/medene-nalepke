@@ -1,5 +1,6 @@
 name = "Kmečka hiša 99 x 68 mm"
 description = "Kraft nalepka z gravuro stare kmečke hiše in ročno napisanim imenom"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "rect"

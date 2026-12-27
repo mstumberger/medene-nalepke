@@ -1,5 +1,6 @@
 name = "Črni salon 64 x 72 mm"
 description = "Črna z vogali v barvi šampanjca in belim serifnim imenom za darilne kozarce"
+preview_kind = "Hojev med"
 
 [shape]
 kind = "rect"

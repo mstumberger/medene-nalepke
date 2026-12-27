@@ -1,5 +1,6 @@
 name = "Kraft papir 99 x 68 mm"
 description = "Videz rjavega papirja s temno rjavim črnilom in prešitim robom"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "rect"

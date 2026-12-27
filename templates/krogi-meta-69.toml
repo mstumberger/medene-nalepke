@@ -1,5 +1,6 @@
 name = "Zeleni krogi 69 mm"
 description = "Trije krogi v svežih zelenih odtenkih, za lipov ali akacijev med"
+preview_kind = "Lipov med"
 
 [shape]
 kind = "round"

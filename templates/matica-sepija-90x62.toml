@@ -1,0 +1,137 @@
+name = "Matica v sepiji 90 x 62 mm"
+description = "Gravura matice med starinskima ločiloma, sepija na slonokoščeni"
+preview_kind = "Gozdni med"
+
+[shape]
+kind = "ellipse"
+width = 90.0
+height = 62.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FAF4E4"
+stops = [
+  { offset = 0.0, color = "#FAF4E4" },
+  { offset = 1.0, color = "#F1E6CB" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 42.3
+ry = 28.3
+stroke = "#8A6236"
+stroke_width = 0.2
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 41.5
+ry = 27.5
+stroke = "#8A6236"
+stroke_width = 0.7
+
+[[element]]
+type = "image"
+file = "slika:matica-gravura#5B3A1A"
+x = -24.6
+y = -0.5
+w = 22.0
+h = 26.0
+
+[[element]]
+type = "line_shape"
+x1 = -10.4
+y1 = -14.0
+x2 = -10.4
+y2 = 14.0
+stroke = "#8A6236"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -9.8
+x = -6.6
+align = "left"
+max_width = 37.21
+runs = [
+  { text = "{vrsta}", font = "im-fell-english", weight = 400, size = 6.32, color = "#5B3A1A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -1.6
+x = -6.6
+align = "left"
+max_width = 45.34
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.46, color = "#4B3219" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.4, color = "#4B3219" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 3.8
+x = -6.6
+align = "left"
+max_width = 46.45
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B3219" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 6.95
+x = -6.6
+align = "left"
+max_width = 45.35
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B3219" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 10.1
+x = -6.6
+align = "left"
+max_width = 43.58
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B3219" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 13.95
+x = -6.6
+align = "left"
+max_width = 40.38
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B3219" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 17.1
+x = -6.6
+align = "left"
+max_width = 36.67
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4B3219" },
+]

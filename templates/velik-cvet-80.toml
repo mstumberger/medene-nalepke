@@ -1,0 +1,105 @@
+name = "Velik cvet 80 mm"
+description = "Velik jablanov cvet sega čez zgornji rob, besedilo ob levem robu"
+preview_kind = "Cvetlični med"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#EEF5EA"
+stops = [
+  { offset = 0.0, color = "#EEF5EA" },
+  { offset = 1.0, color = "#DDEBD8" },
+]
+
+[[element]]
+type = "image"
+file = "slika:sadni-cvet-roza"
+x = 20.0
+y = -26.5
+w = 41.0
+h = 41.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 0.6
+x = -24.5
+align = "left"
+max_width = 57.7
+runs = [
+  { text = "{vrsta}", font = "montserrat", weight = 700, size = 7.63, color = "#23402F" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -19.5
+y = 3.6
+w = 10.0
+h = 0.8
+fill = "#C0739C"
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 11.0
+x = -24.5
+align = "left"
+max_width = 58.62
+runs = [
+  { text = "Neto količina: ", font = "montserrat", weight = 400, size = 2.3, color = "#23402F" },
+  { text = "{kolicina}", font = "montserrat", weight = 700, size = 7.0, color = "#23402F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 15.8
+x = -24.5
+align = "left"
+max_width = 56.04
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "montserrat", weight = 400, size = 2.05, color = "#23402F" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 18.85
+x = -24.5
+align = "left"
+max_width = 54.27
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "montserrat", weight = 400, size = 2.05, color = "#23402F" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 21.9
+x = -24.5
+align = "left"
+max_width = 52.05
+runs = [
+  { text = "{oznaka}: {ime}", font = "montserrat", weight = 400, size = 2.05, color = "#23402F" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 24.95
+x = -24.5
+align = "left"
+max_width = 49.26
+runs = [
+  { text = "{naslov}", font = "montserrat", weight = 400, size = 2.05, color = "#23402F" },
+]

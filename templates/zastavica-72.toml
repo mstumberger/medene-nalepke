@@ -1,0 +1,125 @@
+name = "Zastavica 72 mm"
+description = "Navpična zastavica s čebelo visi z vrha, pod njo mirno ime in podatki"
+preview_kind = "Regratov med"
+
+[shape]
+kind = "round"
+diameter = 72.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBFAF5"
+stops = [
+  { offset = 0.0, color = "#FBFAF5" },
+  { offset = 1.0, color = "#F7F6F1" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -25.5
+w = 17.0
+h = 29.0
+fill = "#E3A81D"
+points = [
+  { x = -0.5, y = -0.5 },
+  { x = 0.5, y = -0.5 },
+  { x = 0.5, y = 0.5 },
+  { x = 0.0, y = 0.3448 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -26.55
+w = 14.6
+h = 26.9
+stroke = "#FFFFFF"
+stroke_width = 0.3
+points = [
+  { x = -0.5, y = -0.5 },
+  { x = 0.5, y = -0.5 },
+  { x = 0.5, y = 0.5 },
+  { x = 0.0, y = 0.355 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-silhueta#30343A"
+x = 0.0
+y = -25.0
+w = 12.5
+h = 11.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -0.6
+max_width = 62.77
+runs = [
+  { text = "{vrsta}", font = "rokkitt", weight = 800, size = 9.0, color = "#30343A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 8.4
+max_width = 61.58
+runs = [
+  { text = "Neto količina: ", font = "archivo-narrow", weight = 400, size = 2.52, color = "#30343A" },
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 7.0, color = "#30343A" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -14.0
+y1 = 11.6
+x2 = 14.0
+y2 = 11.6
+stroke = "#E3A81D"
+stroke_width = 0.4
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 16.2
+max_width = 53.37
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.25, color = "#30343A" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 19.4
+max_width = 48.77
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.25, color = "#30343A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 22.6
+max_width = 42.75
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.25, color = "#30343A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 25.8
+max_width = 34.55
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.25, color = "#30343A" },
+]

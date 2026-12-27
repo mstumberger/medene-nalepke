@@ -1,5 +1,6 @@
 name = "Čebelarsko orodje 66 mm"
 description = "Prekrižana dleto in omelo na rjavem papirju, močna delavniška nalepka"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "round"
