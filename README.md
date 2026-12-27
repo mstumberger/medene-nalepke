@@ -47,7 +47,7 @@ and macOS, and an "O programu" (about) window.
 - Resize text with the handles of its frame: a corner keeps the proportions (Shift frees them), a side
   changes the letter width, the top or bottom the letter height
 - Your own logo (SVG, PNG, JPG)
-- Built-in clip-art library ("Slike"): 231 drawings of bees, honeycomb, hives, jars, forage plants,
+- Built-in clip-art library ("Slike"): 302 drawings of bees, honeycomb, hives, beekeeping tools, jars, forage plants,
   trees, wreaths, frames, ribbons, dividers, holidays and countryside, with search, categories, a style
   filter (colour, line art, engraving, silhouette) and a colour choice for single-colour drawings,
   in the editor under "+ Dodaj"
@@ -57,9 +57,12 @@ and macOS, and an "O programu" (about) window.
 - EAN-13, EAN-8 and QR codes
 - 39 ornaments ("Okraski") that follow the outline of any label shape, each in your colours: honeycomb,
   meadows, blossoms per honey type, fir, folk border, gold frame, winter, a friendly bee and more
-- 74 ready designs for blank labels: from plain line art for laser printers to botanical, kraft paper,
-  black and gold, poster, wedding and holiday labels. The "Praznične" filter shows 20 designs for
-  holidays and occasions, "Nove" the 24 newest ones
+- 242 ready designs for blank labels (175 designs, 67 of them also in a version without the English
+  honey name, shown right after the original): from plain line art for laser printers to botanical,
+  kraft paper, black and gold, poster, wedding and holiday labels. The "Praznične" filter shows 20
+  designs for holidays and occasions, each also without English where it had any, "Nove" the 101
+  newest ones (round labels from 40 to 92 mm, 14 of them for jar lids) and "Z angleščino" the designs
+  with an English honey name
 - Built-in designs also include yellow and orange colour variants, a company gift label with a logo
   slot, a Slovenian and English label, and a label with an empty box where you write the quantity by hand
 - Outline around the honey name with one checkbox
