@@ -1,0 +1,111 @@
+name = "Črna amfora z zlatom 78 mm"
+description = "Črna z zlatimi črtami, matica s krono v zlatu, za darilne kozarce"
+preview_kind = "Kostanjev med"
+
+[shape]
+kind = "amphora"
+width = 78.0
+margin = 1.0
+
+[[element]]
+type = "background"
+color = "#1A1614"
+stops = [
+  { offset = 0.0, color = "#1A1614" },
+  { offset = 1.0, color = "#0F0D0C" },
+]
+
+[[element]]
+type = "inner_line"
+color = "#D3AE62"
+width = 0.4
+top = 1.8
+bottom = 1.8
+side = 1.8
+
+[[element]]
+type = "inner_line"
+color = "#D3AE62"
+width = 0.12
+top = 2.6
+bottom = 2.6
+side = 2.6
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-matica-silhueta#D3AE62"
+x = 0.0
+y = 7.2
+w = 5.6
+h = 6.8
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc"
+d = 17.7
+margin = 4.62
+runs = [
+  { text = "{VRSTA}", font = "cormorant-garamond", weight = 700, size = 7.0, color = "#E9CB87", tracking = 0.03 },
+]
+
+[[element]]
+type = "text"
+id = "podnaslov"
+place = "arc"
+d = 21.4
+margin = 4.42
+runs = [
+  { text = "{podnaslov}", font = "source-sans-3", weight = 400, size = 2.1, color = "#CBB78C", tracking = 0.26 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "arc"
+d = 27.2
+margin = 4.78
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.41, color = "#F2E8D2" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.38, color = "#F2E8D2" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "arc"
+d = 31.0
+margin = 4.53
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.15, color = "#F2E8D2" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "arc"
+d = 33.85
+margin = 4.53
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.15, color = "#F2E8D2" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "arc"
+d = 36.7
+margin = 4.53
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.15, color = "#F2E8D2" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "arc"
+d = 39.55
+margin = 4.53
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.15, color = "#F2E8D2" },
+]

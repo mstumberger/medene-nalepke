@@ -1,0 +1,114 @@
+name = "Kraft amfora 78 mm"
+description = "Rjav papir s slamnatim panjem in pisalnim strojem"
+preview_kind = "Gozdni med"
+
+[shape]
+kind = "amphora"
+width = 78.0
+margin = 1.0
+
+[[element]]
+type = "background"
+color = "#C99F6B"
+stops = [
+  { offset = 0.0, color = "#C99F6B" },
+  { offset = 1.0, color = "#B98C57" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -35.0
+y1 = 2.4
+x2 = 35.0
+y2 = 2.4
+stroke = "#2C1B0D"
+stroke_width = 0.3
+dash = [1.2, 0.8]
+
+[[element]]
+type = "line_shape"
+x1 = -24.6
+y1 = 42.0
+x2 = 24.6
+y2 = 42.0
+stroke = "#2C1B0D"
+stroke_width = 0.3
+dash = [1.2, 0.8]
+
+[[element]]
+type = "image"
+file = "slika:panj-kos-silhueta#2C1B0D"
+x = 0.0
+y = 7.7
+w = 10.2
+h = 7.1
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc"
+d = 18.8
+margin = 4.62
+runs = [
+  { text = "{VRSTA}", font = "special-elite", weight = 400, size = 7.4, color = "#2C1B0D" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -26.0
+y1 = 21.0
+x2 = 26.0
+y2 = 21.0
+stroke = "#2C1B0D"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "neto"
+place = "arc"
+d = 26.8
+margin = 4.75
+runs = [
+  { text = "Neto količina: ", font = "archivo-narrow", weight = 400, size = 2.52, color = "#2C1B0D" },
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 5.9, color = "#2C1B0D" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "arc"
+d = 30.4
+margin = 4.53
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.25, color = "#2C1B0D" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "arc"
+d = 33.25
+margin = 4.53
+runs = [
+  { text = "Država porekla: {drzava}", font = "archivo-narrow", weight = 400, size = 2.25, color = "#2C1B0D" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "arc"
+d = 36.1
+margin = 4.53
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.25, color = "#2C1B0D" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "arc"
+d = 38.95
+margin = 4.53
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.25, color = "#2C1B0D" },
+]

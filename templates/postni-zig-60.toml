@@ -1,5 +1,6 @@
 name = "Poštni žig 60 mm"
 description = "Kraft okrogla z rdečim nazobčanim žigom in pisalnim strojem"
+preview_kind = "Gozdni med"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Nordijska kvadratna 80 mm, brez prevoda"
 description = "Veliko beline, drobni vejici v vogalih in mirne tanke črke; brez angleškega imena"
+preview_kind = "Med oljne ogrščice"
 
 [shape]
 kind = "rect"

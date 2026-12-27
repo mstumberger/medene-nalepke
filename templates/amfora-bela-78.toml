@@ -1,0 +1,108 @@
+name = "Bela amfora 78 mm"
+description = "Čista bela amfora z medeno črto in drobno čebelo"
+preview_kind = "Akacijev med"
+
+[shape]
+kind = "amphora"
+width = 78.0
+margin = 1.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#FBFAF6" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 3.3102
+w = 80.4275
+h = 8.6204
+fill = "#E8A31C"
+points = [
+  { x = -0.5, y = 0.0951, hout = [-0.1721, -0.6984] },
+  { x = 0.5, y = 0.0951, hin = [0.1721, -0.6984] },
+  { x = 0.489, y = 0.5, hout = [0.1683, -0.2765] },
+  { x = -0.489, y = 0.5, hin = [-0.1683, -0.2765] },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-minimalna-crna#E8A31C"
+x = 0.0
+y = 7.9
+w = 8.4
+h = 6.8
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc"
+d = 18.2
+margin = 4.63
+runs = [
+  { text = "{VRSTA}", font = "montserrat", weight = 700, size = 6.83, color = "#2A2A28" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -7.0
+y1 = 21.0
+x2 = 7.0
+y2 = 21.0
+stroke = "#E8A31C"
+stroke_width = 0.5
+
+[[element]]
+type = "text"
+id = "neto"
+place = "arc"
+d = 27.2
+margin = 4.74
+runs = [
+  { text = "Neto količina: ", font = "barlow", weight = 500, size = 2.35, color = "#2A2A28" },
+  { text = "{kolicina}", font = "barlow", weight = 700, size = 5.79, color = "#2A2A28" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "arc"
+d = 31.2
+margin = 4.52
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "barlow", weight = 500, size = 2.1, color = "#2A2A28" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "arc"
+d = 34.1
+margin = 4.52
+runs = [
+  { text = "Država porekla: {drzava}", font = "barlow", weight = 500, size = 2.1, color = "#2A2A28" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "arc"
+d = 37.0
+margin = 4.52
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow", weight = 500, size = 2.1, color = "#2A2A28" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "arc"
+d = 39.9
+margin = 4.52
+runs = [
+  { text = "{naslov}", font = "barlow", weight = 500, size = 2.1, color = "#2A2A28" },
+]

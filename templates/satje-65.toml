@@ -1,5 +1,6 @@
 name = "Satje 65 mm"
 description = "Geometrijski vzorec satovja zgoraj in spodaj"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "rect"

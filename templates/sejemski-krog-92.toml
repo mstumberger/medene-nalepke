@@ -1,5 +1,6 @@
 name = "Sejemski krog 92 mm"
 description = "Velika okrogla z rdečim robom in napisom po loku, za stojnico in sejem"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "round"
@@ -56,9 +57,9 @@ runs = [
 type = "image"
 file = "slika:cebela-razpeta-gravura#2A1C14"
 x = 0.0
-y = -24.6
+y = -25.6
 w = 20.0
-h = 14.0
+h = 12.4
 
 [[element]]
 type = "text"

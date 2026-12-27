@@ -1,5 +1,6 @@
 name = "Kraft s storžem 66 mm"
 description = "Kremen valovit žig na rjavem papirju s storžem, za smrekov ali hojev med"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "round"

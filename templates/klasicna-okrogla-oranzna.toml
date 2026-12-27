@@ -1,5 +1,6 @@
 name = "Okrogla oranžna 60 mm"
 description = "Kot klasična, v temnejših oranžnih barvah"
+preview_kind = "Gozdni med"
 
 [shape]
 kind = "round"

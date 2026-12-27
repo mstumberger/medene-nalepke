@@ -1,5 +1,6 @@
 name = "Čmrlj črno-bel 99 x 57 mm, brez prevoda"
 description = "Samo črna barva: velika gravura čmrlja, lepo tudi iz črno-belega laserskega tiskalnika; brez angleškega imena"
+preview_kind = "Ognjičev med"
 
 [shape]
 kind = "rect"

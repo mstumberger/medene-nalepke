@@ -1,5 +1,6 @@
 name = "Klasična pravokotna"
 description = "Oranžna z rjavim zobčastim robom, satovjem v vogalih in zelenim naslovom"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "rect"

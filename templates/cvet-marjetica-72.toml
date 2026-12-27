@@ -1,5 +1,6 @@
 name = "Marjetica 72 mm"
 description = "Bela marjetica na travniško zeleni, vesela nalepka za cvetlični med"
+preview_kind = "Cvetlični med"
 
 [shape]
 kind = "round"

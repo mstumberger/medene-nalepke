@@ -97,12 +97,16 @@ Nad nalepkami so gumbi »Vse oblike«, »Okrogle«, »Pravokotne«, »Ovalne«, 
 
 - »Praznične« pokaže nalepke za praznike in posebne priložnosti: božič, novo leto, veliko noč,
   rojstni dan, poroko, zahvalo in podobno (1).
-- »Nove« pokaže najnovejše dizajne: 101 novo okroglo nalepko premera od 40 do 92 mm, med njimi 14 majhnih
-  za na pokrov (2).
+- »Nove« pokaže najnovejše dizajne: 40 nalepk vseh oblik, med njimi 14 okroglih,
+  12 pravokotnih, 8 ovalnih in 6 za amforo (2).
 - »Z angleščino« pokaže nalepke, na katerih je pod imenom medu tudi angleško ime. Takoj za
-  njo je ista nalepka brez prevoda, z dodatkom »brez prevoda« v imenu; samo deset novih okroglih z
-  angleškim imenom te različice nima.
+  njo je ista nalepka brez prevoda, z dodatkom »brez prevoda« v imenu; samo šestnajst novejših nalepk
+  z angleškim imenom te različice nima.
 - Ko želiš spet videti vse, klikni »Vse oblike«.
+
+Na slikah predlog so različne vrste medu, da si lažje predstavljaš vsako nalepko. Na tvoji nalepki bo
+vedno vrsta, ki jo izbereš v koraku »2 Vpiši podatke«. Slike pod »Nazadnje« in »Moji dizajni« že kažejo
+tvoje podatke.
 
 ![Gumba Praznične in Nove nad nalepkami](img/navodila/46-praznicne-in-nove.png)
 
@@ -670,7 +674,7 @@ datoteko natisni drugje (2 pove, da tiskalnik ni izbran).
 
 ### Dizajni
 
-- Vgrajenih je 242 predlog za prazne nalepke (okrogle, ovalne, pravokotne in amfora) in 5 za že
+- Vgrajenih je 282 predlog za prazne nalepke (okrogle, ovalne, pravokotne in amfora) in 5 za že
   potiskane pole ČZS. Ne moreš jih pokvariti: spremenjen dizajn se shrani kot nov.
 - **Podjetniško darilo** ima prostor za logotip. Vanj pride logotip izbranega čebelarja
   (**Čebelarji**); brez njega se na tem mestu ne natisne nič.

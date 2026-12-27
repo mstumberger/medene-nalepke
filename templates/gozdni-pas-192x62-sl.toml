@@ -1,5 +1,6 @@
 name = "Gozdni pas okoli kozarca 192 x 62 mm, brez prevoda"
 description = "Širok ovoj s smrekovim gozdom po vsem spodnjem robu; brez angleškega imena"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "rect"

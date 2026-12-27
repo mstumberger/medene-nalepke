@@ -1,5 +1,6 @@
 name = "Tri celice 80 mm"
 description = "Tri celice satja v vrsti: čebela, količina in žlica za med"
+preview_kind = "Med s satjem"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Klasična okrogla 60 mm, brez prevoda"
 description = "Oranžna z rjavim zobčastim robom, rumenimi pikami in zelenim naslovom; brez angleškega imena"
+preview_kind = "Akacijev med"
 
 [shape]
 kind = "round"

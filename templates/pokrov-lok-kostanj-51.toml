@@ -1,5 +1,6 @@
 name = "Pokrovček kostanjev 51 mm"
 description = "Za pokrov: ime v loku nad kostanjem v ježici"
+preview_kind = "Kostanjev med"
 
 [shape]
 kind = "round"

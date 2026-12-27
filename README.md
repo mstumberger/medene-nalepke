@@ -57,12 +57,13 @@ and macOS, and an "O programu" (about) window.
 - EAN-13, EAN-8 and QR codes
 - 39 ornaments ("Okraski") that follow the outline of any label shape, each in your colours: honeycomb,
   meadows, blossoms per honey type, fir, folk border, gold frame, winter, a friendly bee and more
-- 242 ready designs for blank labels (175 designs, 67 of them also in a version without the English
+- 282 ready designs for blank labels (215 designs, 67 of them also in a version without the English
   honey name, shown right after the original): from plain line art for laser printers to botanical,
   kraft paper, black and gold, poster, wedding and holiday labels. The "Praznične" filter shows 20
-  designs for holidays and occasions, each also without English where it had any, "Nove" the 101
-  newest ones (round labels from 40 to 92 mm, 14 of them for jar lids) and "Z angleščino" the designs
-  with an English honey name
+  designs for holidays and occasions, each also without English where it had any, "Nove" the 40
+  newest ones (14 round, 12 rectangular, 8 oval, 6 amphora) and "Z angleščino" the designs with an
+  English honey name. The pictures in the gallery show different honey types; your label always
+  carries your own
 - Built-in designs also include yellow and orange colour variants, a company gift label with a logo
   slot, a Slovenian and English label, and a label with an empty box where you write the quantity by hand
 - Outline around the honey name with one checkbox

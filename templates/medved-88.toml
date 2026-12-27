@@ -1,5 +1,6 @@
 name = "Medved in med 88 mm"
 description = "Medved z loncem medu in oblaček z imenom, otroška nalepka"
+preview_kind = "Med oljne ogrščice"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Let čebele 72 mm"
 description = "Čebele letijo čez vrh nalepke, lahkotna in prijazna oblika"
+preview_kind = "Regratov med"
 
 [shape]
 kind = "round"

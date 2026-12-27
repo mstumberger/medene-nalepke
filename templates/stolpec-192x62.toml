@@ -1,5 +1,6 @@
 name = "Modri stolpec 192 x 62 mm"
 description = "Široka nalepka okoli kozarca s temno modrim stolpcem in preglednimi podatki"
+preview_kind = "Med oljne ogrščice"
 
 [shape]
 kind = "rect"

@@ -1,5 +1,6 @@
 name = "Butična slonokoščena 92 x 76 mm"
 description = "Slonokoščena ovalna z dvojnim zlatim robom, klasično serifno ime in veliko zraka"
+preview_kind = "Akacijev med"
 
 [shape]
 kind = "ellipse"

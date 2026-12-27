@@ -1,5 +1,6 @@
 name = "Božična zvezda 80 mm"
 description = "Temno zelena z zlato zvezdo, smrekovimi vejicami in voščilom"
+preview_kind = "Kostanjev med"
 
 [shape]
 kind = "rect"

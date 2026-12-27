@@ -1,5 +1,6 @@
 name = "Lekarna pri čebeli 64 x 72 mm, brez prevoda"
 description = "Lekarniški listek z gravuro čebele, starinskim imenom in tankimi črtami; brez angleškega imena"
+preview_kind = "Med oljne ogrščice"
 
 [shape]
 kind = "rect"

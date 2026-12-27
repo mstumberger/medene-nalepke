@@ -1,5 +1,6 @@
 name = "Čebelja družina 80 mm"
 description = "Delavka, matica in trot kranjske sivke v eni vrsti, kot iz učbenika"
+preview_kind = "Lipov med"
 
 [shape]
 kind = "round"

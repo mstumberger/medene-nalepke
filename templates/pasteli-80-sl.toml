@@ -1,5 +1,6 @@
 name = "Pastelni bloki 80 mm, brez prevoda"
 description = "Sodobni mehki barvni bloki in zaobljene črke; brez angleškega imena"
+preview_kind = "Ognjičev med"
 
 [shape]
 kind = "rect"

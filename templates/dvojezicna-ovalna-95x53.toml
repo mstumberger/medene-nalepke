@@ -1,5 +1,6 @@
 name = "Dvojezična ovalna 95 x 53 mm"
 description = "Slovensko in angleško, temno modra z zlatim robom"
+preview_kind = "Hojev med"
 
 [shape]
 kind = "ellipse"

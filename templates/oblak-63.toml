@@ -1,5 +1,6 @@
 name = "Čebelica na obisku 63,5 mm"
 description = "Svetlo modra nalepka z belim oblakom in dojenčkom čebelico"
+preview_kind = "Akacijev med"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Jubilejna Abraham 80 mm, brez prevoda"
 description = "Vinsko rdeča z zlatim lovorjem in številko let; brez angleškega imena"
+preview_kind = "Smrekov med"
 
 [shape]
 kind = "round"

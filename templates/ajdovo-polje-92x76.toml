@@ -1,0 +1,135 @@
+name = "Ajdovo polje 92 x 76 mm"
+description = "Nežno rožnata ovalna z gravurama cvetoče ajde ob straneh"
+preview_kind = "Ajdov med"
+
+[shape]
+kind = "ellipse"
+width = 92.0
+height = 76.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBE9EA"
+stops = [
+  { offset = 0.0, color = "#FBE9EA" },
+  { offset = 1.0, color = "#F4D5D8" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 43.4
+ry = 35.4
+stroke = "#A8475A"
+stroke_width = 0.35
+
+[[element]]
+type = "image"
+file = "slika:ajda#A8475A"
+x = -31.5
+y = 1.0
+w = 14.0
+h = 34.0
+
+[[element]]
+type = "image"
+file = "slika:ajda#A8475A"
+x = 31.5
+y = 1.0
+w = 14.0
+h = 34.0
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "image"
+file = "slika:cebela-v-letu-risba#8C2F45"
+x = 0.0
+y = -23.6
+w = 12.0
+h = 10.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -8.4
+max_width = 49.7
+runs = [
+  { text = "{vrsta}", font = "playfair-display", weight = 700, size = 7.58, color = "#8C2F45" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -12.0
+y1 = -4.4
+x2 = 12.0
+y2 = -4.4
+stroke = "#A8475A"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 4.4
+max_width = 48.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.46, color = "#4C1F2C" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.0, color = "#4C1F2C" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 10.4
+max_width = 46.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4C1F2C" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 13.7
+max_width = 46.0
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4C1F2C" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 17.0
+max_width = 46.0
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4C1F2C" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 21.0
+max_width = 46.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4C1F2C" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 24.3
+max_width = 42.0
+wrap_width = 42.0
+line_spacing = 1.3
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.2, color = "#4C1F2C" },
+]

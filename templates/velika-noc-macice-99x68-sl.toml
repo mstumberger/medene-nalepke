@@ -1,5 +1,6 @@
 name = "Velikonočne mačice 99 x 68 mm, brez prevoda"
 description = "Vrbove šibe z mačicami in pomladni travnik; brez angleškega imena"
+preview_kind = "Kremni med"
 
 [shape]
 kind = "rect"

@@ -1,5 +1,6 @@
 name = "Načrt panja 80 mm"
 description = "AŽ panj kot tehnična risba na modri mreži, za ljubitelje čebelarstva"
+preview_kind = "Hojev med"
 
 [shape]
 kind = "round"

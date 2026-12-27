@@ -1,5 +1,6 @@
 name = "Prijazna čebelica 80 mm, brez prevoda"
 description = "Vesela velika čebelica za otroke in darila; brez angleškega imena"
+preview_kind = "Med oljne ogrščice"
 
 [shape]
 kind = "rect"

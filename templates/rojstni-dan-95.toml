@@ -1,5 +1,6 @@
 name = "Vse najboljše 95 mm"
 description = "Zastavice, baloni in konfeti ter prostor za ime slavljenca"
+preview_kind = "Lipov med"
 
 [shape]
 kind = "rect"

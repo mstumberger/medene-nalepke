@@ -1,5 +1,6 @@
 name = "Črtna za laserski tisk 99 x 57 mm"
 description = "Samo tanke črne črte, skoraj nič tonerja"
+preview_kind = "Regratov med"
 
 [shape]
 kind = "rect"

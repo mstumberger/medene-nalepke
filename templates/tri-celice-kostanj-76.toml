@@ -1,5 +1,6 @@
 name = "Kostanjeve celice 76 mm"
 description = "Tri celice s kostanjem in listom, za kostanjev med"
+preview_kind = "Kostanjev med"
 
 [shape]
 kind = "round"

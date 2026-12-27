@@ -1,5 +1,6 @@
 name = "Ljudska z obrobo 95 mm, brez prevoda"
 description = "Narisana ljudska obroba z rozetami in tulipani v rdeči in modri; brez angleškega imena"
+preview_kind = "Kremni med"
 
 [shape]
 kind = "rect"

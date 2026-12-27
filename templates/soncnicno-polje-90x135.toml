@@ -1,0 +1,179 @@
+name = "Sončnično polje 90 x 135 mm"
+description = "Velika pokončna ovalna: sončnice na spodnjem robu in jasno poletno nebo"
+preview_kind = "Cvetlični med"
+
+[shape]
+kind = "ellipse"
+width = 90.0
+height = 135.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#DDEFF7"
+
+[element.style.gradient]
+angle = 90.0
+stops = [
+  { offset = 0.0, color = "#BFE1F1" },
+  { offset = 0.55, color = "#F3F6E6" },
+  { offset = 1.0, color = "#FDF3CF" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 58.0
+w = 94.0
+h = 23.0
+fill = "#6F9A3B"
+points = [
+  { x = -0.5, y = -0.2887, hout = [-0.4667, -0.3169] },
+  { x = -0.4, y = -0.3648, hin = [-0.4333, -0.3422], hout = [-0.3667, -0.3873] },
+  { x = -0.3, y = -0.4239, hin = [-0.3333, -0.407], hout = [-0.2667, -0.4408] },
+  { x = -0.2, y = -0.4662, hin = [-0.2333, -0.4549], hout = [-0.1667, -0.4775] },
+  { x = -0.1, y = -0.4915, hin = [-0.1333, -0.4859], hout = [-0.0667, -0.4972] },
+  { x = 0.0, y = -0.5, hin = [-0.0333, -0.5], hout = [0.0333, -0.5] },
+  { x = 0.1, y = -0.4915, hin = [0.0667, -0.4972], hout = [0.1333, -0.4859] },
+  { x = 0.2, y = -0.4662, hin = [0.1667, -0.4775], hout = [0.2333, -0.4549] },
+  { x = 0.3, y = -0.4239, hin = [0.2667, -0.4408], hout = [0.3333, -0.407] },
+  { x = 0.4, y = -0.3648, hin = [0.3667, -0.3873], hout = [0.4333, -0.3422] },
+  { x = 0.5, y = -0.2887, hin = [0.4667, -0.3169] },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 62.25
+w = 94.0
+h = 14.5
+fill = "#557E2C"
+points = [
+  { x = -0.5, y = -0.1953, hout = [-0.4667, -0.2359] },
+  { x = -0.4, y = -0.305, hin = [-0.4333, -0.2725], hout = [-0.3667, -0.3375] },
+  { x = -0.3, y = -0.3903, hin = [-0.3333, -0.3659], hout = [-0.2667, -0.4147] },
+  { x = -0.2, y = -0.4512, hin = [-0.2333, -0.435], hout = [-0.1667, -0.4675] },
+  { x = -0.1, y = -0.4878, hin = [-0.1333, -0.4797], hout = [-0.0667, -0.4959] },
+  { x = 0.0, y = -0.5, hin = [-0.0333, -0.5], hout = [0.0333, -0.5] },
+  { x = 0.1, y = -0.4878, hin = [0.0667, -0.4959], hout = [0.1333, -0.4797] },
+  { x = 0.2, y = -0.4512, hin = [0.1667, -0.4675], hout = [0.2333, -0.435] },
+  { x = 0.3, y = -0.3903, hin = [0.2667, -0.4147], hout = [0.3333, -0.3659] },
+  { x = 0.4, y = -0.305, hin = [0.3667, -0.3375], hout = [0.4333, -0.2725] },
+  { x = 0.5, y = -0.1953, hin = [0.4667, -0.2359] },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "image"
+file = "slika:soncnica"
+x = -22.0
+y = 42.5
+w = 20.28
+h = 26.0
+
+[[element]]
+type = "image"
+file = "slika:soncnica"
+x = 22.0
+y = 42.5
+w = 20.28
+h = 26.0
+
+[[element]]
+type = "image"
+file = "slika:soncnica"
+x = 0.0
+y = 46.0
+w = 24.96
+h = 32.0
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-v-letu"
+x = 0.0
+y = -41.0
+w = 24.0
+h = 22.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -17.0
+max_width = 75.27
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 11.65, color = "#8A4A0C" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -9.0
+y1 = -12.0
+x2 = 9.0
+y2 = -12.0
+stroke = "#E0A01B"
+stroke_width = 0.7
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -1.4
+max_width = 81.97
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.97, color = "#3B2A10" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 10.0, color = "#3B2A10" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 6.6
+max_width = 80.46
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.65, color = "#3B2A10" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 10.8
+max_width = 79.65
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.65, color = "#3B2A10" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 15.0
+max_width = 78.47
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.65, color = "#3B2A10" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 20.1
+max_width = 76.49
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.65, color = "#3B2A10" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 24.3
+max_width = 74.38
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.65, color = "#3B2A10" },
+]

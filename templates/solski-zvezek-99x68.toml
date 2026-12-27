@@ -1,0 +1,203 @@
+name = "Šolski zvezek 99 x 68 mm"
+description = "Črte in rdeč rob kot v šolskem zvezku, ime z ročno pisavo, vesela za otroke"
+preview_kind = "Kremni med"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 67.7
+corner_r = 4.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFEF8"
+stops = [
+  { offset = 0.0, color = "#FFFEF8" },
+  { offset = 1.0, color = "#FDFCF6" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -52.0
+y1 = 3.1
+x2 = 52.0
+y2 = 3.1
+stroke = "#B9D3EA"
+stroke_width = 0.15
+
+[[element]]
+type = "line_shape"
+x1 = -52.0
+y1 = 8.1
+x2 = 52.0
+y2 = 8.1
+stroke = "#B9D3EA"
+stroke_width = 0.15
+
+[[element]]
+type = "line_shape"
+x1 = -52.0
+y1 = 13.1
+x2 = 52.0
+y2 = 13.1
+stroke = "#B9D3EA"
+stroke_width = 0.15
+
+[[element]]
+type = "line_shape"
+x1 = -52.0
+y1 = 18.1
+x2 = 52.0
+y2 = 18.1
+stroke = "#B9D3EA"
+stroke_width = 0.15
+
+[[element]]
+type = "line_shape"
+x1 = -52.0
+y1 = 23.1
+x2 = 52.0
+y2 = 23.1
+stroke = "#B9D3EA"
+stroke_width = 0.15
+
+[[element]]
+type = "line_shape"
+x1 = -52.0
+y1 = 28.1
+x2 = 52.0
+y2 = 28.1
+stroke = "#B9D3EA"
+stroke_width = 0.15
+
+[[element]]
+type = "line_shape"
+x1 = -52.0
+y1 = -9.2
+x2 = 52.0
+y2 = -9.2
+stroke = "#B9D3EA"
+stroke_width = 0.15
+
+[[element]]
+type = "line_shape"
+x1 = -31.5
+y1 = -36.0
+x2 = -31.5
+y2 = 36.0
+stroke = "#E0564F"
+stroke_width = 0.3
+
+[[element]]
+type = "image"
+file = "slika:cebelica-vesela"
+x = -40.4
+y = -19.0
+w = 13.0
+h = 13.0
+
+[[element]]
+type = "image"
+file = "slika:kozarec-medu-preprost"
+x = 37.0
+y = 12.4
+w = 14.0
+h = 20.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -14.4
+x = -27.5
+align = "left"
+max_width = 69.7
+runs = [
+  { text = "{vrsta}", font = "kalam", weight = 700, size = 11.13, color = "#27375C" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -3.0
+x = -27.5
+align = "left"
+max_width = 52.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.63, color = "#27375C" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.0, color = "#27375C" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 1.7
+x = -27.5
+align = "left"
+max_width = 52.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.35, color = "#27375C" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 6.7
+x = -27.5
+align = "left"
+max_width = 52.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.35, color = "#27375C" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 11.7
+x = -27.5
+align = "left"
+max_width = 52.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.35, color = "#27375C" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 16.7
+x = -27.5
+align = "left"
+max_width = 52.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.35, color = "#27375C" },
+]
+
+[[element]]
+type = "text"
+id = "nav1"
+place = "line"
+y = 21.7
+x = -27.5
+align = "left"
+max_width = 52.0
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.35, color = "#27375C" },
+]
+
+[[element]]
+type = "text"
+id = "nav2"
+place = "line"
+y = 26.7
+x = -27.5
+align = "left"
+max_width = 52.0
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.35, color = "#27375C" },
+]

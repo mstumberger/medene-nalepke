@@ -1,5 +1,6 @@
 name = "Praznična pentlja 90 x 135 mm, brez prevoda"
 description = "Elegantna smetanova ovalna z rdečo pentljo in zlatimi zvezdami; brez angleškega imena"
+preview_kind = "Regratov med"
 
 [shape]
 kind = "ellipse"

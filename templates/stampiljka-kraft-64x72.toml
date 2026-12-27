@@ -1,0 +1,126 @@
+name = "Štampiljka na kraftu 64 x 72 mm"
+description = "Rjav papir z odtisom okrogle štampiljke in krepkim imenom, za domačo prodajo"
+preview_kind = "Gozdni med"
+
+[shape]
+kind = "rect"
+width = 63.5
+height = 72.0
+corner_r = 3.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#C9A272"
+stops = [
+  { offset = 0.0, color = "#C9A272" },
+  { offset = 1.0, color = "#B98F5E" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -18.8
+rx = 12.4
+ry = 12.4
+stroke = "#2A1C10"
+stroke_width = 0.7
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -18.8
+rx = 11.2
+ry = 11.2
+stroke = "#2A1C10"
+stroke_width = 0.2
+
+[element.style]
+dash = [0.9, 0.7]
+
+[[element]]
+type = "image"
+file = "slika:cebela-od-zgoraj-lesorez#2A1C10"
+x = 0.0
+y = -18.8
+w = 17.0
+h = 12.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 4.2
+max_width = 56.0
+runs = [
+  { text = "{vrsta}", font = "alfa-slab-one", weight = 400, size = 7.35, color = "#2A1C10" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -26.0
+y1 = 8.0
+x2 = 26.0
+y2 = 8.0
+stroke = "#2A1C10"
+stroke_width = 0.7
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 15.2
+max_width = 56.3
+runs = [
+  { text = "Neto količina: ", font = "archivo-narrow", weight = 400, size = 2.41, color = "#2A1C10" },
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 6.8, color = "#2A1C10" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -26.0
+y1 = 18.0
+x2 = 26.0
+y2 = 18.0
+stroke = "#2A1C10"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 21.9
+max_width = 56.3
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.15, color = "#2A1C10" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 25.0
+max_width = 56.3
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.15, color = "#2A1C10" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 28.1
+max_width = 56.3
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.15, color = "#2A1C10" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 31.2
+max_width = 56.3
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.15, color = "#2A1C10" },
+]

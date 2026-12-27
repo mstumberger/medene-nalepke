@@ -1,5 +1,6 @@
 name = "Rdeči plakat 85 mm"
 description = "Velik napis na beli z rdečim pasom za količino, za sejem in stojnico"
+preview_kind = "Ognjičev med"
 
 [shape]
 kind = "round"

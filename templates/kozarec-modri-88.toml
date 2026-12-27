@@ -1,5 +1,6 @@
 name = "Kozarec na modri 88 mm"
 description = "Kozarec s čebelo na nežno modrem satju, za akacijev med"
+preview_kind = "Akacijev med"
 
 [shape]
 kind = "round"

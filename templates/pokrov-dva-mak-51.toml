@@ -1,5 +1,6 @@
 name = "Pokrovček koralen 51 mm"
 description = "Za pokrov: koralno polje z belo čebelo, spodaj podatki"
+preview_kind = "Hojev med"
 
 [shape]
 kind = "round"

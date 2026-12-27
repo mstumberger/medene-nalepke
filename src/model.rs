@@ -13,7 +13,11 @@ pub const HONEY_TYPES: &[(&str, &str)] = &[
     ("Hojev med", "FIR HONEY"),
     ("Smrekov med", "SPRUCE HONEY"),
     ("Ajdov med", "BUCKWHEAT HONEY"),
+    ("Regratov med", "DANDELION HONEY"),
+    ("Med oljne ogrščice", "RAPESEED HONEY"),
     ("Ognjičev med", "MARIGOLD HONEY"),
+    ("Kremni med", "CREAMED HONEY"),
+    ("Med s satjem", "CHUNK HONEY"),
     ("Med s cvetnim prahom", "HONEY WITH POLLEN"),
 ];
 

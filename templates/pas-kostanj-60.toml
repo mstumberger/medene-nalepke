@@ -1,5 +1,6 @@
 name = "Pas s kostanjem 60 mm"
 description = "Kostanjev list nad temnim pasom z imenom"
+preview_kind = "Kostanjev med"
 
 [shape]
 kind = "round"

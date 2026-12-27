@@ -1,5 +1,6 @@
 name = "Stara tiskarna 88 mm"
 description = "Kot naslovnica starega časopisa: ime med močnimi črtami, črna in rdeča"
+preview_kind = "Gozdni med"
 
 [shape]
 kind = "round"

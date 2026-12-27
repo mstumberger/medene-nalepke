@@ -88,27 +88,16 @@ pub const FESTIVE: &[&str] = &[
     "za-mamo-92x76", "rojstni-dan-95", "rojstvo-80", "poroka-evkaliptus-64x72", "jubilej-80", "hvala-99x57", "poslovno-darilo-192x62",
 ];
 
-/// Najnovejši vgrajeni dizajni (ploščica »Nove«): nove okrogle nalepke, v istem vrstnem redu kot na
-/// koncu `BUILTIN`.
+/// Najnovejši vgrajeni dizajni (ploščica »Nove«), vseh oblik, v istem vrstnem redu kot na koncu `BUILTIN`.
 pub const NEWEST: &[&str] = &[
-    "koncnica-rumena-80", "koncnica-modra-76", "koncnica-rdeca-80", "lekarna-lesorez-60", "lekarna-ajda-63", "lekarna-zajbelj-60",
-    "obroc-smreka-80", "obroc-lipa-76", "obroc-kostanj-80", "kapa-cvetlicna-60", "kapa-regrat-60", "pas-satje-63",
-    "pas-kostanj-60", "pas-dimnik-63", "stolpec-ajda-80", "stolpec-zajbelj-80", "stolpec-satje-76", "kot-geometrija-69",
-    "kot-akacija-72", "gozdni-rob-63", "gozdna-noc-60", "zlata-matica-76", "zlata-lipa-72", "zlati-kostanj-76",
-    "sestkotnik-med-80", "sestkotnik-crn-80", "zig-kraft-cebelnjak-69", "zig-kraft-storz-66", "kovanec-sivka-88",
-    "kovanec-kos-85", "plakat-krepka-88", "plakat-rdeca-85", "venec-pomlad-88", "cipka-idrijska-85", "cipka-rozete-88",
-    "cvet-soncnica-76", "cvet-marjetica-72", "cvet-regrat-76", "vejici-sivka-72", "vejici-klas-76", "vejici-ajda-72",
-    "travnik-regrat-80", "travnik-marjetice-76", "progasta-66", "oblak-63", "medved-88", "trak-cebelnjak-76", "trak-smreka-80",
-    "trak-zlati-kos-76", "pecat-zlati-60", "pecat-modri-63", "kozarec-med-85", "kozarec-modri-88", "kaplje-medu-69",
-    "kaplje-gozd-72", "letnice-hrast-76", "letnice-hoja-72", "hrib-cebelnjak-80", "hrib-gore-85", "karo-rdeci-69",
-    "karo-zeleni-66", "karo-modri-69", "emajl-modri-60", "emajl-zeleni-63", "krogi-medeni-72", "krogi-meta-69", "deko-crna-80",
-    "deko-smaragd-76", "vezenina-rdeca-80", "ptici-modra-76", "ptici-rdeca-72", "druzina-sivka-80", "druzina-bela-85",
-    "let-cebele-72", "let-cebele-mak-69", "dva-stolpca-matica-88", "dva-stolpca-tocilo-92", "tri-celice-80",
-    "tri-celice-kostanj-76", "panji-v-vrsti-80", "casopis-88", "orodje-kraft-66", "orodje-belo-63", "nacrt-panj-80",
-    "nacrt-dimnik-76", "soncni-zarki-72", "soncni-zarki-lipa-69", "pokrov-obroc-medeni-45", "pokrov-obroc-gozdni-48",
-    "pokrov-obroc-crni-45", "pokrov-40-bel", "pokrov-40-temen", "pokrov-42-lipa", "pokrov-satje-51", "pokrov-satje-kremni-54",
-    "pokrov-lok-moder-48", "pokrov-lok-kostanj-51", "pokrov-dva-mak-51", "pokrov-dva-ajda-54", "pokrov-cvet-roza-54",
-    "pokrov-cvet-akacija-54",
+    "jantarni-rob-99x57", "cetrtine-80", "amfora-crna-78", "cesnjeva-veja-69", "smrekova-ovalna-90x62",
+    "velike-crke-99x68", "polno-satje-80", "porcelan-95x53", "diagonala-80", "stevilcnica-80", "herbarij-arnika-99x68",
+    "amfora-lipa-78", "terakota-92x76", "pikcasta-66", "osmerokotnik-80", "obrazec-76", "lesorez-kos-99x93",
+    "retro-napis-95x53", "medeni-valovi-72", "stampiljka-kraft-64x72", "amfora-bela-78", "plastnice-85",
+    "razglednica-105x74", "ajdovo-polje-92x76", "crno-bela-63", "ovoj-satje-200x60", "zastavica-72",
+    "soncnicno-polje-90x135", "secesija-64x72", "amfora-kraft-78", "okno-v-poletje-80", "tanka-crta-99x42",
+    "velik-cvet-80", "matica-sepija-90x62", "velika-kolicina-69", "solski-zvezek-99x68", "crna-ovalna-95x53",
+    "amfora-pas-78", "polmesec-76", "amfora-travnik-78",
 ];
 
 /// Širina (pt), od katere gredo ploščice s filtri in preklop razvrščanja v isto vrsto.
@@ -192,6 +181,8 @@ impl ShapeFilter {
     }
 }
 
+/// Naslov razdelka z nazadnje uporabljenimi dizajni; ti kažejo uporabnikove podatke.
+const RECENT_TITLE: &str = "Nazadnje";
 /// Naslov razdelka z vgrajenimi dizajni za predtiskane pole.
 pub const PREPRINTED_TITLE: &str = "Predtiskane nalepke ČZS";
 
@@ -482,7 +473,7 @@ impl StartScreen {
         let empty_own = "Nimaš še svojih dizajnov. Klikni »+ Nov dizajn« ali na kartici predloge izberi »Več - Podvoji...«.";
         let no_own = own.is_empty();
         let mut sections = vec![
-            ("Nazadnje", recent, None),
+            (RECENT_TITLE, recent, None),
             ("Moji dizajni", own, Some(empty_own)),
             ("Predloge", builtin, None),
             (PREPRINTED_TITLE, preprinted, None),
@@ -515,7 +506,7 @@ impl StartScreen {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = CARD_GAP;
                     for d in row {
-                        ui.push_id((title, &d.id), |ui| self.card(ui, card, s, d, request));
+                        ui.push_id((title, &d.id), |ui| self.card(ui, card, s, d, title == RECENT_TITLE, request));
                     }
                 });
                 ui.add_space(CARD_GAP - ui.spacing().item_spacing.y);
@@ -524,7 +515,8 @@ impl StartScreen {
         ui.add_space(12.0);
     }
 
-    fn card(&mut self, ui: &mut egui::Ui, size: egui::Vec2, s: &mut Session, d: &TemplateEntry, request: &mut Option<Request>) {
+    /// `own_data`: na sličici so uporabnikovi podatki, sicer vzorčna vrsta medu iz kataloga.
+    fn card(&mut self, ui: &mut egui::Ui, size: egui::Vec2, s: &mut Session, d: &TemplateEntry, own_data: bool, request: &mut Option<Request>) {
         let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
         if !ui.is_rect_visible(rect) {
             return;
@@ -547,7 +539,7 @@ impl StartScreen {
         let inner = rect.shrink(10.0);
         let picture = egui::Rect::from_min_size(inner.min, egui::vec2(inner.width(), THUMB_H));
         ui.painter().rect_filled(picture, f32::from(theme::RADIUS_SMALL), theme::CANVAS_BG);
-        let fields = s.card_fields(d);
+        let fields = if own_data { s.card_fields(d) } else { s.catalogue_fields(d) };
         let texture = self.thumbs.get(ui.ctx(), &Thumbs::key(&d.template, &fields), || s.render_design(&d.template, &fields, ""));
         let size = texture.size_vec2();
         let space = picture.size() - egui::vec2(16.0, 16.0);

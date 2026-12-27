@@ -1,5 +1,6 @@
 name = "Pokrovček ajdov 54 mm"
 description = "Za pokrov: ajdova vejica na rožnati, spodaj podatki na temni"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "round"

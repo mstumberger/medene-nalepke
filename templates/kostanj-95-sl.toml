@@ -1,5 +1,6 @@
 name = "Kostanjeva 95 mm, brez prevoda"
 description = "Kostanjevi listi in ježice v vogalih, topla rjava barva; brez angleškega imena"
+preview_kind = "Kostanjev med"
 
 [shape]
 kind = "rect"

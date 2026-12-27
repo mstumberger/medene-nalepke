@@ -1,0 +1,163 @@
+name = "Okno v poletje 80 mm"
+description = "Obokano okno s soncem in griči na opečnati podlagi, spodaj podatki"
+preview_kind = "Lipov med"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#A4492E"
+stops = [
+  { offset = 0.0, color = "#A4492E" },
+  { offset = 1.0, color = "#8E3D26" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -22.15
+w = 27.4
+h = 27.1
+fill = "#F3D9A4"
+points = [
+  { x = -0.5, y = 0.0055, hout = [-0.5, -0.1751] },
+  { x = -0.25, y = -0.4323, hin = [-0.4047, -0.342], hout = [-0.0953, -0.5226] },
+  { x = 0.25, y = -0.4323, hin = [0.0953, -0.5226], hout = [0.4047, -0.342] },
+  { x = 0.5, y = 0.0055, hin = [0.5, -0.1751] },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -22.15
+w = 25.0
+h = 24.7
+fill = "#BFE0E6"
+points = [
+  { x = -0.5, y = 0.0061, hout = [-0.5, -0.1747] },
+  { x = -0.25, y = -0.4322, hin = [-0.4047, -0.3418], hout = [-0.0953, -0.5226] },
+  { x = 0.25, y = -0.4322, hin = [0.0953, -0.5226], hout = [0.4047, -0.3418] },
+  { x = 0.5, y = 0.0061, hin = [0.5, -0.1747] },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 4.6
+y = -24.6
+rx = 4.2
+ry = 4.2
+fill = "#F6B73C"
+
+[[element]]
+type = "path"
+x = 0.0
+y = -14.5498
+w = 25.0
+h = 9.4996
+fill = "#8DB255"
+points = [
+  { x = -0.5, y = -0.424, hout = [-0.4444, -0.4661] },
+  { x = -0.3333, y = -0.4992, hin = [-0.3889, -0.4941], hout = [-0.2778, -0.5042] },
+  { x = -0.1667, y = -0.4508, hin = [-0.2222, -0.4862], hout = [-0.1111, -0.4154] },
+  { x = 0.0, y = -0.3106, hin = [-0.0556, -0.3632], hout = [0.0556, -0.2579] },
+  { x = 0.1667, y = -0.1703, hin = [0.1111, -0.2057], hout = [0.2222, -0.1349] },
+  { x = 0.3333, y = -0.122, hin = [0.2778, -0.1169], hout = [0.3889, -0.127] },
+  { x = 0.5, y = -0.1972, hin = [0.4444, -0.155] },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -12.5482
+w = 25.0
+h = 5.4964
+fill = "#5E8A3A"
+points = [
+  { x = -0.5, y = -0.4775, hout = [-0.4444, -0.4421] },
+  { x = -0.3333, y = -0.2838, hin = [-0.3889, -0.3657], hout = [-0.2778, -0.202] },
+  { x = -0.1667, y = -0.0706, hin = [-0.2222, -0.1178], hout = [-0.1111, -0.0234] },
+  { x = 0.0, y = -0.0491, hin = [-0.0556, -0.0149], hout = [0.0556, -0.0832] },
+  { x = 0.1667, y = -0.2405, hin = [0.1111, -0.1588], hout = [0.2222, -0.3223] },
+  { x = 0.3333, y = -0.4554, hin = [0.2778, -0.4071], hout = [0.3889, -0.5037] },
+  { x = 0.5, y = -0.4808, hin = [0.4444, -0.5137] },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "image"
+file = "slika:lipa-drevo#2F5A2A"
+x = -4.4
+y = -18.4
+w = 8.4
+h = 10.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 1.6
+max_width = 71.79
+runs = [
+  { text = "{vrsta}", font = "righteous", weight = 400, size = 8.8, color = "#FFE2A8" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 10.6
+max_width = 68.53
+runs = [
+  { text = "Neto količina: ", font = "work-sans", weight = 400, size = 2.35, color = "#FFF3E0" },
+  { text = "{kolicina}", font = "work-sans", weight = 700, size = 7.0, color = "#FFF3E0" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 16.2
+max_width = 62.65
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "work-sans", weight = 400, size = 2.1, color = "#FFF3E0" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 19.6
+max_width = 58.52
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "work-sans", weight = 400, size = 2.1, color = "#FFF3E0" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 23.0
+max_width = 53.21
+runs = [
+  { text = "{oznaka}: {ime}", font = "work-sans", weight = 400, size = 2.1, color = "#FFF3E0" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 26.4
+max_width = 46.32
+runs = [
+  { text = "{naslov}", font = "work-sans", weight = 400, size = 2.1, color = "#FFF3E0" },
+]

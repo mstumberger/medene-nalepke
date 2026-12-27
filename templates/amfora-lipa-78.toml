@@ -1,0 +1,112 @@
+name = "Lipova amfora 78 mm"
+description = "Svetlo zelena amfora z lipovima vejama ob imenu, za lipov med"
+preview_kind = "Lipov med"
+
+[shape]
+kind = "amphora"
+width = 78.0
+margin = 1.0
+
+[[element]]
+type = "background"
+color = "#F4F8E6"
+stops = [
+  { offset = 0.0, color = "#F4F8E6" },
+  { offset = 1.0, color = "#E6EFCB" },
+]
+
+[[element]]
+type = "inner_line"
+color = "#7D9C45"
+width = 0.35
+top = 1.8
+bottom = 1.8
+side = 1.8
+
+[[element]]
+type = "image"
+file = "slika:lipa-veja-s-cvetjem"
+x = -28.2
+y = 11.6
+w = 11.0
+h = 12.6
+
+[[element]]
+type = "image"
+file = "slika:lipa-veja-s-cvetjem"
+x = 28.2
+y = 11.6
+w = 11.0
+h = 12.6
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-v-letu"
+x = 0.0
+y = 7.8
+w = 8.4
+h = 7.8
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "arc"
+d = 18.6
+margin = 14.42
+runs = [
+  { text = "{vrsta}", font = "lora", weight = 700, size = 5.95, color = "#3F6220" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "arc"
+d = 26.6
+margin = 4.78
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.41, color = "#2C4218" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.38, color = "#2C4218" },
+]
+
+[[element]]
+type = "text"
+id = "roklot"
+place = "arc"
+d = 30.6
+margin = 4.53
+runs = [
+  { text = "Uporabno najmanj do {rok}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.15, color = "#2C4218" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "arc"
+d = 33.6
+margin = 4.53
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.15, color = "#2C4218" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "arc"
+d = 36.6
+margin = 4.53
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.15, color = "#2C4218" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "arc"
+d = 39.6
+margin = 4.53
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.15, color = "#2C4218" },
+]

@@ -1,5 +1,6 @@
 name = "Zlati kostanj 76 mm"
 description = "Temno rjava z zlato kostanjevo vejico in klasičnim imenom"
+preview_kind = "Kostanjev med"
 
 [shape]
 kind = "round"

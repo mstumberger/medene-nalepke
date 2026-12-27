@@ -1,5 +1,6 @@
 name = "Zrak okrogla 60 mm"
 description = "Lahkotna bela z eno koralno barvo in tanko pisavo Raleway"
+preview_kind = "Lipov med"
 
 [shape]
 kind = "round"

@@ -1,5 +1,6 @@
 name = "Travnik regrata 80 mm"
 description = "Cvetoči regrat na travniku ob spodnjem robu, za regratov med"
+preview_kind = "Regratov med"
 
 [shape]
 kind = "round"

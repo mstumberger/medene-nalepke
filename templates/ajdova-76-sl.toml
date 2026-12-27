@@ -1,5 +1,6 @@
 name = "Ajdova okrogla 76 mm, brez prevoda"
 description = "Cvetoča ajda na spodnjem robu in topla temna barva; brez angleškega imena"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "round"

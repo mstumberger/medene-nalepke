@@ -1,5 +1,6 @@
 name = "Sodobna bela 80 x 80 mm"
 description = "Bela, poravnana levo, z jantarnim poudarkom in veliko praznine"
+preview_kind = "Ajdov med"
 
 [shape]
 kind = "rect"

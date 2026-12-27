@@ -1,5 +1,6 @@
 name = "Lekarniška z zeljem 60 mm"
 description = "Hladno zelena etiketa s cvetočo gravuro, za cvetlični med"
+preview_kind = "Cvetlični med"
 
 [shape]
 kind = "round"

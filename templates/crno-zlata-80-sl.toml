@@ -1,5 +1,6 @@
 name = "Črna z zlatom 80 mm, brez prevoda"
 description = "Temna prestižna z zlatimi črtami in pahljačami v vogalih; brez angleškega imena"
+preview_kind = "Lipov med"
 
 [shape]
 kind = "rect"

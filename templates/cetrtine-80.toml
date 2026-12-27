@@ -1,0 +1,185 @@
+name = "Barvne četrtine 80 mm"
+description = "Geometrijski liki v štirih barvah nad mirnim belim delom s podatki"
+preview_kind = "Kremni med"
+
+[shape]
+kind = "round"
+diameter = 80.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF7EC"
+stops = [
+  { offset = 0.0, color = "#FBF7EC" },
+  { offset = 1.0, color = "#F7F3E8" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -35.0
+y = -23.4
+w = 14.05
+h = 14.0
+fill = "#1F4E79"
+
+[[element]]
+type = "rect_shape"
+x = -21.0
+y = -23.4
+w = 14.05
+h = 14.0
+fill = "#D8432F"
+
+[[element]]
+type = "rect_shape"
+x = -7.0
+y = -23.4
+w = 14.05
+h = 14.0
+fill = "#F2B632"
+
+[[element]]
+type = "rect_shape"
+x = 7.0
+y = -23.4
+w = 14.05
+h = 14.0
+fill = "#1F4E79"
+
+[[element]]
+type = "rect_shape"
+x = 21.0
+y = -23.4
+w = 14.05
+h = 14.0
+fill = "#1D2433"
+
+[[element]]
+type = "rect_shape"
+x = 35.0
+y = -23.4
+w = 14.05
+h = 14.0
+fill = "#F2B632"
+
+[[element]]
+type = "path"
+x = -21.0
+y = -23.4
+w = 14.0
+h = 14.0
+fill = "#F2B632"
+points = [
+  { x = 0.5, y = -0.5, hout = [0.5, -0.2348] },
+  { x = 0.2071, y = 0.2071, hin = [0.3946, 0.0196], hout = [0.0196, 0.3946] },
+  { x = -0.5, y = 0.5, hin = [-0.2348, 0.5] },
+  { x = -0.5, y = -0.5 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = -7.0
+y = -23.4
+rx = 4.6
+ry = 4.6
+fill = "#FBF7EC"
+
+[[element]]
+type = "path"
+x = 7.0
+y = -23.4
+w = 10.3923
+h = 12.0
+fill = "#F2B632"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 21.0
+y = -23.4
+w = 14.0
+h = 14.0
+fill = "#D8432F"
+points = [
+  { x = 0.5, y = 0.5, hout = [0.2348, 0.5] },
+  { x = -0.2071, y = 0.2071, hin = [-0.0196, 0.3946], hout = [-0.3946, 0.0196] },
+  { x = -0.5, y = -0.5, hin = [-0.5, -0.2348] },
+  { x = 0.5, y = -0.5 },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-geometrijska"
+x = 7.0
+y = -23.4
+w = 7.6
+h = 5.8
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.0
+max_width = 69.2
+runs = [
+  { text = "{vrsta}", font = "poppins", weight = 700, size = 9.0, color = "#1D2433" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 6.6
+max_width = 70.85
+runs = [
+  { text = "Neto količina: ", font = "poppins", weight = 400, size = 2.3, color = "#1D2433" },
+  { text = "{kolicina}", font = "poppins", weight = 700, size = 7.4, color = "#1D2433" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 12.8
+max_width = 65.84
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "poppins", weight = 400, size = 2.05, color = "#1D2433" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 16.2
+max_width = 62.66
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "poppins", weight = 400, size = 2.05, color = "#1D2433" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 19.6
+max_width = 58.53
+runs = [
+  { text = "{oznaka}: {ime}", font = "poppins", weight = 400, size = 2.05, color = "#1D2433" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 23.0
+max_width = 53.23
+runs = [
+  { text = "{naslov}", font = "poppins", weight = 400, size = 2.05, color = "#1D2433" },
+]

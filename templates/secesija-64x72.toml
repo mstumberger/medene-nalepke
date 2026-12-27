@@ -1,0 +1,177 @@
+name = "Secesija 64 x 72 mm"
+description = "Mehke vitice secesije v petrolejni barvi na svetli podlagi"
+preview_kind = "Ajdov med"
+
+[shape]
+kind = "rect"
+width = 63.5
+height = 72.0
+corner_r = 4.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F4F1E3"
+stops = [
+  { offset = 0.0, color = "#F4F1E3" },
+  { offset = 1.0, color = "#EAE5CF" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 57.1
+h = 65.6
+corner_r = 0.8
+stroke = "#1E6A6E"
+stroke_width = 0.5
+
+[[element]]
+type = "image"
+file = "slika:vogal-secesijski#1E6A6E"
+x = -21.8
+y = -26.4
+w = 12.2
+h = 11.0
+
+[[element]]
+type = "image"
+file = "slika:vogal-secesijski#1E6A6E"
+x = 21.8
+y = -26.4
+w = 12.2
+h = 11.0
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "image"
+file = "slika:vogal-secesijski#1E6A6E"
+x = -21.8
+y = 26.4
+w = 12.2
+h = 11.0
+
+[element.style]
+flip_v = true
+
+[[element]]
+type = "image"
+file = "slika:vogal-secesijski#1E6A6E"
+x = 21.8
+y = 26.4
+w = 12.2
+h = 11.0
+
+[element.style]
+flip_h = true
+flip_v = true
+
+[[element]]
+type = "image"
+file = "slika:matica-gravura#B5722C"
+x = 0.0
+y = -22.5
+w = 13.0
+h = 11.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -8.6
+max_width = 52.7
+runs = [
+  { text = "{vrsta}", font = "eb-garamond", weight = 700, size = 8.6, color = "#143C41" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -4.4
+rx = 0.6
+ry = 0.6
+fill = "#B5722C"
+
+[[element]]
+type = "line_shape"
+x1 = -14.0
+y1 = -4.4
+x2 = -2.0
+y2 = -4.4
+stroke = "#1E6A6E"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = 2.0
+y1 = -4.4
+x2 = 14.0
+y2 = -4.4
+stroke = "#1E6A6E"
+stroke_width = 0.2
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 3.8
+max_width = 48.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.35, color = "#143C41" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.38, color = "#143C41" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 9.2
+max_width = 50.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.1, color = "#143C41" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = 12.35
+max_width = 50.0
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.1, color = "#143C41" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 15.5
+max_width = 50.0
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.1, color = "#143C41" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 19.35
+max_width = 50.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.1, color = "#143C41" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 22.3
+max_width = 30.5
+wrap_width = 30.5
+line_spacing = 1.3
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.1, color = "#143C41" },
+]
