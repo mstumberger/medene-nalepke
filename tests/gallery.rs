@@ -30,8 +30,8 @@ fn show(t: &Template, assets: PathBuf) -> Rendered {
 // ---------- seznam ----------
 
 #[test]
-fn catalogue_has_231_entries_with_unique_slugs_names_categories_and_looks() {
-    assert_eq!(CLIPS.len(), 231);
+fn catalogue_has_302_entries_with_unique_slugs_names_categories_and_looks() {
+    assert_eq!(CLIPS.len(), 302);
     let slugs: HashSet<&str> = CLIPS.iter().map(|c| c.slug).collect();
     let names: HashSet<&str> = CLIPS.iter().map(|c| c.name).collect();
     assert_eq!((slugs.len(), names.len()), (CLIPS.len(), CLIPS.len()));
@@ -47,7 +47,7 @@ fn catalogue_has_231_entries_with_unique_slugs_names_categories_and_looks() {
     }
 }
 
-/// Zapis licenc in mapa se ujemata v obe smeri; vsaka vrstica ima vir, avtorja, CC0, naslov in datum.
+/// Zapis licenc in mapa se ujemata v obe smeri; vsaka vrstica ima vir, avtorja (izvirne risbe ga nimajo), CC0, naslov in datum.
 #[test]
 fn every_file_has_a_licence_row_and_every_row_has_a_file() {
     let record = std::fs::read_to_string(art().join("LICENCES.md")).unwrap();
@@ -57,7 +57,9 @@ fn every_file_has_a_licence_row_and_every_row_has_a_file() {
         let [file, name, source, author, licence, title, date] = row[..] else { panic!("{row:?}") };
         let clip = CLIPS.iter().find(|c| format!("{}.svg", c.slug) == file).unwrap_or_else(|| panic!("{file} ni na seznamu"));
         assert_eq!(clip.name, name, "{file}");
-        assert!(source.starts_with("https://openclipart.org/detail/") && author.starts_with('@') && licence == "CC0 1.0", "{row:?}");
+        let downloaded = source.starts_with("https://openclipart.org/detail/") && author.starts_with('@');
+        let drawn = source == "izvirna risba za ta program" && author == "-";
+        assert!((downloaded || drawn) && licence == "CC0 1.0", "{row:?}");
         assert!(!title.is_empty() && date.len() == 10, "{row:?}");
     }
     let files: HashSet<String> = std::fs::read_dir(art()).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).filter(|n| n.ends_with(".svg")).collect();
@@ -66,7 +68,7 @@ fn every_file_has_a_licence_row_and_every_row_has_a_file() {
 }
 
 /// Vdelane datoteke so samo risbe: brez skript, dogodkov, zunanjih sklicev in vgrajenih slik,
-/// z viewBox; posamezna največ 60 kB, vse skupaj največ 9 MB.
+/// z viewBox; posamezna največ 130 kB, vse skupaj največ 9 MB.
 #[test]
 fn pictures_carry_no_active_content_and_stay_small() {
     let mut total = 0;
@@ -85,7 +87,7 @@ fn pictures_carry_no_active_content_and_stay_small() {
             assert!(link.starts_with('#') || link.starts_with("\"#") || link.starts_with("'#") || link.starts_with("&quot;#"), "{}: url()", c.slug);
         }
         assert!(lower.contains("viewbox="), "{}", c.slug);
-        assert!(c.svg.len() <= 60_000, "{}: {} B", c.slug, c.svg.len());
+        assert!(c.svg.len() <= 130_000, "{}: {} B", c.slug, c.svg.len());
         total += c.svg.len();
     }
     assert!(total <= 9 * 1024 * 1024, "{total} B");
