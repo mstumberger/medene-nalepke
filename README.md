@@ -7,7 +7,7 @@
 **Design and print honey jar labels on ordinary label sheets. One file, no installer, no internet.**
 
 [![Latest release](https://img.shields.io/github/v/release/mstumberger/medene-nalepke)](https://github.com/mstumberger/medene-nalepke/releases/latest)
-[![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
+[![Licence: Medene nalepke 1.0](https://img.shields.io/badge/licence-Medene%20nalepke%201.0-blue)](LICENSE)
 
 [Download](https://github.com/mstumberger/medene-nalepke/releases/latest) -
 [User guide (Slovenian)](docs/NAVODILA.md) -
@@ -214,6 +214,16 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 - Sheet dimensions: most come from a reseller's data about compatible sheets (tolerance
   +/- 1 mm), not from the manufacturer. Always print a test page first.
 
+## Privacy and usage numbers
+
+The program collects no data: no tracker, no identifier, no usage reports. On its own it makes one kind of request:
+at most once a day it asks GitHub for the newest release (this can be switched off). GitHub then sees the IP address
+and the program version. It downloads a new version from GitHub only after a click.
+
+The only usage numbers are the download counts that GitHub keeps for the files of every release.
+`bash scripts/stevilo-uporabnikov.sh` (needs [`gh`](https://cli.github.com)) prints them, with an estimate of how
+many installations picked up each update. They count downloads, not people.
+
 ## Publishing (maintainer)
 
 - Release: **Actions - Release - Run workflow**, enter a version such as `v1.0.0`.
@@ -234,7 +244,16 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 
 ## Licence
 
-The program is licensed under [GPL-3.0-or-later](LICENSE).
+From version 1.0.5 on the program is source available under its own licence,
+[Licenca Medene nalepke 1.0](LICENSE) (Slovenian, with an English translation). In short; the licence text applies:
+
+- **Free** to use, copy, modify and share for small beekeepers and private users, also for labels on honey you sell.
+- **Ask first** if you have more than 40 bee hives in use, or use the program in a company or another business:
+  [open an issue](https://github.com/mstumberger/medene-nalepke/issues). Issues are public, so leave personal data out.
+- **Not allowed** without written permission: selling the program or a fork, putting it into a paid product or
+  service, and passing on a modified version without its complete source code under the same licence.
+
+Versions 1.0.0 to 1.0.4 were published under [GPL-3.0-or-later](LICENSE-GPL-3.0.txt) and stay under it.
 
 The program carries 37 font families, sorted in the font picker into groups: serif, sans serif,
 condensed, display, script, handwritten, vintage and rounded. All of them have the Slovenian
@@ -263,6 +282,10 @@ zadnji loti.
 
 - [Prenesi zadnjo različico](https://github.com/mstumberger/medene-nalepke/releases/latest)
 - [Navodila za uporabo s slikami](docs/NAVODILA.md)
+
+Za male čebelarje je program brezplačen, tudi če svoj med prodajajo. Kdor ima več kot 40 panjev, ga uporablja
+v podjetju ali bi ga rad prodajal, prej [vpraša avtorja](https://github.com/mstumberger/medene-nalepke/issues).
+Izvorna koda je prosto dostopna, pogoji so v [licenci](LICENSE). Program o tebi ne zbira podatkov.
 
 Program pomaga pri obveznih podatkih na nalepki, za pravilnost nalepke pa odgovarja
 pridelovalec oziroma polnilec.

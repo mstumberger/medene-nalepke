@@ -356,6 +356,10 @@ animacij« izklopiš gibanje na zaslonu.
 Klikni »Več«, nato »O programu...«. Tam piše, katero različico programa imaš, in katere so licence.
 Gumb »Sporoči napako ali predlog« odpre stran, kjer lahko sporočiš napako. »Zapri« zapre okno.
 
+Program je za male čebelarje brezplačen, tudi če svoj med prodajaš. Če imaš več kot 40 panjev, če ga
+uporabljaš v podjetju ali če bi ga rad prodajal, prej vprašaj avtorja: klikni »Sporoči napako ali predlog«
+in napiši, za kaj gre. Stran je javna, zato ne piši osebnih podatkov. Vse piše v [licenci](../LICENSE).
+
 ## Nova različica programa
 
 Ko izide nova različica, se na vrhu okna pokaže gumb »Nova različica«.
@@ -375,9 +379,10 @@ zaženi datoteko, ki jo napiše okno.
 geslo zapreš ali namestitev ne uspe, je preverjen paket v mapi Prenosi. Namestiš ga tako, da ga
 dvoklikneš, ali v terminalu v tej mapi z ukazom, ki ga napiše okno (`sudo apt install ./...`).
 
-**Kaj program pošlje:** ob zagonu, največ enkrat na dan, vpraša spletno stran GitHub, katera različica je
-zadnja. GitHub pri tem vidi naslov IP tvojega računalnika in različico programa. O tebi, tvojih nalepkah
-in računalniku program ne pošlje ničesar. Brez interneta vse drugo deluje enako.
+**Kaj program pošlje:** program o tebi ne zbira podatkov in ne šteje uporabe. Ob zagonu, največ enkrat na
+dan, vpraša spletno stran GitHub, katera različica je zadnja. GitHub pri tem vidi naslov IP tvojega
+računalnika in različico programa. O tebi, tvojih nalepkah in računalniku program ne pošlje ničesar. Brez
+interneta vse drugo deluje enako.
 
 **Kako to izklopiš:** klikni »Več«, nato »O programu...«, in odstrani kljukico »Samodejno preveri nove
 različice«. Z gumbom »Preveri zdaj« lahko še vedno preveriš sam.

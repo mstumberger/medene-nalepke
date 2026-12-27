@@ -141,7 +141,7 @@ mod window {
         fn step(&mut self, events: Vec<Event>) {
             self.time += 0.05;
             let input = egui::RawInput {
-                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1360.0, 1400.0))),
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1360.0, 1700.0))),
                 time: Some(self.time),
                 events,
                 ..Default::default()
@@ -187,7 +187,7 @@ mod window {
         ui.click("Več");
         ui.click("O programu...");
         assert!(ui.sees(&format!("Različica {}", env!("CARGO_PKG_VERSION"))));
-        assert!(ui.sees("mstumberger") && ui.sees("GPL-3.0-or-later"));
+        assert!(ui.sees("mstumberger") && ui.sees("Licenca Medene nalepke 1.0") && ui.sees("več kot 40 panjev"));
         assert_eq!(ui.sees("Podpri razvoj"), !channels(SPONSORS_URL, DONATE_URL, BANK).is_empty());
         ui.escape();
         assert!(!ui.sees("Različica"));

@@ -1,9 +1,9 @@
 [package]
 name = "medene-nalepke"
-version = "1.0.4"
+version = "1.0.5"
 edition = "2021"
 description = "Oblikovanje in tiskanje nalepk za kozarce medu"
-license = "GPL-3.0-or-later"
+license-file = "LICENSE"
 
 [lib]
 name = "medene_nalepke"

@@ -52,19 +52,10 @@ Source: https://github.com/mstumberger/medene-nalepke
 
 Files: *
 Copyright: 2026 the medene-nalepke authors
-License: GPL-3.0-or-later
- This program is free software: you can redistribute it and/or modify it under
- the terms of the GNU General Public License as published by the Free Software
- Foundation, either version 3 of the License, or (at your option) any later
- version.
- .
- This program is distributed in the hope that it will be useful, but WITHOUT ANY
- WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
- A PARTICULAR PURPOSE. See the GNU General Public License for more details.
- .
- On Debian systems the full text of the GNU General Public License version 3 is
- in /usr/share/common-licenses/GPL-3.
+License: Medene-nalepke-1.0
 COPYRIGHT
+# The full licence text, as the copyright format wants it: indented, with a dot on empty lines.
+sed 's/^$/./; s/^/ /' "$repo/LICENSE" >> "$stage/usr/share/doc/$name/copyright"
 
 for script in config postinst postrm; do
     install -m 0755 -- "$here/$script" "$stage/DEBIAN/$script"
