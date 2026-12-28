@@ -1,0 +1,177 @@
+name = "Smrekova silhueta, velik kozarec"
+description = "Smreka v zelenem krogu na izboklini, svetla sredina in zelene proge"
+preview_kind = "Smrekov med"
+
+[shape]
+kind = "jar"
+width = 91.93
+height = 57.58
+top_sag = 1.22
+bottom_sag = 1.93
+corner_r = 2.0
+bump_r = 13.01
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FBF3DC"
+stops = [
+  { offset = 0.0, color = "#FBF3DC" },
+  { offset = 1.0, color = "#F4E5B8" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -21.4
+w = 90.52
+h = 2.2
+fill = "#1E5238"
+points = [
+  { x = -0.4987, y = -0.5 },
+  { x = 0.4987, y = -0.5 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -19.05
+w = 90.7
+h = 0.7
+fill = "#C9861A"
+points = [
+  { x = -0.4996, y = -0.5 },
+  { x = 0.4996, y = -0.5 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 27.74
+w = 95.58
+h = 5.89
+fill = "#1E5238"
+points = [
+  { x = -0.4996, y = -0.5 },
+  { x = 0.4996, y = -0.5 },
+  { x = 0.5, y = -0.2851 },
+  { x = 0.4716, y = 0.1844 },
+  { x = 0.4591, y = 0.2014 },
+  { x = 0.4173, y = 0.2532 },
+  { x = 0.3756, y = 0.3001 },
+  { x = 0.3339, y = 0.3421 },
+  { x = 0.2921, y = 0.3791 },
+  { x = 0.2504, y = 0.4112 },
+  { x = 0.2087, y = 0.4383 },
+  { x = 0.1669, y = 0.4605 },
+  { x = 0.1252, y = 0.4778 },
+  { x = 0.0835, y = 0.4901 },
+  { x = 0.0417, y = 0.4975 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.0417, y = 0.4975 },
+  { x = -0.0835, y = 0.4901 },
+  { x = -0.1252, y = 0.4778 },
+  { x = -0.1669, y = 0.4605 },
+  { x = -0.2087, y = 0.4383 },
+  { x = -0.2504, y = 0.4112 },
+  { x = -0.2921, y = 0.3791 },
+  { x = -0.3339, y = 0.3421 },
+  { x = -0.3756, y = 0.3001 },
+  { x = -0.4173, y = 0.2532 },
+  { x = -0.4591, y = 0.2014 },
+  { x = -0.4716, y = 0.1844 },
+  { x = -0.5, y = -0.2851 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -27.9
+rx = 8.0
+ry = 8.0
+fill = "#1E5238"
+stroke = "#C9861A"
+stroke_width = 0.5
+
+[[element]]
+type = "image"
+file = "slika:jelka-silhueta#F6E7B4"
+x = 0.0
+y = -28.0
+w = 10.6
+h = 12.4
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -9.8
+max_width = 76.0
+runs = [
+  { text = "{VRSTA}", font = "rokkitt", weight = 900, size = 9.0, color = "#1E5238" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -1.2
+max_width = 78.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.9, color = "#10301F" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#10301F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 4.6
+max_width = 78.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#10301F" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 8.2
+max_width = 78.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#10301F" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 11.8
+max_width = 78.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.6, color = "#10301F" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 15.4
+max_width = 78.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#10301F" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 19.5
+max_width = 80.0
+runs = [
+  { text = "{navodilo}", font = "source-sans-3", weight = 400, size = 2.3, color = "#10301F" },
+]

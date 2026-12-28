@@ -1,0 +1,144 @@
+name = "Lipov cvet, velik kozarec"
+description = "Lipov list na izboklini, svetlo zelenozlata podlaga in cvetoča veja ob desni"
+preview_kind = "Lipov med"
+
+[shape]
+kind = "jar"
+width = 91.93
+height = 57.58
+top_sag = 1.22
+bottom_sag = 1.93
+corner_r = 2.0
+bump_r = 13.01
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F9F4C9"
+stops = [
+  { offset = 0.0, color = "#F9F4C9" },
+  { offset = 1.0, color = "#DCE59A" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -27.9
+rx = 8.0
+ry = 8.0
+fill = "#FFFBE0"
+stroke = "#8C8A1E"
+stroke_width = 0.5
+
+[[element]]
+type = "image"
+file = "slika:lipov-list#5E7F1B"
+x = 0.0
+y = -27.9
+w = 9.0
+h = 11.2
+
+[[element]]
+type = "image"
+file = "slika:lipa-veja-s-cvetjem"
+x = 28.0
+y = 6.0
+w = 27.0
+h = 32.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -11.6
+x = -40.0
+max_width = 72.0
+align = "left"
+runs = [
+  { text = "{vrsta}", font = "lora", weight = 700, size = 9.0, color = "#2F4210" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -2.8
+x = -40.0
+max_width = 53.0
+align = "left"
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.9, color = "#2F4210" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#2F4210" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 3.0
+x = -40.0
+max_width = 53.0
+align = "left"
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2F4210" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 6.7
+x = -40.0
+max_width = 53.0
+align = "left"
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2F4210" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 10.4
+x = -40.0
+max_width = 53.0
+align = "left"
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.6, color = "#2F4210" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 14.1
+x = -40.0
+max_width = 53.0
+align = "left"
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2F4210" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 18.3
+x = -40.0
+max_width = 53.0
+align = "left"
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.3, color = "#2F4210" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 21.5
+x = -40.0
+max_width = 53.0
+align = "left"
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.3, color = "#2F4210" },
+]

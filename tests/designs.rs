@@ -68,7 +68,7 @@ fn with_pictures() -> impl Iterator<Item = &'static str> {
 fn earlier_designs_keep_their_place_and_new_ones_follow() {
     let first: Vec<&str> = BUILTIN.iter().map(|b| b.0).filter(|id| !id.ends_with("-sl")).take(EARLIER.len()).collect();
     assert_eq!(first, EARLIER);
-    assert_eq!((BUILTIN.len(), added().count()), (282, 273));
+    assert_eq!((BUILTIN.len(), added().count()), (306, 297));
     let ids: BTreeSet<&str> = BUILTIN.iter().map(|b| b.0).collect();
     let names: BTreeSet<String> = ids.iter().map(|id| builtin(id).unwrap().name).collect();
     assert_eq!((ids.len(), names.len()), (BUILTIN.len(), BUILTIN.len()), "oznake in imena so različni");
@@ -138,8 +138,8 @@ fn every_added_design_has_a_description_and_fits_a_built_in_sheet() {
     for id in added() {
         let t = builtin(id).unwrap();
         assert!(!t.description.is_empty(), "{id}");
-        // amfora se izreže po črti in nima svoje pole
-        let by_line = matches!(t.shape, Shape::Amphora { .. });
+        // amfora in kozarec se izrežeta po črti in nimata svoje pole (za kozarec glej tests/kozarec.rs)
+        let by_line = matches!(t.shape, Shape::Amphora { .. } | Shape::Jar { .. });
         assert!(by_line || sheets.iter().any(|s| s.accepts(&t)), "{id}: ni pole za {:?}", t.shape);
     }
 }
