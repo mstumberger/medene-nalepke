@@ -40,7 +40,9 @@ and macOS, and an "O programu" (about) window.
 ## Features
 
 **Design**
-- Round, rectangular, oval and amphora labels, with a generic starting design for each
+- Round, rectangular, oval, amphora and jar (Slovenski med jar) labels, with a generic starting design for each
+- Labels for the flaring Slovenian "Slovenski med" jar: 24 designs of our own for different honey kinds, in
+  three sizes (720, 370 and 212 ml), with or without the round bump at the top. The "Kozarci" filter shows them
 - Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
 - 37 built-in font families, and your own fonts (TTF, OTF). The font picker ("Pisava") has search,
   groups, your own sample text, favourites, recently used fonts and ready pairs ("Dobri pari")
@@ -57,7 +59,7 @@ and macOS, and an "O programu" (about) window.
 - EAN-13, EAN-8 and QR codes
 - 39 ornaments ("Okraski") that follow the outline of any label shape, each in your colours: honeycomb,
   meadows, blossoms per honey type, fir, folk border, gold frame, winter, a friendly bee and more
-- 282 ready designs for blank labels (215 designs, 67 of them also in a version without the English
+- 306 ready designs for blank labels (239 designs, 67 of them also in a version without the English
   honey name, shown right after the original): from plain line art for laser printers to botanical,
   kraft paper, black and gold, poster, wedding and holiday labels. The "Praznične" filter shows 20
   designs for holidays and occasions, each also without English where it had any, "Nove" the 40
@@ -208,6 +210,7 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 - Import: drawings from Illustrator and PDF files vary a lot; tested with synthetic files and a few
   one page Illustrator files. Check every imported design before printing
 - Fonts from other makers than the built-in ones
+- Jar labels: the outline was measured from pictures (+/- 0.5 mm) and never compared with a real label or jar
 - Pre-printed sheets: the positions come from the public web tool of the association and the label outline is an
   estimate. They were never compared with a real sheet
 - Liqueur, mead, spirit and pollen: only basic checks, their labelling rules were not researched
