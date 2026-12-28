@@ -32,6 +32,7 @@ pub enum Icon {
     AlignMiddle,
     AlignBottom,
     Amphora,
+    Jar,
     Search,
     Check,
     Warn,
@@ -164,6 +165,14 @@ pub fn paint(p: &egui::Painter, r: Rect, icon: Icon, color: impl Into<Color32>) 
             arc(0.5, 1.1, 0.4, 0.42, PI * 1.25, PI * 1.75);
             line(&[(0.0, 0.46), (0.22, 0.8)]);
             line(&[(1.0, 0.46), (0.78, 0.8)]);
+        }
+        Icon::Jar => {
+            // trapez z izboklino zgoraj; zgornji in spodnji rob se na sredini spustita
+            let hill = (0..=12).map(|i| PI * (1.04 + 0.92 * i as f32 / 12.0)).map(|a| (0.5 + 0.17 * a.cos(), 0.31 + 0.19 * a.sin()));
+            let mut pts = vec![(0.05, 0.84), (0.11, 0.26)];
+            pts.extend(hill);
+            pts.extend([(0.89, 0.26), (0.95, 0.84), (0.72, 0.89), (0.5, 0.9), (0.28, 0.89), (0.05, 0.84), (0.06, 0.74)]);
+            line(&pts);
         }
         Icon::Search => {
             arc(0.43, 0.43, 0.31, 0.31, 0.0, 2.0 * PI);

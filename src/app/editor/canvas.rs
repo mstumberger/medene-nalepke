@@ -786,7 +786,7 @@ impl Canvas {
         }
         let started = Instant::now();
         // v predogledu po izrezu je videti samo izdelek, zato brez predlog
-        let references = if look.1 { String::new() } else { reference::svg(&d.template.references, (d.rendered.w, d.rendered.h), Some(assets)) };
+        let references = if look.1 { String::new() } else { reference::svg(&d.template.references, d.rendered.centred_size(), Some(assets)) };
         let image = match output::rasterize(&reference::label_preview(&d.rendered, &references, !look.0), density, false) {
             Ok(pm) => egui::ColorImage::from_rgba_premultiplied([pm.width() as usize, pm.height() as usize], pm.data()),
             Err(_) => egui::ColorImage::new([1, 1], Color32::TRANSPARENT),
@@ -1120,9 +1120,9 @@ impl Canvas {
 
 /// Rob preliva. Pri pravokotni nalepki brez zaobljenih vogalov je oster, kot ga nariše izris.
 fn bleed_outline(t: &Template) -> Vec<(f64, f64)> {
-    use crate::template::Shape::{Amphora, Ellipse, Rect as Square, Round};
+    use crate::template::Shape::{Amphora, Ellipse, Jar, Rect as Square, Round};
     match t.shape.sanitized() {
-        Round { bleed, .. } | Square { bleed, .. } | Ellipse { bleed, .. } => ops::outline(&t.shape, -bleed),
+        Round { bleed, .. } | Square { bleed, .. } | Ellipse { bleed, .. } | Jar { bleed, .. } => ops::outline(&t.shape, -bleed),
         Amphora { .. } => Vec::new(),
     }
 }

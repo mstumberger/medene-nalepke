@@ -783,6 +783,7 @@ impl AppState {
             LabelShape::Rect { width, height, corner_r } => Shape::Rect { width, height, corner_r, bleed: 0.0 },
             LabelShape::Ellipse { width, height } => Shape::Ellipse { width, height, bleed: 0.0 },
             LabelShape::Amphora { width } => Shape::Amphora { width, margin: 0.0 },
+            LabelShape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r } => Shape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r, bleed: 0.0 },
         };
         Some(format!(
             "Dizajn ({}) ne gre na to polo ({}).",
@@ -1284,8 +1285,8 @@ impl AppState {
                     return None;
                 }
                 let (_, r) = self.rendered(slot.as_ref()?)?;
-                let size = if r.w > 0.0 { (r.w, r.h) } else { (w, h) };
-                let refs = reference::svg(&design.template.references, size, Some(&assets));
+                let (size, around) = if r.w > 0.0 { ((r.w, r.h), r.centred_size()) } else { ((w, h), (w, h)) };
+                let refs = reference::svg(&design.template.references, around, Some(&assets));
                 Some(((cx - size.0 / 2.0, cy - size.1 / 2.0), refs))
             })
             .collect();

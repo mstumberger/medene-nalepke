@@ -352,10 +352,37 @@ pub enum Shape {
         #[serde(default)]
         bleed: f64,
     },
+    /// Nalepka za kozarec, ki se navzdol širi (`render::Jar`). Mere elementov v mm od središča okvirja
+    /// BREZ izbokline (y navzdol).
+    Jar {
+        /// širina pri spodnjih vogalih
+        width: f64,
+        /// višina brez izbokline
+        height: f64,
+        /// koliko je sredina zgornjega oziroma spodnjega roba nižje od njegovih koncev
+        #[serde(default)]
+        top_sag: f64,
+        #[serde(default)]
+        bottom_sag: f64,
+        #[serde(default)]
+        corner_r: f64,
+        /// polmer izbokline zgoraj na sredini; 0 = brez nje
+        #[serde(default)]
+        bump_r: f64,
+        #[serde(default)]
+        bleed: f64,
+    },
 }
 
+/// Izmerjene nalepke za kozarce »slovenski med« (brez preliva, z izboklino).
+pub const JAR_SIZES: [(&str, Shape); 3] = [
+    ("Velik (720 ml, 900 g)", Shape::Jar { width: 91.93, height: 57.58, top_sag: 1.22, bottom_sag: 1.93, corner_r: 2.0, bump_r: 13.01, bleed: 0.0 }),
+    ("Srednji (370 ml, 450 g)", Shape::Jar { width: 78.86, height: 49.39, top_sag: 0.97, bottom_sag: 1.57, corner_r: 2.0, bump_r: 11.13, bleed: 0.0 }),
+    ("Mali (212 ml, 250 g)", Shape::Jar { width: 68.82, height: 43.57, top_sag: 0.94, bottom_sag: 1.34, corner_r: 1.8, bump_r: 9.64, bleed: 0.0 }),
+];
+
 impl Shape {
-    /// Okrogla, pravokotna in ovalna: mere elementov so od središča nalepke.
+    /// Okrogla, pravokotna, ovalna in za kozarec: mere elementov so od središča nalepke.
     pub fn is_centred(&self) -> bool {
         !matches!(self, Shape::Amphora { .. })
     }
@@ -380,6 +407,18 @@ impl Shape {
                 Shape::Rect { width: w, height: h, corner_r: num(corner_r, 0.0, w.min(h) / 2.0, 0.0), bleed: bl(bleed) }
             }
             Shape::Ellipse { width, height, bleed } => Shape::Ellipse { width: side(width), height: side(height), bleed: bl(bleed) },
+            Shape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r, bleed } => {
+                let (w, h) = (side(width), side(height));
+                Shape::Jar {
+                    width: w,
+                    height: h,
+                    top_sag: num(top_sag, 0.0, h / 4.0, 0.0),
+                    bottom_sag: num(bottom_sag, 0.0, h / 4.0, 0.0),
+                    corner_r: num(corner_r, 0.0, w.min(h) / 4.0, 0.0),
+                    bump_r: num(bump_r, 0.0, w / 3.0, 0.0),
+                    bleed: bl(bleed),
+                }
+            }
         }
     }
 }
@@ -1481,7 +1520,7 @@ pub fn blank(shape: Shape, name: &str) -> Template {
             TextEl { place: Place::Arc, d: depth * 0.5, margin: 4.0, runs: vec![run(size(depth))], ..Default::default() }
         }
         Shape::Round { diameter: w, .. } => line(w * 0.8, run(size(w))),
-        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } => {
+        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } | Shape::Jar { width, height, .. } => {
             line(width * 0.85, run(size(width.min(height * 1.6))))
         }
     };
@@ -1545,7 +1584,7 @@ pub fn supported(el: &Element, shape: &Shape) -> bool {
 fn extent(shape: &Shape) -> (f64, f64) {
     match *shape {
         Shape::Round { diameter, .. } => (diameter, diameter),
-        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } => (width, height),
+        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } | Shape::Jar { width, height, .. } => (width, height),
         Shape::Amphora { width, margin } => (width, crate::render::Amph::new(width, margin).depth()),
     }
 }

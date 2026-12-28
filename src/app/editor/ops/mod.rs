@@ -1,7 +1,7 @@
 //! Čista dejanja urejevalnika nad `Template` in `Geom` (brez okna).
 //! Premiki in točke so v mm na strani nalepke (koordinate SVG, s prelivom), kakor `Geom`.
 use crate::model::{english_for, Fields};
-use crate::render::{Amph, Geom, Values};
+use crate::render::{Amph, Geom, Jar, Values};
 use crate::template::{Align, Caps, Element, Layer, Node, Place, RunDef, Shape, Stretch, Template, TextEl, MAX_FONT_MM, MAX_STRETCH, MIN_STRETCH};
 use crate::text;
 use std::f64::consts::PI;
@@ -55,7 +55,7 @@ fn finish(l: &mut Layer) {
 
 /// Pretvorba med merami elementov in točko na strani.
 pub enum Frame {
-    /// izhodišče = središče nalepke
+    /// izhodišče = središče nalepke (za kozarec: središče brez izbokline)
     Centred { ox: f64, oy: f64 },
     /// x = mm vzdolž loka od sredine, y = globina od zgornjega roba
     Amphora(Amph),
@@ -69,6 +69,10 @@ impl Frame {
                 Frame::Centred { ox: width / 2.0 + bleed, oy: height / 2.0 + bleed }
             }
             Shape::Amphora { width, margin } => Frame::Amphora(Amph::new(width, margin)),
+            Shape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r, bleed } => {
+                let g = Jar::new(width, height, top_sag, bottom_sag, corner_r, bump_r, bleed);
+                Frame::Centred { ox: g.cx, oy: g.cy }
+            }
         }
     }
     pub fn to_page(&self, x: f64, y: f64) -> (f64, f64) {
@@ -100,6 +104,9 @@ impl Frame {
 
 /// Velikost strani nalepke s prelivom (mm).
 pub fn page_size(shape: &Shape) -> (f64, f64) {
+    if let Some(g) = Jar::of(shape) {
+        return (g.page_w, g.page_h);
+    }
     match Frame::new(shape) {
         Frame::Centred { ox, oy } => (2.0 * ox, 2.0 * oy),
         Frame::Amphora(g) => (g.page_w, g.page_h),
@@ -120,6 +127,9 @@ fn ring(cx: f64, cy: f64, rx: f64, ry: f64) -> Vec<(f64, f64)> {
 /// Prazen, če od nalepke nič ne ostane.
 pub fn outline(shape: &Shape, inset: f64) -> Vec<(f64, f64)> {
     let shape = shape.sanitized();
+    if let Some(g) = Jar::of(&shape) {
+        return if g.fits(inset) { g.points(-inset) } else { Vec::new() };
+    }
     match (Frame::new(&shape), &shape) {
         (Frame::Centred { ox, oy }, Shape::Rect { width, height, corner_r, .. }) => {
             let (hw, hh) = (width / 2.0 - inset, height / 2.0 - inset);
@@ -187,8 +197,13 @@ impl Rect {
     }
 }
 
-/// Okvir nalepke, pomaknjen navznoter za `inset`.
+/// Okvir nalepke, pomaknjen navznoter za `inset`. Pri nalepki za kozarec je brez izbokline, da je
+/// njegova sredina izhodišče elementov.
 pub fn label_rect(shape: &Shape, inset: f64) -> Rect {
+    if let Some(g) = Jar::of(shape) {
+        let (hw, hh) = ((g.width / 2.0 - inset).max(0.0), (g.height / 2.0 - inset).max(0.0));
+        return Rect { x0: g.cx - hw, y0: g.cy - hh, x1: g.cx + hw, y1: g.cy + hh };
+    }
     let (w, h) = page_size(shape);
     bounds(outline(shape, inset)).unwrap_or(Rect { x0: w / 2.0, y0: h / 2.0, x1: w / 2.0, y1: h / 2.0 })
 }

@@ -9,6 +9,7 @@ pub mod data;
 pub mod enlarge;
 pub mod fonts;
 pub mod import;
+pub mod jar;
 mod ornaments;
 mod ornaments_art;
 mod ornaments_festive;

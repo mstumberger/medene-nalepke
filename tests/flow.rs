@@ -533,3 +533,56 @@ fn a_font_is_chosen_in_the_picker_and_undone() {
     assert_eq!(fonts(&ui), before);
     assert!(!ui.sees("Dobri pari") && ui.sees("Vsebina in slog"), "izbirnik zaprt, plast še izbrana");
 }
+
+/// Ploščica »Kozarci« je v vrsti s filtri in ne zmanjka je niti v ozkem oknu.
+#[test]
+fn gallery_has_a_filter_for_jars() {
+    for size in WINDOWS {
+        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), size, |_| {});
+        ui.click("1 Izberi");
+        let (chip, before, last) = (ui.at("Kozarci"), ui.at("Amfore"), ui.at("Z angleščino"));
+        assert!(before.right() < chip.left() && last.right() + 11.0 <= size.x, "{size:?}: {last:?}");
+        for sort in ["po imenu", "po zadnji uporabi"] {
+            assert!(!ui.at(sort).expand2(vec2(11.0, 6.0)).intersects(last.expand2(vec2(11.0, 6.0))), "{size:?}: {sort}");
+        }
+        // ime izbranega dizajna je lahko tudi zunaj kartic, zato šteje, da kartica izgine
+        let shown = |ui: &Ui| ui.texts().iter().filter(|(t, _)| t == "Klasična okrogla 60 mm").count();
+        let all = shown(&ui);
+        ui.click("Kozarci");
+        assert!(shown(&ui) < all, "{size:?}: {all}");
+    }
+}
+
+/// Čarovnik naredi nalepko za kozarec, urejevalnik jo odpre in pretvori v drugo obliko.
+#[test]
+fn a_label_for_a_jar_is_made_in_the_wizard_and_opens_in_the_editor() {
+    let mut ui = Ui::new("nov", |c| c.advanced = true);
+    ui.click("Po meri");
+    ui.click("Kozarec");
+    assert!(ui.sees("Velikost kozarca") && ui.sees("Velik (720 ml, 900 g)"));
+    ui.click("Velik (720 ml, 900 g)");
+    ui.click("Srednji (370 ml, 450 g)");
+    ui.click("Z izboklino zgoraj");
+    ui.click("Naprej");
+    assert!(ui.sees("Kozarec 79 x 49 mm"));
+    ui.click("Nazaj");
+    ui.click("Z izboklino zgoraj");
+    ui.click("Naprej");
+    assert!(ui.sees("Kozarec 79 x 57 mm"));
+    ui.click("Naprej");
+    ui.step(vec![Event::Text("Moj kozarec".into())]);
+    ui.click("Ustvari");
+    let made = ui.app.session().designs.iter().find(|d| d.name == "Moj kozarec").expect("dizajn je shranjen").template.clone();
+    let medene_nalepke::template::Shape::Jar { width, bump_r, bleed, .. } = made.shape else { panic!("{:?}", made.shape) };
+    assert_eq!((width, bump_r, bleed), (78.86, 11.13, 2.0));
+    // urejevalnik: mere na plošči in okno z oblikami
+    assert!(ui.sees("Kozarec 79 x 57 mm"), "{:?}", ui.texts());
+    ui.click("Format nalepke...");
+    ui.click("Pravokotna");
+    ui.click("Pretvori");
+    assert!(ui.sees("Pravokotna 90 x 55 mm"));
+    ui.click("Format nalepke...");
+    ui.click("Kozarec");
+    ui.click("Pretvori");
+    assert!(ui.sees("Kozarec 92 x 58 mm"));
+}
