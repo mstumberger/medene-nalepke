@@ -91,6 +91,7 @@ pub fn safe_width_at(shape: &Shape, y: f64) -> f64 {
         Shape::Ellipse { width, height, .. } => 2.0 * half(width, height),
         Shape::Rect { width, .. } => width - 2.0 * SAFE_MM,
         Shape::Amphora { width, .. } => width * 0.85,
+        Shape::Jar { .. } => Jar::of(shape).map_or(0.0, |g| g.width_at(y)) - 2.0 * SAFE_MM,
     };
     r3(w.max(5.0))
 }
@@ -99,7 +100,7 @@ pub fn safe_width_at(shape: &Shape, y: f64) -> f64 {
 pub fn default_radius(shape: &Shape) -> f64 {
     let side = match shape.sanitized() {
         Shape::Round { diameter, .. } => diameter,
-        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } => width.min(height),
+        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } | Shape::Jar { width, height, .. } => width.min(height),
         Shape::Amphora { width, .. } => width,
     };
     r3((side / 2.0 * 0.75).max(MIN_RADIUS_MM))
@@ -460,7 +461,39 @@ pub fn shape_params(shape: &mut Shape) -> Vec<Param<'_>> {
             vec![p("Širina", width, 10.0, 300.0, 0.5), p("Višina", height, 10.0, 300.0, 0.5), p("Preliv", bleed, 0.0, 10.0, 0.1)]
         }
         Shape::Amphora { width, margin } => vec![p("Širina zgoraj", width, 30.0, 200.0, 0.5), p("Rob okrog reza", margin, 0.0, 10.0, 0.1)],
+        Shape::Jar { width, height, bleed, .. } => {
+            vec![p("Širina", width, 10.0, 300.0, 0.5), p("Višina", height, 10.0, 300.0, 0.5), p("Preliv", bleed, 0.0, 10.0, 0.1)]
+        }
     }
+}
+
+/// Mere, ki sledijo širini nalepke za kozarec: ob spremembi širine ostanejo v istem razmerju.
+pub fn keep_ratio(before: f64, after: f64, rest: [&mut f64; 4]) {
+    if before > 0.0 && after > 0.0 && before != after && (after / before).is_finite() {
+        rest.into_iter().for_each(|v| *v = r5(*v * after / before));
+    }
+}
+
+/// Nalepki za kozarec, ki je bila prej široka `before` mm, prilagodi loka, vogale in izboklino; drugih
+/// oblik ne spremeni.
+pub fn follow_width(shape: &mut Shape, before: f64) {
+    if let Shape::Jar { width, top_sag, bottom_sag, corner_r, bump_r, .. } = shape {
+        keep_ratio(before, *width, [top_sag, bottom_sag, corner_r, bump_r]);
+    }
+}
+
+/// Širina nalepke za kozarec (drugod 0), za `follow_width`.
+pub fn jar_width(shape: &Shape) -> f64 {
+    if let Shape::Jar { width, .. } = shape { *width } else { 0.0 }
+}
+
+/// Nalepki za kozarec nastavi širino in v razmerju z njo druge mere razen višine.
+pub fn resize_jar(shape: &mut Shape, to: f64) {
+    let before = jar_width(shape);
+    if let Shape::Jar { width, .. } = shape {
+        *width = to;
+    }
+    follow_width(shape, before);
 }
 
 /// Mere notranje črte okrogle nalepke; satovje sega do nje.

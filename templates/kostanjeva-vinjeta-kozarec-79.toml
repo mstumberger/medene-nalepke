@@ -1,0 +1,126 @@
+name = "Kostanjeva vinjeta, srednji kozarec"
+description = "Svetel oval z dvojnim robom na temno kostanjevi podlagi"
+preview_kind = "Kostanjev med"
+
+[shape]
+kind = "jar"
+width = 78.86
+height = 49.39
+top_sag = 0.97
+bottom_sag = 1.57
+corner_r = 2.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#7A3F12"
+stops = [
+  { offset = 0.0, color = "#7A3F12" },
+  { offset = 1.0, color = "#4B2308" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 37.5
+ry = 23.2
+fill = "#F9E8C4"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 36.2
+ry = 21.9
+stroke = "#B9771F"
+stroke_width = 0.4
+
+[[element]]
+type = "image"
+file = "slika:kostanjev-list"
+x = -28.5
+y = -1.0
+w = 9.0
+h = 9.0
+rotation = -18.0
+
+[[element]]
+type = "image"
+file = "slika:kostanjev-list"
+x = 28.5
+y = -1.0
+w = 9.0
+h = 9.0
+rotation = 18.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -10.0
+max_width = 45.0
+runs = [
+  { text = "{vrsta}", font = "playfair-display", weight = 800, size = 6.6, color = "#3A1B06" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -3.0
+max_width = 47.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.6, color = "#3A1B06" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.4, color = "#3A1B06" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 2.0
+max_width = 47.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.3, color = "#3A1B06" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 5.0
+max_width = 47.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.3, color = "#3A1B06" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 8.0
+max_width = 47.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.3, color = "#3A1B06" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 11.0
+max_width = 47.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.3, color = "#3A1B06" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 14.5
+max_width = 40.0
+runs = [
+  { text = "{navodilo}", font = "source-sans-3", weight = 400, size = 2.05, color = "#3A1B06" },
+]

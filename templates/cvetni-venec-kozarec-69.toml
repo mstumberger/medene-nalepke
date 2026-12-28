@@ -1,0 +1,128 @@
+name = "Cvetni venček, mali kozarec"
+description = "Marjetica na izboklini in barvni cvetovi ob straneh na rumeni podlagi"
+preview_kind = "Cvetlični med"
+
+[shape]
+kind = "jar"
+width = 68.82
+height = 43.57
+top_sag = 0.94
+bottom_sag = 1.34
+corner_r = 1.8
+bump_r = 9.64
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFEFA6"
+stops = [
+  { offset = 0.0, color = "#FFEFA6" },
+  { offset = 1.0, color = "#FFD95C" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -20.9
+rx = 5.6
+ry = 5.6
+fill = "#FFFFFF"
+stroke = "#E5832A"
+stroke_width = 0.7
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = 0.0
+y = -20.8
+w = 7.8
+h = 9.2
+
+[[element]]
+type = "image"
+file = "slika:cesnjev-cvet"
+x = -27.2
+y = -10.5
+w = 8.5
+h = 8.5
+rotation = -15.0
+
+[[element]]
+type = "image"
+file = "slika:jablanov-cvet"
+x = 27.2
+y = -10.5
+w = 8.5
+h = 8.5
+rotation = 12.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -7.8
+max_width = 42.0
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 6.2, color = "#A8325F" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 0.2
+max_width = 56.0
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.6, color = "#46270A" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 700, size = 6.2, color = "#46270A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 4.6
+max_width = 56.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#46270A" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 7.35
+max_width = 56.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#46270A" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 10.1
+max_width = 56.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#46270A" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 12.85
+max_width = 56.0
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#46270A" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 16.1
+max_width = 56.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.05, color = "#46270A" },
+]

@@ -663,6 +663,9 @@ fn valid_sheet(s: &SheetDef) -> bool {
         LabelShape::Round { diameter } => [diameter, diameter],
         LabelShape::Rect { width, height, .. } | LabelShape::Ellipse { width, height } => [width, height],
         LabelShape::Amphora { width } => [width, width],
+        // mera z izboklino
+        LabelShape::Jar { width, height, .. } if width > 0.0 && height > 0.0 => [width, height.max(s.label.size().1)],
+        LabelShape::Jar { .. } => [0.0, 0.0],
     };
     // korak šteje le, če je v tej smeri več nalepk
     let cal = |c: &Calibration| finite(c) && (s.cols == 1 || c.pitch_x > 0.0) && (s.rows == 1 || c.pitch_y > 0.0);

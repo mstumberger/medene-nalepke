@@ -106,6 +106,12 @@ pub(super) fn outline(label: LabelShape, r: Rect, grow: f32) -> Vec<Pos2> {
             let bottom = (0..=32).rev().map(|i| at(g.r_in, angle(i)));
             top.chain(bottom).collect()
         }
+        LabelShape::Jar { .. } => {
+            let Some(g) = label.jar() else { return Vec::new() };
+            let k = f64::from(r.width()) / g.page_w.max(1.0);
+            let points = g.points(f64::from(grow) / k.max(1e-6));
+            points.into_iter().map(|(x, y)| r.min + egui::vec2((x * k) as f32, (y * k) as f32)).collect()
+        }
     }
 }
 

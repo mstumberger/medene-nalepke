@@ -1,0 +1,165 @@
+name = "Akacijeva črta, srednji kozarec"
+description = "Bela nalepka z rumenozelenimi črtami in čebelo na izboklini"
+preview_kind = "Akacijev med"
+
+[shape]
+kind = "jar"
+width = 78.86
+height = 49.39
+top_sag = 0.97
+bottom_sag = 1.57
+corner_r = 2.0
+bump_r = 11.13
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FEFEF7"
+stops = [
+  { offset = 0.0, color = "#FEFEF7" },
+  { offset = 1.0, color = "#FAFBE6" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -17.0
+w = 78.3
+h = 1.2
+fill = "#C5D445"
+points = [
+  { x = -0.4992, y = -0.5 },
+  { x = 0.4992, y = -0.5 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 23.6
+w = 82.49
+h = 5.99
+fill = "#C5D445"
+points = [
+  { x = -0.4994, y = -0.5 },
+  { x = 0.4994, y = -0.5 },
+  { x = 0.5, y = -0.2287 },
+  { x = 0.4691, y = 0.2474 },
+  { x = 0.4667, y = 0.2501 },
+  { x = 0.4593, y = 0.2582 },
+  { x = 0.4175, y = 0.3002 },
+  { x = 0.3758, y = 0.3382 },
+  { x = 0.334, y = 0.3721 },
+  { x = 0.2923, y = 0.4021 },
+  { x = 0.2505, y = 0.4281 },
+  { x = 0.2088, y = 0.45 },
+  { x = 0.167, y = 0.468 },
+  { x = 0.1253, y = 0.482 },
+  { x = 0.0835, y = 0.492 },
+  { x = 0.0418, y = 0.498 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.0418, y = 0.498 },
+  { x = -0.0835, y = 0.492 },
+  { x = -0.1253, y = 0.482 },
+  { x = -0.167, y = 0.468 },
+  { x = -0.2088, y = 0.45 },
+  { x = -0.2505, y = 0.4281 },
+  { x = -0.2923, y = 0.4021 },
+  { x = -0.334, y = 0.3721 },
+  { x = -0.3758, y = 0.3382 },
+  { x = -0.4175, y = 0.3002 },
+  { x = -0.4593, y = 0.2582 },
+  { x = -0.4667, y = 0.2501 },
+  { x = -0.4691, y = 0.2474 },
+  { x = -0.5, y = -0.2287 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -23.9
+rx = 6.2
+ry = 6.2
+fill = "#E5EF8A"
+stroke = "#2F3612"
+stroke_width = 0.5
+
+[[element]]
+type = "image"
+file = "slika:cebela-od-zgoraj-preprosta#2F3612"
+x = 0.0
+y = -23.9
+w = 9.8
+h = 8.2
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -9.4
+max_width = 66.0
+runs = [
+  { text = "{vrsta}", font = "raleway", weight = 800, size = 8.0, color = "#56661A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -2.0
+max_width = 66.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.7, color = "#2F3612" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.4, color = "#2F3612" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 3.3
+max_width = 66.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.4, color = "#2F3612" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 6.55
+max_width = 66.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.4, color = "#2F3612" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 9.8
+max_width = 66.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.4, color = "#2F3612" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 13.05
+max_width = 66.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.4, color = "#2F3612" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 16.8
+max_width = 68.0
+runs = [
+  { text = "{navodilo}", font = "source-sans-3", weight = 400, size = 2.1, color = "#2F3612" },
+]

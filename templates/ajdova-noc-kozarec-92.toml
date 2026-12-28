@@ -1,0 +1,189 @@
+name = "Ajdova noč, velik kozarec"
+description = "Češnjev cvet v belem krogu na izboklini, temna rjava in rožnate pike"
+preview_kind = "Ajdov med"
+
+[shape]
+kind = "jar"
+width = 91.93
+height = 57.58
+top_sag = 1.22
+bottom_sag = 1.93
+corner_r = 2.0
+bump_r = 13.01
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#3B1F24"
+stops = [
+  { offset = 0.0, color = "#3B1F24" },
+  { offset = 1.0, color = "#1F0E12" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -27.9
+rx = 8.0
+ry = 8.0
+fill = "#FFFFFF"
+stroke = "#F2B8C6"
+stroke_width = 0.5
+
+[[element]]
+type = "image"
+file = "slika:cesnjev-cvet"
+x = 0.0
+y = -27.9
+w = 12.0
+h = 12.0
+
+[[element]]
+type = "ellipse_shape"
+x = -39.5
+y = -3.0
+rx = 1.5
+ry = 1.5
+fill = "#F2A7BA"
+
+[[element]]
+type = "ellipse_shape"
+x = -30.0
+y = -23.0
+rx = 1.0
+ry = 1.0
+fill = "#FFFFFF"
+
+[[element]]
+type = "ellipse_shape"
+x = -39.0
+y = 5.0
+rx = 1.0
+ry = 1.0
+fill = "#F2A7BA"
+
+[[element]]
+type = "ellipse_shape"
+x = 39.5
+y = -3.0
+rx = 1.5
+ry = 1.5
+fill = "#FFFFFF"
+
+[[element]]
+type = "ellipse_shape"
+x = 30.0
+y = -23.0
+rx = 1.0
+ry = 1.0
+fill = "#F2A7BA"
+
+[[element]]
+type = "ellipse_shape"
+x = 39.0
+y = 5.0
+rx = 1.0
+ry = 1.0
+fill = "#FFFFFF"
+
+[[element]]
+type = "ellipse_shape"
+x = -39.0
+y = 17.0
+rx = 1.5
+ry = 1.5
+fill = "#F2A7BA"
+
+[[element]]
+type = "ellipse_shape"
+x = 39.0
+y = 17.0
+rx = 1.0
+ry = 1.0
+fill = "#FFFFFF"
+
+[[element]]
+type = "ellipse_shape"
+x = -36.0
+y = 22.5
+rx = 1.0
+ry = 1.0
+fill = "#F2A7BA"
+
+[[element]]
+type = "ellipse_shape"
+x = 36.0
+y = 22.5
+rx = 1.5
+ry = 1.5
+fill = "#FFFFFF"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -11.8
+runs = [
+  { text = "{vrsta}", font = "dancing-script", weight = 700, size = 10.1, color = "#F7BCCB" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -2.6
+max_width = 66.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.9, color = "#FFF1F0" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#FFF1F0" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 3.2
+max_width = 66.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#FFF1F0" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 6.85
+max_width = 66.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#FFF1F0" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 10.5
+max_width = 66.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.6, color = "#FFF1F0" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 14.15
+max_width = 66.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#FFF1F0" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 18.3
+max_width = 68.0
+runs = [
+  { text = "{navodilo}", font = "source-sans-3", weight = 400, size = 2.3, color = "#FFF1F0" },
+]

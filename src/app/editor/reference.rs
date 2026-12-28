@@ -12,7 +12,7 @@ use std::path::Path;
 fn label_width(t: &Template) -> f64 {
     match t.shape {
         Shape::Round { diameter, .. } => diameter,
-        Shape::Rect { width, .. } | Shape::Ellipse { width, .. } | Shape::Amphora { width, .. } => width,
+        Shape::Rect { width, .. } | Shape::Ellipse { width, .. } | Shape::Amphora { width, .. } | Shape::Jar { width, .. } => width,
     }
 }
 

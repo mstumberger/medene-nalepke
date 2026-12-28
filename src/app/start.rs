@@ -6,7 +6,7 @@ use super::thumbs::Thumbs;
 use crate::config::{read_limited, write_atomic, TemplateEntry};
 use crate::data::package;
 use crate::sheet::{LabelShape, SheetDef};
-use crate::template::{blank, blank_overprint, Shape, Template};
+use crate::template::{blank, blank_overprint, Shape, Template, JAR_SIZES};
 use eframe::egui::{self, RichText};
 
 /// Najmanjša širina kartice; kartice se raztegnejo čez vso vrstico.
@@ -32,13 +32,20 @@ fn mm(v: f64) -> String {
     s.strip_suffix(".0").unwrap_or(&s).replace('.', ",")
 }
 
-/// "Okrogla Ø60 mm", "Pravokotna 63,5 x 38,1 mm", "Amfora 78 mm".
+/// Dodatne besede, po katerih se najdejo dizajni in pole za kozarec.
+const JAR_WORDS: &str = "kozarec slovenski med czs jar";
+
+/// "Okrogla Ø60 mm", "Pravokotna 63,5 x 38,1 mm", "Amfora 78 mm", "Kozarec 92 x 66 mm" (z izboklino).
 pub fn shape_text(shape: &Shape) -> String {
     match shape.sanitized() {
         Shape::Round { diameter, .. } => format!("Okrogla Ø{} mm", mm(diameter)),
         Shape::Rect { width, height, .. } => format!("Pravokotna {} x {} mm", mm(width), mm(height)),
         Shape::Ellipse { width, height, .. } => format!("Ovalna {} x {} mm", mm(width), mm(height)),
         Shape::Amphora { width, .. } => format!("Amfora {} mm", mm(width)),
+        Shape::Jar { .. } => {
+            let (w, h) = LabelShape::of(shape).size();
+            format!("Kozarec {} x {} mm", mm(w.round()), mm(h.round()))
+        }
     }
 }
 
@@ -72,6 +79,7 @@ pub fn filter_sheets(sheets: &[SheetDef], query: &str) -> Vec<usize> {
                 LabelShape::Rect { .. } => format!("pravokotna rect {w}x{h} {w} {h}"),
                 LabelShape::Ellipse { .. } => format!("ovalna ellipse oval {w}x{h} {w} {h}"),
                 LabelShape::Amphora { .. } => "amfora amphora".to_string(),
+                LabelShape::Jar { .. } => format!("{JAR_WORDS} {w}x{h} {w} {h}"),
             };
             let all = fold(&format!("{} {} {} {} {shape}", s.vendor, s.code, s.id, s.name));
             words.iter().all(|word| all.contains(word))
@@ -101,7 +109,7 @@ pub const NEWEST: &[&str] = &[
 ];
 
 /// Širina (pt), od katere gredo ploščice s filtri in preklop razvrščanja v isto vrsto.
-const CHIPS_AND_SORT_W: f32 = 1270.0;
+const CHIPS_AND_SORT_W: f32 = 1385.0;
 
 /// Desno poravnan preklop razvrščanja.
 fn sort_switch(ui: &mut egui::Ui, s: &mut Session) {
@@ -123,6 +131,7 @@ pub enum ShapeFilter {
     Rect,
     Ellipse,
     Amphora,
+    Jar,
     /// samo vgrajeni dizajni za praznike, ne glede na obliko
     Festive,
     /// samo najnovejši vgrajeni dizajni, ne glede na obliko
@@ -132,8 +141,8 @@ pub enum ShapeFilter {
 }
 
 impl ShapeFilter {
-    pub const ALL: [ShapeFilter; 8] =
-        [ShapeFilter::All, ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Amphora, ShapeFilter::Festive, ShapeFilter::Newest, ShapeFilter::English];
+    pub const ALL: [ShapeFilter; 9] =
+        [ShapeFilter::All, ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Amphora, ShapeFilter::Jar, ShapeFilter::Festive, ShapeFilter::Newest, ShapeFilter::English];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -142,6 +151,7 @@ impl ShapeFilter {
             ShapeFilter::Rect => "Pravokotne",
             ShapeFilter::Ellipse => "Ovalne",
             ShapeFilter::Amphora => "Amfore",
+            ShapeFilter::Jar => "Kozarci",
             ShapeFilter::Festive => "Praznične",
             ShapeFilter::Newest => "Nove",
             ShapeFilter::English => "Z angleščino",
@@ -155,6 +165,7 @@ impl ShapeFilter {
             ShapeFilter::Rect => Icon::Rect,
             ShapeFilter::Ellipse => Icon::Ellipse,
             ShapeFilter::Amphora => Icon::Amphora,
+            ShapeFilter::Jar => Icon::Jar,
             ShapeFilter::Festive | ShapeFilter::Newest | ShapeFilter::English => return None,
         })
     }
@@ -175,6 +186,7 @@ impl ShapeFilter {
             ShapeFilter::Rect => matches!(shape, Shape::Rect { .. }),
             ShapeFilter::Ellipse => matches!(shape, Shape::Ellipse { .. }),
             ShapeFilter::Amphora => matches!(shape, Shape::Amphora { .. }),
+            ShapeFilter::Jar => matches!(shape, Shape::Jar { .. }),
             // priložnost, novost in prevod niso lastnosti oblike
             ShapeFilter::Festive | ShapeFilter::Newest | ShapeFilter::English => false,
         }
@@ -225,7 +237,13 @@ pub fn gallery_order<'a>(
         .iter()
         .filter(|d| {
             let kind = if d.template.overprint.is_some() { " predtiskane nalepke" } else { "" };
-            (query.is_empty() || fold(&format!("{}{kind}", d.name)).contains(&query)) && filter.matches_design(d)
+            let named = query.is_empty() || fold(&format!("{}{kind}", d.name)).contains(&query);
+            // za kozarec: vsaka beseda v imenu ali med dodatnimi besedami oblike
+            let jar = || {
+                let all = fold(&format!("{} {JAR_WORDS}", d.name));
+                matches!(d.template.shape, Shape::Jar { .. }) && query.split_whitespace().all(|word| all.contains(word))
+            };
+            (named || jar()) && filter.matches_design(d)
         })
         .collect();
     list.sort_by_cached_key(|d| {
@@ -243,6 +261,7 @@ enum CustomKind {
     Rect,
     Ellipse,
     Amphora,
+    Jar,
 }
 
 struct Custom {
@@ -252,12 +271,15 @@ struct Custom {
     height: f64,
     corner_r: f64,
     amphora: f64,
+    /// mesto v `JAR_SIZES` in ali ima nalepka za kozarec izboklino
+    jar: usize,
+    bump: bool,
     bleed: f64,
 }
 
 impl Default for Custom {
     fn default() -> Self {
-        Custom { kind: CustomKind::Round, diameter: 60.0, width: 70.0, height: 40.0, corner_r: 3.0, amphora: 78.0, bleed: NEW_BLEED }
+        Custom { kind: CustomKind::Round, diameter: 60.0, width: 70.0, height: 40.0, corner_r: 3.0, amphora: 78.0, jar: 0, bump: true, bleed: NEW_BLEED }
     }
 }
 
@@ -269,6 +291,16 @@ impl Custom {
             CustomKind::Rect => Shape::Rect { width: self.width, height: self.height, corner_r: self.corner_r, bleed },
             CustomKind::Ellipse => Shape::Ellipse { width: self.width, height: self.height, bleed },
             CustomKind::Amphora => Shape::Amphora { width: self.amphora, margin: 1.0 },
+            CustomKind::Jar => {
+                let mut shape = JAR_SIZES[self.jar.min(JAR_SIZES.len() - 1)].1.clone();
+                if let Shape::Jar { bump_r, bleed: edge, .. } = &mut shape {
+                    *edge = bleed;
+                    if !self.bump {
+                        *bump_r = 0.0;
+                    }
+                }
+                shape
+            }
         }
         .sanitized()
     }
@@ -282,6 +314,7 @@ fn sheet_shape(label: LabelShape) -> Shape {
         LabelShape::Rect { width, height, corner_r } => Shape::Rect { width, height, corner_r, bleed },
         LabelShape::Ellipse { width, height } => Shape::Ellipse { width, height, bleed },
         LabelShape::Amphora { width } => Shape::Amphora { width, margin: 1.0 },
+        LabelShape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r } => Shape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r, bleed },
     }
 }
 
@@ -794,6 +827,7 @@ fn format_step(ui: &mut egui::Ui, s: &Session, w: &mut Wizard, height: f32) {
             theme::choice(ui, &mut c.kind, CustomKind::Rect, "Pravokotna");
             theme::choice(ui, &mut c.kind, CustomKind::Ellipse, "Ovalna");
             theme::choice(ui, &mut c.kind, CustomKind::Amphora, "Amfora");
+            theme::choice(ui, &mut c.kind, CustomKind::Jar, "Kozarec");
         });
         egui::Grid::new("mere-nalepke").num_columns(2).spacing([16.0, 8.0]).show(ui, |ui| match c.kind {
             CustomKind::Round => {
@@ -809,6 +843,19 @@ fn format_step(ui: &mut egui::Ui, s: &Session, w: &mut Wizard, height: f32) {
                 number(ui, "Preliv", &mut c.bleed, 0.0, 10.0);
             }
             CustomKind::Amphora => number(ui, "Širina med zgornjima vogaloma", &mut c.amphora, 30.0, 120.0),
+            CustomKind::Jar => {
+                ui.label("Velikost kozarca");
+                theme::combo("velikost-kozarca").width(240.0).selected_text(JAR_SIZES[c.jar.min(JAR_SIZES.len() - 1)].0).show_ui(ui, |ui| {
+                    for (i, (name, _)) in JAR_SIZES.iter().enumerate() {
+                        ui.selectable_value(&mut c.jar, i, *name);
+                    }
+                });
+                ui.end_row();
+                ui.label("");
+                ui.checkbox(&mut c.bump, "Z izboklino zgoraj");
+                ui.end_row();
+                number(ui, "Preliv", &mut c.bleed, 0.0, 10.0);
+            }
         });
         ui.add_space((height - (ui.cursor().top() - top)).max(0.0));
         return;
@@ -837,8 +884,9 @@ fn sheet_list(ui: &mut egui::Ui, s: &Session, w: &mut Wizard, found: &[usize], h
             LabelShape::Rect { .. } => 1,
             LabelShape::Ellipse { .. } => 2,
             LabelShape::Amphora { .. } => 3,
+            LabelShape::Jar { .. } => 4,
         };
-        for (group, title) in ["Okrogle", "Pravokotne", "Ovalne", "Amfora"].iter().enumerate() {
+        for (group, title) in ["Okrogle", "Pravokotne", "Ovalne", "Amfora", "Kozarci"].iter().enumerate() {
             let rows: Vec<&SheetDef> = found.iter().map(|i| &s.sheets[*i]).filter(|x| kind(&x.label) == group).collect();
             if rows.is_empty() {
                 continue;

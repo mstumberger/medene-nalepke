@@ -1,0 +1,137 @@
+name = "Sončni cvet, velik kozarec"
+description = "Staro sonce na izboklini, sončno rumena in bela zaobljena ploskev"
+preview_kind = "Cvetlični med"
+
+[shape]
+kind = "jar"
+width = 91.93
+height = 57.58
+top_sag = 1.22
+bottom_sag = 1.93
+corner_r = 2.0
+bump_r = 13.01
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFD84A"
+stops = [
+  { offset = 0.0, color = "#FFD84A" },
+  { offset = 1.0, color = "#F7B928" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -27.9
+rx = 8.0
+ry = 8.0
+fill = "#FFF3B0"
+stroke = "#C96A0C"
+stroke_width = 0.5
+
+[[element]]
+type = "image"
+file = "slika:sonce-starinsko#8A3F06"
+x = 0.0
+y = -27.9
+w = 15.0
+h = 12.6
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 5.3
+w = 74.0
+h = 43.0
+corner_r = 7.0
+fill = "#FFFDF4"
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = -40.2
+y = 10.0
+w = 6.5
+h = 9.0
+rotation = -10.0
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = 40.2
+y = 10.0
+w = 6.5
+h = 9.0
+rotation = 10.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -7.0
+max_width = 66.0
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 8.6, color = "#B3470F" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 0.8
+max_width = 68.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.9, color = "#3E2206" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#3E2206" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 6.6
+max_width = 68.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#3E2206" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 10.3
+max_width = 68.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#3E2206" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 14.0
+max_width = 68.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.6, color = "#3E2206" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 17.7
+max_width = 68.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#3E2206" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 21.9
+max_width = 70.0
+runs = [
+  { text = "{navodilo}", font = "source-sans-3", weight = 400, size = 2.3, color = "#3E2206" },
+]

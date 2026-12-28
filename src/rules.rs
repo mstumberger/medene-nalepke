@@ -89,7 +89,7 @@ fn mm(v: f64) -> String {
 pub fn label_area_cm2(shape: &Shape) -> f64 {
     let mm2 = match shape.sanitized() {
         Shape::Round { diameter, .. } => std::f64::consts::PI * (diameter / 2.0).powi(2),
-        Shape::Rect { width, height, .. } => width * height,
+        Shape::Rect { width, height, .. } | Shape::Jar { width, height, .. } => width * height,
         Shape::Ellipse { width, height, .. } => std::f64::consts::PI * width * height / 4.0,
         Shape::Amphora { width, margin } => {
             let g = Amph::new(width, margin);

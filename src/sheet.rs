@@ -3,7 +3,7 @@
 //! Mere pol lahko pridejo iz uporabnikove datoteke, zato so nezaupljive: vsaka funkcija tu
 //! prenese tudi nesmiselne vrednosti (NaN, 0, ogromna mreža) brez panike.
 use crate::model::Fields;
-use crate::render::{ellipse_path, placeholder, rect_path, Amph, Rendered};
+use crate::render::{ellipse_path, placeholder, rect_path, Amph, Jar, Rendered};
 use crate::template::{num, Shape, Template, MAX_LABEL_MM};
 use crate::text::{self, Outline, Run};
 use serde::{Deserialize, Serialize};
@@ -172,10 +172,33 @@ pub enum LabelShape {
     Amphora {
         width: f64,
     },
+    /// za kozarec, ki se navzdol širi (glej `Shape::Jar`)
+    Jar {
+        width: f64,
+        /// višina brez izbokline
+        height: f64,
+        #[serde(default)]
+        top_sag: f64,
+        #[serde(default)]
+        bottom_sag: f64,
+        #[serde(default)]
+        corner_r: f64,
+        #[serde(default)]
+        bump_r: f64,
+    },
 }
 
 impl LabelShape {
-    /// Širina in višina reza v mm.
+    /// Geometrija nalepke za kozarec (brez preliva); `None` za druge oblike.
+    pub fn jar(&self) -> Option<Jar> {
+        match *self {
+            LabelShape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r } => {
+                Some(Jar::new(width, height, top_sag, bottom_sag, corner_r, bump_r, 0.0))
+            }
+            _ => None,
+        }
+    }
+    /// Širina in višina reza v mm, pri nalepki za kozarec skupaj z izboklino.
     pub fn size(&self) -> (f64, f64) {
         let s = |v: f64| num(v, 0.1, MAX_LABEL_MM, 1.0);
         match *self {
@@ -185,6 +208,7 @@ impl LabelShape {
                 let g = Amph::new(width, 0.0);
                 (g.page_w, g.page_h)
             }
+            LabelShape::Jar { .. } => self.jar().map_or((1.0, 1.0), |g| g.size()),
         }
     }
     /// Oblika reza za dano obliko dizajna.
@@ -194,6 +218,9 @@ impl LabelShape {
             Shape::Rect { width, height, corner_r, .. } => LabelShape::Rect { width, height, corner_r },
             Shape::Ellipse { width, height, .. } => LabelShape::Ellipse { width, height },
             Shape::Amphora { width, .. } => LabelShape::Amphora { width },
+            Shape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r, .. } => {
+                LabelShape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r }
+            }
         }
     }
     /// Obris reza (SVG pot) z levim zgornjim kotom v (0, 0).
@@ -204,6 +231,7 @@ impl LabelShape {
             LabelShape::Rect { corner_r, .. } => rect_path(hw, hh, hw, hh, num(corner_r, 0.0, hw.min(hh), 0.0)),
             LabelShape::Round { .. } | LabelShape::Ellipse { .. } => ellipse_path(hw, hh, hw, hh),
             LabelShape::Amphora { width } => Amph::new(width, 0.0).cut(),
+            LabelShape::Jar { .. } => self.jar().map_or(String::new(), |g| g.cut()),
         }
     }
 }
@@ -320,6 +348,11 @@ impl SheetDef {
         std::mem::discriminant(&self.label) == std::mem::discriminant(&other)
             && (w - ow).abs() <= FIT_MM + 1e-9
             && (h - oh).abs() <= FIT_MM + 1e-9
+            // enako visoka nalepka z izboklino in brez nje nista isti
+            && match (self.label.jar(), other.jar()) {
+                (Some(a), Some(b)) => (a.bump_above() - b.bump_above()).abs() <= FIT_MM + 1e-9,
+                _ => true,
+            }
     }
     /// Ali se dizajn sme natisniti na to polo: prave mere, na potiskane nalepke samo besedilo, samo
     /// besedilo pa ne na navaden list.
@@ -538,7 +571,7 @@ fn slot_clip(r: &Rendered, sheet: &SheetDef, cal: &Calibration) -> String {
         }
         // vrstice amfor so ugnezdene, zato pravokotnik s polovico koraka ne velja
         LabelShape::Amphora { .. } => format!(r#"<rect width="{:.3}" height="{:.3}"/>"#, r.w, r.h),
-        LabelShape::Rect { .. } | LabelShape::Ellipse { .. } => {
+        LabelShape::Rect { .. } | LabelShape::Ellipse { .. } | LabelShape::Jar { .. } => {
             let (w, h) = (r.w.min(px), r.h.min(py));
             format!(r#"<rect x="{:.3}" y="{:.3}" width="{w:.3}" height="{h:.3}"/>"#, (r.w - w) / 2.0, (r.h - h) / 2.0)
         }
@@ -651,7 +684,7 @@ pub fn compose_styled(
         let _ = writeln!(s, r##"<rect width="{}" height="{}" fill="#FFFFFF"/>"##, page.0, page.1);
         let d = sheet.label.outline();
         let (w, h) = sheet.label.size();
-        let under = placeholder(&d, w, h);
+        let under = placeholder(&d, w, h, sheet.label.jar().map_or(0.0, |g| g.bump_above()));
         for (i, (x, y)) in sheet.slot_origins(&cal).into_iter().enumerate() {
             let overprint = job_slots.get(i).and_then(Option::as_ref).is_some_and(|r| r.rendered.overprint);
             let _ = if sheet.preprinted || overprint {
@@ -747,8 +780,12 @@ fn footer_lines(sheet: &SheetDef, cal: &Calibration) -> Vec<String> {
     lines
 }
 
-/// Levi rob reza na polovici višine (od leve stranice okvirja nalepke): pri amfori je stranica poševna.
+/// Levi rob reza na polovici višine (od leve stranice okvirja nalepke): pri amfori in nalepki za
+/// kozarec je stranica poševna.
 fn left_edge(shape: &LabelShape) -> f64 {
+    if let Some(g) = shape.jar() {
+        return g.left_at(g.page_h / 2.0 - g.cy);
+    }
     let LabelShape::Amphora { width } = *shape else { return 0.0 };
     let g = Amph::new(width, 0.0);
     let ((x1, y1), (x2, y2)) = (g.pt(g.r_out, -g.half), g.pt(g.r_in, -g.half));
@@ -774,13 +811,15 @@ pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
     let everywhere = small >= 30.0;
     let cross = 3f64.min(small / 4.0);
     let side = left_edge(&sheet.label);
+    // sredina zgornjega roba nalepke za kozarec je nižje od vogalov
+    let lower = sheet.label.jar().map_or(0.0, |g| g.top_at_axis());
     let name_size = (small / 6.0).clamp(1.8, 4.5);
     for (i, (left, top)) in sheet.slot_origins(cal).into_iter().enumerate() {
         let (x, y) = (left + w / 2.0, top + h / 2.0);
         let (col, row) = (i as u32 % sheet.cols, i as u32 / sheet.cols);
         let red = everywhere || col == 0 || col + 1 == sheet.cols;
         let blue = everywhere || row == 0 || row + 1 == sheet.rows;
-        let edge = left + side;
+        let (edge, rim) = (left + side, top + lower);
         let _ = writeln!(s, r##"<path transform="translate({left:.3},{top:.3})" d="{outline}" fill="none" stroke="#000" stroke-width="0.2"/>"##);
         let _ = writeln!(s, r##"<path d="M{:.2},{y:.2} H{:.2} M{x:.2},{:.2} V{:.2}" stroke="#000" stroke-width="0.2"/>"##, x - cross, x + cross, y - cross, y + cross);
         for k in -n..=n {
@@ -788,7 +827,7 @@ pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
             let kk = k as f64;
             if red {
                 // vodoravne črtice okrog zgornjega roba nalepke
-                let _ = writeln!(s, r##"<path d="M{:.2},{:.2} H{:.2}" stroke="#c00" stroke-width="0.15"/>"##, x - half, top + kk, x + half);
+                let _ = writeln!(s, r##"<path d="M{:.2},{:.2} H{:.2}" stroke="#c00" stroke-width="0.15"/>"##, x - half, rim + kk, x + half);
             }
             if blue {
                 // navpične črtice okrog levega roba nalepke
@@ -797,7 +836,7 @@ pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
         }
         for (k, t) in [(-n, format!("+{n}")), (0, "0".into()), (n, format!("-{n}"))] {
             if red {
-                s.push_str(&label(&t, x + 3.2, top + k as f64 + 0.6, 1.9, false));
+                s.push_str(&label(&t, x + 3.2, rim + k as f64 + 0.6, 1.9, false));
             }
             if blue {
                 s.push_str(&label(&t, edge + k as f64, y + 4.2, 1.9, true));
@@ -810,7 +849,7 @@ pub fn test_page_svg(sheet: &SheetDef, cal: &Calibration) -> String {
         }
         if red {
             let name = row_name(row as usize);
-            let text = tinted(&name, x - 2.6 - name_size * 0.35, top + 0.6 + name_size * 0.7, name_size, true, "#cc0000");
+            let text = tinted(&name, x - 2.6 - name_size * 0.35, rim + 0.6 + name_size * 0.7, name_size, true, "#cc0000");
             let _ = writeln!(s, r#"<g class="vrstica" aria-label="{name}">{text}</g>"#);
         }
     }

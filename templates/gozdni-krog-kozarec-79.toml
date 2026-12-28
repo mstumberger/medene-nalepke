@@ -1,0 +1,124 @@
+name = "Gozdni krog, srednji kozarec"
+description = "Drevo v krogu na izboklini, mahovo zelena in svetla podlaga"
+preview_kind = "Gozdni med"
+
+[shape]
+kind = "jar"
+width = 78.86
+height = 49.39
+top_sag = 0.97
+bottom_sag = 1.57
+corner_r = 2.0
+bump_r = 11.13
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#EDEBD0"
+stops = [
+  { offset = 0.0, color = "#EDEBD0" },
+  { offset = 1.0, color = "#DAD9AE" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -13.05
+w = 79.27
+h = 10.9
+fill = "#4C5A22"
+points = [
+  { x = -0.4924, y = -0.5 },
+  { x = 0.4924, y = -0.5 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -23.9
+rx = 6.3
+ry = 6.3
+fill = "#F4EFD2"
+stroke = "#4C5A22"
+stroke_width = 0.9
+
+[[element]]
+type = "image"
+file = "slika:drevo-okroglo#3B2A10"
+x = 0.0
+y = -23.9
+w = 9.6
+h = 10.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -10.6
+max_width = 66.0
+runs = [
+  { text = "{vrsta}", font = "zilla-slab", weight = 700, size = 7.4, color = "#FFF3C4" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -1.0
+max_width = 66.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.7, color = "#26300F" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.4, color = "#26300F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 4.3
+max_width = 66.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.4, color = "#26300F" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 7.55
+max_width = 66.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.4, color = "#26300F" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 10.8
+max_width = 66.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.4, color = "#26300F" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 14.05
+max_width = 66.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.4, color = "#26300F" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 17.8
+max_width = 68.0
+runs = [
+  { text = "{navodilo}", font = "source-sans-3", weight = 400, size = 2.1, color = "#26300F" },
+]

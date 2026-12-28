@@ -1,0 +1,167 @@
+name = "Akacijeva čebela, velik kozarec"
+description = "Čebela v krogu na izboklini, svetla podlaga in rumenozelen spodnji pas"
+preview_kind = "Akacijev med"
+
+[shape]
+kind = "jar"
+width = 91.93
+height = 57.58
+top_sag = 1.22
+bottom_sag = 1.93
+corner_r = 2.0
+bump_r = 13.01
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FCFCEF"
+stops = [
+  { offset = 0.0, color = "#FCFCEF" },
+  { offset = 1.0, color = "#F4F7D8" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -27.9
+rx = 8.0
+ry = 8.0
+fill = "#E5EC9C"
+stroke = "#7C8F2A"
+stroke_width = 0.5
+
+[[element]]
+type = "image"
+file = "slika:cebela-od-zgoraj-preprosta#2C330E"
+x = 0.0
+y = -27.9
+w = 12.6
+h = 10.2
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -12.2
+max_width = 72.0
+runs = [
+  { text = "{vrsta}", font = "quicksand", weight = 700, size = 9.0, color = "#4C5C12" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -3.8
+max_width = 76.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.9, color = "#2C330E" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#2C330E" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 2.0
+max_width = 76.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2C330E" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 5.65
+max_width = 76.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2C330E" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 9.3
+max_width = 76.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.6, color = "#2C330E" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 12.95
+max_width = 76.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#2C330E" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 17.1
+max_width = 80.0
+runs = [
+  { text = "{navodilo}", font = "source-sans-3", weight = 400, size = 2.3, color = "#2C330E" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 26.74
+w = 95.53
+h = 7.89
+fill = "#D3DE6A"
+points = [
+  { x = -0.4987, y = -0.5 },
+  { x = 0.4987, y = -0.5 },
+  { x = 0.5, y = -0.0946 },
+  { x = 0.4718, y = 0.2644 },
+  { x = 0.4593, y = 0.2771 },
+  { x = 0.4175, y = 0.3158 },
+  { x = 0.3758, y = 0.3508 },
+  { x = 0.334, y = 0.3821 },
+  { x = 0.2923, y = 0.4097 },
+  { x = 0.2505, y = 0.4337 },
+  { x = 0.2088, y = 0.4539 },
+  { x = 0.167, y = 0.4705 },
+  { x = 0.1253, y = 0.4834 },
+  { x = 0.0835, y = 0.4926 },
+  { x = 0.0418, y = 0.4982 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.0418, y = 0.4982 },
+  { x = -0.0835, y = 0.4926 },
+  { x = -0.1253, y = 0.4834 },
+  { x = -0.167, y = 0.4705 },
+  { x = -0.2088, y = 0.4539 },
+  { x = -0.2505, y = 0.4337 },
+  { x = -0.2923, y = 0.4097 },
+  { x = -0.334, y = 0.3821 },
+  { x = -0.3758, y = 0.3508 },
+  { x = -0.4175, y = 0.3158 },
+  { x = -0.4593, y = 0.2771 },
+  { x = -0.4718, y = 0.2644 },
+  { x = -0.5, y = -0.0946 },
+]
+
+[[element]]
+type = "image"
+file = "slika:akacija#8A9C2E"
+x = -35.0
+y = 9.0
+w = 10.0
+h = 20.0
+rotation = -14.0
+
+[[element]]
+type = "image"
+file = "slika:akacija#8A9C2E"
+x = 35.0
+y = 9.0
+w = 10.0
+h = 20.0
+rotation = 14.0

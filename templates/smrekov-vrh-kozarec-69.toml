@@ -1,0 +1,117 @@
+name = "Smrekov vrh, mali kozarec"
+description = "Smreka na izboklini, temno zelena podlaga in medeno rumena ploskev"
+preview_kind = "Smrekov med"
+
+[shape]
+kind = "jar"
+width = 68.82
+height = 43.57
+top_sag = 0.94
+bottom_sag = 1.34
+corner_r = 1.8
+bump_r = 9.64
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#17412C"
+stops = [
+  { offset = 0.0, color = "#17412C" },
+  { offset = 1.0, color = "#0D2A1C" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = -20.9
+rx = 5.6
+ry = 5.6
+fill = "#F5D27A"
+
+[[element]]
+type = "image"
+file = "slika:smreka-crna#10271A"
+x = 0.0
+y = -20.9
+w = 7.4
+h = 9.2
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 4.8
+w = 58.0
+h = 25.6
+corner_r = 3.0
+fill = "#F7E3A6"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -8.8
+max_width = 50.0
+runs = [
+  { text = "{VRSTA}", font = "oswald", weight = 700, size = 5.6, color = "#F5D27A", tracking = 0.02 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -2.8
+max_width = 52.0
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.6, color = "#10271A" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 700, size = 6.2, color = "#10271A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 1.4
+max_width = 52.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#10271A" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 4.0
+max_width = 52.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#10271A" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 6.6
+max_width = 52.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#10271A" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 9.2
+max_width = 52.0
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#10271A" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 12.3
+max_width = 52.0
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.05, color = "#10271A" },
+]

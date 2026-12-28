@@ -139,7 +139,7 @@ fn read_limited(path: &Path) -> Result<Vec<u8>, String> {
 fn half(shape: &Shape) -> (f64, f64) {
     match *shape {
         Shape::Round { diameter, .. } => (diameter / 2.0, diameter / 2.0),
-        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } => (width / 2.0, height / 2.0),
+        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } | Shape::Jar { width, height, .. } => (width / 2.0, height / 2.0),
         Shape::Amphora { width, .. } => (width / 2.0, width / 4.0),
     }
 }

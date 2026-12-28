@@ -29,6 +29,7 @@ const FORMATS: &[(&str, Shape)] = &[
     ("Pravokotna", Shape::Rect { width: 90.0, height: 55.0, corner_r: 3.0, bleed: 2.0 }),
     ("Ovalna", Shape::Ellipse { width: 80.0, height: 55.0, bleed: 2.0 }),
     ("Amfora", Shape::Amphora { width: 78.0, margin: 1.0 }),
+    ("Kozarec", Shape::Jar { width: 91.93, height: 57.58, top_sag: 1.22, bottom_sag: 1.93, corner_r: 2.0, bump_r: 0.0, bleed: 2.0 }),
 ];
 
 /// Decimalna vejica, brez odvečnih ničel, največ `max` mest.
@@ -159,9 +160,11 @@ impl Props {
             });
             // isto polje kot pri merah dizajna, spremembe veljajo šele ob potrditvi
             let mut unused = Change::new(ch.rendered, Vec::new());
+            let width = ops::jar_width(&target);
             for p in ops::shape_params(&mut target) {
                 number(ui, p, &mut unused, "Format nalepke");
             }
+            ops::follow_width(&mut target, width);
             let dropped = convert(t, &target).1;
             if !dropped.is_empty() {
                 theme::notice(ui, theme::Tone::Warn, &format!("Te plasti bodo odstranjene: {}.", dropped.join(", ")));
@@ -1223,9 +1226,11 @@ fn document(ui: &mut egui::Ui, s: &Session, ed: &mut Editing, t: &mut Template, 
 
     heading(ui, "Nalepka");
     ui.label(theme::muted(shape_text(&t.shape)));
+    let width = ops::jar_width(&t.shape);
     for p in ops::shape_params(&mut t.shape) {
         number(ui, p, ch, "Velikost nalepke");
     }
+    ops::follow_width(&mut t.shape, width);
     ui.add(egui::Label::new(theme::muted("Sprememba velikosti ne premakne plasti. Preliv je barva čez rob reza, da po izrezu ni belih robov.")).wrap());
     if ui.button("Format nalepke...").on_hover_text("Druga oblika ali velikost, plasti se preračunajo").clicked() {
         ui.data_mut(|d| d.insert_temp(Id::new(FORMAT_ASKED), true));

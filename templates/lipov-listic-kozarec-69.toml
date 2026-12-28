@@ -1,0 +1,135 @@
+name = "Lipov listič, mali kozarec"
+description = "Velik lipov list v kotu in levo poravnani podatki na svetlo zeleni podlagi"
+preview_kind = "Lipov med"
+
+[shape]
+kind = "jar"
+width = 68.82
+height = 43.57
+top_sag = 0.94
+bottom_sag = 1.34
+corner_r = 1.8
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F2F7D0"
+stops = [
+  { offset = 0.0, color = "#F2F7D0" },
+  { offset = 1.0, color = "#DFEBA4" },
+]
+
+[[element]]
+type = "image"
+file = "slika:lipov-list#8FAE2E"
+x = 22.5
+y = 4.0
+w = 17.0
+h = 25.0
+rotation = 24.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -12.0
+x = -29.0
+max_width = 54.0
+align = "left"
+runs = [
+  { text = "{vrsta}", font = "nunito", weight = 900, size = 6.6, color = "#27400F" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -29.0
+y1 = -9.0
+x2 = 2.0
+y2 = -9.0
+stroke = "#B89B1E"
+stroke_width = 0.7
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -3.6
+x = -29.0
+max_width = 42.0
+align = "left"
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.6, color = "#27400F" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 700, size = 6.2, color = "#27400F" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 0.8
+x = -29.0
+max_width = 42.0
+align = "left"
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#27400F" },
+]
+
+[[element]]
+type = "text"
+id = "origin"
+place = "line"
+y = 3.5
+x = -29.0
+max_width = 42.0
+align = "left"
+runs = [
+  { text = "Država porekla: {drzava}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#27400F" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = 6.2
+x = -29.0
+max_width = 42.0
+align = "left"
+runs = [
+  { text = "{lot}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#27400F" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 8.9
+x = -29.0
+max_width = 42.0
+align = "left"
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 600, size = 2.3, color = "#27400F" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 11.6
+x = -29.0
+max_width = 42.0
+align = "left"
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.3, color = "#27400F" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 14.8
+x = -29.0
+max_width = 42.0
+align = "left"
+runs = [
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.05, color = "#27400F" },
+]

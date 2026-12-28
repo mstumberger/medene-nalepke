@@ -10,7 +10,8 @@ use crate::data::log;
 use crate::output::Format;
 use crate::model::Group;
 use crate::sheet::{Calibration, LabelShape, SheetDef, A4_H, A4_W};
-use crate::template::Fixed;
+use crate::app::editor::ops;
+use crate::template::{Fixed, JAR_SIZES};
 use eframe::egui::{self, RichText};
 use std::ops::RangeInclusive;
 use std::path::PathBuf;
@@ -118,12 +119,20 @@ fn label_fields(ui: &mut egui::Ui, label: &mut LabelShape) {
         LabelShape::Rect { corner_r, .. } => corner_r,
         _ => 2.0,
     };
+    // loka in vogali v razmerju z veliko nalepko za kozarec; izboklino uporabnik vpiše
+    let mut jar = JAR_SIZES[0].1.clone();
+    ops::resize_jar(&mut jar, w);
+    let jar = match LabelShape::of(&jar) {
+        LabelShape::Jar { top_sag, bottom_sag, corner_r, .. } => LabelShape::Jar { width: w, height: h, top_sag, bottom_sag, corner_r, bump_r: 0.0 },
+        other => other,
+    };
     ui.label("Oblika");
     ui.horizontal(|ui| {
         let options = [
             ("Pravokotna", LabelShape::Rect { width: w, height: h, corner_r: corner }),
             ("Okrogla", LabelShape::Round { diameter: w }),
             ("Ovalna", LabelShape::Ellipse { width: w, height: h }),
+            ("Kozarec", jar),
         ];
         for (text, value) in options {
             let same = std::mem::discriminant(label) == std::mem::discriminant(&value);
@@ -145,6 +154,13 @@ fn label_fields(ui: &mut egui::Ui, label: &mut LabelShape) {
             millimetres(ui, "Višina", height, 5.0..=300.0);
         }
         LabelShape::Amphora { .. } => {}
+        LabelShape::Jar { width, height, top_sag, bottom_sag, corner_r, bump_r } => {
+            let before = *width;
+            millimetres(ui, "Širina spodaj", width, 5.0..=300.0);
+            ops::keep_ratio(before, *width, [top_sag, bottom_sag, corner_r, bump_r]);
+            millimetres(ui, "Višina brez izbokline", height, 5.0..=300.0);
+            millimetres(ui, "Polmer izbokline (0 = brez)", bump_r, 0.0..=100.0);
+        }
     }
 }
 

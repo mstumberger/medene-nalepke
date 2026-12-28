@@ -2,6 +2,7 @@
 use crate::barcode;
 use crate::clipart;
 use crate::pyrand::PyRandom;
+pub use crate::jar::Jar;
 use crate::template::*;
 use crate::text::{self, Outline, Run};
 use base64::Engine;
@@ -108,7 +109,14 @@ impl Rendered {
             Shape::Rect { width, height, corner_r, .. } => rect_path(cx, cy, width / 2.0 + d, height / 2.0 + d, corner_r + d),
             Shape::Ellipse { width, height, .. } => offset_ellipse(cx, cy, width / 2.0, height / 2.0, d),
             Shape::Amphora { width, margin } => Amph::new(width, margin).inset_path(-d, -d, -d),
+            Shape::Jar { .. } => Jar::of(&self.shape).map_or(String::new(), |g| g.grown(d)),
         }
+    }
+
+    /// Mere okvirja z levim zgornjim kotom v (0, 0), ki ima na sredini izhodišče elementov. Izboklina
+    /// nalepke za kozarec stran podaljša samo navzgor, zato to ni vedno sredina strani.
+    pub fn centred_size(&self) -> (f64, f64) {
+        Jar::of(&self.shape).map_or((self.w, self.h), |g| (2.0 * g.cx, 2.0 * g.cy))
     }
 
     /// Samostojen SVG ene nalepke. `clip_to_cut`: pokaži samo to, kar ostane po izrezu.
@@ -177,7 +185,7 @@ impl Rendered {
 /// Preliv oblike v mm.
 pub fn bleed_of(shape: &Shape) -> f64 {
     match *shape {
-        Shape::Round { bleed, .. } | Shape::Rect { bleed, .. } | Shape::Ellipse { bleed, .. } => bleed,
+        Shape::Round { bleed, .. } | Shape::Rect { bleed, .. } | Shape::Ellipse { bleed, .. } | Shape::Jar { bleed, .. } => bleed,
         Shape::Amphora { margin, .. } => margin,
     }
 }
@@ -635,21 +643,28 @@ pub struct Fit {
 pub fn text_fit(t: &Template, idx: usize, v: &Values) -> Option<Fit> {
     let el = t.elements.get(idx)?.el.sanitized();
     let Element::Text(te) = &el else { return None };
-    let room = match t.shape.sanitized() {
+    let shape = t.shape.sanitized();
+    let room = match shape {
         Shape::Amphora { width, margin } => amphora_room(&Amph::new(width, margin), te),
-        _ => centred_room(te),
+        _ => centred_room(te, Jar::of(&shape).as_ref()),
     };
     let l = lay(te, v, room, &mut Vec::new())?;
     Some(Fit { condense: l.condense, scale: l.scale, width: l.total, full: l.total / (l.condense * l.scale), ink: l.ink })
 }
 
-/// Prostor za besedilo po obliki nalepke (okrogla, pravokotna, ovalna).
-fn centred_room(te: &TextEl) -> Option<f64> {
+/// Odmik besedila brez svoje širine od stranic nalepke za kozarec in najmanjši prostor zanj (mm).
+const JAR_TEXT_MARGIN: f64 = 2.0;
+const JAR_LEAST_ROOM: f64 = 5.0;
+
+/// Prostor za besedilo po obliki nalepke (okrogla, pravokotna, ovalna, za kozarec).
+fn centred_room(te: &TextEl, jar: Option<&Jar>) -> Option<f64> {
     match te.place {
         Place::Line | Place::Arc => {
             let mut lim = f64::INFINITY;
             if te.max_width > 0.0 {
                 lim = lim.min(te.max_width);
+            } else if let Some(g) = jar {
+                lim = (g.text_width_at(te.y) - 2.0 * JAR_TEXT_MARGIN).max(JAR_LEAST_ROOM);
             }
             if te.fit_r > 0.0 {
                 lim = lim.min(chord(te.fit_y, te.fit_r));
@@ -899,16 +914,16 @@ pub fn render(t: &Template, v: &Values, o: &Options) -> Rendered {
             r.body = format!("<g transform=\"translate({dx:.3},{dy:.3})\">\n{}</g>\n", r.body);
         }
         r.overprint = true;
-        r.placeholder = placeholder(&r.cut, r.w, r.h);
+        r.placeholder = placeholder(&r.cut, r.w, r.h, Jar::of(&t.shape).map_or(0.0, |g| g.bump_above()));
     }
     r
 }
 
 /// Nevtralna podlaga za zaslon: siv obris nalepke in črtkano območje z napisom "predtiskano".
-/// Namenoma ne kaže nobene prave nalepke.
-pub(crate) fn placeholder(cut: &str, w: f64, h: f64) -> String {
-    let (bw, bh) = (w * 0.56, h * 0.17);
-    let (x0, y0) = ((w - bw) / 2.0, h * 0.07);
+/// Namenoma ne kaže nobene prave nalepke. `bump` je višina izbokline, pod katero se območje začne.
+pub(crate) fn placeholder(cut: &str, w: f64, h: f64, bump: f64) -> String {
+    let (bw, bh) = (w * 0.56, (h - bump) * 0.17);
+    let (x0, y0) = ((w - bw) / 2.0, bump + (h - bump) * 0.07);
     let mut s = format!(r##"<path d="{cut}" fill="#F1F1F1" stroke="#B5B5B5" stroke-width="0.3"/>"##);
     let mut d = String::new();
     // poševne črte, odrezane na robovih območja
@@ -1246,6 +1261,7 @@ fn inset_outline(shape: &Shape, cx: f64, cy: f64, (top, bottom, side): (f64, f64
     let (hw, hh, corner, ellipse) = match *shape {
         Shape::Rect { width, height, corner_r, .. } => (width / 2.0, height / 2.0, corner_r, false),
         Shape::Ellipse { width, height, .. } => (width / 2.0, height / 2.0, 0.0, true),
+        Shape::Jar { .. } => return Jar::of(shape).map(|g| (g.inset_points((top, bottom, side)), g.inset_path((top, bottom, side)))).unwrap_or_default(),
         _ => return (Vec::new(), String::new()),
     };
     // od nalepke mora vedno še kaj ostati
@@ -1336,7 +1352,7 @@ fn outline_bee_geom(cx: f64, cy: f64, s: f64) -> Geom {
     span_box(cx - 2.38 * s, cy - 2.49 * s, cx + 2.38 * s, cy + 2.14 * s)
 }
 
-// ---------- okrogla, pravokotna, ovalna ----------
+// ---------- okrogla, pravokotna, ovalna, za kozarec ----------
 
 fn chord(dy: f64, r: f64) -> f64 {
     2.0 * (r * r - dy * dy).max(0.0).sqrt()
@@ -1348,12 +1364,16 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
     // polovični meri reza in preliv
     let (hw, hh, bleed) = match t.shape {
         Shape::Round { diameter, bleed, .. } => (diameter / 2.0, diameter / 2.0, bleed),
-        Shape::Rect { width, height, bleed, .. } | Shape::Ellipse { width, height, bleed } => (width / 2.0, height / 2.0, bleed),
+        Shape::Rect { width, height, bleed, .. } | Shape::Ellipse { width, height, bleed } | Shape::Jar { width, height, bleed, .. } => {
+            (width / 2.0, height / 2.0, bleed)
+        }
         Shape::Amphora { width, .. } => (width / 2.0, width / 2.0, 0.0),
     };
+    let jar = Jar::of(&t.shape);
     let is_round = t.is_round();
-    // središče nalepke na strani
-    let (cx, cy) = (hw + bleed, hh + bleed);
+    // izhodišče elementov na strani in višina strani: izboklina stran podaljša samo navzgor
+    let (cx, cy) = (hw + bleed, hh + bleed + jar.map_or(0.0, |g| g.bump_above()));
+    let page_h = cy + (hh + bleed);
     let ptc = |r: f64, th: f64| (cx + r * th.sin(), cy - r * th.cos());
     let cut = match t.shape {
         Shape::Rect { corner_r, .. } => rect_path(cx, cy, hw, hh, corner_r),
@@ -1361,6 +1381,7 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
             "M{:.3},{cy:.3} A{hw},{hw} 0 1 1 {:.3},{cy:.3} A{hw},{hw} 0 1 1 {:.3},{cy:.3} Z",
             cx - hw, cx + hw, cx - hw
         ),
+        Shape::Jar { .. } => jar.map_or(String::new(), |g| g.cut()),
         _ => ellipse_path(cx, cy, hw, hh),
     };
     // polje satovja, pot notranje črte in polmer polja (samo okrogla)
@@ -1403,7 +1424,7 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
         };
         // skrito besedilo ohrani svojo širino (sidro čebelic), opozoril pa ne daje
         let mut hidden = Vec::new();
-        let l = lay(te, v, centred_room(te), if layer.visible { &mut warnings } else { &mut hidden });
+        let l = lay(te, v, centred_room(te, jar.as_ref()), if layer.visible { &mut warnings } else { &mut hidden });
         if let Some(l) = &l {
             if layer.visible && layer.opacity > 0.0 {
                 prints.push(printed(te, v, l));
@@ -1442,7 +1463,7 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
                     let id = ids.get("bgg");
                     let place = match t.shape {
                         Shape::Round { .. } => format!(r#"cx="{cx}" cy="{cy}" r="{cx}" gradientUnits="userSpaceOnUse""#),
-                        Shape::Rect { .. } => format!(r#"cx="{cx:.3}" cy="{cy:.3}" r="{:.3}" gradientUnits="userSpaceOnUse""#, cx.hypot(cy)),
+                        Shape::Rect { .. } | Shape::Jar { .. } => format!(r#"cx="{cx:.3}" cy="{cy:.3}" r="{:.3}" gradientUnits="userSpaceOnUse""#, cx.hypot(cy)),
                         // eliptični preliv: enotski krog, raztegnjen na nalepko
                         _ => format!(r#"cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate({cx:.3} {cy:.3}) scale({cx:.3} {cy:.3})""#),
                     };
@@ -1455,6 +1476,7 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
                         let r = if corner_r > 0.0 { corner_r + bleed } else { 0.0 };
                         writeln!(out, r#"<path d="{}" fill="{fill}"/>"#, rect_path(cx, cy, cx, cy, r))
                     }
+                    Shape::Jar { .. } => writeln!(out, r#"<path d="{}" fill="{fill}"/>"#, jar.map_or(String::new(), |g| g.grown(bleed))),
                     _ => writeln!(out, r#"<path d="{}" fill="{fill}"/>"#, ellipse_path(cx, cy, cx, cy)),
                 };
                 Some(Geom::Whole)
@@ -1579,11 +1601,12 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
                     Shape::Round { .. } => (0..360).map(|i| ptc(cx - bleed - d, f64::from(i).to_radians())).collect(),
                     _ => inner_of(d, d, d).0,
                 };
-                let frame = crate::ornaments::Frame { inset: &inset, cx, cy, w: 2.0 * cx, h: 2.0 * cy, round: is_round };
+                let frame = crate::ornaments::Frame { inset: &inset, cx, cy: page_h / 2.0, w: 2.0 * cx, h: page_h, round: is_round };
                 let art = crate::ornaments::draw(*kind, &frame, &adjust(color, b), &adjust(color2, b));
                 // okrasek gre do konca preliva, ne le do notranjega polja
                 let paper = match t.shape {
                     Shape::Round { .. } => ellipse_path(cx, cy, cx, cy),
+                    Shape::Jar { .. } => jar.map_or(String::new(), |g| g.grown(bleed)),
                     Shape::Rect { corner_r, .. } => rect_path(cx, cy, cx, cy, if corner_r > 0.0 { corner_r + bleed } else { 0.0 }),
                     _ => ellipse_path(cx, cy, cx, cy),
                 };
@@ -1597,7 +1620,7 @@ fn centred(t: &Template, v: &Values, o: &Options) -> Rendered {
         push_layer(&mut s, layer.opacity, &out);
         items.push(geom);
     }
-    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: 2.0 * cx, h: 2.0 * cy, cut, warnings, prints, items, problems, overprint: false, placeholder: String::new(), shape: t.shape.clone(), hints }
+    Rendered { body: format!("<defs>{defs}</defs>\n{s}"), w: 2.0 * cx, h: page_h, cut, warnings, prints, items, problems, overprint: false, placeholder: String::new(), shape: t.shape.clone(), hints }
 }
 
 /// Okvir z napisom na mestu logotipa, dokler ga čebelar nima.

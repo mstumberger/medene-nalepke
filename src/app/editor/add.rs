@@ -153,7 +153,7 @@ pub fn decorations(shape: &Shape) -> Vec<(Decor, &'static str)> {
 pub fn outline_decorations(shape: &Shape) -> Vec<(Decor, &'static str)> {
     let lifted = |d: Decor| match shape {
         Shape::Round { .. } => false,
-        Shape::Rect { .. } | Shape::Ellipse { .. } => matches!(d, Decor::Field | Decor::Dots | Decor::InnerLine),
+        Shape::Rect { .. } | Shape::Ellipse { .. } | Shape::Jar { .. } => matches!(d, Decor::Field | Decor::Dots | Decor::InnerLine),
         Shape::Amphora { .. } => d == Decor::Bees,
     };
     decorations(shape).into_iter().filter(|d| lifted(d.0)).collect()
@@ -178,7 +178,7 @@ pub fn add_layer(t: &mut Template, new: &NewLayer) -> usize {
     // krajša mera nalepke
     let side = match shape {
         Shape::Round { diameter, .. } => diameter,
-        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } => width.min(height),
+        Shape::Rect { width, height, .. } | Shape::Ellipse { width, height, .. } | Shape::Jar { width, height, .. } => width.min(height),
         Shape::Amphora { .. } => depth(&shape),
     };
     // sredina nalepke v merah predloge

@@ -1,0 +1,133 @@
+name = "Lipov pas, velik kozarec"
+description = "Zlatozelen pas z imenom čez sredino in lipova lista ob straneh"
+preview_kind = "Lipov med"
+
+[shape]
+kind = "jar"
+width = 91.93
+height = 57.58
+top_sag = 1.22
+bottom_sag = 1.93
+corner_r = 2.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F6F7D4"
+stops = [
+  { offset = 0.0, color = "#F6F7D4" },
+  { offset = 1.0, color = "#EEF0BF" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -12.75
+w = 92.1
+h = 13.5
+fill = "#C9CC4E"
+points = [
+  { x = -0.4919, y = -0.5 },
+  { x = 0.4919, y = -0.5 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "image"
+file = "slika:lipov-list#4F6B1F"
+x = -36.0
+y = -13.0
+w = 10.0
+h = 11.5
+rotation = -28.0
+
+[[element]]
+type = "image"
+file = "slika:lipov-list#4F6B1F"
+x = 36.0
+y = -13.0
+w = 10.0
+h = 11.5
+rotation = 28.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -10.0
+max_width = 56.0
+runs = [
+  { text = "{vrsta}", font = "playfair-display", weight = 700, size = 8.6, color = "#22300D" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 2.0
+max_width = 78.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.9, color = "#33451A" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#33451A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 8.0
+max_width = 78.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#33451A" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 11.7
+max_width = 78.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#33451A" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 15.4
+max_width = 78.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.6, color = "#33451A" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 19.1
+max_width = 78.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#33451A" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 23.3
+max_width = 78.0
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.3, color = "#33451A" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 26.5
+max_width = 78.0
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.3, color = "#33451A" },
+]

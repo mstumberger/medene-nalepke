@@ -75,8 +75,8 @@ fn every_shape_has_a_builtin_starting_point() {
     assert!(shapes.iter().any(|s| matches!(s, Shape::Amphora { .. })));
     assert!(shapes.iter().any(|s| matches!(s, Shape::Rect { .. })));
     assert!(shapes.iter().any(|s| matches!(s, Shape::Ellipse { .. })));
-    // vsak (razen amfore, ki se reže po črti) gre na kakšno vgrajeno polo
-    for s in shapes.iter().filter(|s| s.is_centred()) {
+    // vsak (razen amfore in kozarca, ki se režeta po črti) gre na kakšno vgrajeno polo
+    for s in shapes.iter().filter(|s| s.is_centred() && !matches!(s, Shape::Jar { .. })) {
         assert!(sheet::builtin_sheets().iter().any(|p| p.fits(s)), "{s:?}");
     }
 }

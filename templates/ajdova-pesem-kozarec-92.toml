@@ -1,0 +1,150 @@
+name = "Ajdova pesem, velik kozarec"
+description = "Temno rjava podlaga z belo rožnatimi cvetovi ajde in svetlo pisavo"
+preview_kind = "Ajdov med"
+
+[shape]
+kind = "jar"
+width = 91.93
+height = 57.58
+top_sag = 1.22
+bottom_sag = 1.93
+corner_r = 2.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#43241C"
+stops = [
+  { offset = 0.0, color = "#43241C" },
+  { offset = 1.0, color = "#2A130E" },
+]
+
+[[element]]
+type = "image"
+file = "slika:ajda#F2C4CF"
+x = -33.0
+y = 7.5
+w = 16.0
+h = 33.0
+rotation = -6.0
+
+[[element]]
+type = "image"
+file = "slika:ajda#FFFFFF"
+x = 33.0
+y = 7.5
+w = 16.0
+h = 33.0
+rotation = 6.0
+
+[[element]]
+type = "ellipse_shape"
+x = -39.0
+y = -19.0
+rx = 1.5
+ry = 1.5
+fill = "#F2C4CF"
+
+[[element]]
+type = "ellipse_shape"
+x = -37.0
+y = -23.0
+rx = 1.0
+ry = 1.0
+fill = "#FFFFFF"
+
+[[element]]
+type = "ellipse_shape"
+x = 39.0
+y = -19.0
+rx = 1.5
+ry = 1.5
+fill = "#FFFFFF"
+
+[[element]]
+type = "ellipse_shape"
+x = 37.0
+y = -23.0
+rx = 1.0
+ry = 1.0
+fill = "#F2C4CF"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -14.0
+runs = [
+  { text = "{vrsta}", font = "great-vibes", weight = 400, size = 10.6, color = "#F6C9D3" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -4.4
+max_width = 46.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.9, color = "#FBEDE6" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#FBEDE6" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 1.6
+max_width = 46.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#FBEDE6" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 5.35
+max_width = 46.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#FBEDE6" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 9.1
+max_width = 46.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.6, color = "#FBEDE6" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 12.85
+max_width = 46.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#FBEDE6" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 17.1
+max_width = 48.0
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.3, color = "#FBEDE6" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 20.35
+max_width = 48.0
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.3, color = "#FBEDE6" },
+]

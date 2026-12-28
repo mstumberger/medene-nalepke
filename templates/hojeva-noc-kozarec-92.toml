@@ -1,0 +1,127 @@
+name = "Hojeva noč, velik kozarec"
+description = "Zelo temno zelena z medeno pisavo, dvojnim robom in jelovo vejo"
+preview_kind = "Hojev med"
+
+[shape]
+kind = "jar"
+width = 91.93
+height = 57.58
+top_sag = 1.22
+bottom_sag = 1.93
+corner_r = 2.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#163326"
+stops = [
+  { offset = 0.0, color = "#163326" },
+  { offset = 1.0, color = "#0B1F16" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -38.0
+y1 = -23.8
+x2 = -11.0
+y2 = -23.8
+stroke = "#E8B95A"
+stroke_width = 0.35
+
+[[element]]
+type = "line_shape"
+x1 = 11.0
+y1 = -23.8
+x2 = 38.0
+y2 = -23.8
+stroke = "#E8B95A"
+stroke_width = 0.35
+
+[[element]]
+type = "image"
+file = "slika:jelka-veja-s-storzi"
+x = 0.0
+y = -21.5
+w = 19.0
+h = 9.5
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -9.4
+max_width = 72.0
+runs = [
+  { text = "{vrsta}", font = "eb-garamond", weight = 700, size = 10.0, color = "#E8B95A" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -0.7
+max_width = 76.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.9, color = "#F4E7C6" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#F4E7C6" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 5.1
+max_width = 76.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#F4E7C6" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 8.8
+max_width = 76.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#F4E7C6" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 12.5
+max_width = 76.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.6, color = "#F4E7C6" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 16.2
+max_width = 76.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#F4E7C6" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 20.4
+max_width = 76.0
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.3, color = "#F4E7C6" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 23.6
+max_width = 76.0
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.3, color = "#F4E7C6" },
+]

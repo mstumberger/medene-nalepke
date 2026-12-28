@@ -1,0 +1,125 @@
+name = "Kostanjeva skorja, velik kozarec"
+description = "Temna jantarno rjava podlaga, kostanj v ježici in svetla pisava"
+preview_kind = "Kostanjev med"
+
+[shape]
+kind = "jar"
+width = 91.93
+height = 57.58
+top_sag = 1.22
+bottom_sag = 1.93
+corner_r = 2.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#5C3310"
+stops = [
+  { offset = 0.0, color = "#5C3310" },
+  { offset = 1.0, color = "#2E1706" },
+]
+
+[[element]]
+type = "image"
+file = "slika:kostanj-v-jezici"
+x = -28.5
+y = 6.0
+w = 25.0
+h = 24.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -15.5
+max_width = 74.0
+runs = [
+  { text = "{vrsta}", font = "zilla-slab", weight = 700, size = 9.6, color = "#F2B648" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -36.0
+y1 = -11.3
+x2 = 36.0
+y2 = -11.3
+stroke = "#B9771F"
+stroke_width = 0.4
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -3.0
+x = 13.5
+max_width = 52.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.9, color = "#FBE6C2" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#FBE6C2" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 3.0
+x = 13.5
+max_width = 52.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.6, color = "#FBE6C2" },
+]
+
+[[element]]
+type = "text"
+id = "origin_lot"
+place = "line"
+y = 6.7
+x = 13.5
+max_width = 52.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.6, color = "#FBE6C2" },
+]
+
+[[element]]
+type = "text"
+id = "packer"
+place = "line"
+y = 10.4
+x = 13.5
+max_width = 52.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 600, size = 2.6, color = "#FBE6C2" },
+]
+
+[[element]]
+type = "text"
+id = "address"
+place = "line"
+y = 14.1
+x = 13.5
+max_width = 52.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.6, color = "#FBE6C2" },
+]
+
+[[element]]
+type = "text"
+id = "note1"
+place = "line"
+y = 18.3
+x = 13.5
+max_width = 52.0
+runs = [
+  { text = "{navodilo_1}", font = "source-sans-3", weight = 400, size = 2.3, color = "#FBE6C2" },
+]
+
+[[element]]
+type = "text"
+id = "note2"
+place = "line"
+y = 21.5
+x = 13.5
+max_width = 52.0
+runs = [
+  { text = "{navodilo_2}", font = "source-sans-3", weight = 400, size = 2.3, color = "#FBE6C2" },
+]
