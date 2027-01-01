@@ -6,6 +6,7 @@
 //! Pot iz njih sestavimo šele po preverjanju (`safe_id`), da ni mogoče poseči izven mape.
 use crate::batch::Batch;
 use crate::model::{Fields, Group};
+use crate::msstore;
 use crate::print::options::{self, PrinterOption};
 use crate::profile::Profile;
 use crate::render::image_mime;
@@ -736,8 +737,7 @@ impl Store {
     pub fn default_dir() -> PathBuf {
         directories::ProjectDirs::from("", "", "medene-nalepke")
             .map(|d| d.config_dir().to_path_buf())
-            // brez domače mape (zelo redko): mapa ob programu
-            .unwrap_or_else(|| PathBuf::from("medene-nalepke-nastavitve"))
+            .unwrap_or_else(|| msstore::fallback_dir(msstore::STORE, msstore::folder_from_env("LOCALAPPDATA")))
     }
 
     pub fn open_default() -> Store {

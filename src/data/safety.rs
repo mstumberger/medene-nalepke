@@ -2,6 +2,7 @@
 //! Osnutek in kopije so datoteke z diska, zato se berejo kot nezaupljiv vhod (omejitve, preverjanje).
 use super::{log, package};
 use crate::config::{read_limited, write_atomic, Config, Store};
+use crate::msstore;
 use crate::template::Template;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -160,6 +161,7 @@ pub fn guarded<T>(work: impl FnOnce() -> Result<T, String>) -> Result<T, String>
 
 /// Pokaže mapo v raziskovalcu datotek.
 pub fn open_folder(dir: &Path) -> Result<(), String> {
+    let dir = &msstore::folder_to_open(dir);
     let program = if cfg!(windows) { "explorer" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
     let mut child = std::process::Command::new(program)
         .arg(dir)

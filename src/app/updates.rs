@@ -3,6 +3,7 @@
 use super::theme::{self, Tone};
 use crate::config::Config;
 use crate::data::safety;
+use crate::msstore;
 use crate::update::check::{due, RELEASES_URL};
 use crate::update::deb::{self, Refusal};
 use crate::update::{replace, Engine, Fault, Installed, Offer, Restart, Verified, Version};
@@ -400,6 +401,10 @@ impl Updates {
     /// Razdelek v oknu »O programu«.
     pub fn section(&mut self, ui: &mut egui::Ui, cfg: &mut Config) {
         if self.engine.is_none() {
+            if msstore::STORE {
+                ui.add_space(6.0);
+                say(ui, msstore::UPDATES_NOTE);
+            }
             return;
         }
         theme::section_header(ui, "Nove različice");

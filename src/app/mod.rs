@@ -24,6 +24,7 @@ pub use start::{filter_sheets, gallery_order, shape_text, Groups, ShapeFilter, D
 pub use thumbs::Thumbs;
 
 use crate::config::Store;
+use crate::msstore;
 use crate::data::safety;
 use crate::setup::Setup;
 use crate::update::{replace, Engine, Installed, Restart};
@@ -871,6 +872,11 @@ pub fn run_at(store: Store, screen: Option<String>, args: &[OsString]) -> Result
     run_engine(store, screen, args, Engine::real())
 }
 
+/// Posodabljanje, ki ga sme imeti ta različica: tista za Microsoft Store nima nobenega.
+pub fn engine_for_build(engine: Option<Engine>) -> Option<Engine> {
+    engine.filter(|_| !msstore::STORE)
+}
+
 /// Kot `run_at`, z danim posodabljanjem; `None`: brez njega.
 pub fn run_engine(store: Store, screen: Option<String>, args: &[OsString], engine: Option<Engine>) -> Result<(), String> {
     let options = eframe::NativeOptions {
@@ -884,6 +890,7 @@ pub fn run_engine(store: Store, screen: Option<String>, args: &[OsString], engin
         ..Default::default()
     };
     let session = Session::new(store);
+    let engine = engine_for_build(engine);
     let restart: Arc<Mutex<Option<Restart>>> = Arc::default();
     let slot = restart.clone();
     eframe::run_native(
