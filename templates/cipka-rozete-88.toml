@@ -1,6 +1,7 @@
 name = "Čipka z rozetami 88 mm"
 description = "Rjav krog z rozetami kot na stari razglednici, za kostanjev med"
 preview_kind = "Kostanjev med"
+theme = "ljudske"
 
 [shape]
 kind = "round"

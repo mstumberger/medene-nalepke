@@ -1,6 +1,7 @@
 name = "Klasična amfora"
 description = "Odsek kolobarja za kozarec amfora, klasičen oranžen vzorec"
 preview_kind = "Gozdni med"
+theme = "klasicne"
 
 [shape]
 kind = "amphora"

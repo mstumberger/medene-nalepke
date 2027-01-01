@@ -1,6 +1,7 @@
 name = "Temne kaplje 72 mm"
 description = "Temen gozdni med teče čez svetlo podlago, za gozdni ali kostanjev med"
 preview_kind = "Kostanjev med"
+theme = "cebele"
 
 [shape]
 kind = "round"

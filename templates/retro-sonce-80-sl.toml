@@ -1,6 +1,7 @@
 name = "Retro sonce 80 mm, brez prevoda"
 description = "Sedemdeseta: sonce z žarki, valovite proge in mastne črke; brez angleškega imena"
 preview_kind = "Med oljne ogrščice"
+theme = "vesele"
 
 [shape]
 kind = "rect"

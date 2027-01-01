@@ -1,6 +1,7 @@
 name = "Čmrlj črno-bel 99 x 57 mm"
 description = "Samo črna barva: velika gravura čmrlja, lepo tudi iz črno-belega laserskega tiskalnika"
 preview_kind = "Regratov med"
+theme = "starinske"
 
 [shape]
 kind = "rect"

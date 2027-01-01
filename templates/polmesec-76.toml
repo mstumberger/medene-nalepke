@@ -1,6 +1,7 @@
 name = "Polmesec 76 mm"
 description = "Temno vijoličen krog s svetlim poljem, v polmesecu nočno nebo in čebela"
 preview_kind = "Ajdov med"
+theme = "elegantne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Medeni trak s košem 76 mm"
 description = "Medeno rumen trak in slamnat panj na travi, topla klasična nalepka"
 preview_kind = "Regratov med"
+theme = "klasicne"
 
 [shape]
 kind = "round"

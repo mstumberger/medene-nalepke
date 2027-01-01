@@ -1,6 +1,7 @@
 name = "Smrekova silhueta, velik kozarec"
 description = "Smreka v zelenem krogu na izboklini, svetla sredina in zelene proge"
 preview_kind = "Smrekov med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

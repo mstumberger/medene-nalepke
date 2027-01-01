@@ -1,6 +1,7 @@
 name = "Zimska vas 99 x 68 mm, brez prevoda"
 description = "Zasnežena vas s cerkvijo pod nočnim nebom, črtna risba; brez angleškega imena"
 preview_kind = "Gozdni med"
+theme = "praznicne"
 
 [shape]
 kind = "rect"

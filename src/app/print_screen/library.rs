@@ -2,7 +2,6 @@
 use super::dialogs::Dialog;
 use super::slot_panel::{date_row, number_combo_ids, text_field};
 use super::{theme, App};
-use crate::app::Thumbs;
 use crate::app::batch_form;
 use crate::app::product_form::{self, Needs};
 use crate::app::profiles::{self, Pick};
@@ -54,15 +53,19 @@ impl App {
     }
 
     fn designs(&mut self, ui: &mut egui::Ui) {
+        let side = f64::from((THUMB - 6.0) * ui.ctx().pixels_per_point());
+        self.thumbs.fit(side, side);
         for (id, reason) in self.state.design_list() {
             let Some(design) = self.state.design(&id) else { continue };
             let name = design.name.clone();
             let fields = self.state.cfg.preview_fields(&id, &design.template);
-            let key = Thumbs::key(&design.template, &fields);
+            let key = self.thumbs.key_at(&id, &design.template, &fields);
             let state = &self.state;
-            let texture = self.thumbs.get(ui.ctx(), &key, || {
+            // seznam je kratek in ozek, zato se vse sličice naročijo takoj; okno nanje ne čaka
+            let shown = self.thumbs.ask(ui.ctx(), &key, true, || {
                 let options = crate::render::Options { assets_dir: Some(state.store.assets_dir()), ..Default::default() };
-                crate::render::render(&design.template, &fields.values_for(&design.template), &options)
+                let (t, values) = (design.template.clone(), fields.values_for(&design.template));
+                Box::new(move || crate::render::render(&t, &values, &options))
             });
             let selected = self.state.cfg.template_id == id;
             let fits = reason.is_none();
@@ -71,16 +74,16 @@ impl App {
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
-                        let size = texture.size_vec2();
-                        let k = (THUMB - 6.0) / size.x.max(size.y).max(1.0);
-                        let tint = if fits { egui::Color32::WHITE } else { egui::Color32::from_white_alpha(80) };
-                        let ground = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(THUMB, THUMB));
+                        let (ground, _) = ui.allocate_exact_size(egui::vec2(THUMB, THUMB), egui::Sense::hover());
                         ui.painter().rect_filled(ground, f32::from(theme::RADIUS_SMALL), theme::CANVAS_BG);
-                        ui.allocate_ui(egui::vec2(THUMB, THUMB), |ui| {
-                            ui.centered_and_justified(|ui| {
-                                ui.add(egui::Image::new(egui::load::SizedTexture::new(texture.id(), size * k)).tint(tint));
-                            });
-                        });
+                        // dokler sličica ni narisana, je na njenem mestu samo podlaga
+                        if let Some(shown) = &shown {
+                            let size = shown.texture.size_vec2();
+                            let k = (THUMB - 6.0) / size.x.max(size.y).max(1.0);
+                            let tint = if fits { shown.tint() } else { egui::Color32::from_white_alpha(80).gamma_multiply(shown.opacity) };
+                            let image = egui::Rect::from_center_size(ground.center(), size * k);
+                            egui::Image::new(egui::load::SizedTexture::new(shown.texture.id(), image.size())).tint(tint).paint_at(ui, image);
+                        }
                         ui.vertical(|ui| {
                             let text = RichText::new(&name).font(theme::bold(theme::BODY));
                             let text = if fits { text } else { text.color(theme::MUTED) };

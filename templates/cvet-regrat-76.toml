@@ -1,6 +1,7 @@
 name = "Regratov cvet 76 mm"
 description = "Gosti rumeni listi kot pri regratu, za regratov med"
 preview_kind = "Regratov med"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

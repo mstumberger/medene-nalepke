@@ -1,6 +1,7 @@
 name = "Čebelnjak na hribu 80 mm"
 description = "Poslikan čebelnjak med zelenimi griči, razgledniški slovenski motiv"
 preview_kind = "Akacijev med"
+theme = "ljudske"
 
 [shape]
 kind = "round"

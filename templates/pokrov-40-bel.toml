@@ -1,6 +1,7 @@
 name = "Pokrovček bel 40 mm"
 description = "Najmanjša nalepka za pokrov z vsemi obveznimi podatki, bela"
 preview_kind = "Akacijev med"
+theme = "sodobne"
 
 [shape]
 kind = "round"

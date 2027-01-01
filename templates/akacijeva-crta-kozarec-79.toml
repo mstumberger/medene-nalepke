@@ -1,6 +1,7 @@
 name = "Akacijeva črta, srednji kozarec"
 description = "Bela nalepka z rumenozelenimi črtami in čebelo na izboklini"
 preview_kind = "Akacijev med"
+theme = "sodobne"
 
 [shape]
 kind = "jar"

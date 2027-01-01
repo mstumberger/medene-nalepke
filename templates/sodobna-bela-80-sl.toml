@@ -1,6 +1,7 @@
 name = "Sodobna bela 80 x 80 mm, brez prevoda"
 description = "Bela, poravnana levo, z jantarnim poudarkom in veliko praznine; brez angleškega imena"
 preview_kind = "Akacijev med"
+theme = "sodobne"
 
 [shape]
 kind = "rect"

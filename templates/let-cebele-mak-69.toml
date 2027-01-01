@@ -1,6 +1,7 @@
 name = "Let nad makom 69 mm"
 description = "Koralno rdeča z belimi čebelami v letu, za cvetlični med"
 preview_kind = "Cvetlični med"
+theme = "cebele"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Sivkin vrt 64 x 72 mm"
 description = "Smetanova z dvema vejicama sivke in visokimi ročnimi črkami"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "rect"

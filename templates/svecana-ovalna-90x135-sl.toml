@@ -1,6 +1,7 @@
 name = "Svečana ovalna 90 x 135 mm, brez prevoda"
 description = "Temno zelena z zlatim vencem, za velik kozarec; brez angleškega imena"
 preview_kind = "Akacijev med"
+theme = "elegantne"
 
 [shape]
 kind = "ellipse"

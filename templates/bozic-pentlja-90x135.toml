@@ -1,6 +1,7 @@
 name = "Praznična pentlja 90 x 135 mm"
 description = "Elegantna smetanova ovalna z rdečo pentljo in zlatimi zvezdami"
 preview_kind = "Med oljne ogrščice"
+theme = "praznicne"
 
 [shape]
 kind = "ellipse"

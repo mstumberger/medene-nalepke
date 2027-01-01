@@ -1,6 +1,7 @@
 name = "Zelen karo 66 mm"
 description = "Zelen kariran prtiček s cvetočo lipovo vejo, za lipov med"
 preview_kind = "Lipov med"
+theme = "ljudske"
 
 [shape]
 kind = "round"

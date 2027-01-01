@@ -1,6 +1,7 @@
 name = "Modra emajlirana tabla 60 mm"
 description = "Kot stara hišna tabla: modra z dvojno belo črto in obokanim imenom"
 preview_kind = "Gozdni med"
+theme = "starinske"
 
 [shape]
 kind = "round"

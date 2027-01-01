@@ -1,6 +1,7 @@
 name = "Gozdna noč 60 mm"
 description = "Lunina noč nad smrekovim gozdom, za hojev ali smrekov med"
 preview_kind = "Hojev med"
+theme = "gozdne"
 
 [shape]
 kind = "round"

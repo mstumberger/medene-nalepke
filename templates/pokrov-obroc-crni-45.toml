@@ -1,6 +1,7 @@
 name = "Pokrovček črno-zlati 45 mm"
 description = "Za pokrov: črna z zlatim robom in čebelo, k temnim kozarcem"
 preview_kind = "Kremni med"
+theme = "elegantne"
 
 [shape]
 kind = "round"

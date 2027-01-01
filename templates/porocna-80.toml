@@ -1,6 +1,7 @@
 name = "Poročno darilo 80 mm"
 description = "Zelen venec s cvetovi, zahvala gostom in prostor za imeni in datum"
 preview_kind = "Regratov med"
+theme = "praznicne"
 
 [shape]
 kind = "round"

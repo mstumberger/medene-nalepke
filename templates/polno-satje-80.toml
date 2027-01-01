@@ -1,6 +1,7 @@
 name = "Polno satje 80 mm"
 description = "Okvir s polnim satjem v zgornji polovici, za med s satjem"
 preview_kind = "Med s satjem"
+theme = "cebele"
 
 [shape]
 kind = "round"

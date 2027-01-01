@@ -1,6 +1,7 @@
 name = "Sejemski krog 92 mm, brez prevoda"
 description = "Velika okrogla z rdečim robom in napisom po loku, za stojnico in sejem; brez angleškega imena"
 preview_kind = "Smrekov med"
+theme = "krepke"
 
 [shape]
 kind = "round"

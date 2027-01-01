@@ -7,6 +7,7 @@ use crate::render::{self, Options, Rendered, PROFILE_LOGO};
 use crate::sheet::{Job, SheetDef};
 use crate::template::{preview_kind, Shape, Template};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 /// Pola, ki je izbrana, dokler uporabnik ne izbere druge.
 const DEFAULT_SHEET: &str = "L7104REV";
@@ -65,7 +66,8 @@ pub enum Undo {
 pub struct Session {
     pub store: Store,
     pub cfg: Config,
-    pub designs: Vec<TemplateEntry>,
+    /// V skupni lasti, da ga zaslon s karticami ne kopira ob vsakem izrisu okna.
+    pub designs: Arc<Vec<TemplateEntry>>,
     pub sheets: Vec<SheetDef>,
     pub current: Option<OpenDesign>,
     /// zaslon lahko zahteva shranjevanje nastavitev; spremembe `cfg` se opazijo tudi brez tega
@@ -99,7 +101,7 @@ impl Session {
         messages.extend(store.template_errors());
         messages.extend(store.sheet_errors());
         messages.extend(store.load_fonts());
-        let designs = store.templates();
+        let designs = Arc::new(store.templates());
         let sheets = store.sheets();
         let saved = cfg.clone();
         let mut s = Session {
@@ -139,7 +141,7 @@ impl Session {
     }
 
     pub fn reload_designs(&mut self) {
-        self.designs = self.store.templates();
+        self.designs = Arc::new(self.store.templates());
         self.fix_selection();
     }
 
@@ -358,6 +360,13 @@ impl Session {
     pub fn render_design(&self, t: &Template, fields: &Fields, prefix: &str) -> Rendered {
         let options = Options { assets_dir: Some(self.store.assets_dir()), id_prefix: prefix.to_string(), ..Default::default() };
         render::render(t, &fields.values_for(t), &options)
+    }
+
+    /// Isti izris kot [`Session::render_design`], pripravljen za nit v ozadju (sličice v seznamih).
+    pub fn design_work(&self, t: &Template, fields: &Fields) -> super::thumbs::Work {
+        let options = Options { assets_dir: Some(self.store.assets_dir()), ..Default::default() };
+        let (t, values) = (t.clone(), fields.values_for(t));
+        Box::new(move || render::render(&t, &values, &options))
     }
 
     /// Pole, na katere sodi ta oblika; če ni nobene, navaden list A4 z izrezom po črti.

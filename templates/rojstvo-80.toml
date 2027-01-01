@@ -1,6 +1,7 @@
 name = "Dobrodošla 80 mm"
 description = "Nežna z luno, zvezdami in oblački, z imenom in datumom rojstva"
 preview_kind = "Med oljne ogrščice"
+theme = "praznicne"
 
 [shape]
 kind = "rect"

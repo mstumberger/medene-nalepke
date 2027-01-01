@@ -1,6 +1,7 @@
 name = "Gozdna jasa, velik kozarec"
 description = "Košato drevo v temnozelenem polju ob desnem robu, podatki na svetli strani"
 preview_kind = "Gozdni med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

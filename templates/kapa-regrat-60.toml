@@ -1,6 +1,7 @@
 name = "Regratova kapa 60 mm"
 description = "Nebesno modro polje z regratovimi semeni v vetru, za regratov med"
 preview_kind = "Regratov med"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

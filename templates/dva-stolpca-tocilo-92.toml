@@ -1,6 +1,7 @@
 name = "Točilo med stolpcema 92 mm"
 description = "Črtna risba točila za med, podatki levo in desno, za kremni med"
 preview_kind = "Kremni med"
+theme = "cebele"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Pod gorami 85 mm"
 description = "Gorska silhueta v jutranji svetlobi nad modrim poljem z imenom"
 preview_kind = "Ajdov med"
+theme = "gozdne"
 
 [shape]
 kind = "round"

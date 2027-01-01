@@ -1,6 +1,7 @@
 name = "Ajdovo polje 92 x 76 mm"
 description = "Nežno rožnata ovalna z gravurama cvetoče ajde ob straneh"
 preview_kind = "Ajdov med"
+theme = "cvetlicne"
 
 [shape]
 kind = "ellipse"

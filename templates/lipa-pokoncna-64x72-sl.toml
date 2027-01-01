@@ -1,6 +1,7 @@
 name = "Lipova 63,5 x 72 mm, brez prevoda"
 description = "Cvetoča lipova veja s srčastimi listi na svetli podlagi; brez angleškega imena"
 preview_kind = "Lipov med"
+theme = "cvetlicne"
 
 [shape]
 kind = "rect"

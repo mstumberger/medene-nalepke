@@ -1,6 +1,7 @@
 name = "Podjetniško darilo 60 mm"
 description = "Svetla z dvojnim okvirjem in prostorom za logotip podjetja"
 preview_kind = "Regratov med"
+theme = "praznicne"
 
 [shape]
 kind = "round"

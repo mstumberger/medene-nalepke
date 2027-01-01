@@ -1,6 +1,7 @@
 name = "Kostanjev obroč 80 mm"
 description = "Ime po loku v kostanjevo rjavem obroču, v sredini kostanj v ježici"
 preview_kind = "Kostanjev med"
+theme = "gozdne"
 
 [shape]
 kind = "round"

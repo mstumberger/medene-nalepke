@@ -1,6 +1,7 @@
 name = "Lekarniška čebela 60 mm"
 description = "Lesorez čebele in ime med črtama kot na stari lekarniški etiketi"
 preview_kind = "Lipov med"
+theme = "starinske"
 
 [shape]
 kind = "round"

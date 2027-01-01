@@ -1,6 +1,7 @@
 name = "Črno-bela 63,5 mm"
 description = "Samo črna na beli, debel rob in jasne črke; lepa tudi z laserskega tiskalnika"
 preview_kind = "Kostanjev med"
+theme = "krepke"
 
 [shape]
 kind = "round"

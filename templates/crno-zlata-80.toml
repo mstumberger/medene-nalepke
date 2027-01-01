@@ -1,6 +1,7 @@
 name = "Črna z zlatom 80 mm"
 description = "Temna prestižna z zlatimi črtami in pahljačami v vogalih"
 preview_kind = "Hojev med"
+theme = "elegantne"
 
 [shape]
 kind = "rect"

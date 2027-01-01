@@ -1,6 +1,7 @@
 name = "Sončni cvet, velik kozarec"
 description = "Staro sonce na izboklini, sončno rumena in bela zaobljena ploskev"
 preview_kind = "Cvetlični med"
+theme = "vesele"
 
 [shape]
 kind = "jar"

@@ -1,6 +1,7 @@
 name = "Novoletni ognjemet 80 mm"
 description = "Temno modra z zlatim ognjemetom in voščilom za novo leto"
 preview_kind = "Hojev med"
+theme = "praznicne"
 
 [shape]
 kind = "round"

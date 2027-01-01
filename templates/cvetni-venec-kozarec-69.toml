@@ -1,6 +1,7 @@
 name = "Cvetni venček, mali kozarec"
 description = "Marjetica na izboklini in barvni cvetovi ob straneh na rumeni podlagi"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "jar"

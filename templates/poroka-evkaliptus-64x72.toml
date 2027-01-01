@@ -1,6 +1,7 @@
 name = "Poročni lok 63,5 x 72 mm"
 description = "Terakota z lokom, evkaliptusom in prstanoma za poročno darilo"
 preview_kind = "Kostanjev med"
+theme = "praznicne"
 
 [shape]
 kind = "rect"

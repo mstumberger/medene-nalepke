@@ -1,6 +1,7 @@
 name = "Barvne četrtine 80 mm"
 description = "Geometrijski liki v štirih barvah nad mirnim belim delom s podatki"
 preview_kind = "Kremni med"
+theme = "sodobne"
 
 [shape]
 kind = "round"

@@ -1497,22 +1497,102 @@ pub fn builtin(id: &str) -> Option<Template> {
         .map(|(_, s)| Template::from_toml(s).expect("vgrajena predloga je veljavna"))
 }
 
-/// Vrsta medu, s katero galerija pokaže vgrajeni dizajn: vrstica `preview_kind = "..."` v glavi njegove
-/// datoteke (neobvezna). Je podatek kataloga, ne dizajna: `Template` je nima, zato ne pride na tisk,
-/// v kopijo ali v izvoženo datoteko.
-pub fn preview_kind(id: &str) -> Option<&'static str> {
-    static KINDS: OnceLock<HashMap<&'static str, String>> = OnceLock::new();
-    #[derive(Deserialize)]
-    struct Head {
-        #[serde(default)]
-        preview_kind: Option<String>,
-    }
-    let kinds = KINDS.get_or_init(|| {
+/// Podatki kataloga v glavi datoteke vgrajenega dizajna (pred prvo tabelo). Niso del dizajna:
+/// `Template` jih nima, zato ne pridejo na tisk, v kopijo ali v izvoženo datoteko.
+#[derive(Deserialize, Default)]
+struct Catalogue {
+    #[serde(default)]
+    preview_kind: Option<String>,
+    #[serde(default)]
+    theme: Option<String>,
+}
+
+fn catalogue(id: &str) -> Option<&'static Catalogue> {
+    static HEADS: OnceLock<HashMap<&'static str, Catalogue>> = OnceLock::new();
+    let heads = HEADS.get_or_init(|| {
         // dovolj je glava pred prvo tabelo; cele predloge ni treba brati še enkrat
-        let head = |s: &str| toml::from_str::<Head>(s.split("\n[").next().unwrap_or_default()).ok()?.preview_kind;
-        all_builtin().filter_map(|(id, s)| Some((*id, head(s)?))).collect()
+        let head = |s: &str| toml::from_str::<Catalogue>(s.split("\n[").next().unwrap_or_default()).unwrap_or_default();
+        all_builtin().map(|(id, s)| (*id, head(s))).collect()
     });
-    kinds.get(id).map(String::as_str)
+    heads.get(id)
+}
+
+/// Vrsta medu, s katero galerija pokaže vgrajeni dizajn: vrstica `preview_kind = "..."` v glavi njegove
+/// datoteke (neobvezna).
+pub fn preview_kind(id: &str) -> Option<&'static str> {
+    catalogue(id)?.preview_kind.as_deref()
+}
+
+/// Slog vgrajenega dizajna; po njem so dizajni na začetnem zaslonu razdeljeni v skupine.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Theme {
+    Classic,
+    Floral,
+    Forest,
+    Bees,
+    Modern,
+    Elegant,
+    Vintage,
+    Folk,
+    Playful,
+    Bold,
+    Festive,
+}
+
+impl Theme {
+    /// V vrstnem redu, kot so skupine na zaslonu.
+    pub const ALL: [Theme; 11] = [
+        Theme::Classic,
+        Theme::Floral,
+        Theme::Forest,
+        Theme::Bees,
+        Theme::Modern,
+        Theme::Elegant,
+        Theme::Vintage,
+        Theme::Folk,
+        Theme::Playful,
+        Theme::Bold,
+        Theme::Festive,
+    ];
+
+    /// Zapis v datoteki dizajna: `theme = "..."`.
+    pub fn key(self) -> &'static str {
+        match self {
+            Theme::Classic => "klasicne",
+            Theme::Floral => "cvetlicne",
+            Theme::Forest => "gozdne",
+            Theme::Bees => "cebele",
+            Theme::Modern => "sodobne",
+            Theme::Elegant => "elegantne",
+            Theme::Vintage => "starinske",
+            Theme::Folk => "ljudske",
+            Theme::Playful => "vesele",
+            Theme::Bold => "krepke",
+            Theme::Festive => "praznicne",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Theme::Classic => "Klasične",
+            Theme::Floral => "Cvetlične",
+            Theme::Forest => "Gozd in drevje",
+            Theme::Bees => "Čebele in satje",
+            Theme::Modern => "Sodobne",
+            Theme::Elegant => "Elegantne",
+            Theme::Vintage => "Starinske",
+            Theme::Folk => "Ljudske in domače",
+            Theme::Playful => "Vesele",
+            Theme::Bold => "Krepke za stojnico",
+            Theme::Festive => "Praznične",
+        }
+    }
+}
+
+/// Slog vgrajenega dizajna: vrstica `theme = "..."` v glavi njegove datoteke. Predtiskane nalepke je nimajo.
+pub fn theme(id: &str) -> Option<Theme> {
+    let key = catalogue(id)?.theme.as_deref()?;
+    Theme::ALL.into_iter().find(|t| t.key() == key)
 }
 
 /// Vezave, ki se izpišejo v angleščini.

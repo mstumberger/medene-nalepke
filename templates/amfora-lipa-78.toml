@@ -1,6 +1,7 @@
 name = "Lipova amfora 78 mm"
 description = "Svetlo zelena amfora z lipovima vejama ob imenu, za lipov med"
 preview_kind = "Lipov med"
+theme = "gozdne"
 
 [shape]
 kind = "amphora"

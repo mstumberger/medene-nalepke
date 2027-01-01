@@ -1,6 +1,7 @@
 name = "Kaplje medu 69 mm"
 description = "Zlat med se cedi z zgornjega roba, za med s satjem"
 preview_kind = "Med s satjem"
+theme = "cebele"
 
 [shape]
 kind = "round"

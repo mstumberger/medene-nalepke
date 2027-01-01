@@ -360,12 +360,18 @@ pub fn title(ui: &mut Ui, text: &str) -> Response {
 
 /// Naslov razdelka s celico satovja.
 pub fn section_header(ui: &mut Ui, title: &str) {
+    section_header_with(ui, title, |_| {});
+}
+
+/// Naslov razdelka; `right` nariše, kar sodi na desni konec iste vrste (npr. povezavo »Pokaži vse«).
+pub fn section_header_with(ui: &mut Ui, title: &str, right: impl FnOnce(&mut Ui)) {
     ui.add_space(12.0);
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 9.0;
         let (rect, _) = ui.allocate_exact_size(vec2(14.0, 24.0), Sense::hover());
         art::cell(ui.painter(), rect.center(), 7.5, PRIMARY, Stroke::new(1.5_f32, Token::PrimaryDeep));
         ui.label(RichText::new(title).font(display(SECTION)));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), right);
     });
     ui.add_space(2.0);
 }

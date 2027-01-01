@@ -1,6 +1,7 @@
 name = "Štampiljka na kraftu 64 x 72 mm"
 description = "Rjav papir z odtisom okrogle štampiljke in krepkim imenom, za domačo prodajo"
 preview_kind = "Gozdni med"
+theme = "starinske"
 
 [shape]
 kind = "rect"

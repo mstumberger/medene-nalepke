@@ -1,6 +1,7 @@
 name = "Sladka kot ti 80 mm"
 description = "Rožnata s srčki in zaljubljenima čebelicama"
 preview_kind = "Ognjičev med"
+theme = "praznicne"
 
 [shape]
 kind = "rect"

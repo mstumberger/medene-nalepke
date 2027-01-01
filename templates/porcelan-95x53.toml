@@ -1,6 +1,7 @@
 name = "Modri porcelan 95 x 53 mm"
 description = "Bela ovalna z modrim dvojnim robom in marjeticama kot na starem krožniku"
 preview_kind = "Akacijev med"
+theme = "ljudske"
 
 [shape]
 kind = "ellipse"

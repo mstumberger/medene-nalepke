@@ -1,6 +1,7 @@
 name = "Medena številčnica 80 mm"
 description = "Tanke črtice po robu kot na stari uri, temno modra z medenino"
 preview_kind = "Hojev med"
+theme = "elegantne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Zeleni trak čez pokrov 145 x 17 mm"
 description = "Ozek zaporni trak v temno zeleni s čebelama in eno pisano besedo"
 preview_kind = "Ajdov med"
+theme = "elegantne"
 
 [shape]
 kind = "rect"

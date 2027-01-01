@@ -1,6 +1,7 @@
 name = "Moder karo 69 mm"
 description = "Moder kariran prtiček in kozarec medu, za cvetlični ali kremni med"
 preview_kind = "Kremni med"
+theme = "ljudske"
 
 [shape]
 kind = "round"

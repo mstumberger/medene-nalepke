@@ -1,6 +1,7 @@
 name = "Amfora s kostanjevim pasom 78 mm"
 description = "Dva odtenka: zgoraj kostanjevo rjava z imenom, spodaj svetel del s podatki"
 preview_kind = "Kostanjev med"
+theme = "sodobne"
 
 [shape]
 kind = "amphora"

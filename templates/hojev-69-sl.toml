@@ -1,6 +1,7 @@
 name = "Hojeva okrogla 69 mm, brez prevoda"
 description = "Temne smrekove veje s storži na megleno zeleni; brez angleškega imena"
 preview_kind = "Hojev med"
+theme = "gozdne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Pokrovček kremni 54 mm"
 description = "Za pokrov: nežno satje v smetanasti barvi, za kremni med"
 preview_kind = "Kremni med"
+theme = "cebele"
 
 [shape]
 kind = "round"

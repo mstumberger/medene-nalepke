@@ -1,6 +1,7 @@
 name = "Lipov pas, velik kozarec"
 description = "Zlatozelen pas z imenom čez sredino in lipova lista ob straneh"
 preview_kind = "Lipov med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

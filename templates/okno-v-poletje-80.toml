@@ -1,6 +1,7 @@
 name = "Okno v poletje 80 mm"
 description = "Obokano okno s soncem in griči na opečnati podlagi, spodaj podatki"
 preview_kind = "Lipov med"
+theme = "vesele"
 
 [shape]
 kind = "round"

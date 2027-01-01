@@ -59,7 +59,7 @@ pub(super) fn image_users(s: &Session, name: &str) -> Vec<String> {
 pub(super) fn replace(s: &mut Session, ed: &mut Editing, old: &str, source: &std::path::Path) -> Result<(), String> {
     let new = s.store.import_logo(source)?.file_name().ok_or("Slike ni bilo mogoče shraniti.")?.to_string_lossy().into_owned();
     let open = s.current.as_ref().map(|c| (c.id.clone(), c.dirty));
-    for d in s.designs.clone() {
+    for d in s.designs.to_vec() {
         if d.builtin {
             continue;
         }

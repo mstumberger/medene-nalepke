@@ -1,6 +1,7 @@
 name = "Zrak okrogla 60 mm, brez prevoda"
 description = "Lahkotna bela z eno koralno barvo in tanko pisavo Raleway; brez angleškega imena"
 preview_kind = "Kremni med"
+theme = "sodobne"
 
 [shape]
 kind = "round"

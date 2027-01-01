@@ -1,6 +1,7 @@
 name = "Skladiščni listek 76 mm"
 description = "Podatki v tanki tabeli kot na skladiščnem listku, črna in rdeča"
 preview_kind = "Smrekov med"
+theme = "sodobne"
 
 [shape]
 kind = "round"

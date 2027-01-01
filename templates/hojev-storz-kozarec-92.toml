@@ -1,6 +1,7 @@
 name = "Hojev storž, velik kozarec"
 description = "Gravura storža na izboklini, smetanasta podlaga in temno zelena zaobljena glava"
 preview_kind = "Hojev med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

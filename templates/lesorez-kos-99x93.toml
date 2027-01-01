@@ -1,6 +1,7 @@
 name = "Lesorez s košem 99 x 93 mm"
 description = "Velik lesorez slamnatega panja s čebelami, oker in črna kot stara knjiga"
 preview_kind = "Med oljne ogrščice"
+theme = "starinske"
 
 [shape]
 kind = "rect"

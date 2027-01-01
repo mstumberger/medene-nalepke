@@ -1,6 +1,7 @@
 name = "Velik cvet 80 mm"
 description = "Velik jablanov cvet sega čez zgornji rob, besedilo ob levem robu"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

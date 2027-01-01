@@ -1,6 +1,7 @@
 name = "Zlati podpis 76 mm"
 description = "Temno modra z zlato pisano besedo in klasičnim serifnim imenom"
 preview_kind = "Smrekov med"
+theme = "elegantne"
 
 [shape]
 kind = "round"

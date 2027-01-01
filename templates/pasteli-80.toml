@@ -1,6 +1,7 @@
 name = "Pastelni bloki 80 mm"
 description = "Sodobni mehki barvni bloki in zaobljene črke"
 preview_kind = "Gozdni med"
+theme = "sodobne"
 
 [shape]
 kind = "rect"

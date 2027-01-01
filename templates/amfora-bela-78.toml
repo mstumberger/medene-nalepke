@@ -1,6 +1,7 @@
 name = "Bela amfora 78 mm"
 description = "Čista bela amfora z medeno črto in drobno čebelo"
 preview_kind = "Akacijev med"
+theme = "sodobne"
 
 [shape]
 kind = "amphora"

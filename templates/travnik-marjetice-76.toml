@@ -1,6 +1,7 @@
 name = "Travnik marjetic 76 mm"
 description = "Marjetice in čebela na zeleni travi, za cvetlični med"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Retro napis 95 x 53 mm"
 description = "Rdeča kot stara pločevinasta tabla, bel pisan napis in dve zvezdi"
 preview_kind = "Regratov med"
+theme = "starinske"
 
 [shape]
 kind = "ellipse"

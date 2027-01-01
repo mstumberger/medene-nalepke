@@ -1,6 +1,7 @@
 name = "Kostanjeva skorja, velik kozarec"
 description = "Temna jantarno rjava podlaga, kostanj v ježici in svetla pisava"
 preview_kind = "Kostanjev med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

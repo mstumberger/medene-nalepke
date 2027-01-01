@@ -1,6 +1,7 @@
 name = "Idrijska čipka 85 mm"
 description = "Bel čipkast rob na nežno modri podlagi, za akacijev ali lipov med"
 preview_kind = "Akacijev med"
+theme = "ljudske"
 
 [shape]
 kind = "round"

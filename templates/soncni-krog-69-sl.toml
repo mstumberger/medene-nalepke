@@ -1,6 +1,7 @@
 name = "Sončni krog 69 mm, brez prevoda"
 description = "Vesela rumena okrogla z zaobljenim imenom in silhueto čebele; brez angleškega imena"
 preview_kind = "Med oljne ogrščice"
+theme = "vesele"
 
 [shape]
 kind = "round"

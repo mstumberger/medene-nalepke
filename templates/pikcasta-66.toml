@@ -1,6 +1,7 @@
 name = "Pikčasta 66 mm"
 description = "Bele pike na rdeči kot na babičinem lončku, v sredini bel krog"
 preview_kind = "Med s satjem"
+theme = "ljudske"
 
 [shape]
 kind = "round"

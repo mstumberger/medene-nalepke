@@ -1,6 +1,7 @@
 name = "Kovanec s sivko 88 mm"
 description = "Velika kranjska sivka v sredini, podatki tečejo po robu kot na kovancu"
 preview_kind = "Med oljne ogrščice"
+theme = "cebele"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Satje 65 mm, brez prevoda"
 description = "Geometrijski vzorec satovja zgoraj in spodaj; brez angleškega imena"
 preview_kind = "Med s satjem"
+theme = "cebele"
 
 [shape]
 kind = "rect"

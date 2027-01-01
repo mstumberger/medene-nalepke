@@ -1,6 +1,7 @@
 name = "Kraft amfora 78 mm"
 description = "Rjav papir s slamnatim panjem in pisalnim strojem"
 preview_kind = "Gozdni med"
+theme = "starinske"
 
 [shape]
 kind = "amphora"

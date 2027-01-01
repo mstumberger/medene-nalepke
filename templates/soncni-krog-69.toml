@@ -1,6 +1,7 @@
 name = "Sončni krog 69 mm"
 description = "Vesela rumena okrogla z zaobljenim imenom in silhueto čebele"
 preview_kind = "Regratov med"
+theme = "vesele"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Herbarij 99 x 68 mm"
 description = "List iz herbarija z gravuro arnike, podatki kot na zbirateljskem listku"
 preview_kind = "Cvetlični med"
+theme = "starinske"
 
 [shape]
 kind = "rect"

@@ -1,6 +1,7 @@
 name = "Sončnica 76 mm"
 description = "Nalepka v obliki sončnice z rumenimi listi, za cvetlični med"
 preview_kind = "Kremni med"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

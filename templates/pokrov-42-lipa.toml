@@ -1,6 +1,7 @@
 name = "Pokrovček z lipo 42 mm"
 description = "Majhna zelena nalepka za pokrov z lipovim listom"
 preview_kind = "Lipov med"
+theme = "gozdne"
 
 [shape]
 kind = "round"

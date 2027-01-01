@@ -1,6 +1,7 @@
 name = "Z vpisom količine 60 mm, brez prevoda"
 description = "Venec s cvetjem; količino vpišeš s pisalom v prazen okvir; brez angleškega imena"
 preview_kind = "Regratov med"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Matica v sepiji 90 x 62 mm"
 description = "Gravura matice med starinskima ločiloma, sepija na slonokoščeni"
 preview_kind = "Gozdni med"
+theme = "starinske"
 
 [shape]
 kind = "ellipse"
