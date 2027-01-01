@@ -1,6 +1,7 @@
 name = "Pokrovček gozdni 48 mm"
 description = "Za pokrov: smreka v sredini, podatki po temno zelenem robu"
 preview_kind = "Smrekov med"
+theme = "gozdne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Strojepis na kraftu 99 x 57 mm, brez prevoda"
 description = "Kraft nalepka kot tipkan listek z gravuro panja na stojalu; brez angleškega imena"
 preview_kind = "Kostanjev med"
+theme = "starinske"
 
 [shape]
 kind = "rect"

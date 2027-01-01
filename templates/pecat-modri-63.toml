@@ -1,6 +1,7 @@
 name = "Modri pečat 63,5 mm"
 description = "Moder zobat pečat na beli podlagi, urejena klasična značka"
 preview_kind = "Ognjičev med"
+theme = "klasicne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Razglednica 105 x 74 mm"
 description = "Kot stara razglednica: znamka s čebelo, poštni žig in naslov čebelarja"
 preview_kind = "Lipov med"
+theme = "starinske"
 
 [shape]
 kind = "rect"

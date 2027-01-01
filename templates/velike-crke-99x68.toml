@@ -1,6 +1,7 @@
 name = "Velike črke 99 x 68 mm"
 description = "Ime čez vso levo polovico v velikih črkah na opečnati, podatki v mirnem stolpcu"
 preview_kind = "Kostanjev med"
+theme = "krepke"
 
 [shape]
 kind = "rect"

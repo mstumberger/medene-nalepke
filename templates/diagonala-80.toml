@@ -1,6 +1,7 @@
 name = "Diagonala 80 mm"
 description = "Rumeno in antracitno polje se srečata po diagonali, geometrijska čebela v kotu"
 preview_kind = "Regratov med"
+theme = "sodobne"
 
 [shape]
 kind = "rect"

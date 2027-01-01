@@ -1,6 +1,7 @@
 name = "Črna amfora z zlatom 78 mm"
 description = "Črna z zlatimi črtami, matica s krono v zlatu, za darilne kozarce"
 preview_kind = "Kostanjev med"
+theme = "elegantne"
 
 [shape]
 kind = "amphora"

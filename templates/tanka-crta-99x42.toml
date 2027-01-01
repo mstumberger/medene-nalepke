@@ -1,6 +1,7 @@
 name = "Tanka črta 99 x 42 mm"
 description = "Nizka bela nalepka: ime levo, podatki desno, vmes ena sama tanka črta"
 preview_kind = "Akacijev med"
+theme = "sodobne"
 
 [shape]
 kind = "rect"

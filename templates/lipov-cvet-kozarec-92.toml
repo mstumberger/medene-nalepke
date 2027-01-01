@@ -1,6 +1,7 @@
 name = "Lipov cvet, velik kozarec"
 description = "Lipov list na izboklini, svetlo zelenozlata podlaga in cvetoča veja ob desni"
 preview_kind = "Lipov med"
+theme = "cvetlicne"
 
 [shape]
 kind = "jar"

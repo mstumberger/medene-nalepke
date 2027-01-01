@@ -1,6 +1,7 @@
 name = "Butična temna 80 mm, brez prevoda"
 description = "Temno zelena z zlatim lovorjem in čebelo, elegantno ime v Playfair; brez angleškega imena"
 preview_kind = "Gozdni med"
+theme = "elegantne"
 
 [shape]
 kind = "round"

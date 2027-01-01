@@ -1,6 +1,7 @@
 name = "Gozdni krog, srednji kozarec"
 description = "Drevo v krogu na izboklini, mahovo zelena in svetla podlaga"
 preview_kind = "Gozdni med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

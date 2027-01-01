@@ -1,6 +1,7 @@
 name = "Lipov obroč 76 mm"
 description = "Ime po loku v lipovo zelenem obroču in cvetoča lipova veja"
 preview_kind = "Lipov med"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

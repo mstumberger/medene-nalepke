@@ -1,6 +1,7 @@
 name = "Deteljica 65 x 65 mm"
 description = "Meta zelena z gravuro detelje in mehkimi zaobljenimi črkami"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "rect"

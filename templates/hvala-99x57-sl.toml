@@ -1,6 +1,7 @@
 name = "Hvala 99 x 57 mm, brez prevoda"
 description = "Zahvala učiteljem, zdravnikom in sodelavcem, z zelenim stolpcem in šopkom; brez angleškega imena"
 preview_kind = "Ognjičev med"
+theme = "praznicne"
 
 [shape]
 kind = "rect"

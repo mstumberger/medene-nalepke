@@ -1,6 +1,7 @@
 name = "Rdeči ptici 72 mm"
 description = "Ljudski ptici v rdeči barvi na kremni podlagi, za cvetlični med"
 preview_kind = "Cvetlični med"
+theme = "ljudske"
 
 [shape]
 kind = "round"

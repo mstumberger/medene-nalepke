@@ -1,6 +1,7 @@
 name = "Gozdno satje, velik kozarec"
 description = "Celica satja na izboklini, rjavozelena podlaga in svetla ploskev s podatki"
 preview_kind = "Gozdni med"
+theme = "cebele"
 
 [shape]
 kind = "jar"

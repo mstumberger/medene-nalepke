@@ -1,6 +1,7 @@
 name = "Travniška amfora 78 mm"
 description = "Nebo, zelen travnik in marjetice ob spodnjem robu"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "amphora"

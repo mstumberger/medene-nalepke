@@ -1,6 +1,7 @@
 name = "Zeliščni stolpec 80 mm"
 description = "Zelen navpični pas s cvetočim žajbljem in mirno poravnano besedilo"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

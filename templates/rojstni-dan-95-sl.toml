@@ -1,6 +1,7 @@
 name = "Vse najboljše 95 mm, brez prevoda"
 description = "Zastavice, baloni in konfeti ter prostor za ime slavljenca; brez angleškega imena"
 preview_kind = "Kremni med"
+theme = "praznicne"
 
 [shape]
 kind = "rect"

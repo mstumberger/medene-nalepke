@@ -1,6 +1,7 @@
 name = "Cvetlična ovalna 92 x 76 mm"
 description = "Travniško cvetje v vencu po robu ovala"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "ellipse"

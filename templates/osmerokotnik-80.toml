@@ -1,6 +1,7 @@
 name = "Zlati osmerokotnik 80 mm"
 description = "Temno modra z zlatim osmerokotnim okvirjem in belim imenom, za darilo"
 preview_kind = "Akacijev med"
+theme = "elegantne"
 
 [shape]
 kind = "rect"

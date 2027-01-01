@@ -1,6 +1,7 @@
 name = "Lipov listič, mali kozarec"
 description = "Velik lipov list v kotu in levo poravnani podatki na svetlo zeleni podlagi"
 preview_kind = "Lipov med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

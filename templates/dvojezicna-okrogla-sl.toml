@@ -1,6 +1,7 @@
 name = "Enojezična 60 mm"
 description = "Samo slovensko, s sončnimi žarki"
 preview_kind = "Kremni med"
+theme = "klasicne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Plastnice 85 mm"
 description = "Plastnice kot na planinskem zemljevidu, v sredini miren krog s podatki"
 preview_kind = "Hojev med"
+theme = "sodobne"
 
 [shape]
 kind = "round"

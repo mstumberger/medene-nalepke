@@ -1,6 +1,7 @@
 name = "Sejemski krog 92 mm"
 description = "Velika okrogla z rdečim robom in napisom po loku, za stojnico in sejem"
 preview_kind = "Ajdov med"
+theme = "krepke"
 
 [shape]
 kind = "round"

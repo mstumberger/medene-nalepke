@@ -1,6 +1,7 @@
 name = "Za mamo 92 x 76 mm, brez prevoda"
 description = "Ovalna s šopkoma tulipanov in marjetic, za materinski dan in 8. marec; brez angleškega imena"
 preview_kind = "Akacijev med"
+theme = "praznicne"
 
 [shape]
 kind = "ellipse"

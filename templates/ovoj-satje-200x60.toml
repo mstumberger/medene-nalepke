@@ -1,6 +1,7 @@
 name = "Ovoj s satjem 200 x 60 mm"
 description = "Širok ovoj okoli kozarca: temna sredina z imenom med dvema poljema medenega satja"
 preview_kind = "Med s satjem"
+theme = "cebele"
 
 [shape]
 kind = "rect"

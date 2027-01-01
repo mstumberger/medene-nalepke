@@ -1,6 +1,7 @@
 name = "Zastavica 72 mm"
 description = "Navpična zastavica s čebelo visi z vrha, pod njo mirno ime in podatki"
 preview_kind = "Regratov med"
+theme = "cebele"
 
 [shape]
 kind = "round"

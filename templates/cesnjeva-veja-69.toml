@@ -1,6 +1,7 @@
 name = "Češnjeva veja 69 mm"
 description = "Cvetoča češnjeva veja čez zgornji del na nežno rožnati"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

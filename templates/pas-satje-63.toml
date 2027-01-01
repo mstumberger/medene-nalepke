@@ -1,6 +1,7 @@
 name = "Pas s satjem 63,5 mm"
 description = "Širok medeni pas z imenom in sijoče satje nad njim, za med s satjem"
 preview_kind = "Med s satjem"
+theme = "cebele"
 
 [shape]
 kind = "round"

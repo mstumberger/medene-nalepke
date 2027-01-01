@@ -1,6 +1,7 @@
 name = "Načrt dimnika 76 mm"
 description = "Čebelarski dimnik kot tehnična risba na zeleni mreži"
 preview_kind = "Kostanjev med"
+theme = "cebele"
 
 [shape]
 kind = "round"

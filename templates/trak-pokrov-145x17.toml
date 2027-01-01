@@ -1,6 +1,7 @@
 name = "Trak čez pokrov 145 x 17 mm"
 description = "Ozek zaporni trak čez pokrov z vsemi podatki v eni vrsti"
 preview_kind = "Kremni med"
+theme = "klasicne"
 
 [shape]
 kind = "rect"

@@ -1,6 +1,7 @@
 name = "Travniška 99 x 68 mm"
 description = "Nebesno ozadje, narisan travnik in ime v temno zeleni barvi"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "rect"

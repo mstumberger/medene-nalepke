@@ -1,6 +1,7 @@
 name = "Zelena emajlirana tabla 63,5 mm"
 description = "Zelena hišna tabla s čebelnjakom in obokanim belim imenom"
 preview_kind = "Hojev med"
+theme = "starinske"
 
 [shape]
 kind = "round"

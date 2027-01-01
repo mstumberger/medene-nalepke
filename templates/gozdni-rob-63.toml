@@ -1,6 +1,7 @@
 name = "Gozdni rob 63,5 mm"
 description = "Smrekov gozd raste iz temno zelenega polja z imenom, nad njim zlato sonce"
 preview_kind = "Gozdni med"
+theme = "gozdne"
 
 [shape]
 kind = "round"

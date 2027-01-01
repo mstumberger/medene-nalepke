@@ -1,6 +1,7 @@
 name = "Prijazna čebelica 80 mm"
 description = "Vesela velika čebelica za otroke in darila"
 preview_kind = "Ognjičev med"
+theme = "vesele"
 
 [shape]
 kind = "rect"

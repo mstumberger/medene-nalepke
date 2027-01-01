@@ -1,6 +1,7 @@
 name = "Hojeve letnice 72 mm"
 description = "Svetel les z letnicami in smrekova silhueta, za hojev med"
 preview_kind = "Hojev med"
+theme = "gozdne"
 
 [shape]
 kind = "round"

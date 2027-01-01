@@ -1,6 +1,7 @@
 name = "Velikonočne mačice 99 x 68 mm"
 description = "Vrbove šibe z mačicami in pomladni travnik"
 preview_kind = "Lipov med"
+theme = "praznicne"
 
 [shape]
 kind = "rect"

@@ -1,6 +1,7 @@
 name = "Zlati pečat 60 mm"
 description = "Zobat zlat pečat na temno rdeči s čebelo, za darila in praznike"
 preview_kind = "Kostanjev med"
+theme = "elegantne"
 
 [shape]
 kind = "round"

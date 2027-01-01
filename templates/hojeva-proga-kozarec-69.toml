@@ -1,6 +1,7 @@
 name = "Hojeva proga, mali kozarec"
 description = "Temno zelen pas z imenom, jelovi storži ob straneh in medena podlaga"
 preview_kind = "Hojev med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

@@ -1,6 +1,7 @@
 name = "Polje in čebela 76 mm"
 description = "Dva žitna klasa ob podatkih v toplih poljskih barvah"
 preview_kind = "Med oljne ogrščice"
+theme = "cvetlicne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Miklavževa 99 x 93 mm, brez prevoda"
 description = "Škorenj, mandarine, orehi in bonboni pod zvezdnim nebom; brez angleškega imena"
 preview_kind = "Akacijev med"
+theme = "praznicne"
 
 [shape]
 kind = "rect"

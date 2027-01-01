@@ -1,6 +1,7 @@
 name = "Akacijeva 99 x 93 mm, brez prevoda"
 description = "Viseči beli grozdi akacije na nežno zeleni podlagi; brez angleškega imena"
 preview_kind = "Akacijev med"
+theme = "cvetlicne"
 
 [shape]
 kind = "rect"

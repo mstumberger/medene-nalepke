@@ -1,6 +1,7 @@
 name = "Čebelnjak 95 x 95 mm, brez prevoda"
 description = "Smetanova kvadratna z veliko gravuro čebelnjaka in temno zelenim imenom; brez angleškega imena"
 preview_kind = "Kremni med"
+theme = "cebele"
 
 [shape]
 kind = "rect"

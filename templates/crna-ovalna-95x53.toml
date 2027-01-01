@@ -1,6 +1,7 @@
 name = "Črna z zlatom ovalna 95 x 53 mm"
 description = "Črna ovalna z zlatim robom in zlatim imenom v širokih črkah"
 preview_kind = "Hojev med"
+theme = "elegantne"
 
 [shape]
 kind = "ellipse"

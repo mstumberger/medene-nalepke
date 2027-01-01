@@ -1,6 +1,7 @@
 name = "Kostanjev list, velik kozarec"
 description = "Kostanjev list na izboklini, jantarno kraft podlaga in temen pas z imenom"
 preview_kind = "Kostanjev med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

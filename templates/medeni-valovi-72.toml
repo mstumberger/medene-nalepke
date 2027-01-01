@@ -1,6 +1,7 @@
 name = "Medeni valovi 72 mm"
 description = "Trije valovi v barvah medu zgoraj, spodaj čiste vrstice s podatki"
 preview_kind = "Cvetlični med"
+theme = "sodobne"
 
 [shape]
 kind = "round"

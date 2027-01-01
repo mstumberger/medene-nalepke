@@ -1,6 +1,7 @@
 name = "Cvetlična kapa 60 mm"
 description = "Zgoraj toplo rumeno polje s kranjsko sivko, spodaj čisti podatki na beli"
 preview_kind = "Cvetlični med"
+theme = "cebele"
 
 [shape]
 kind = "round"

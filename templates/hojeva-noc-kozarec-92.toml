@@ -1,6 +1,7 @@
 name = "Hojeva noč, velik kozarec"
 description = "Zelo temno zelena z medeno pisavo, dvojnim robom in jelovo vejo"
 preview_kind = "Hojev med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

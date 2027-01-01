@@ -1,6 +1,7 @@
 name = "Trak s čebelnjakom 76 mm"
 description = "Rdeč trak z imenom pod poslikanim čebelnjakom, domače in slovesno"
 preview_kind = "Lipov med"
+theme = "ljudske"
 
 [shape]
 kind = "round"

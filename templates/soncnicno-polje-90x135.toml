@@ -1,6 +1,7 @@
 name = "Sončnično polje 90 x 135 mm"
 description = "Velika pokončna ovalna: sončnice na spodnjem robu in jasno poletno nebo"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "ellipse"

@@ -1,6 +1,7 @@
 name = "Akacijev grozd, velik kozarec"
 description = "Gravura akacije ob levem robu na bledo rumenozeleni podlagi"
 preview_kind = "Akacijev med"
+theme = "cvetlicne"
 
 [shape]
 kind = "jar"

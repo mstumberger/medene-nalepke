@@ -1,6 +1,7 @@
 name = "Lekarniška ajda 63,5 mm"
 description = "Starinska etiketa z gravuro čmrlja na cvetu, za ajdov med"
 preview_kind = "Ajdov med"
+theme = "starinske"
 
 [shape]
 kind = "round"

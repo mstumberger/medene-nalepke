@@ -1,6 +1,7 @@
 name = "Terakota 92 x 76 mm"
 description = "Pečena glina in smetana: širok pas z imenom, nad njim divji kostanj"
 preview_kind = "Kostanjev med"
+theme = "gozdne"
 
 [shape]
 kind = "ellipse"

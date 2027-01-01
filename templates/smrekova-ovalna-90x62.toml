@@ -1,6 +1,7 @@
 name = "Smrekova ovalna 90 x 62 mm"
 description = "Temno zelena ovalna s smrekovo vejo in storžem nad imenom"
 preview_kind = "Smrekov med"
+theme = "gozdne"
 
 [shape]
 kind = "ellipse"

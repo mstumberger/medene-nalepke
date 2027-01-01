@@ -1,6 +1,7 @@
 name = "Šolski zvezek 99 x 68 mm"
 description = "Črte in rdeč rob kot v šolskem zvezku, ime z ročno pisavo, vesela za otroke"
 preview_kind = "Kremni med"
+theme = "vesele"
 
 [shape]
 kind = "rect"

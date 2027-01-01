@@ -1,6 +1,7 @@
 name = "Kozarec medu 85 mm"
 description = "Narisan kozarec na satju, na njem ime in vsi podatki"
 preview_kind = "Med oljne ogrščice"
+theme = "cebele"
 
 [shape]
 kind = "round"

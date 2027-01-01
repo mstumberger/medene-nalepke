@@ -1,6 +1,7 @@
 name = "Žarki nad lipo 69 mm"
 description = "Svetlo zeleni žarki in lipov list, vesela nalepka za lipov med"
 preview_kind = "Lipov med"
+theme = "vesele"
 
 [shape]
 kind = "round"

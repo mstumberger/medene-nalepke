@@ -1,6 +1,7 @@
 name = "Pas z dimnikom 63,5 mm"
 description = "Čebelarski dimnik v barvi pasu, preprosto in moško"
 preview_kind = "Akacijev med"
+theme = "cebele"
 
 [shape]
 kind = "round"

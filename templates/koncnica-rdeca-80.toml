@@ -1,6 +1,7 @@
 name = "Panjska končnica rdeča 80 mm"
 description = "Rdeča panjska končnica in poslikan AŽ panj, za kostanjev ali gozdni med"
 preview_kind = "Kostanjev med"
+theme = "ljudske"
 
 [shape]
 kind = "round"

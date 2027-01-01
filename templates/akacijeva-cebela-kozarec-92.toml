@@ -1,6 +1,7 @@
 name = "Akacijeva čebela, velik kozarec"
 description = "Čebela v krogu na izboklini, svetla podlaga in rumenozelen spodnji pas"
 preview_kind = "Akacijev med"
+theme = "cebele"
 
 [shape]
 kind = "jar"

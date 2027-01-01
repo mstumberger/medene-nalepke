@@ -1,6 +1,7 @@
 name = "Letnice 76 mm"
 description = "Letnice drevesnega debla okrog imena, za gozdni med"
 preview_kind = "Gozdni med"
+theme = "gozdne"
 
 [shape]
 kind = "round"

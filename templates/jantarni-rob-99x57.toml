@@ -1,6 +1,7 @@
 name = "Jantarni rob 99 x 57 mm"
 description = "Bela z jantarnim poljem na desni in belim satjem, vse poravnano levo"
 preview_kind = "Cvetlični med"
+theme = "sodobne"
 
 [shape]
 kind = "rect"

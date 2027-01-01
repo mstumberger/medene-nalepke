@@ -1,6 +1,7 @@
 name = "Pokrovček moder 48 mm"
 description = "Za pokrov: ime v loku nad čebelo, modra na beli"
 preview_kind = "Cvetlični med"
+theme = "klasicne"
 
 [shape]
 kind = "round"

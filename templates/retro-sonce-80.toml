@@ -1,6 +1,7 @@
 name = "Retro sonce 80 mm"
 description = "Sedemdeseta: sonce z žarki, valovite proge in mastne črke"
 preview_kind = "Ognjičev med"
+theme = "vesele"
 
 [shape]
 kind = "rect"

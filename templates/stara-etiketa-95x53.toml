@@ -1,6 +1,7 @@
 name = "Stara etiketa 95 x 53 mm"
 description = "Ovalna za kraft papir s pisalnim strojem, čmrljem in prekinjenim robom"
 preview_kind = "Med s satjem"
+theme = "starinske"
 
 [shape]
 kind = "ellipse"

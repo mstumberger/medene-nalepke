@@ -1,6 +1,7 @@
 name = "Klasična pravokotna, brez prevoda"
 description = "Oranžna z rjavim zobčastim robom, satovjem v vogalih in zelenim naslovom; brez angleškega imena"
 preview_kind = "Smrekov med"
+theme = "klasicne"
 
 [shape]
 kind = "rect"

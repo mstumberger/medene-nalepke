@@ -1,6 +1,7 @@
 name = "Ljudska z obrobo 95 mm"
 description = "Narisana ljudska obroba z rozetami in tulipani v rdeči in modri"
 preview_kind = "Med oljne ogrščice"
+theme = "ljudske"
 
 [shape]
 kind = "rect"

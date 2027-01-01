@@ -1,6 +1,7 @@
 name = "Okrogla rumena 60 mm, brez prevoda"
 description = "Kot klasična, v rumenih barvah; brez angleškega imena"
 preview_kind = "Med oljne ogrščice"
+theme = "klasicne"
 
 [shape]
 kind = "round"

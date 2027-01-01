@@ -1,6 +1,7 @@
 name = "Kostanjeva vinjeta, srednji kozarec"
 description = "Svetel oval z dvojnim robom na temno kostanjevi podlagi"
 preview_kind = "Kostanjev med"
+theme = "elegantne"
 
 [shape]
 kind = "jar"

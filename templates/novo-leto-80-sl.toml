@@ -1,6 +1,7 @@
 name = "Novoletni ognjemet 80 mm, brez prevoda"
 description = "Temno modra z zlatim ognjemetom in voščilom za novo leto; brez angleškega imena"
 preview_kind = "Smrekov med"
+theme = "praznicne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Sončni žarki 72 mm"
 description = "Žarki kot na starih zabojčkih za sadje, čebela v soncu"
 preview_kind = "Regratov med"
+theme = "starinske"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Ajdova pesem, velik kozarec"
 description = "Temno rjava podlaga z belo rožnatimi cvetovi ajde in svetlo pisavo"
 preview_kind = "Ajdov med"
+theme = "cvetlicne"
 
 [shape]
 kind = "jar"

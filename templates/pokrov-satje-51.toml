@@ -1,6 +1,7 @@
 name = "Pokrovček s satjem 51 mm"
 description = "Za pokrov: satje po robu in čebela, za med s satjem"
 preview_kind = "Med s satjem"
+theme = "cebele"
 
 [shape]
 kind = "round"

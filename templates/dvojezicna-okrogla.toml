@@ -1,6 +1,7 @@
 name = "Dvojezična 60 mm"
 description = "Slovensko in angleško, s sončnimi žarki"
 preview_kind = "Med oljne ogrščice"
+theme = "klasicne"
 
 [shape]
 kind = "round"

@@ -1,6 +1,7 @@
 name = "Pisani travnik, velik kozarec"
 description = "Pisani cvetovi v vseh štirih kotih na toplo rumeni podlagi"
 preview_kind = "Cvetlični med"
+theme = "cvetlicne"
 
 [shape]
 kind = "jar"

@@ -1,6 +1,7 @@
 name = "Smrekov vrh, mali kozarec"
 description = "Smreka na izboklini, temno zelena podlaga in medeno rumena ploskev"
 preview_kind = "Smrekov med"
+theme = "gozdne"
 
 [shape]
 kind = "jar"

@@ -1,6 +1,7 @@
 name = "Velika količina 69 mm"
 description = "Količina je glavna: velika številka na rumeni, ime v črnem pasu"
 preview_kind = "Lipov med"
+theme = "krepke"
 
 [shape]
 kind = "round"
