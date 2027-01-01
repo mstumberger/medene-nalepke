@@ -256,7 +256,7 @@ impl AppState {
 
     /// Stanje za zaslon tiska: brez ponovnega branja z diska.
     pub(super) fn for_session(s: &Session) -> AppState {
-        AppState::build(s.store.clone(), s.cfg.clone(), s.designs.clone(), s.sheets.clone())
+        AppState::build(s.store.clone(), s.cfg.clone(), s.designs.to_vec(), s.sheets.clone())
     }
 
     /// Na začetku slike: nastavitve si izposodi iz seje; odprt dizajn velja z neshranjenimi
@@ -277,7 +277,7 @@ impl AppState {
             _ => d.template.clone(),
         };
         let same = self.templates.len() == s.designs.len()
-            && self.templates.iter().zip(&s.designs).all(|(mine, d)| {
+            && self.templates.iter().zip(s.designs.iter()).all(|(mine, d)| {
                 let template: &Template = match open {
                     Some(c) if c.id == d.id => &c.template,
                     _ => &d.template,

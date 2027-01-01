@@ -2,11 +2,12 @@
 use super::session::Session;
 use super::profiles::{self, Pick};
 use super::theme::{self, Icon};
-use super::thumbs::Thumbs;
+use super::thumbs::{Shown, Thumbs};
 use crate::config::{read_limited, write_atomic, TemplateEntry};
 use crate::data::package;
 use crate::sheet::{LabelShape, SheetDef};
-use crate::template::{blank, blank_overprint, Shape, Template, JAR_SIZES};
+use crate::template::{self, blank, blank_overprint, Shape, Template, Theme, JAR_SIZES};
+use std::collections::HashSet;
 use eframe::egui::{self, RichText};
 
 /// Najmanjša širina kartice; kartice se raztegnejo čez vso vrstico.
@@ -15,6 +16,18 @@ const CARD_W: f32 = 236.0;
 const CARD_H: f32 = 266.0;
 const CARD_GAP: f32 = 16.0;
 const THUMB_H: f32 = 182.0;
+/// Rob okoli sličice v njenem polju (obe strani skupaj).
+const THUMB_EDGE: f32 = 16.0;
+/// Največja širina sličice, za katero se riše: kartice so v širokem oknu do četrtine širše od `CARD_W`.
+const THUMB_W: f32 = CARD_W * 1.25 - 20.0 - THUMB_EDGE;
+/// Koliko višin okna nad vidnim delom in pod njim se sličice narišejo vnaprej.
+const AHEAD: f32 = 1.5;
+/// Širina stolpca s skupinami dizajnov.
+const GROUPS_W: f32 = 232.0;
+/// Širina zaslona, pod katero stolpec s skupinami zamenja spustni seznam: poleg njega morata ostati dve kartici.
+const GROUPS_MIN_W: f32 = GROUPS_W + 2.0 * (CARD_W + CARD_GAP) + 40.0;
+/// Višina vrstice v stolpcu s skupinami.
+const GROUP_ROW_H: f32 = 36.0;
 /// Preliv nalepke, narejene z novim dizajnom (mm).
 const NEW_BLEED: f64 = 2.0;
 
@@ -195,6 +208,109 @@ impl ShapeFilter {
 
 /// Naslov razdelka z nazadnje uporabljenimi dizajni; ti kažejo uporabnikove podatke.
 const RECENT_TITLE: &str = "Nazadnje";
+const OWN_TITLE: &str = "Moji dizajni";
+
+/// Skupina dizajnov, ki jo kaže začetni zaslon.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub enum DesignGroup {
+    /// pregled: nazadnje uporabljeni in po ena vrsta iz vsake skupine
+    #[default]
+    All,
+    Own,
+    Theme(Theme),
+    Preprinted,
+}
+
+impl DesignGroup {
+    pub fn label(self) -> &'static str {
+        match self {
+            DesignGroup::All => "Vse",
+            DesignGroup::Own => OWN_TITLE,
+            DesignGroup::Theme(t) => t.label(),
+            DesignGroup::Preprinted => PREPRINTED_TITLE,
+        }
+    }
+}
+
+/// Dizajni, ki ustrezajo iskanju in obliki, razdeljeni v skupine.
+pub struct Groups<'a> {
+    /// nazadnje uporabljeni, najnovejši prvi
+    pub recent: Vec<&'a TemplateEntry>,
+    pub own: Vec<&'a TemplateEntry>,
+    /// vse skupine v vrstnem redu `Theme::ALL`, tudi prazne
+    pub themes: Vec<(Theme, Vec<&'a TemplateEntry>)>,
+    pub preprinted: Vec<&'a TemplateEntry>,
+}
+
+impl<'a> Groups<'a> {
+    /// `ordered`: izid [`gallery_order`] nad `designs`. Vgrajeni dizajni po imenu ohranijo vrstni red
+    /// kataloga, po zadnji uporabi (`by_recent`) pa vrstni red iz `ordered`.
+    pub fn new(designs: &'a [TemplateEntry], ordered: &[&'a TemplateEntry], recent: &[String], by_recent: bool) -> Groups<'a> {
+        let builtin: Vec<&TemplateEntry> = if by_recent {
+            ordered.iter().copied().filter(|d| d.builtin).collect()
+        } else {
+            let found: HashSet<*const TemplateEntry> = ordered.iter().map(|d| std::ptr::from_ref(*d)).collect();
+            designs.iter().filter(|d| d.builtin && found.contains(&std::ptr::from_ref(*d))).collect()
+        };
+        let mut groups = Groups {
+            recent: recent.iter().filter_map(|id| ordered.iter().find(|d| &d.id == id).copied()).collect(),
+            own: ordered.iter().copied().filter(|d| !d.builtin).collect(),
+            themes: Theme::ALL.into_iter().map(|t| (t, Vec::new())).collect(),
+            preprinted: Vec::new(),
+        };
+        for d in builtin {
+            if d.template.overprint.is_some() {
+                groups.preprinted.push(d);
+                continue;
+            }
+            // vgrajen dizajn brez skupine (napaka v katalogu) ostane viden med klasičnimi
+            let theme = template::theme(&d.id).unwrap_or(Theme::Classic);
+            if let Some((_, list)) = groups.themes.iter_mut().find(|(t, _)| *t == theme) {
+                list.push(d);
+            }
+        }
+        groups
+    }
+
+    pub fn list(&self, view: DesignGroup) -> &[&'a TemplateEntry] {
+        match view {
+            DesignGroup::All => &[],
+            DesignGroup::Own => &self.own,
+            DesignGroup::Theme(theme) => self.themes.iter().find(|(t, _)| *t == theme).map_or(&[], |(_, list)| list),
+            DesignGroup::Preprinted => &self.preprinted,
+        }
+    }
+
+    /// Število dizajnov v skupini; za pregled vseh skupaj.
+    pub fn count(&self, view: DesignGroup) -> usize {
+        match view {
+            DesignGroup::All => self.own.len() + self.preprinted.len() + self.themes.iter().map(|(_, list)| list.len()).sum::<usize>(),
+            other => self.list(other).len(),
+        }
+    }
+}
+
+/// Vrstica v stolpcu s skupinami: ime levo, število dizajnov desno.
+fn group_row(ui: &mut egui::Ui, selected: bool, label: &str, count: usize) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), GROUP_ROW_H), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, label));
+    if ui.is_rect_visible(rect) {
+        let p = ui.painter();
+        if selected || response.hovered() || response.has_focus() {
+            let fill = if selected { theme::ACCENT_SOFT } else { theme::SUNK };
+            p.rect_filled(rect, f32::from(theme::RADIUS_SMALL), fill);
+        }
+        // skupina brez zadetkov je bleda, a še vedno izbirna
+        let ink = if selected { theme::ACCENT } else if count == 0 { theme::MUTED } else { theme::TEXT };
+        let font = if selected { theme::bold(theme::BODY) } else { egui::FontId::proportional(theme::BODY) };
+        let number = p.text(egui::pos2(rect.right() - 10.0, rect.center().y), egui::Align2::RIGHT_CENTER, count, egui::FontId::proportional(theme::HINT), theme::MUTED.get());
+        let name = p.layout(label.to_string(), font, ink.get(), f32::INFINITY);
+        // predolgo ime se odreže pred številom
+        let room = egui::Rect::from_min_max(rect.min, egui::pos2(number.left() - 6.0, rect.max.y));
+        p.with_clip_rect(room).galley(egui::pos2(rect.left() + 10.0, rect.center().y - name.size().y / 2.0), name, ink.get());
+    }
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
 /// Naslov razdelka z vgrajenimi dizajni za predtiskane pole.
 pub const PREPRINTED_TITLE: &str = "Predtiskane nalepke ČZS";
 
@@ -365,6 +481,10 @@ pub struct StartScreen {
     filter: ShapeFilter,
     thumbs: Thumbs,
     dialog: Option<Dialog>,
+    /// izbrana skupina dizajnov
+    view: DesignGroup,
+    /// skupina je pravkar izbrana: njen seznam se začne na vrhu
+    to_top: bool,
 }
 
 fn number(ui: &mut egui::Ui, label: &str, value: &mut f64, min: f64, max: f64) {
@@ -393,8 +513,22 @@ impl StartScreen {
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
             self.gallery_head(ui, s);
             ui.add_space(4.0);
-            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                self.gallery(ui, s, &mut request);
+            // zaradi izposoje: kartice lahko med risanjem odprejo okna (seznam je v skupni lasti, kopije ni)
+            let designs = s.designs.clone();
+            let ordered = gallery_order(&designs, &s.cfg.recent, &self.search, self.filter, s.cfg.sort_recent);
+            let groups = Groups::new(&designs, &ordered, &s.cfg.recent, s.cfg.sort_recent);
+            if ui.available_width() >= GROUPS_MIN_W {
+                let panel = egui::SidePanel::left("skupine-dizajnov").frame(egui::Frame::new()).exact_width(GROUPS_W).resizable(false).show_separator_line(false);
+                panel.show_inside(ui, |ui| self.group_list(ui, &groups));
+            } else {
+                self.group_combo(ui, &groups);
+            }
+            egui::CentralPanel::default().frame(egui::Frame::new()).show_inside(ui, |ui| {
+                let mut list = egui::ScrollArea::vertical().auto_shrink([false, false]);
+                if std::mem::take(&mut self.to_top) {
+                    list = list.vertical_scroll_offset(0.0);
+                }
+                list.show(ui, |ui| self.gallery(ui, s, &groups, &mut request));
             });
         });
         self.dialogs(ctx, s, &mut request);
@@ -472,55 +606,119 @@ impl StartScreen {
         }
     }
 
-    fn gallery(&mut self, ui: &mut egui::Ui, s: &mut Session, request: &mut Option<Request>) {
-        let filtering = !self.search.trim().is_empty() || self.filter != ShapeFilter::All;
+    /// Izbere skupino; njen seznam se pokaže od vrha.
+    fn show_group(&mut self, view: DesignGroup) {
+        if self.view != view {
+            self.view = view;
+            self.to_top = true;
+        }
+    }
+
+    fn views() -> impl Iterator<Item = DesignGroup> {
+        [DesignGroup::All, DesignGroup::Own].into_iter().chain(Theme::ALL.into_iter().map(DesignGroup::Theme)).chain([DesignGroup::Preprinted])
+    }
+
+    /// Stolpec s skupinami na levi.
+    fn group_list(&mut self, ui: &mut egui::Ui, groups: &Groups) {
+        // v nizkem oknu stolpec drsi; drsnik se pokaže šele pod miško, da ob karticah ni sive črte
+        ui.spacing_mut().scroll = egui::style::ScrollStyle::floating();
+        let out = egui::ScrollArea::vertical().id_salt("skupine").auto_shrink([false, false]).show(ui, |ui| {
+            // prostor med stolpcem in karticami
+            ui.set_max_width(ui.available_width() - 18.0);
+            ui.spacing_mut().item_spacing.y = 2.0;
+            ui.add_space(8.0);
+            for view in StartScreen::views() {
+                if view == DesignGroup::Theme(Theme::ALL[0]) {
+                    ui.add_space(10.0);
+                    ui.label(theme::muted("Predloge po slogu").size(theme::HINT));
+                    ui.add_space(2.0);
+                }
+                if view == DesignGroup::Preprinted {
+                    ui.add_space(10.0);
+                }
+                let label = if view == DesignGroup::Preprinted { "Predtiskane ČZS" } else { view.label() };
+                if group_row(ui, self.view == view, label, groups.count(view)).on_hover_text(view.label()).clicked() {
+                    self.show_group(view);
+                }
+            }
+            ui.add_space(12.0);
+        });
+        theme::scroll_fade(ui, &out, theme::PAGE_BG);
+    }
+
+    /// V ozkem oknu: skupine v spustnem seznamu nad karticami.
+    fn group_combo(&mut self, ui: &mut egui::Ui, groups: &Groups) {
+        let mut picked = self.view;
+        ui.horizontal(|ui| {
+            ui.label("Skupina:");
+            let text = |view: DesignGroup| format!("{} ({})", view.label(), groups.count(view));
+            egui::ComboBox::from_id_salt("skupina-dizajnov").selected_text(text(picked)).width(260.0).height(520.0).show_ui(ui, |ui| {
+                for view in StartScreen::views() {
+                    ui.selectable_value(&mut picked, view, text(view));
+                }
+            });
+        });
+        self.show_group(picked);
+    }
+
+    fn gallery(&mut self, ui: &mut egui::Ui, s: &mut Session, groups: &Groups, request: &mut Option<Request>) {
+        let searching = !self.search.trim().is_empty();
+        let filtering = searching || self.filter != ShapeFilter::All;
+        // sličice v pikah zaslona: ostre, a nič večje, kot jih kartica pokaže
+        let dots = f64::from(ui.ctx().pixels_per_point());
+        self.thumbs.fit(f64::from(THUMB_W) * dots, f64::from(THUMB_H - THUMB_EDGE) * dots);
         // prostor za drsnik na desni
         let room = ui.available_width() - 14.0;
         let columns = (((room + CARD_GAP) / (CARD_W + CARD_GAP)).floor() as usize).max(1);
         let width = (room + CARD_GAP) / columns as f32 - CARD_GAP;
-        // zaradi izposoje: kartice lahko med risanjem odprejo okna
-        let designs = s.designs.clone();
-        let ordered = gallery_order(&designs, &s.cfg.recent, &self.search, self.filter, s.cfg.sort_recent);
-        let recent: Vec<&TemplateEntry> = s
-            .cfg
-            .recent
-            .iter()
-            .filter_map(|id| ordered.iter().find(|d| &d.id == id).copied())
-            .take(columns)
-            .collect();
-        let own: Vec<&TemplateEntry> = ordered.iter().copied().filter(|d| !d.builtin).collect();
-        // vgrajene predloge po imenu ohranijo svoj vrstni red
-        let builtin: Vec<&TemplateEntry> = if s.cfg.sort_recent {
-            ordered.iter().copied().filter(|d| d.builtin).collect()
-        } else {
-            designs.iter().filter(|d| d.builtin && ordered.iter().any(|o| o.id == d.id)).collect()
-        };
-
-        if filtering && own.is_empty() && builtin.is_empty() {
-            ui.add_space(20.0);
-            ui.set_max_width(room.min(640.0));
-            theme::empty_state(ui, "Noben dizajn se ne ujema z iskanjem in izbrano obliko.");
-            return;
-        }
-        let (preprinted, builtin): (Vec<&TemplateEntry>, Vec<&TemplateEntry>) = builtin.into_iter().partition(|d| d.template.overprint.is_some());
+        let view = self.view;
         let empty_own = "Nimaš še svojih dizajnov. Klikni »+ Nov dizajn« ali na kartici predloge izberi »Več - Podvoji...«.";
-        let no_own = own.is_empty();
-        let mut sections = vec![
-            (RECENT_TITLE, recent, None),
-            ("Moji dizajni", own, Some(empty_own)),
-            ("Predloge", builtin, None),
-            (PREPRINTED_TITLE, preprinted, None),
-        ];
-        // brez svojih dizajnov gredo predloge pred prazen razdelek, da jih najmanjše okno pokaže
-        if no_own {
-            let empty = sections.remove(1);
-            sections.push(empty);
+        // (naslov, dizajni, besedilo praznega razdelka, skupina za »Pokaži vse«)
+        let mut sections: Vec<(&str, &[&TemplateEntry], Option<&str>, Option<DesignGroup>)> = Vec::new();
+        if view == DesignGroup::All {
+            if groups.count(DesignGroup::All) == 0 && filtering {
+                ui.add_space(20.0);
+                ui.set_max_width(room.min(640.0));
+                theme::empty_state(ui, "Noben dizajn se ne ujema z iskanjem in izbrano obliko.");
+                return;
+            }
+            sections.push((RECENT_TITLE, &groups.recent[..groups.recent.len().min(columns)], None, None));
+            sections.push((OWN_TITLE, &groups.own, Some(empty_own), Some(DesignGroup::Own)));
+            sections.extend(groups.themes.iter().map(|(t, list)| (t.label(), list.as_slice(), None, Some(DesignGroup::Theme(*t)))));
+            sections.push((PREPRINTED_TITLE, &groups.preprinted, None, Some(DesignGroup::Preprinted)));
+            // brez svojih dizajnov gredo predloge pred prazen razdelek, da jih najmanjše okno pokaže
+            if groups.own.is_empty() {
+                let empty = sections.remove(1);
+                sections.push(empty);
+            }
+        } else {
+            let list = groups.list(view);
+            if list.is_empty() && (filtering || view != DesignGroup::Own) {
+                theme::section_header(ui, view.label());
+                ui.set_max_width(room.min(640.0));
+                let text = if filtering { "V tej skupini se noben dizajn ne ujema z iskanjem in izbrano obliko." } else { "V tej skupini ni dizajnov." };
+                theme::empty_state(ui, text);
+                if filtering && groups.count(DesignGroup::All) > 0 && ui.add(theme::button(format!("Pokaži zadetke v vseh skupinah ({})", groups.count(DesignGroup::All)))).clicked() {
+                    self.show_group(DesignGroup::All);
+                }
+                return;
+            }
+            sections.push((view.label(), list, Some(empty_own).filter(|_| view == DesignGroup::Own), None));
         }
-        for (title, list, empty) in sections {
+        for (title, list, empty, more) in sections {
             if list.is_empty() && (empty.is_none() || filtering) {
                 continue;
             }
-            theme::section_header(ui, title);
+            // v pregledu ima vsaka skupina eno vrsto; iskanje pokaže vse zadetke
+            let shown = if more.is_some() && !searching { &list[..list.len().min(columns)] } else { list };
+            theme::section_header_with(ui, title, |ui| {
+                ui.add_space(14.0);
+                let Some(group) = more.filter(|_| shown.len() < list.len()) else { return };
+                let link = egui::Button::new(RichText::new(format!("Pokaži vse ({})", list.len())).color(theme::ACCENT).size(theme::BODY)).frame(false);
+                if ui.add(link).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(format!("Vsi dizajni v skupini »{title}«.")).clicked() {
+                    self.show_group(group);
+                }
+            });
             if title == PREPRINTED_TITLE {
                 let text = "Za pole, ki jih kupiš pri Čebelarski zvezi Slovenije in so že potiskane. Program nanje natisne samo črno besedilo: rok, lot, količino in tvoje podatke.";
                 ui.add(egui::Label::new(theme::muted(text)).wrap());
@@ -532,7 +730,7 @@ impl StartScreen {
                     theme::empty_state(ui, text);
                 });
             }
-            for row in list.chunks(columns) {
+            for row in shown.chunks(columns) {
                 // vrsta je visoka toliko, kot potrebuje najdaljše ime v njej
                 let text = |d: &&TemplateEntry| captions(ui, d, width - 20.0).iter().map(|g| g.size().y).sum::<f32>();
                 let card = egui::vec2(width, CARD_H + row.iter().map(text).fold(0.0, f32::max));
@@ -548,10 +746,23 @@ impl StartScreen {
         ui.add_space(12.0);
     }
 
+    /// Sličica dizajna za kartico, če je že narisana; sicer se naroči. `visible`: kartica je na zaslonu.
+    fn picture(&mut self, ctx: &egui::Context, s: &Session, d: &TemplateEntry, own_data: bool, visible: bool) -> Option<Shown> {
+        let fields = if own_data { s.card_fields(d) } else { s.catalogue_fields(d) };
+        let place = format!("{}{}", if own_data { "moje/" } else { "katalog/" }, d.id);
+        let key = self.thumbs.key_at(&place, &d.template, &fields);
+        self.thumbs.ask(ctx, &key, visible, || s.design_work(&d.template, &fields))
+    }
+
     /// `own_data`: na sličici so uporabnikovi podatki, sicer vzorčna vrsta medu iz kataloga.
     fn card(&mut self, ui: &mut egui::Ui, size: egui::Vec2, s: &mut Session, d: &TemplateEntry, own_data: bool, request: &mut Option<Request>) {
         let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
         if !ui.is_rect_visible(rect) {
+            // kartice tik nad oknom in pod njim se narišejo vnaprej, da so ob drsenju že pripravljene
+            let clip = ui.clip_rect();
+            if clip.expand2(egui::vec2(0.0, clip.height() * AHEAD)).intersects(rect) {
+                self.picture(ui.ctx(), s, d, own_data, false);
+            }
             return;
         }
         // kartica se ob miški nekoliko dvigne, gumb na njej pa postane glavni
@@ -572,12 +783,13 @@ impl StartScreen {
         let inner = rect.shrink(10.0);
         let picture = egui::Rect::from_min_size(inner.min, egui::vec2(inner.width(), THUMB_H));
         ui.painter().rect_filled(picture, f32::from(theme::RADIUS_SMALL), theme::CANVAS_BG);
-        let fields = if own_data { s.card_fields(d) } else { s.catalogue_fields(d) };
-        let texture = self.thumbs.get(ui.ctx(), &Thumbs::key(&d.template, &fields), || s.render_design(&d.template, &fields, ""));
-        let size = texture.size_vec2();
-        let space = picture.size() - egui::vec2(16.0, 16.0);
-        let image = egui::Rect::from_center_size(picture.center(), size * (space.x / size.x).min(space.y / size.y));
-        egui::Image::new(egui::load::SizedTexture::new(texture.id(), image.size())).paint_at(ui, image);
+        // dokler sličica ni narisana, je na njenem mestu samo podlaga
+        if let Some(shown) = self.picture(ui.ctx(), s, d, own_data, true) {
+            let size = shown.texture.size_vec2();
+            let space = picture.size() - egui::vec2(THUMB_EDGE, THUMB_EDGE);
+            let image = egui::Rect::from_center_size(picture.center(), size * (space.x / size.x).min(space.y / size.y));
+            egui::Image::new(egui::load::SizedTexture::new(shown.texture.id(), image.size())).tint(shown.tint()).paint_at(ui, image);
+        }
 
         let text = egui::Rect::from_min_max(egui::pos2(inner.left(), picture.bottom() + 8.0), inner.max - egui::vec2(0.0, 2.0));
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(text).layout(egui::Layout::top_down(egui::Align::Min)));
@@ -680,7 +892,7 @@ impl StartScreen {
                     ui.label(shape_text(&shape));
                     let empty = if overprint { "Prazen (samo običajni podatki kot besedilo)" } else { "Prazen (belo ozadje in eno besedilo)" };
                     theme::dialog_scroll(ui, height - 30.0, |ui| {
-                        if source_row(ui, None, empty, w.copy.is_none()).clicked() {
+                        if source_row(ui, Tile::Blank, empty, w.copy.is_none()).clicked() {
                             w.copy = None;
                         }
                         ui.add_space(4.0);
@@ -689,8 +901,9 @@ impl StartScreen {
                         for d in s.designs.iter().filter(|d| target.fits(&d.template.shape) && d.template.overprint.is_some() == overprint) {
                             none = false;
                             let fields = s.card_fields(d);
-                            let picture = self.thumbs.get(ui.ctx(), &Thumbs::key(&d.template, &fields), || s.render_design(&d.template, &fields, ""));
-                            if source_row(ui, Some(&picture), &d.name, w.copy.as_ref() == Some(&d.id)).clicked() {
+                            let key = self.thumbs.key_at(&format!("moje/{}", d.id), &d.template, &fields);
+                            let picture = self.thumbs.ask(ui.ctx(), &key, true, || s.design_work(&d.template, &fields));
+                            if source_row(ui, picture.as_ref().map_or(Tile::Waiting, Tile::Picture), &d.name, w.copy.as_ref() == Some(&d.id)).clicked() {
                                 w.copy = Some(d.id.clone());
                             }
                         }
@@ -780,8 +993,17 @@ impl StartScreen {
     }
 }
 
-/// Vrstica izbire, iz česa nastane nov dizajn: izbirnik, sličica (brez nje prazna) in ime.
-fn source_row(ui: &mut egui::Ui, picture: Option<&egui::TextureHandle>, name: &str, selected: bool) -> egui::Response {
+/// Sličica v vrstici izbire.
+enum Tile<'a> {
+    /// prazen dizajn: bel list
+    Blank,
+    /// sličica se še riše: samo podlaga
+    Waiting,
+    Picture(&'a Shown),
+}
+
+/// Vrstica izbire, iz česa nastane nov dizajn: izbirnik, sličica in ime.
+fn source_row(ui: &mut egui::Ui, picture: Tile, name: &str, selected: bool) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 56.0), egui::Sense::click());
     response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, selected, name));
     if ui.is_rect_visible(rect) {
@@ -798,12 +1020,13 @@ fn source_row(ui: &mut egui::Ui, picture: Option<&egui::TextureHandle>, name: &s
         let tile = egui::Rect::from_min_size(egui::pos2(rect.left() + 38.0, rect.center().y - 22.0), egui::vec2(44.0, 44.0));
         p.rect_filled(tile, 6.0, theme::CANVAS_BG);
         match picture {
-            Some(t) => {
-                let size = t.size_vec2();
+            Tile::Picture(shown) => {
+                let size = shown.texture.size_vec2();
                 let image = egui::Rect::from_center_size(tile.center(), size * (38.0 / size.x.max(size.y)));
-                egui::Image::new(egui::load::SizedTexture::new(t.id(), image.size())).paint_at(ui, image);
+                egui::Image::new(egui::load::SizedTexture::new(shown.texture.id(), image.size())).tint(shown.tint()).paint_at(ui, image);
             }
-            None => {
+            Tile::Waiting => {}
+            Tile::Blank => {
                 p.rect(tile.shrink(7.0), 2.0, egui::Color32::WHITE, egui::Stroke::new(1.0_f32, theme::EDGE), egui::StrokeKind::Inside);
             }
         }
