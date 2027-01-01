@@ -1,11 +1,12 @@
 //! Dodani vgrajeni dizajni: vsak se naloži, nariše in z vzorčnimi podatki ustreza pravilom, tudi z
 //! dolgimi imeni medu.
-use medene_nalepke::app::NEWEST;
+use medene_nalepke::app::{DesignGroup, Groups, FESTIVE, NEWEST};
+use medene_nalepke::config::TemplateEntry;
 use medene_nalepke::fonts::CATEGORIES;
 use medene_nalepke::model::{english_for, Fields, HONEY_TYPES};
 use medene_nalepke::render::{render, Options};
 use medene_nalepke::sheet;
-use medene_nalepke::template::{builtin, preview_kind, Element, Shape, BUILTIN};
+use medene_nalepke::template::{builtin, preview_kind, theme, Element, Shape, Theme, BUILTIN};
 use medene_nalepke::{clipart, output, rules};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -231,4 +232,61 @@ fn every_design_with_english_has_a_twin_without_it() {
         assert_ne!(a.elements, b.elements, "{id}");
         assert!(!b.name.to_lowercase().contains("dvojezi"), "{id}: {}", b.name);
     }
+}
+
+/// Vsak vgrajeni dizajn je v natanko eni skupini po slogu; predtiskane nalepke imajo svojo skupino.
+#[test]
+fn every_built_in_design_has_a_theme_and_twins_share_it() {
+    let mut sizes: BTreeMap<&str, usize> = BTreeMap::new();
+    for (id, _) in BUILTIN {
+        let t = builtin(id).unwrap();
+        match theme(id) {
+            None => assert!(t.overprint.is_some(), "{id} nima skupine"),
+            Some(group) => {
+                assert!(t.overprint.is_none(), "{id}");
+                *sizes.entry(group.key()).or_default() += 1;
+                // različica brez prevoda je v isti skupini kot izvirnik
+                if let Some(original) = id.strip_suffix("-sl") {
+                    assert_eq!(theme(original), Some(group), "{id}");
+                }
+                // ploščica »Praznične« in skupina »Praznične« kažeta iste dizajne
+                assert_eq!(group == Theme::Festive, FESTIVE.contains(&id.strip_suffix("-sl").unwrap_or(id)), "{id}");
+            }
+        }
+    }
+    // nobena skupina ni prazna in nobena ne drži polovice kataloga
+    assert_eq!(sizes.len(), Theme::ALL.len(), "{sizes:?}");
+    assert!(sizes.values().all(|n| (10..=60).contains(n)), "{sizes:?}");
+    let keys: BTreeSet<&str> = Theme::ALL.iter().map(|t| t.key()).collect();
+    assert_eq!(keys.len(), Theme::ALL.len());
+}
+
+/// Skupine začetnega zaslona: vsak dizajn je v eni, vrstni red kataloga ostane, lastni so posebej.
+#[test]
+fn the_start_screen_groups_hold_every_design_once() {
+    let mut all: Vec<TemplateEntry> =
+        BUILTIN.iter().map(|(id, _)| TemplateEntry { id: id.to_string(), name: id.to_string(), builtin: true, template: builtin(id).unwrap() }).collect();
+    all.push(TemplateEntry { id: "moj".into(), name: "Moj".into(), builtin: false, template: builtin(BUILTIN[0].0).unwrap() });
+    let ordered: Vec<&TemplateEntry> = all.iter().rev().collect();
+    let recent = vec!["moj".to_string(), BUILTIN[3].0.to_string(), "izbrisan".to_string()];
+    let groups = Groups::new(&all, &ordered, &recent, false);
+    assert_eq!(groups.recent.iter().map(|d| d.id.as_str()).collect::<Vec<_>>(), ["moj", BUILTIN[3].0]);
+    assert_eq!(groups.own.len(), 1);
+    assert_eq!(groups.count(DesignGroup::All), all.len());
+    assert_eq!(groups.count(DesignGroup::Preprinted), all.iter().filter(|d| d.template.overprint.is_some()).count());
+    let mut seen = BTreeSet::new();
+    for group in Theme::ALL {
+        let list = groups.list(DesignGroup::Theme(group));
+        assert!(list.iter().all(|d| theme(&d.id) == Some(group) && seen.insert(d.id.as_str())), "{group:?}");
+        // po imenu ostane vrstni red kataloga, ne glede na vrstni red zadetkov
+        let places: Vec<usize> = list.iter().map(|d| BUILTIN.iter().position(|(id, _)| *id == d.id).unwrap()).collect();
+        assert!(places.windows(2).all(|w| w[0] < w[1]), "{group:?}");
+    }
+    // po zadnji uporabi velja vrstni red zadetkov
+    let by_recent = Groups::new(&all, &ordered, &recent, true);
+    let classic = by_recent.list(DesignGroup::Theme(Theme::Classic));
+    assert_eq!(classic.last().unwrap().id, BUILTIN[0].0);
+    // zoženi zadetki zožijo tudi skupine
+    let few = Groups::new(&all, &ordered[..1], &recent, false);
+    assert_eq!((few.count(DesignGroup::All), few.recent.len()), (1, 1));
 }

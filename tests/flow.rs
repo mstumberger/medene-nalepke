@@ -7,7 +7,7 @@ use medene_nalepke::app::{theme, App, Session, NEWEST};
 use medene_nalepke::config::{Appearance, Config};
 use medene_nalepke::data::safety;
 use medene_nalepke::model::Fields;
-use medene_nalepke::template::{all_builtin, builtin, Element};
+use medene_nalepke::template::{all_builtin, builtin, Element, Theme};
 use medene_nalepke::profile::Profile;
 use medene_nalepke::sheet::SlotContent;
 use std::sync::Once;
@@ -369,7 +369,8 @@ fn gallery_filters_and_sorting_fit_side_by_side() {
 /// Različica brez prevoda je takoj za izvirnikom, »Okrogle« in »Nove« pa seznam res zožita.
 #[test]
 fn gallery_shows_twins_together_and_narrows_to_round_and_new() {
-    let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(1360.0, 1400.0), |_| {});
+    // dovolj visoko okno, da so na zaslonu vse skupine pregleda
+    let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(1360.0, 5000.0), |_| {});
     ui.click("1 Izberi");
     let (first, twin) = (ui.at("Klasična okrogla 60 mm"), ui.at("Klasična okrogla 60 mm, brez prevoda"));
     // ista vrsta kartic; daljše ime gre lahko v dve vrstici, zato se primerja zgornji rob
@@ -385,7 +386,7 @@ fn gallery_shows_twins_together_and_narrows_to_round_and_new() {
 #[test]
 fn the_catalogue_varies_but_the_chosen_design_keeps_the_users_honey() {
     for (kind, subtitle) in [("Gozdni med", "FOREST HONEY"), ("Pozno cvetlični med", "LATE BLOSSOM HONEY")] {
-        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(1360.0, 1400.0), |c| {
+        let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(1360.0, 5000.0), |c| {
             (c.fields.kind, c.fields.subtitle) = (kind.into(), subtitle.into());
         });
         let s = ui.app.session();
@@ -418,19 +419,64 @@ fn the_catalogue_varies_but_the_chosen_design_keeps_the_users_honey() {
 #[test]
 fn names_on_design_cards_are_readable() {
     for width in [1100.0, 1360.0] {
-        // kartice pod robom okna se ne rišejo, zato je okno višje od celega seznama
+        // kartice pod robom okna se ne rišejo, zato je okno višje od najdaljše skupine
         let designs = all_builtin().count();
         let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(width, 200.0 * designs as f32), |_| {});
         ui.click("1 Izberi");
-        let mut list = Vec::new();
-        ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));
-        let whole: Vec<&str> = list.iter().filter_map(|s| if let Shape::Text(t) = s { (!t.galley.elided).then(|| t.galley.text()) } else { None }).collect();
+        // vsaka skupina v levem stolpcu pokaže vse svoje dizajne
+        let groups = Theme::ALL.iter().map(|t| t.label()).chain(["Predtiskane ČZS"]);
+        let mut whole: Vec<String> = Vec::new();
+        for group in groups {
+            // isto ime ima lahko tudi ploščica s filtrom ali naslov razdelka; vrstica stolpca je najbolj levo
+            let row = ui.texts().into_iter().filter(|(t, _)| t == group).map(|(_, r)| r).min_by(|a, b| a.left().total_cmp(&b.left())).unwrap();
+            assert!(row.left() < 200.0, "{width}: {group} {row:?}");
+            ui.click_at(row.center());
+            assert!(!ui.texts().iter().any(|(t, _)| t.starts_with("Pokaži vse")), "{width}: {group}");
+            let mut list = Vec::new();
+            ui.shapes.iter().for_each(|s| flat(&s.shape, &mut list));
+            whole.extend(list.iter().filter_map(|s| if let Shape::Text(t) = s { (!t.galley.elided).then(|| t.galley.text().to_string()) } else { None }));
+        }
         for d in ui.app.session().designs.iter() {
-            assert!(whole.contains(&d.name.as_str()), "{width}: {}", d.name);
+            assert!(whole.contains(&d.name), "{width}: {}", d.name);
         }
         let sizes = whole.iter().filter(|t| t.starts_with("Predtiskana: ")).count();
         assert_eq!(sizes, ui.app.session().designs.iter().filter(|d| d.template.overprint.is_some()).count());
     }
+}
+
+/// Pregled pokaže po eno vrsto iz vsake skupine; »Pokaži vse« in levi stolpec odpreta celo skupino,
+/// iskanje pa v pregledu pokaže vse zadetke.
+#[test]
+fn the_start_screen_opens_on_an_overview_and_a_group_shows_all_its_designs() {
+    let mut ui = Ui::sized(&format!("podatki:{ROUND}"), vec2(1360.0, 6000.0), |_| {});
+    ui.click("1 Izberi");
+    let cards = |ui: &Ui| ui.texts().iter().filter(|(t, _)| t == "Izberi").count();
+    let in_group = |theme: Theme| all_builtin().filter(|(id, _)| medene_nalepke::template::theme(id) == Some(theme)).count();
+    // 1360 pik: levi stolpec in štiri kartice v vrsti; nazadnje uporabljena, 11 skupin in predtiskane
+    assert_eq!(cards(&ui), 1 + 4 * 12);
+    for theme in Theme::ALL {
+        assert!(ui.sees(theme.label()), "{theme:?}");
+        assert!(ui.sees(&format!("Pokaži vse ({})", in_group(theme))), "{theme:?}");
+    }
+    assert!(ui.sees("Klasična amfora") && !ui.sees("Kovanec s sivko 88 mm"));
+    ui.click(&format!("Pokaži vse ({})", in_group(Theme::Bees)));
+    assert_eq!(cards(&ui), in_group(Theme::Bees));
+    assert!(ui.sees("Kovanec s sivko 88 mm") && !ui.sees("Klasična amfora"));
+    assert!(!ui.texts().iter().any(|(t, _)| t.starts_with("Pokaži vse")));
+    // oblika zoži tudi izbrano skupino
+    ui.click("Pravokotne");
+    let rects = cards(&ui);
+    assert!(rects > 0 && rects < in_group(Theme::Bees), "{rects}");
+    ui.click("Vse oblike");
+    ui.click("Vse");
+    assert_eq!(cards(&ui), 1 + 4 * 12);
+    // iskanje v pregledu ne skrije zadetkov za »Pokaži vse«
+    ui.click("Išči po imenu");
+    ui.step(vec![Event::Text("sivk".into())]);
+    ui.settle();
+    let found = cards(&ui);
+    assert!(found >= 4 && !ui.texts().iter().any(|(t, _)| t.starts_with("Pokaži vse")), "{found}");
+    assert!(ui.sees("Kovanec s sivko 88 mm"));
 }
 
 #[test]
