@@ -1,0 +1,65 @@
+name: Store package
+
+# Builds only the Microsoft Store package, without making a release: proof that the packaging works on
+# Windows. Runs for pull requests that touch the package and by hand.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - packaging/msix/**
+      - .github/workflows/store-package.yml
+      - src/msstore.rs
+      - Cargo.toml
+      - Cargo.lock
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+      # the real values once the Store account exists; until then a test identity, fine for a local
+      # install in Developer Mode and never uploaded to the Store
+      STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME || 'MedeneNalepke.Test' }}
+      STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER || 'CN=Medene nalepke test' }}
+      STORE_PUBLISHER_DISPLAY: ${{ vars.STORE_PUBLISHER_DISPLAY || 'Medene nalepke (test)' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+      - name: Version from Cargo.toml
+        id: version
+        shell: bash
+        run: echo "version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Build the program for the Store
+        run: cargo build --release --locked --features store --target x86_64-pc-windows-msvc
+      - name: Build the MSIX package
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./packaging/msix/build-msix.ps1 -Version $env:PACKAGE_VERSION `
+            -Exe target/x86_64-pc-windows-msvc/release/medene-nalepke.exe `
+            -Out "medene-nalepke-$env:PACKAGE_VERSION.msix"
+      - name: Unpack and list the package
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $tool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" |
+            Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+          & $tool.FullName unpack /o /p "medene-nalepke-$env:PACKAGE_VERSION.msix" /d unpacked
+          if ($LASTEXITCODE -ne 0) { throw "MakeAppx unpack failed ($LASTEXITCODE)." }
+          Get-ChildItem -Recurse unpacked | Select-Object FullName, Length | Format-Table -AutoSize
+          foreach ($need in @('AppxManifest.xml', 'medene-nalepke.exe', 'resources.pri', 'Assets\StoreLogo.scale-100.png')) {
+            if (-not (Test-Path (Join-Path unpacked $need))) { throw "Missing in the package: $need" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medene-nalepke-${{ steps.version.outputs.version }}-test.msix
+          path: medene-nalepke-${{ steps.version.outputs.version }}.msix
+          if-no-files-found: error
