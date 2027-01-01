@@ -53,12 +53,19 @@ Pred **prvim** tiskanjem na nalepke vedno natisni preizkusno stran na navaden pa
 
 ## Zagon
 
+**V Windows** program namesti iz [Microsoft Store](STORE_LINK_PLACEHOLDER) in ga zaženi iz menija Start.
+Nove različice prinaša Microsoft Store.
+
+**Brez trgovine** (in v Linuxu):
+
 1. Prenesi program s strani [Releases](https://github.com/mstumberger/medene-nalepke/releases/latest).
 2. V Windows je to ena datoteka `medene-nalepke.exe`. Shrani jo na namizje in dvakrat klikni.
 3. Če Windows napiše »Windows je zaščitil vaš računalnik«, klikni »Več informacij« in nato
    »Vseeno zaženi«. To se zgodi, ker program nima plačljivega digitalnega podpisa.
 
-Programa ni treba namestiti.
+Te datoteke ni treba namestiti. Če ima računalnik vklopljen »Pametni nadzor aplikacij« (Smart App Control,
+na novih računalnikih z Windows 11), jo Windows zapre in gumba »Vseeno zaženi« ni: takrat uporabi različico
+iz Microsoft Store.
 
 ## Prvi zagon
 
@@ -377,6 +384,10 @@ uporabljaš v podjetju ali če bi ga rad prodajal, prej vprašaj avtorja: klikni
 in napiši, za kaj gre. Stran je javna, zato ne piši osebnih podatkov. Vse piše v [licenci](../LICENSE).
 
 ## Nova različica programa
+
+Če imaš program iz Microsoft Store, ga posodablja trgovina: program sam ne preverja ničesar in ne uporablja
+interneta, v oknu »O programu« pa piše »Posodobitve prinaša Microsoft Store.«. Spodnje velja za program,
+prenesen s strani GitHub.
 
 Ko izide nova različica, se na vrhu okna pokaže gumb »Nova različica«.
 

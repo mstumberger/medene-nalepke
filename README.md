@@ -127,13 +127,17 @@ and macOS, and an "O programu" (about) window.
 
 ## Download
 
-Get the latest version from the [Releases page](https://github.com/mstumberger/medene-nalepke/releases/latest).
+- **Windows:** install it from the [Microsoft Store](STORE_LINK_PLACEHOLDER). The Store signs the package
+  and brings later versions.
 
-- **Windows:** `medene-nalepke.exe` is a single file. There is no installer: copy it anywhere
+Other downloads are on the [Releases page](https://github.com/mstumberger/medene-nalepke/releases/latest).
+
+- **Windows without the Store:** `medene-nalepke.exe` is a single file. There is no installer: copy it anywhere
   and double click it. The file is not code signed, so Windows SmartScreen may show
   "Windows protected your PC". Click **More info**, then **Run anyway**. Do this only for a
   file downloaded from this repository; you can compare its checksum with `SHA256SUMS.txt`.
-  Later versions are offered by the program itself.
+  On computers with Smart App Control switched on (new Windows 11) the file is blocked and cannot be
+  run anyway: use the Store version there. Later versions are offered by the program itself.
 - **Linux:** `medene-nalepke-linux-x86_64`. Run `chmod +x medene-nalepke-linux-x86_64`, then start it.
   Printing needs CUPS.
 
@@ -226,6 +230,7 @@ Automated tests run against generated files and stand-ins for the printer. Not y
 The program collects no data: no tracker, no identifier, no usage reports. On its own it makes one kind of request:
 at most once a day it asks GitHub for the newest release (this can be switched off). GitHub then sees the IP address
 and the program version. It downloads a new version from GitHub only after a click.
+The Microsoft Store version makes no request. The [privacy statement](docs/zasebnost.html) says the same.
 
 The only usage numbers are the download counts that GitHub keeps for the files of every release.
 `bash scripts/stevilo-uporabnikov.sh` (needs [`gh`](https://cli.github.com)) prints them, with an estimate of how
@@ -235,6 +240,10 @@ many installations picked up each update. They count downloads, not people.
 
 - Release: **Actions - Release - Run workflow**, enter a version such as `v1.0.0`.
   Nothing is built on push or pull request.
+- Microsoft Store: set the repository variables `STORE_IDENTITY_NAME`, `STORE_PUBLISHER` and
+  `STORE_PUBLISHER_DISPLAY` (Partner Center, Product identity). The release then also builds the artifact
+  `medene-nalepke-<version>.msix`; upload it in Partner Center. See
+  [docs/specs/microsoft-store.md](docs/specs/microsoft-store.md).
 - The version input must equal `v` plus the version in `Cargo.toml` (also in `Cargo.lock`), otherwise the
   release stops. Raise it in a pull request first. Use plain `v1.2.3`: anything else is never offered as an update.
 - Releases are signed (Ed25519 over `SHA256SUMS.txt`, whose first line names the version). Once, before the first
