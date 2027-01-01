@@ -23,7 +23,8 @@ Background: `docs/specs/microsoft-store.md`. Listing texts: `packaging/msix/stor
 
 - Windows 10 version 2004 or later, or Windows 11, 64-bit.
 - Developer Mode switched on by the owner: Settings > System > For developers > Developer Mode.
-  (Whether registering an unpacked package works without it is not stated in Microsoft's pages.)
+  It is required: without it `Add-AppxPackage -Register` fails with 0x80073CFF "you need either a Windows
+  developer license or a sideloading-enabled system" (tried 2027-01-02 on Windows 11 Pro 25H2).
 - The test package `medene-nalepke-<version>.msix`, from the newest successful run of the workflow
   "Store package". Either:
   - in a browser: the pull request "Microsoft Store package for Windows" > Checks > Store package >
@@ -87,11 +88,11 @@ For each: what you did, what you saw, passed or failed. A screenshot for every f
 | # | Check | Expected |
 |---|---|---|
 | 1 | The program starts from the Start menu | Window "Medene nalepke" opens; Start menu and taskbar show the honey icon, not a blank tile |
-| 2 | O programu (About) | The line "Posodobitve prinaša Microsoft Store." and NO controls for checking or installing new versions |
+| 2 | "O programu..." in the menu "Več" | The line "Posodobitve prinaša Microsoft Store." and NO controls for checking or installing new versions |
 | 3 | No network | While the program starts and runs for a minute it makes no connection (Resource Monitor > Network, or `Get-NetTCPConnection -OwningProcess <pid>` returns nothing) |
 | 4 | First run, on a PC without old data | The first-run guide appears; after finishing it, close and start again: the entered data is still there |
 | 5 | Where the files are | List both `"$env:APPDATA\medene-nalepke"` and `"$env:LOCALAPPDATA\Packages\<PackageFamilyName>\LocalCache\Roaming\medene-nalepke"` with `Get-ChildItem -Recurse` and put both lists in the report |
-| 6 | "Odpri mapo z dnevnikom" in Pomoč | Explorer opens a folder that really contains the files from check 5, not an empty or missing one |
+| 6 | "Odpri mapo z dnevnikom" in the menu "Več" | Explorer opens a folder that really contains the files from check 5, not an empty or missing one |
 | 7 | Old data, on a PC that had the downloaded .exe | Designs, settings and own pictures from before are shown. Change one setting and save one design, restart: both are kept. Then list both folders again (check 5) and note where the changed files are |
 | 8 | Save and open dialogs | Export a label as PDF to Documents, and import a picture from Pictures: the Windows dialogs open and the files are written and read |
 | 9 | Printer list and driver dialog | The installed printers are listed; the printer properties button opens the driver's own dialog |
