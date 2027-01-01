@@ -12,6 +12,7 @@ mod tools;
 
 pub(super) use slot_panel::{date_row, field_with_choices, full_date_row, number_combo_ids, roomy, text_field};
 pub(super) use state::set_kind;
+pub use dialogs::unchecked_body;
 pub use state::{labels_phrase, safe_file_name, AppState, RenderKey, Series, SeriesField};
 
 use super::session::{Nav, Session, Window};
@@ -21,13 +22,14 @@ use crate::data::log;
 use crate::shop;
 use crate::output::{self, Format};
 use crate::print::{self, PrintJob};
-use dialogs::Dialog;
+use dialogs::{After, Dialog};
 use eframe::egui::{self, RichText};
 use library::Tab;
 use page::PageView;
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
+
 
 /// Kaj je bilo poslano na tiskalnik.
 #[derive(Clone, Copy, PartialEq)]
@@ -501,16 +503,23 @@ impl App {
         let ctx = ui.ctx().clone();
         let idle = self.job.is_none();
         let ready = self.printer_ready();
-        let enabled = allowed && idle;
+        // manjkajo samo obvezni podatki: gumbi ostanejo živi in najprej vprašajo za potrditev
+        let confirm = !allowed && idle && self.state.confirmable();
+        let enabled = (allowed || confirm) && idle;
         for (format, text) in [(Format::Pdf, "Shrani PDF"), (Format::Png, "Shrani PNG"), (Format::Svg, "Shrani SVG")] {
-            if ui.add_enabled(enabled, theme::button(text)).clicked() {
+            if !ui.add_enabled(enabled, theme::button(text)).clicked() {
+                continue;
+            }
+            if confirm {
+                self.dialog = Some(Dialog::PrintAnyway(After::Unlock));
+            } else {
                 let (name, pages) = (self.state.file_name(format.extension()), self.state.export_pages());
                 self.save_file(&ctx, format, &name, pages, false);
             }
         }
         let shop = ui.add_enabled(enabled && self.state.overprint_design().is_none(), theme::button("Za tiskarno..."));
         if shop.on_hover_text("PDF s prelivom in obreznimi oznakami ter posebej linija reza.").clicked() {
-            self.dialog = Some(Dialog::Shop { whole_page: false });
+            self.dialog = Some(if confirm { Dialog::PrintAnyway(After::Unlock) } else { Dialog::Shop { whole_page: false } });
         }
         ui.label("PNG");
         theme::combo("dpi").width(80.0).selected_text(format!("{} dpi", self.state.png_dpi)).show_ui(ui, |ui| {
@@ -543,8 +552,12 @@ impl App {
         let room = egui::vec2(ui.available_size_before_wrap().x, 43.0);
         ui.allocate_ui_with_layout(room, egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let button = theme::primary_button("Natisni").icon(theme::Icon::Printer).min_size(egui::vec2(180.0, 43.0));
-            if ui.add_enabled(allowed && idle && ready, button).clicked() {
-                self.ask_print();
+            if ui.add_enabled(enabled && ready, button).clicked() {
+                if confirm {
+                    self.dialog = Some(Dialog::PrintAnyway(After::Print));
+                } else {
+                    self.ask_print();
+                }
             }
         });
     }

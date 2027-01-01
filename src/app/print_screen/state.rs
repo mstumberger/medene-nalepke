@@ -1469,11 +1469,61 @@ impl AppState {
         };
         let mut out: Vec<String> = self.misfit(&c.design_id).into_iter().collect();
         if let Some((_, r)) = self.rendered(c) {
-            let found = rules::check(&design.template, &c.fields, &r);
-            out.extend(found.into_iter().filter(|f| f.level == Level::Block).map(|f| f.text));
+            // kar zahtevajo pravila, sme uporabnik s potrditvijo izpustiti; drugo ne
+            if !self.cfg.unchecked.contains(&c.design_id) {
+                out.extend(Self::rule_blocks(design, c, &r));
+            }
             out.extend(r.problems.iter().cloned());
         }
         out
+    }
+
+    fn rule_blocks(design: &TemplateEntry, c: &SlotContent, r: &Rendered) -> Vec<String> {
+        rules::check(&design.template, &c.fields, r).into_iter().filter(|f| f.level == Level::Block).map(|f| f.text).collect()
+    }
+
+    /// Dizajni na poli, ki jim manjkajo obvezni podatki in tiska še nimajo potrjenega, ter kaj manjka
+    /// (brez ponovitev). Prazno = ni česa potrditi.
+    pub fn unconfirmed(&self) -> (BTreeSet<String>, Vec<String>) {
+        let (mut ids, mut reasons) = (BTreeSet::new(), Vec::new());
+        let mut checked: Vec<&SlotContent> = Vec::new();
+        for slot in self.filled_slots() {
+            let Some(c) = self.slot(slot).filter(|c| !checked.contains(c)) else { continue };
+            checked.push(c);
+            if self.cfg.unchecked.contains(&c.design_id) {
+                continue;
+            }
+            let Some((design, (_, r))) = self.design(&c.design_id).zip(self.rendered(c)) else { continue };
+            for reason in Self::rule_blocks(design, c, &r) {
+                ids.insert(c.design_id.clone());
+                if !reasons.contains(&reason) {
+                    reasons.push(reason);
+                }
+            }
+        }
+        (ids, reasons)
+    }
+
+    /// Zapore, ki jih potrditev ne odpravi: dizajna ni, ne gre na polo ali se ne izriše.
+    fn hard_problems(&self, c: &SlotContent) -> Vec<String> {
+        if self.design(&c.design_id).is_none() {
+            return vec!["Dizajna ni več. Izberi drugega.".into()];
+        }
+        let mut out: Vec<String> = self.misfit(&c.design_id).into_iter().collect();
+        if let Some((_, r)) = self.rendered(c) {
+            out.extend(r.problems.iter().cloned());
+        }
+        out
+    }
+
+    /// Tisk ustavljajo samo manjkajoči obvezni podatki: uporabnik ga sme potrditi.
+    pub fn confirmable(&self) -> bool {
+        !self.unconfirmed().0.is_empty() && self.filled_slots().into_iter().all(|i| self.slot(i).map_or(true, |c| self.hard_problems(c).is_empty()))
+    }
+
+    /// Uporabnik je potrdil tisk teh dizajnov brez obveznih podatkov. Velja do izhoda iz programa.
+    pub fn allow_unchecked(&mut self, designs: impl IntoIterator<Item = String>) {
+        self.cfg.unchecked.extend(designs);
     }
 
     /// Opozorila, ki tiska ne preprečijo, brez ponovitev in z mesti.
@@ -1481,7 +1531,8 @@ impl AppState {
         let mut grouped: Vec<(String, Vec<usize>)> = Vec::new();
         let mut checked: Vec<(&SlotContent, Vec<String>)> = Vec::new();
         for slot in self.filled_slots() {
-            let Some(content) = self.slot(slot) else { continue };
+            // kdor je potrdil tisk brez obveznih podatkov, opozoril o njih ne potrebuje
+            let Some(content) = self.slot(slot).filter(|c| !self.cfg.unchecked.contains(&c.design_id)) else { continue };
             let known = checked.iter().position(|(c, _)| *c == content).unwrap_or_else(|| {
                 let texts = self.design(&content.design_id).zip(self.rendered(content)).map(|(d, (_, r))| {
                     let found = rules::check(&d.template, &content.fields, &r);
