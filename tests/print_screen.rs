@@ -660,3 +660,64 @@ fn every_printer_asks_for_a_test_page_once() {
     again.cfg.printer = "Pisarna".into();
     assert!(!again.first_print());
 }
+
+/// Nalepka brez obveznih podatkov (darilo, okras) se natisne šele po potrditvi. Potrditev velja za
+/// ta dizajn, drugih zapor ne odpravi in se ne shrani.
+#[test]
+fn label_without_mandatory_data_prints_only_after_confirmation() {
+    const GIFT: &str = "za-prijatelje";
+    let tmp = Temp::new();
+    let gift = r##"
+name = "Za prijatelje"
+[shape]
+kind = "round"
+diameter = 60.0
+bleed = 3.0
+[[element]]
+type = "background"
+color = "#F9E5BE"
+[[element]]
+type = "text"
+id = "napis"
+place = "line"
+y = 10.0
+runs = [{ text = "Za prijatelje", font = "barlow", weight = 600, size = 6.0, color = "#2F4A1A" }]
+"##;
+    let gift = medene_nalepke::template::Template::from_toml(gift).unwrap();
+    assert_eq!(tmp.store().save_template("Za prijatelje", &gift).unwrap(), GIFT);
+    let mut state = tmp.state();
+    state.set(0, content(GIFT, record_a()));
+    let blockers = state.blockers();
+    assert!(blockers.iter().any(|b| b.contains("Na dizajnu ni prostora za podatek: vrsta medu")), "{blockers:?}");
+    assert!(blockers.iter().any(|b| b.contains("Na dizajnu ni prostora za podatek: neto količina")), "{blockers:?}");
+
+    let (designs, reasons) = state.unconfirmed();
+    assert_eq!(designs.iter().collect::<Vec<_>>(), [GIFT]);
+    assert_eq!(reasons.len(), blockers.len(), "{reasons:?}");
+    assert!(state.confirmable());
+    // opozorila o podatkih, ki jih na darilni nalepki ni, po potrditvi odpadejo
+    let mut gift_fields = record_a();
+    gift_fields.best_before = Date { day: 1, month: 1, year: 2020 };
+    state.set(0, content(GIFT, gift_fields));
+    let before = state.advice();
+    assert!(!before.is_empty());
+    state.allow_unchecked(designs);
+    assert_eq!(state.blockers(), Vec::<String>::new());
+    assert_eq!(state.advice(), Vec::<String>::new(), "prej: {before:?}");
+    assert!(state.unconfirmed().0.is_empty() && !state.confirmable());
+
+    // drug dizajn s pomanjkljivimi podatki ostane zaprt
+    state.set(1, content(MAIN, Fields { packer_address: String::new(), ..record_a() }));
+    assert_eq!(state.blockers(), ["Mesto 2: Manjka naslov čebelarja. Vpiši ga pod »Čebelarji«."]);
+    // izbrisanega dizajna potrditev ne reši
+    state.set(1, content("izbrisan", record_a()));
+    assert!(!state.confirmable());
+    state.allow_unchecked(["izbrisan".to_string()]);
+    assert_eq!(state.blockers(), ["Mesto 2: Dizajna ni več. Izberi drugega."]);
+
+    // potrditev se ne shrani: po ponovnem zagonu je treba potrditi znova
+    let saved = toml::to_string(&state.cfg).unwrap();
+    assert!(!saved.contains("unchecked"), "{saved}");
+    let again: medene_nalepke::config::Config = toml::from_str(&saved).unwrap();
+    assert!(again.unchecked.is_empty());
+}

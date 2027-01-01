@@ -1,5 +1,5 @@
 //! Preprosti način, 3. korak: koliko nalepk, katera pola in tiskalnik; pola se zapolni sama.
-use super::dialogs::Dialog;
+use super::dialogs::{After, Dialog};
 use crate::app::batch_form;
 use super::theme::{Icon, Tone};
 use super::{labels_phrase, shorten, theme, App, Nav};
@@ -251,7 +251,9 @@ impl App {
                     self.nav = Some(Nav::Fill);
                 }
                 let idle = self.job.is_none();
-                let ok = blockers.is_empty() && idle;
+                // manjkajo samo obvezni podatki: gumba ostaneta živa in najprej vprašata za potrditev
+                let confirm = !blockers.is_empty() && idle && self.state.confirmable();
+                let ok = (blockers.is_empty() || confirm) && idle;
                 let ready = self.printer_ready();
                 // brez tiskalnika je »Shrani PDF« glavni gumb, na mestu gumba »Natisni«
                 let pdf_first = !ready && self.printer_list.is_none();
@@ -270,7 +272,11 @@ impl App {
                     } else {
                         let print = ui.add_enabled(ok && ready, theme::primary_button("Natisni").icon(Icon::Printer).min_size(size));
                         if print.on_disabled_hover_text(fix).clicked() {
-                            self.ask_print();
+                            if confirm {
+                                self.dialog = Some(Dialog::PrintAnyway(After::Print));
+                            } else {
+                                self.ask_print();
+                            }
                         }
                     }
                     if !ready && blockers.is_empty() {
@@ -284,7 +290,9 @@ impl App {
                         theme::status(ui, Tone::Good, &text);
                     }
                 });
-                if save {
+                if save && confirm {
+                    self.dialog = Some(Dialog::PrintAnyway(After::Pdf));
+                } else if save {
                     let (name, pages) = (self.state.file_name(Format::Pdf.extension()), self.state.export_pages());
                     self.save_file(ctx, Format::Pdf, &name, pages, false);
                 }

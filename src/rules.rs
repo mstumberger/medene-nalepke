@@ -57,6 +57,12 @@ const BAKING: &str = "samo za kuhanje in peko";
 #[derive(Default)]
 struct Findings(Vec<Finding>);
 
+/// Naslov, besedilo in gumb potrditve tiska brez obveznih podatkov (enako na vseh zaslonih).
+pub const UNCHECKED_TITLE: &str = "Natisnem brez obveznih podatkov?";
+pub const UNCHECKED_TEXT: &str = "Take nalepke ne smeš dati na izdelek, ki ga prodajaš. Primerna je za darilo ali okras. »Popravi« te vrne k podatkom. Potrditev velja, dokler programa ne zapreš.";
+pub const UNCHECKED_BUTTON: &str = "Vseeno natisni";
+pub const UNCHECKED_FIX: &str = "Popravi";
+
 impl Findings {
     fn add(&mut self, level: Level, topic: Topic, text: impl Into<String>) {
         let finding = Finding { level, topic, text: text.into() };

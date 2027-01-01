@@ -1,6 +1,6 @@
 //! Preprosti način, 2. korak: podatki na nalepki in velik predogled z ugotovitvami.
 use super::batch_form;
-use super::print_screen::{date_row, number_combo_ids, text_field};
+use super::print_screen::{date_row, number_combo_ids, text_field, unchecked_body};
 use super::product_form::{self, Needs};
 use super::profiles::{self, Pick};
 use super::session::{Nav, Session, Window};
@@ -23,11 +23,15 @@ pub struct FillScreen {
     no_room: Option<Vec<(String, String)>>,
     /// vpis v odprtem oknu »Nov lot«
     new_lot: Option<String>,
+    /// napake izrisa (npr. manjkajoča slika); teh potrditev tiska ne odpravi
+    broken: Vec<String>,
+    /// odprto okno za potrditev tiska brez obveznih podatkov
+    anyway: bool,
 }
 
 impl Default for FillScreen {
     fn default() -> Self {
-        FillScreen { preview: Thumbs::with_size(3, PREVIEW_PX), checked: None, no_room: None, new_lot: None }
+        FillScreen { preview: Thumbs::with_size(3, PREVIEW_PX), checked: None, no_room: None, new_lot: None, broken: Vec::new(), anyway: false }
     }
 }
 
@@ -51,6 +55,7 @@ impl FillScreen {
         });
         egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS_BG.get())).show(ctx, |ui| self.preview(ui, s));
         self.no_room_dialog(ctx, s, &mut nav);
+        self.anyway_dialog(ctx, s, &id, &mut nav);
         batch_form::new_lot_dialog(ctx, &mut s.cfg, &mut self.new_lot);
         nav
     }
@@ -81,6 +86,29 @@ impl FillScreen {
         }
     }
 
+    /// Obvezni podatki manjkajo: na tisk gre uporabnik šele po tej potrditvi.
+    fn anyway_dialog(&mut self, ctx: &egui::Context, s: &mut Session, id: &str, nav: &mut Option<Nav>) {
+        if !self.anyway {
+            return;
+        }
+        let reasons: Vec<String> = self.findings(Level::Block).map(|f| f.text.clone()).collect();
+        let (mut ok, mut cancel) = (false, false);
+        cancel |= theme::modal(ctx, "vseeno-natisni", rules::UNCHECKED_TITLE, 520.0, |ui| {
+            unchecked_body(ui, &reasons);
+            theme::actions(ui, |ui| {
+                ok = ui.add(theme::danger_button(rules::UNCHECKED_BUTTON)).clicked();
+                cancel |= ui.add(theme::button(rules::UNCHECKED_FIX)).clicked();
+            });
+        });
+        if ok {
+            s.cfg.unchecked.insert(id.to_string());
+            *nav = Some(Nav::Print);
+        }
+        if ok || cancel || reasons.is_empty() {
+            self.anyway = false;
+        }
+    }
+
     /// Ugotovitve se izračunajo na novo samo ob spremembi.
     fn check(&mut self, s: &Session) {
         let Some(c) = &s.current else { return };
@@ -90,6 +118,7 @@ impl FillScreen {
         }
         let r = s.render_design(&c.template, &s.cfg.fields, "");
         let mut found = rules::check(&c.template, &s.cfg.fields, &r);
+        self.broken.clone_from(&r.problems);
         found.extend(r.problems.iter().map(|p| Finding { level: Level::Block, topic: Topic::Other, text: p.clone() }));
         // na tem zaslonu je gumb za čebelarja levo zgoraj
         let button = if s.cfg.profiles.is_empty() { "Vpiši čebelarja..." } else { "Uredi čebelarje..." };
@@ -104,7 +133,11 @@ impl FillScreen {
     }
 
     fn buttons(&mut self, ctx: &egui::Context, s: &mut Session, id: &str, nav: &mut Option<Nav>) {
-        let blocked = self.findings(Level::Block).next().is_some();
+        let missing = self.findings(Level::Block).next().is_some();
+        // napake izrisa ostanejo zapora; kar zahtevajo pravila, sme uporabnik potrditi
+        let confirmed = missing && self.broken.is_empty() && s.cfg.unchecked.contains(id);
+        let blocked = missing && !confirmed;
+        let can_confirm = blocked && self.broken.is_empty();
         let only_date = self.findings(Level::Block).all(|f| f.topic == Topic::Date);
         egui::TopBottomPanel::bottom("podatki-gumbi").frame(theme::footer_frame()).show(ctx, |ui| {
             ui.horizontal(|ui| {
@@ -119,13 +152,20 @@ impl FillScreen {
                     s.window = Some(Window::Rules);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let next = ui.add_enabled(!blocked, theme::primary_button("Naprej na tisk").min_size(egui::vec2(180.0, 46.0)));
+                    // manjkajo samo obvezni podatki: gumb ostane živ in najprej vpraša za potrditev
+                    let next = ui.add_enabled(!blocked || can_confirm, theme::primary_button("Naprej na tisk").min_size(egui::vec2(180.0, 46.0)));
                     if next.on_disabled_hover_text("Najprej popravi, kar je napisano z rdečo.").clicked() {
-                        *nav = Some(Nav::Print);
+                        if can_confirm {
+                            self.anyway = true;
+                        } else {
+                            *nav = Some(Nav::Print);
+                        }
                     }
                     if blocked {
                         let what = if only_date { "Najprej popravi: Uporabno najmanj do." } else { "Najprej popravi rdeče označeno." };
                         theme::status(ui, Tone::Error, what);
+                    } else if confirmed {
+                        theme::status(ui, Tone::Warn, "Tisk brez obveznih podatkov je potrjen.");
                     } else if ui.available_width() > 240.0 {
                         theme::status(ui, Tone::Good, "Obvezni podatki so vpisani.");
                     }
@@ -135,8 +175,10 @@ impl FillScreen {
     }
 
     fn preview(&mut self, ui: &mut egui::Ui, s: &mut Session) {
-        let blocks: Vec<Finding> = self.findings(Level::Block).cloned().collect();
-        let hints: Vec<String> = self.findings(Level::Warn).map(|f| f.text.clone()).collect();
+        // kdor je potrdil tisk brez obveznih podatkov, opozoril o njih ne potrebuje
+        let confirmed = self.broken.is_empty() && s.current.as_ref().is_some_and(|c| s.cfg.unchecked.contains(&c.id));
+        let blocks: Vec<Finding> = self.findings(Level::Block).filter(|_| !confirmed).cloned().collect();
+        let hints: Vec<String> = self.findings(Level::Warn).filter(|_| !confirmed).map(|f| f.text.clone()).collect();
         let mut enlarge = false;
         if !blocks.is_empty() || !hints.is_empty() {
             let frame = egui::Frame::new().fill(theme::PAGE_BG.get()).inner_margin(egui::Margin { left: 16, right: 8, top: 12, bottom: 12 });

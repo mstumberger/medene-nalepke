@@ -15,7 +15,7 @@ use crate::template::{all_builtin, builtin, Template, BUILTIN};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{ErrorKind, Read, Write};
 use std::path::{Component, Path, PathBuf};
@@ -190,6 +190,10 @@ pub struct Config {
     /// datum polnjenja in čas uporabnosti; samo za računanje, zato se ne shranita
     #[serde(skip)]
     pub batch: Batch,
+    /// dizajni, za katere je uporabnik potrdil tisk brez obveznih podatkov; velja do izhoda iz
+    /// programa, zato se ne shrani
+    #[serde(skip)]
+    pub unchecked: BTreeSet<String>,
 }
 
 /// Koliko lotov ponudi okno »Nov lot...« za hitro vrnitev.
@@ -231,6 +235,7 @@ impl Default for Config {
             other_fields: BTreeMap::new(),
             design_quantity: BTreeMap::new(),
             batch: Batch::default(),
+            unchecked: BTreeSet::new(),
         }
     }
 }

@@ -586,3 +586,41 @@ fn a_label_for_a_jar_is_made_in_the_wizard_and_opens_in_the_editor() {
     ui.click("Pretvori");
     assert!(ui.sees("Kozarec 92 x 58 mm"));
 }
+
+/// Brez obveznih podatkov ostane »Naprej na tisk« živ, a najprej vpraša: »Popravi« pusti zaporo,
+/// »Vseeno natisni« odpre tisk in skrije opozorila o podatkih.
+#[test]
+fn missing_mandatory_data_reaches_print_only_after_confirmation() {
+    const TITLE: &str = "Natisnem brez obveznih podatkov?";
+    let mut ui = Ui::new(&format!("podatki:{ROUND}"), |c| c.fields.quantity.clear());
+    assert!(ui.sees("To je treba popraviti") && ui.sees("Najprej popravi rdeče označeno."));
+    ui.click("Naprej na tisk");
+    assert!(ui.sees(TITLE) && ui.sees("Kaj naj piše na nalepki?"));
+    ui.click("Popravi");
+    assert!(!ui.sees(TITLE) && ui.sees("Kaj naj piše na nalepki?") && ui.cfg().unchecked.is_empty());
+
+    ui.click("Naprej na tisk");
+    ui.click("Vseeno natisni");
+    assert!(ui.cfg().unchecked.contains(ROUND));
+    // zaslon za tisk: nič ni več zaprto in vprašanja ni še enkrat
+    assert!(ui.sees("Nazaj na podatke") && !ui.sees("Kaj naj piše na nalepki?"));
+    assert!(!ui.sees(TITLE) && !ui.sees("Najprej popravi rdeče označeno."));
+
+    // nazaj na podatkih je potrditev vidna, opozoril ni več in pot na tisk je odprta
+    ui.click("Nazaj na podatke");
+    assert!(ui.sees("Tisk brez obveznih podatkov je potrjen.") && !ui.sees("To je treba popraviti") && !ui.sees("Preveri še"));
+    ui.click("Naprej na tisk");
+    assert!(!ui.sees(TITLE) && ui.sees("Nazaj na podatke"));
+}
+
+/// Na zaslonu za tisk je enako: gumb je živ, vpraša, in »Popravi« v preprostem načinu vrne k podatkom.
+#[test]
+fn print_screen_asks_before_printing_without_mandatory_data() {
+    const TITLE: &str = "Natisnem brez obveznih podatkov?";
+    let mut ui = Ui::new("tisk", |c| c.fields.quantity.clear());
+    assert!(ui.sees("Nazaj na podatke") && !ui.sees(TITLE));
+    ui.click("Shrani PDF");
+    assert!(ui.sees(TITLE) && ui.sees("Vseeno shrani PDF"));
+    ui.click("Popravi");
+    assert!(!ui.sees(TITLE) && ui.sees("Kaj naj piše na nalepki?") && ui.cfg().unchecked.is_empty());
+}

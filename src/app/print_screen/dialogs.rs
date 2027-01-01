@@ -4,11 +4,12 @@ use super::state::{Series, AUTO_SHEET};
 use super::tools::{CsvDialog, Wizard};
 use crate::app::batch_form;
 use crate::app::product_form::Needs;
-use super::{labels_phrase, theme, App, JobKind, Sent};
+use super::{labels_phrase, theme, App, JobKind, Nav, Sent};
 use crate::config::MAX_TEXT_OFFSET_MM;
 use crate::data::log;
 use crate::output::Format;
 use crate::model::Group;
+use crate::rules;
 use crate::sheet::{Calibration, LabelShape, SheetDef, A4_H, A4_W};
 use crate::app::editor::ops;
 use crate::template::{Fixed, JAR_SIZES};
@@ -18,6 +19,8 @@ use std::path::PathBuf;
 
 pub enum Dialog {
     ConfirmPrint,
+    /// potrditev tiska brez obveznih podatkov
+    PrintAnyway(After),
     /// vpis v oknu »Nov lot«
     NewLot { lot: String },
     /// datoteka je shranjena
@@ -46,10 +49,32 @@ pub enum Dialog {
     PrinterOptions,
 }
 
+/// Kaj sledi potrditvi tiska brez obveznih podatkov.
+#[derive(Clone, Copy, PartialEq)]
+pub enum After {
+    /// okno »Natisni«
+    Print,
+    /// shrani PDF
+    Pdf,
+    /// samo odklene izvoz; uporabnik klikne gumb še enkrat
+    Unlock,
+}
+
 impl Dialog {
     pub fn calibration() -> Dialog {
         Dialog::Calibration(Box::new(CalibrationForm::new()))
     }
+}
+
+/// Vsebina okna za potrditev tiska brez obveznih podatkov: kaj manjka in kaj to pomeni.
+pub fn unchecked_body(ui: &mut egui::Ui, reasons: &[String]) {
+    ui.label("Na nalepki manjka ali ni v redu:");
+    for reason in reasons {
+        ui.add(egui::Label::new(format!("•  {reason}")).wrap());
+    }
+    ui.add_space(8.0);
+    theme::notice(ui, theme::Tone::Warn, rules::UNCHECKED_TEXT);
+    ui.add_space(8.0);
 }
 
 fn big(text: &str) -> theme::Btn {
@@ -196,6 +221,7 @@ impl App {
         // `Some`: okno ostane odprto
         self.dialog = match dialog {
             Dialog::ConfirmPrint => self.print_dialog(ctx),
+            Dialog::PrintAnyway(after) => self.print_anyway_dialog(ctx, after),
             Dialog::NewLot { lot } => {
                 let mut new = Some(lot);
                 batch_form::new_lot_dialog(ctx, &mut self.state.cfg, &mut new);
@@ -378,6 +404,46 @@ impl App {
             return None;
         }
         (!cancel).then_some(Dialog::ConfirmPrint)
+    }
+
+    /// Obvezni podatki manjkajo: tisk in izvoz sta dovoljena šele po tej potrditvi.
+    fn print_anyway_dialog(&mut self, ctx: &egui::Context, after: After) -> Option<Dialog> {
+        let (designs, reasons) = self.state.unconfirmed();
+        if designs.is_empty() {
+            return None;
+        }
+        let (mut ok, mut fix) = (false, false);
+        let closed = theme::modal(ctx, "vseeno-natisni", rules::UNCHECKED_TITLE, 520.0, |ui| {
+            unchecked_body(ui, &reasons);
+            theme::actions(ui, |ui| {
+                let anyway = if after == After::Pdf { "Vseeno shrani PDF" } else { rules::UNCHECKED_BUTTON };
+                ok = ui.add(theme::danger_button(anyway)).clicked();
+                fix = ui.add(big(rules::UNCHECKED_FIX)).clicked();
+            });
+        });
+        if ok {
+            self.state.allow_unchecked(designs);
+            if !self.state.blockers().is_empty() {
+                return None;
+            }
+            match after {
+                After::Print if self.printer_ready() => {
+                    self.ask_print();
+                    return self.dialog.take();
+                }
+                After::Pdf => {
+                    let (name, pages) = (self.state.file_name(Format::Pdf.extension()), self.state.export_pages());
+                    self.save_file(ctx, Format::Pdf, &name, pages, false);
+                }
+                _ => {}
+            }
+            return None;
+        }
+        if fix && !self.state.cfg.advanced {
+            // v preprostem načinu se podatki popravijo korak nazaj
+            self.nav = Some(Nav::Fill);
+        }
+        (!fix && !closed).then_some(Dialog::PrintAnyway(after))
     }
 
     fn test_page_dialog(&mut self, ctx: &egui::Context, calibrating: bool) -> Option<Dialog> {
