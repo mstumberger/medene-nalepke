@@ -53,8 +53,8 @@ Pred **prvim** tiskanjem na nalepke vedno natisni preizkusno stran na navaden pa
 
 ## Zagon
 
-**V Windows** program namesti iz [Microsoft Store](STORE_LINK_PLACEHOLDER) in ga zaženi iz menija Start.
-Nove različice prinaša Microsoft Store.
+**V Windows** bo program kmalu na voljo v trgovini Microsoft Store: od tam se namesti brez opozoril,
+nove različice pa prinaša trgovina. Do takrat velja spodnji način.
 
 **Brez trgovine** (in v Linuxu):
 
@@ -64,8 +64,8 @@ Nove različice prinaša Microsoft Store.
    »Vseeno zaženi«. To se zgodi, ker program nima plačljivega digitalnega podpisa.
 
 Te datoteke ni treba namestiti. Če ima računalnik vklopljen »Pametni nadzor aplikacij« (Smart App Control,
-na novih računalnikih z Windows 11), jo Windows zapre in gumba »Vseeno zaženi« ni: takrat uporabi različico
-iz Microsoft Store.
+na novih računalnikih z Windows 11), jo Windows zapre in gumba »Vseeno zaženi« ni: takrat počakaj na različico
+v trgovini Microsoft Store.
 
 ## Prvi zagon
 

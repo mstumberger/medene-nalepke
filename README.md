@@ -127,8 +127,8 @@ and macOS, and an "O programu" (about) window.
 
 ## Download
 
-- **Windows:** install it from the [Microsoft Store](STORE_LINK_PLACEHOLDER). The Store signs the package
-  and brings later versions.
+- **Windows:** a Microsoft Store version is on its way; the Store signs the package and brings later
+  versions. Until it is listed, use the download below.
 
 Other downloads are on the [Releases page](https://github.com/mstumberger/medene-nalepke/releases/latest).
 
@@ -137,7 +137,7 @@ Other downloads are on the [Releases page](https://github.com/mstumberger/medene
   "Windows protected your PC". Click **More info**, then **Run anyway**. Do this only for a
   file downloaded from this repository; you can compare its checksum with `SHA256SUMS.txt`.
   On computers with Smart App Control switched on (new Windows 11) the file is blocked and cannot be
-  run anyway: use the Store version there. Later versions are offered by the program itself.
+  run anyway: the Store version is the way there once it is listed. Later versions are offered by the program itself.
 - **Linux:** `medene-nalepke-linux-x86_64`. Run `chmod +x medene-nalepke-linux-x86_64`, then start it.
   Printing needs CUPS.
 
