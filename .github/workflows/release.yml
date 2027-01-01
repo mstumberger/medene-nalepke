@@ -82,6 +82,59 @@ jobs:
           path: target/x86_64-pc-windows-msvc/release/medene-nalepke.exe
           if-no-files-found: error
 
+  # the package for the Microsoft Store: a workflow artifact only, uploaded to Partner Center by hand.
+  # It is not attached to the release: unsigned it would be blocked like the .exe.
+  windows-store:
+    needs: test
+    runs-on: windows-latest
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+      # public values (they are in every package), so variables and not secrets
+      STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+      STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+      STORE_PUBLISHER_DISPLAY: ${{ vars.STORE_PUBLISHER_DISPLAY }}
+    steps:
+      - name: Check whether the Store package can be built
+        id: store
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$STORE_IDENTITY_NAME" ] || [ -z "$STORE_PUBLISHER" ] || [ -z "$STORE_PUBLISHER_DISPLAY" ]; then
+            echo "::notice::No Store package: set the repository variables STORE_IDENTITY_NAME, STORE_PUBLISHER and STORE_PUBLISHER_DISPLAY."
+          elif [[ "$VERSION" == *-* ]]; then
+            echo "::notice::No Store package for a pre-release version."
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "version=${VERSION#v}" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.store.outputs.build == 'true'
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.store.outputs.build == 'true'
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        if: steps.store.outputs.build == 'true'
+      - name: Build the program for the Store
+        if: steps.store.outputs.build == 'true'
+        run: cargo build --release --locked --features store --target x86_64-pc-windows-msvc
+      - name: Build the MSIX package
+        if: steps.store.outputs.build == 'true'
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ steps.store.outputs.version }}
+        run: |
+          ./packaging/msix/build-msix.ps1 -Version $env:PACKAGE_VERSION `
+            -Exe target/x86_64-pc-windows-msvc/release/medene-nalepke.exe `
+            -Out "medene-nalepke-$env:PACKAGE_VERSION.msix"
+      - uses: actions/upload-artifact@v4
+        if: steps.store.outputs.build == 'true'
+        with:
+          name: medene-nalepke-${{ steps.store.outputs.version }}.msix
+          path: medene-nalepke-${{ steps.store.outputs.version }}.msix
+          if-no-files-found: error
+
   linux:
     needs: test
     # an older image, so the binary also runs on older distributions
