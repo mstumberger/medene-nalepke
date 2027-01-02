@@ -75,8 +75,12 @@ pub struct Engine {
 }
 
 impl Engine {
-    /// Pravo omrežje in prave poti. Kliče ga samo zagon okna, nikoli preizkusi.
+    /// Pravo omrežje in prave poti. Kliče ga samo zagon okna. `None` v različici za Microsoft Store:
+    /// to posodablja trgovina.
     pub fn real() -> Option<Engine> {
+        if crate::msstore::STORE {
+            return None;
+        }
         Some(Engine {
             net: Box::<net::Https>::default(),
             key: sign::built_in_key(),

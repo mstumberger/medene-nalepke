@@ -68,6 +68,7 @@ mod window {
     use medene_nalepke::app::{theme, App, Session};
     use medene_nalepke::config::Config;
     use medene_nalepke::data::safety;
+    use medene_nalepke::msstore;
     use std::sync::Once;
     use std::time::Duration;
 
@@ -178,6 +179,15 @@ mod window {
             self.step(vec![Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }]);
             self.settle();
         }
+    }
+
+    #[test]
+    fn store_build_names_the_store_in_place_of_the_updater() {
+        let mut ui = Ui::app(None);
+        ui.click("Več");
+        ui.click("O programu...");
+        assert_eq!(ui.sees(msstore::UPDATES_NOTE), msstore::STORE);
+        assert!(!ui.sees("Preveri zdaj"));
     }
 
     #[test]
