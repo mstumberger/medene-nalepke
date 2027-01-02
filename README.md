@@ -44,10 +44,11 @@ and macOS, and an "O programu" (about) window.
 - Labels for the flaring Slovenian "Slovenski med" jar: 24 designs of our own for different honey kinds, in
   three sizes (720, 370 and 212 ml), with or without the round bump at the top. The "Kozarci" filter shows them
 - Text (also on a circle and in several lines), shapes, a pen tool, gradients, honeycomb and bee decorations
-- 37 built-in font families, and your own fonts (TTF, OTF). The font picker ("Pisava") has search,
-  groups, your own sample text, favourites, recently used fonts and ready pairs ("Dobri pari")
+- 319 built-in font families, all with č, š, ž, ć and đ, and your own fonts (TTF, OTF; several at once).
+  The font picker ("Pisava") has search, groups, your own sample text, favourites, recently used fonts and ready pairs ("Dobri pari")
 - Resize text with the handles of its frame: a corner keeps the proportions (Shift frees them), a side
-  changes the letter width, the top or bottom the letter height
+  changes the letter width, the top or bottom the letter height. Under "Velikost besedila" you type the
+  exact width and height in mm
 - Your own logo (SVG, PNG, JPG)
 - Built-in clip-art library ("Slike"): 302 drawings of bees, honeycomb, hives, beekeeping tools, jars, forage plants,
   trees, wreaths, frames, ribbons, dividers, holidays and countryside, with search, categories, a style
@@ -59,13 +60,16 @@ and macOS, and an "O programu" (about) window.
 - EAN-13, EAN-8 and QR codes
 - 39 ornaments ("Okraski") that follow the outline of any label shape, each in your colours: honeycomb,
   meadows, blossoms per honey type, fir, folk border, gold frame, winter, a friendly bee and more
-- 306 ready designs for blank labels (239 designs, 67 of them also in a version without the English
+- 321 ready designs for blank labels (254 designs, 67 of them also in a version without the English
   honey name, shown right after the original): from plain line art for laser printers to botanical,
-  kraft paper, black and gold, poster, wedding and holiday labels. The "Praznične" filter shows 20
-  designs for holidays and occasions, each also without English where it had any, "Nove" the 40
-  newest ones (14 round, 12 rectangular, 8 oval, 6 amphora) and "Z angleščino" the designs with an
+  kraft paper, black and gold, poster, wedding and holiday labels. The "Praznične" filter shows 21
+  designs for holidays and occasions, each also without English where it had any, "Nove" the 39
+  newest ones (24 for the Slovenski med jar and 15 for common sheets that had no design before, such as
+  Avery L7160, L7163 and 3474) and "Z angleščino" the designs with an
   English honey name. The pictures in the gallery show different honey types; your label always
   carries your own
+- Search in the gallery looks at the name, the description and the shape: "čebela", "kraft" or "sivka" find
+  every design that shows it
 - Built-in designs also include yellow and orange colour variants, a company gift label with a logo
   slot, a Slovenian and English label, and a label with an empty box where you write the quantity by hand
 - Outline around the honey name with one checkbox
@@ -258,14 +262,15 @@ From version 1.0.5 on the program is source available under its own licence,
 
 Versions 1.0.0 to 1.0.4 were published under [GPL-3.0-or-later](LICENSE-GPL-3.0.txt) and stay under it.
 
-The program carries 37 font families, sorted in the font picker into groups: serif, sans serif,
+The program carries 319 font families, sorted in the font picker into groups: serif, sans serif,
 condensed, display, script, handwritten, vintage and rounded. All of them have the Slovenian
-letters. Barlow, Barlow Condensed, Nunito, Rokkitt, JetBrains Mono and all the others are under the
-SIL Open Font License 1.1, except Special Elite (Apache License 2.0). Each family has its own
-`LICENSE` file in [`fonts/`](fonts), and [`fonts/seznam-pisav/LICENSE`](fonts/seznam-pisav/LICENSE)
-lists the added fonts with version, source address and SHA-256. The added files are unchanged
-copies from [Google Fonts](https://github.com/google/fonts). Releases carry the licences as
-`licence-pisav.zip`; keep them with the program when you pass it on.
+letters. They are under the SIL Open Font License 1.1, except Just Another Hand, Luckiest Guy,
+Redressed, Roboto Slab, Smokum, Special Elite, Syncopate, Ultra, Yellowtail (Apache License 2.0) and
+Ubuntu, Ubuntu Condensed (Ubuntu Font Licence 1.0). Each family has its own `LICENSE` file in
+[`fonts/`](fonts), and [`fonts/seznam-pisav/LICENSE`](fonts/seznam-pisav/LICENSE) lists the added
+fonts with version, source address and SHA-256. The added files are unchanged copies from [Google
+Fonts](https://github.com/google/fonts); those ending in `.gz` are only compressed. Releases carry
+the licences as `licence-pisav.zip`; keep them with the program when you pass it on.
 
 The built-in clip art comes from [Openclipart](https://openclipart.org/share) and is released under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain dedication). The source

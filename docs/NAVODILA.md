@@ -93,7 +93,14 @@ Program se odpre v **preprostem načinu**: pokaže samo to, kar potrebuješ za t
 trije koraki: »1 Izberi«, »2 Vpiši podatke« in »3 Natisni«.
 
 Nad nalepkami so gumbi »Vse oblike«, »Okrogle«, »Pravokotne«, »Ovalne«, »Amfore«, »Kozarci«, »Praznične«,
-»Nove« in »Z angleščino« ter iskanje po imenu. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
+»Nove« in »Z angleščino« ter iskanje. Išče po imenu, opisu in obliki: poskusi »čebela«, »kraft« ali »sivka«. Pod »Nazadnje« so nalepke, ki si jih nazadnje uporabil.
+
+Na levi so skupine nalepk po slogu: »Klasične«, »Cvetlične«, »Gozd in drevje«, »Čebele in satje«,
+»Sodobne«, »Elegantne«, »Starinske«, »Ljudske in domače«, »Vesele«, »Krepke za stojnico« in »Praznične«,
+pod njimi »Predtiskane ČZS«. Ob vsaki je število nalepk v njej. »Vse« pokaže pregled: iz vsake skupine
+eno vrsto. Klikni skupino na levi ali »Pokaži vse« ob njenem naslovu in vidiš vse njene nalepke. Gumbi
+za obliko in iskanje veljajo tudi znotraj izbrane skupine; če iščeš v pregledu »Vse«, vidiš zadetke iz
+vseh skupin. V ozkem oknu so skupine v spustnem seznamu »Skupina« nad nalepkami.
 
 Na levi so skupine nalepk po slogu: »Klasične«, »Cvetlične«, »Gozd in drevje«, »Čebele in satje«,
 »Sodobne«, »Elegantne«, »Starinske«, »Ljudske in domače«, »Vesele«, »Krepke za stojnico« in »Praznične«,
@@ -106,8 +113,8 @@ vseh skupin. V ozkem oknu so skupine v spustnem seznamu »Skupina« nad nalepkam
   vrste medu, v treh velikostih (720, 370 in 212 ml), z okroglo izboklino zgoraj ali brez nje.
 - »Praznične« pokaže nalepke za praznike in posebne priložnosti: božič, novo leto, veliko noč,
   rojstni dan, poroko, zahvalo in podobno (1).
-- »Nove« pokaže najnovejše dizajne: 40 nalepk vseh oblik, med njimi 14 okroglih,
-  12 pravokotnih, 8 ovalnih in 6 za amforo (2).
+- »Nove« pokaže najnovejše dizajne: 24 za kozarec za slovenski med in 15 za pogoste pole, ki
+  prej niso imele nobenega, npr. Avery L7160 (63,5 x 38 mm), L7163 in 3474 (2).
 - »Z angleščino« pokaže nalepke, na katerih je pod imenom medu tudi angleško ime. Takoj za
   njo je ista nalepka brez prevoda, z dodatkom »brez prevoda« v imenu; samo šestnajst novejših nalepk
   z angleškim imenom te različice nima.
@@ -545,6 +552,8 @@ Klikni na besedilo. Okoli njega se pokaže okvir z belimi pikami. Primi piko z m
 - Pika na levi ali desni (2) spremeni samo širino črk.
 - Pika zgoraj ali spodaj (3) spremeni samo višino črk.
 - Če med vlečenjem vogala držiš tipko Shift, se besedilo razteza prosto.
+- Točno širino in višino besedila v mm vpišeš na desni, pod »Velikost besedila«. Mera velja od roba do roba
+  črk. S kljukico »Ohrani razmerje« se širina in višina spremenita skupaj.
 - Širino in višino črk vidiš tudi na desni, pri »Širina črk« in »Višina črk« (4). Gumb
   »Črke na 100 %« vrne črkam prvotno obliko.
 
@@ -552,7 +561,7 @@ Slika z vogalom obdrži razmerje stranic, s tipko Shift se raztegne prosto.
 
 ### Druga pisava
 
-Programu je priloženih 37 pisav.
+Programu je priloženih 319 pisav. Vse imajo črke č, š in ž.
 
 1. Klikni na besedilo, ki mu želiš zamenjati pisavo.
 2. Na desni pri »Pisava« klikni gumb z imenom pisave, na primer »Rokkitt«. Odpre se seznam pisav.
@@ -563,11 +572,12 @@ Programu je priloženih 37 pisav.
 
 - Po imenu pisavo poiščeš v polju »Išči pisavo« (1). V polju »Vzorčno besedilo« vpišeš besede,
   na katerih pisave primerjaš.
-- Pisave so razdeljene v skupine, na primer »Serifne«, »Brez serifov«, »Pisane« in »Ročne«.
+- Pisave so razdeljene v skupine, na primer »Serifne«, »Brez serifov«, »Pisane« in »Ročne«. Pod iskalnikom
+  klikni »Vse skupine« in izberi eno, da vidiš samo njene pisave.
 - Zvezdica ob pisavi (2) jo doda med »Priljubljene«. Zadnje uporabljene so pod »Nedavne«.
 - »Dobri pari« so po dve pisavi, ki se lepo ujemata. Izbrano besedilo dobi prvo, vsa manjša
   besedila na nalepki pa drugo.
-- Svojo pisavo (TTF ali OTF) dodaš z »Uvozi pisavo...« na dnu seznama.
+- Svojo pisavo (TTF ali OTF) dodaš z »Uvozi pisavo...« na dnu seznama. Izbereš lahko več datotek hkrati.
 
 ## Sličice iz galerije
 
@@ -688,7 +698,7 @@ datoteko natisni drugje (2 pove, da tiskalnik ni izbran).
 
 ### Dizajni
 
-- Vgrajenih je 306 predlog za prazne nalepke (okrogle, ovalne, pravokotne, amfora in kozarec) in 5 za že
+- Vgrajenih je 321 predlog za prazne nalepke (okrogle, ovalne, pravokotne, amfora in kozarec) in 5 za že
   potiskane pole ČZS. Ne moreš jih pokvariti: spremenjen dizajn se shrani kot nov.
 - **Podjetniško darilo** ima prostor za logotip. Vanj pride logotip izbranega čebelarja
   (**Čebelarji**); brez njega se na tem mestu ne natisne nič.
