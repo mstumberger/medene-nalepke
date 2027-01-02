@@ -48,6 +48,8 @@ const UNDO_TIME: Duration = Duration::from_secs(15);
 const DRAFT_DELAY: Duration = Duration::from_secs(2);
 /// Širina gumba »Nova različica« v vrhu okna.
 const PILL_ROOM: f32 = 175.0;
+/// Najmanjša širina (pt), pri kateri je na vrhu okna še vidno ime dizajna.
+const TITLE_ROOM: f32 = 90.0;
 const MIN_WINDOW: [f32; 2] = [1100.0, 720.0];
 
 #[derive(Clone, Copy, PartialEq)]
@@ -492,7 +494,10 @@ impl App {
                     self.menu(ui);
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         ui.add_space(12.0);
-                        ui.add(egui::Label::new(RichText::new(self.title()).size(theme::HINT).color(theme::Token::OnHeaderMuted)).truncate());
+                        // v ozkem oknu bi od imena ostale samo tri pike
+                        if ui.available_width() >= TITLE_ROOM {
+                            ui.add(egui::Label::new(RichText::new(self.title()).size(theme::HINT).color(theme::Token::OnHeaderMuted)).truncate());
+                        }
                     });
                 });
             });

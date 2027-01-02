@@ -404,6 +404,48 @@ fn badges_mark_small_text_and_elements_over_the_edge() {
     assert_eq!(badges(&r), [(0, Badge::Outside)]);
 }
 
+#[test]
+fn a_background_over_the_edge_has_no_badge() {
+    let marked = |shape: Shape, el: Element| {
+        let t = doc(shape, vec![el]);
+        !ops::badges(&t, &draw(&t).items, &Fields::reference().values()).is_empty()
+    };
+    let circle = |x: f64, rx: f64| Element::EllipseShape { x, y: 0.0, rx, ry: rx, rotation: 0.0, fill: Some("#ffcc00".into()), stroke: None, stroke_width: 0.0 };
+    let empty = |mut el: Element| {
+        if let Element::RectShape { fill, stroke, stroke_width, .. } = &mut el {
+            (*fill, *stroke, *stroke_width) = (None, Some("#000000".into()), 0.5);
+        }
+        el
+    };
+    // čez vso nalepko, tudi zamaknjeno, in pas od roba do roba
+    for shape in [rect(), round()] {
+        assert!(!marked(shape.clone(), square(0.0, 0.0, 200.0, 200.0)));
+        assert!(!marked(shape.clone(), square(90.0, 0.0, 200.0, 200.0)));
+        assert!(!marked(shape.clone(), square(0.0, 10.0, 200.0, 8.0)));
+        assert!(!marked(shape.clone(), circle(0.0, 100.0)));
+        // okvir brez polnila ni ozadje: črta bi bila odrezana
+        assert!(marked(shape.clone(), empty(square(0.0, 0.0, 200.0, 200.0))));
+        // ob nalepki in majhen lik čez rob
+        assert!(marked(shape.clone(), square(300.0, 0.0, 200.0, 200.0)));
+        assert!(marked(shape, circle(39.0, 6.0)));
+    }
+    // kvadrat, ki na okrogli nalepki gleda čez samo z vogali
+    let Shape::Round { diameter, .. } = round() else { panic!() };
+    assert!(!marked(round(), square(0.0, 0.0, diameter * 0.8, diameter * 0.8)));
+    // več barvnih polj skupaj je ozadje, enako velika slika pa je lahko logotip
+    assert!(!marked(round(), square(-20.0, -20.0, 30.0, 30.0)));
+    let mut logo = image("slika:medved-z-medom");
+    if let Element::Image { x, y, w, h, .. } = &mut logo {
+        (*x, *y, *w, *h) = (-20.0, -20.0, 30.0, 30.0);
+    }
+    assert!(marked(round(), logo));
+    // krog v okrogli nalepki: čez rob gledajo samo vogali pravokotnika okrog njega
+    let line = |rx: f64| Element::EllipseShape { x: 0.0, y: 0.0, rx, ry: rx, rotation: 0.0, fill: None, stroke: Some("#000000".into()), stroke_width: 0.3 };
+    assert!(!marked(round(), line(28.0)) && marked(round(), line(32.0)));
+    // besedilo čez rob je vedno napaka
+    assert!(marked(rect(), text(39.0, 0.0, "predolgo besedilo", 5.0)));
+}
+
 // ---------- slog in barve ----------
 
 #[test]

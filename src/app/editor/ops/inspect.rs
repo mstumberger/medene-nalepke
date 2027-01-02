@@ -25,11 +25,56 @@ fn inside(polygon: &[(f64, f64)], p: (f64, f64)) -> bool {
 
 /// Ali narisana plast sega čez rez nalepke.
 pub fn outside(shape: &Shape, g: &Geom) -> bool {
-    let cut = outline(shape, -OUTSIDE_TOLERANCE);
-    !cut.is_empty() && geom_outline(g, 0.0).into_iter().any(|p| !inside(&cut, p))
+    crosses(shape, &geom_outline(g, 0.0))
 }
 
-/// Značke vidnih plasti: premajhne črke in elementi čez rob nalepke.
+fn crosses(shape: &Shape, points: &[(f64, f64)]) -> bool {
+    let cut = outline(shape, -OUTSIDE_TOLERANCE);
+    !cut.is_empty() && points.iter().any(|&p| !inside(&cut, p))
+}
+
+/// Obris narisane plasti: pri elipsi krivulja, ne pravokotnik okrog nje.
+fn drawn_outline(el: &Element, g: &Geom) -> Vec<(f64, f64)> {
+    match (el, g) {
+        (Element::EllipseShape { .. }, &Geom::Box { cx, cy, w, h, rot_deg }) => {
+            let (s, c) = rot_deg.to_radians().sin_cos();
+            ring(0.0, 0.0, w / 2.0, h / 2.0).into_iter().map(|(x, y)| (cx + x * c - y * s, cy + x * s + y * c)).collect()
+        }
+        _ => geom_outline(g, 0.0),
+    }
+}
+
+/// Zapolnjen lik ali slika, ki gre po širini ali višini čez vso nalepko ali pokrije njen večji del:
+/// lik (barvno polje) vsaj desetino, slika, ki je lahko tudi logotip, vsaj polovico.
+/// Tak element je ozadje: čez rez sega namenoma, da po izrezu ni belih robov.
+fn is_backdrop(shape: &Shape, el: &Element, g: &Geom) -> bool {
+    let share = match el {
+        Element::Image { .. } => 0.5,
+        Element::RectShape { fill: Some(_), .. } | Element::EllipseShape { fill: Some(_), .. } | Element::Path { fill: Some(_), closed: true, .. } => 0.1,
+        _ => return false,
+    };
+    let cut = outline(shape, OUTSIDE_TOLERANCE);
+    let (Some(l), Some(r)) = (bounds(cut.iter().copied()), geom_rect(g)) else { return false };
+    if r.x0 >= l.x1 || r.x1 <= l.x0 || r.y0 >= l.y1 || r.y1 <= l.y0 {
+        return false;
+    }
+    if r.x0 <= l.x0 && r.x1 >= l.x1 || r.y0 <= l.y0 && r.y1 >= l.y1 {
+        return true;
+    }
+    const STEPS: usize = 24;
+    let at = |a: f64, b: f64, i: usize| a + (b - a) * (i as f64 + 0.5) / STEPS as f64;
+    let area = drawn_outline(el, g);
+    let (mut all, mut covered) = (0u32, 0u32);
+    for p in (0..STEPS * STEPS).map(|i| (at(l.x0, l.x1, i % STEPS), at(l.y0, l.y1, i / STEPS))) {
+        if inside(&cut, p) {
+            all += 1;
+            covered += u32::from(inside(&area, p));
+        }
+    }
+    all > 0 && f64::from(covered) >= share * f64::from(all)
+}
+
+/// Značke vidnih plasti: premajhne črke in elementi čez rob nalepke (ozadja ne štejejo).
 pub fn badges(t: &Template, items: &[Option<Geom>], values: &Values) -> Vec<(usize, Badge)> {
     let mut out = Vec::new();
     for (i, l) in t.elements.iter().enumerate().filter(|(_, l)| l.visible) {
@@ -46,7 +91,7 @@ pub fn badges(t: &Template, items: &[Option<Geom>], values: &Values) -> Vec<(usi
                 continue;
             }
         }
-        if outside(&t.shape, g) {
+        if crosses(&t.shape, &drawn_outline(&l.el, g)) && !is_backdrop(&t.shape, &l.el, g) {
             out.push((i, Badge::Outside));
         }
     }

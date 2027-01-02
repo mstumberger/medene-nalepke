@@ -3,7 +3,9 @@ use super::dialogs::{After, Dialog};
 use crate::app::batch_form;
 use super::theme::{Icon, Tone};
 use super::{labels_phrase, shorten, theme, App, Nav};
+use crate::app::session::Window;
 use crate::output::Format;
+use crate::rules;
 use eframe::egui::{self, RichText};
 
 const WIDTH: f32 = 424.0;
@@ -173,13 +175,16 @@ impl App {
         theme::field_label(ui, "Tiskalnik");
         let selected = match self.state.cfg.printer.as_str() {
             "" => "ni izbran".to_string(),
-            p => shorten(p, 34),
+            p => p.to_string(),
         };
-        theme::combo("tiskalnik-preprosto").width(ui.available_width()).selected_text(selected).show_ui(ui, |ui| {
+        // brez skrajšanja bi dolgo ime razširilo kartico čez rob plošče
+        let combo = theme::combo("tiskalnik-preprosto").width(ui.available_width()).truncate().selected_text(selected.as_str());
+        let combo = combo.show_ui(ui, |ui| {
             for p in &self.printers {
                 ui.selectable_value(&mut self.state.cfg.printer, p.clone(), p);
             }
         });
+        combo.response.on_hover_text(selected);
         ui.horizontal(|ui| {
             let idle = self.printer_list.is_none();
             if ui.add_enabled(idle, theme::button("Osveži")).on_hover_text("Še enkrat poišče priključene tiskalnike.").clicked() {
@@ -228,6 +233,13 @@ impl App {
                 *b = text.to_string();
             }
         }
+        // »Čebelarji« so v meniju; tu je gumb kar ob sporočilu, izbira obstoječega pa je korak nazaj
+        let nobody = self.state.cfg.profiles.is_empty();
+        let packer = blockers.iter().any(|b| b.contains(rules::PACKER_FIX));
+        for b in &mut blockers {
+            let there = if nobody { "" } else { "Klikni »Nazaj na podatke« in izberi čebelarja." };
+            *b = b.replace(rules::PACKER_FIX, there).trim_end().to_string();
+        }
         let advice = self.state.advice();
         let paper = self.state.paper_note();
         egui::TopBottomPanel::bottom("preprosti-gumbi").frame(theme::footer_frame()).show(ctx, |ui| {
@@ -240,6 +252,12 @@ impl App {
                             theme::notice_box(ui, tone, |ui| {
                                 for text in lines {
                                     ui.add(egui::Label::new(RichText::new(text).color(tone.ink())).wrap());
+                                }
+                                if tone == Tone::Error && packer && nobody {
+                                    let add = ui.add(theme::button("Vpiši čebelarja..."));
+                                    if add.on_hover_text("Ime in naslov sta na nalepki obvezna.").clicked() {
+                                        self.window = Some(Window::NewProfile);
+                                    }
                                 }
                             });
                         }

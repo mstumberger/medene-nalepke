@@ -1,0 +1,140 @@
+name = "Nočni salon 105 x 42 mm"
+description = "Črna z zlatim okvirjem in zlato čebelo med vejicama; 14 na list"
+preview_kind = "Kostanjev med"
+theme = "elegantne"
+
+[shape]
+kind = "rect"
+width = 105.0
+height = 42.4
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#16130F"
+stops = [
+  { offset = 0.0, color = "#16130F" },
+  { offset = 1.0, color = "#0E0C0A" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 99.0
+h = 36.4
+stroke = "#CFAA5C"
+stroke_width = 0.45
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 97.0
+h = 34.4
+stroke = "#CFAA5C"
+stroke_width = 0.15
+
+[[element]]
+type = "image"
+file = "slika:cebela-ornamentna#CFAA5C"
+x = -37.4
+y = -2.4
+w = 15.0
+h = 15.0
+
+[[element]]
+type = "image"
+file = "slika:locilo-elegantno#CFAA5C"
+x = -37.4
+y = 10.4
+w = 16.0
+h = 4.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -7.0
+x = 9.6
+max_width = 69.7
+runs = [
+  { text = "{vrsta}", font = "cormorant-garamond", weight = 700, size = 9.4, color = "#E8CB86" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = 7.2
+y1 = -3.4
+x2 = -14.4
+y2 = -3.4
+stroke = "#CFAA5C"
+stroke_width = 0.2
+
+[[element]]
+type = "line_shape"
+x1 = 12.0
+y1 = -3.4
+x2 = 33.6
+y2 = -3.4
+stroke = "#CFAA5C"
+stroke_width = 0.2
+
+[[element]]
+type = "path"
+x = 9.6
+y = -3.4
+w = 1.6
+h = 1.6
+fill = "#CFAA5C"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = 0.0 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.0 },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 4.2
+x = 9.6
+max_width = 70.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.46, color = "#F1E8D4" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.6, color = "#F1E8D4" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 8.6
+x = 9.6
+max_width = 70.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.2, color = "#F1E8D4" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 11.85
+x = 9.6
+max_width = 70.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.2, color = "#F1E8D4" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "line"
+y = 15.1
+x = 9.6
+max_width = 70.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "source-sans-3", weight = 400, size = 2.2, color = "#F1E8D4" },
+]

@@ -1,0 +1,116 @@
+name = "Modri rob 64 x 34 mm"
+description = "Temno moder rob s smreko, vse drugo mirno in belo; za pole s 24 nalepkami"
+preview_kind = "Smrekov med"
+theme = "sodobne"
+
+[shape]
+kind = "rect"
+width = 63.5
+height = 33.9
+corner_r = 1.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FDFDFA"
+stops = [
+  { offset = 0.0, color = "#FDFDFA" },
+  { offset = 1.0, color = "#FBFBF8" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -26.9
+y = 0.0
+w = 13.8
+h = 38.4
+fill = "#1F3F5B"
+
+[[element]]
+type = "rect_shape"
+x = -19.6
+y = 0.0
+w = 0.8
+h = 38.4
+fill = "#D9A441"
+
+[[element]]
+type = "image"
+file = "slika:smreka-crna#FFFFFF"
+x = -25.6
+y = 0.0
+w = 8.4
+h = 17.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -7.4
+x = -16.4
+align = "left"
+max_width = 44.3
+runs = [
+  { text = "{vrsta}", font = "rokkitt", weight = 800, size = 6.8, color = "#1F3F5B" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 0.6
+x = -16.4
+align = "left"
+max_width = 44.6
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.35, color = "#1B2A3A" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.1, color = "#1B2A3A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 4.7
+x = -16.4
+align = "left"
+max_width = 44.6
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#1B2A3A" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 7.5
+x = -16.4
+align = "left"
+max_width = 44.6
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#1B2A3A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 10.3
+x = -16.4
+align = "left"
+max_width = 44.6
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#1B2A3A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 13.1
+x = -16.4
+align = "left"
+max_width = 44.6
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#1B2A3A" },
+]

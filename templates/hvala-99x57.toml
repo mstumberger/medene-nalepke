@@ -17,7 +17,7 @@ color = "#FBF8EE"
 [[element]]
 type = "ornament"
 kind = "gratitude"
-color = "#5E7D5A"
+color = "#496446"
 color2 = "#F2C14E"
 
 [[element]]
@@ -61,7 +61,7 @@ y = -13.0
 x = 18.0
 max_width = 50.0
 runs = [
-  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.2, color = "#5E7D5A", tracking = 0.3 },
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.2, color = "#587655", tracking = 0.3 },
 ]
 
 [[element]]

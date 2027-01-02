@@ -10,10 +10,10 @@ bleed = 2.0
 
 [[element]]
 type = "background"
-color = "#D5533B"
+color = "#C4452F"
 stops = [
-  { offset = 0.0, color = "#D5533B" },
-  { offset = 1.0, color = "#C04B35" },
+  { offset = 0.0, color = "#C4452F" },
+  { offset = 1.0, color = "#B23F2B" },
 ]
 
 [[element]]

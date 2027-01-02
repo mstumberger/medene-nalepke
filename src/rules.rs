@@ -340,13 +340,15 @@ fn check_lot(f: &Fields, out: &mut Findings) {
     }
 }
 
+/// Kje se popravi manjkajoči čebelar; zasloni, ki imajo za to svoj gumb, ta stavek zamenjajo.
+pub const PACKER_FIX: &str = "Vpiši ga pod »Čebelarji«.";
+
 fn check_packer(f: &Fields, out: &mut Findings) {
-    const FIX: &str = "Vpiši ga pod »Čebelarji«.";
     if f.packer_name.trim().is_empty() {
-        out.block(Topic::Packer, format!("Manjka ime čebelarja. {FIX}"));
+        out.block(Topic::Packer, format!("Manjka ime čebelarja. {PACKER_FIX}"));
     }
     if f.packer_address.trim().is_empty() {
-        out.block(Topic::Packer, format!("Manjka naslov čebelarja. {FIX}"));
+        out.block(Topic::Packer, format!("Manjka naslov čebelarja. {PACKER_FIX}"));
     } else if !full_address(&f.packer_address) {
         // zapisi naslovov so različni, zato samo opozorilo
         out.warn(Topic::Packer, "Naslov čebelarja mora biti poln: ulica s hišno številko, pošta in kraj, npr. Glavna ulica 1, 1000 Ljubljana.");
