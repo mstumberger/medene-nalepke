@@ -312,15 +312,17 @@ fn straight_text_geometry_matches_painted_pixels() {
     let shapes = [round60(), Shape::Rect { width: 70.0, height: 60.0, corner_r: 3.0, bleed: 2.0 }, Shape::Ellipse { width: 70.0, height: 60.0, bleed: 1.0 }];
     for shape in shapes {
         for (align, x, y, rotation) in [(Align::Center, 0.0, 0.0, 0.0), (Align::Left, -18.0, 7.0, 0.0), (Align::Right, 15.0, -6.0, 30.0), (Align::Center, 3.0, 4.0, -90.0)] {
-            // krogec nad Å sega do vrha pisave, g do dna, zato mora okvir ujeti tudi višino
-            let t = design(shape.clone(), vec![Element::Text(TextEl { x, y, align, rotation, runs: vec![run("HÅg", 4.0)], ..Default::default() })]);
-            let r = render(&t, &values(), &options());
-            let Some(Geom::Box { cx, cy, w, h, rot_deg }) = r.items[0] else { panic!("{:?}", r.items) };
-            assert_eq!(rot_deg, rotation);
-            let (across, down) = in_box(&painted(&r, 20.0), cx, cy, rot_deg);
-            // vodoravno se ob črkah vidi še njihov stranski odmik
-            near("širina", across, (-w / 2.0, w / 2.0), 0.3);
-            near("višina", down, (-h / 2.0, h / 2.0), 0.3);
+            // z zgornjimi in spodnjimi deli črk in brez njih
+            for sample in ["HÅg", "xnu"] {
+                let t = design(shape.clone(), vec![Element::Text(TextEl { x, y, align, rotation, runs: vec![run(sample, 4.0)], ..Default::default() })]);
+                let r = render(&t, &values(), &options());
+                let Some(Geom::Box { cx, cy, w, h, rot_deg }) = r.items[0] else { panic!("{:?}", r.items) };
+                assert_eq!(rot_deg, rotation);
+                let (across, down) = in_box(&painted(&r, 20.0), cx, cy, rot_deg);
+                // okvir se tesno prilega črkam: nikjer ni praznega prostora
+                near("širina", across, (-w / 2.0, w / 2.0), 0.1);
+                near("višina", down, (-h / 2.0, h / 2.0), 0.1);
+            }
         }
     }
 }
@@ -336,14 +338,14 @@ fn arc_text_geometry_matches_painted_pixels() {
         // črke brez zaobljenih presežkov, brez šumnikov
         let el = TextEl { place, cx, cy, r, center_deg, runs: vec![run("HEXENTEH", 3.5)], ..Default::default() };
         let out = render(&design(round60(), vec![Element::Text(el)]), &values(), &options());
-        let Some(Geom::Arc { cx: gx, cy: gy, r: gr, a0, a1, height, bottom }) = out.items[0] else { panic!("{:?}", out.items) };
+        let Some(Geom::Arc { cx: gx, cy: gy, r: gr, a0, a1, height, under, bottom }) = out.items[0] else { panic!("{:?}", out.items) };
         assert_eq!((gx, gy, gr), (33.0 + cx, 33.0 + cy, r));
         let base = if place == Place::ArcBottom { 180.0 } else { 0.0 };
         assert!(((a0 + a1) / 2.0 - f64::to_radians(base + center_deg)).abs() < 1e-9);
         let px = painted(&out, 20.0);
         let radii = range(px.iter().map(|(x, y)| (x - gx).hypot(y - gy)));
         assert_eq!(bottom, place == Place::ArcBottom);
-        near("polmer", radii, if bottom { (r - height, r) } else { (r, r + height) }, 0.3);
+        near("polmer", radii, if bottom { (r - height, r + under) } else { (r - under, r + height) }, 0.1);
         // kot glede na sredino besedila, preračunan v mm na osnovnici
         let mid = (a0 + a1) / 2.0;
         let along = range(px.iter().map(|(x, y)| {
@@ -676,7 +678,7 @@ fn imported_font_is_used_and_reloaded() {
     // ponovno nalaganje ne podvoji pisave
     assert_eq!(store.load_fonts(), Vec::<String>::new());
     assert_eq!(fonts::families().iter().filter(|f| f.name == info.family).count(), 1);
-    assert_eq!(fonts::families()[0].name, "barlow");
+    assert!(fonts::is_built_in(&fonts::families()[0].name) && !fonts::is_built_in(&info.family));
     // vgrajena družina se ne da zamenjati
     let fake = fonts::register(renamed_font("Rokkitt", "rokkitt")).unwrap();
     assert_ne!(fake.family, "rokkitt");

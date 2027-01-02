@@ -12,7 +12,7 @@ use crate::app::theme;
 use crate::barcode;
 use crate::fonts;
 use crate::model::{Fields, Group, HOME_COUNTRY};
-use crate::render::{text_fit, Geom, Rendered, DEFAULT_LINE_SPACING};
+use crate::render::{text_fit, Geom, Rendered, Values, DEFAULT_LINE_SPACING};
 use crate::rules::{self, Level};
 use crate::template::{convert, Align, Caps, Element, Fixed, Gradient, GradientKind, HoneyMode, Layer, Overprint, Place, RunDef, Shape, Stop, Style, Symbology, Template, TextEl, MAX_DATA_CHARS, MAX_GRADIENT_STOPS, MAX_STRETCH, MIN_STRETCH};
 use eframe::egui::{self, vec2, Color32, DragValue, Id, Response, RichText, Sense, Stroke, TextEdit};
@@ -210,7 +210,6 @@ impl Props {
         // ---- vsebina in slog ----
         let values = ed.fields(s).values_for(t);
         let fit = text_fit(t, idx, &values);
-        let condense = fit.map_or(1.0, |f| f.condense);
         let Element::Text(te) = &mut t.elements[idx].el else { return };
         heading(ui, "Vsebina in slog");
         ui.horizontal(|ui| {
@@ -259,8 +258,16 @@ impl Props {
             });
         }
         let resized = te.runs.iter().zip(&before.runs).any(|(a, b)| a.size != b.size);
+        if resized {
+            ops::typed_text_size(t, idx, &before, false, &values);
+        }
+        heading(ui, "Velikost besedila");
+        size_rows(ui, t, idx, &values, ch);
+        let condense = text_fit(t, idx, &values).map_or(1.0, |f| f.condense);
+        let Element::Text(te) = &mut t.elements[idx].el else { return };
+        let before = te.clone();
         let (width, height) = stretch_rows(ui, te, condense, ch);
-        if resized || width || height {
+        if width || height {
             ops::typed_text_size(t, idx, &before, width, &values);
         }
         let Element::Text(te) = &mut t.elements[idx].el else { return };
@@ -738,6 +745,27 @@ fn stretch_rows(ui: &mut egui::Ui, te: &mut TextEl, condense: f64, ch: &mut Chan
         te.stretch_y.0 = h / 100.0;
     }
     (w != shown.0, h != shown.1)
+}
+
+/// Širina in višina narisanega besedila v mm. Brez kljukice se črke raztegnejo samo v vpisani smeri.
+fn size_rows(ui: &mut egui::Ui, t: &mut Template, idx: usize, values: &Values, ch: &mut Change) {
+    let id = Id::new("razmerje-besedila");
+    let mut keep = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
+    let Some((w, h)) = ops::text_size(t, idx, values) else {
+        ui.label(theme::muted("Besedilo je prazno."));
+        return;
+    };
+    for (label, now, width) in [("Širina", w, true), ("Višina", h, false)] {
+        let mut mm = now;
+        number(ui, Param { label, unit: " mm", lo: 0.3, hi: 500.0, step: 0.1, value: ops::Value::Float(&mut mm) }, ch, "Velikost besedila");
+        if mm != now {
+            ops::set_text_side(t, idx, width, mm, keep, values);
+        }
+    }
+    let c = ui.checkbox(&mut keep, "Ohrani razmerje").on_hover_text("S kljukico se širina in višina spremenita skupaj. Brez nje se črke raztegnejo samo v smeri, ki jo vpišeš.");
+    if c.changed() {
+        ui.data_mut(|d| d.insert_temp(id, keep));
+    }
 }
 
 /// Preliv: barve od sredine navzven.

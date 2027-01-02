@@ -279,10 +279,10 @@ fn line_breaks_make_several_lines_with_alignment() {
 
     for (align, edge) in [(Align::Left, 0.0), (Align::Right, -1.0), (Align::Center, -0.5)] {
         let t = design(rect_shape(), vec![text(TextEl { align, ..paragraph("Med\nGozdni med") })]);
-        // na robu je črnilo; okvir ima še prazen prostor ob skrajnih črkah, na obeh straneh enako
+        // na robu je črnilo in okvir se mu tesno prilega
         let ink = text_fit(&t, 0, &Fields::reference().values()).unwrap().ink;
         let (cx, _, w, _) = geom_box(&draw(&t), 0);
-        assert!(ink < w && w - ink < 1.0, "{ink} {w}");
+        assert!((ink - w).abs() < 1e-9, "{ink} {w}");
         assert!((cx - ink / 2.0 - (30.0 + edge * ink)).abs() < 1e-9, "{align:?}");
     }
 }
@@ -559,7 +559,8 @@ fn longer_honey_names_keep_their_height_by_narrowing_letters() {
         let r = render::render(&t, &f.values(), &render::Options::default());
         let i = t.elements.iter().position(|l| matches!(&l.el, template::Element::Text(te) if te.runs.iter().any(|r| r.text.contains("{VRSTA}")))).unwrap();
         match r.items[i] {
-            Some(render::Geom::Box { w, h, .. }) => (w, h),
+            // višina črk, ne okvirja: ta je pri »č« višji
+            Some(render::Geom::Box { w, .. }) => (w, r.prints.iter().find(|p| p.source.contains("{VRSTA}")).unwrap().x_height),
             ref g => panic!("ni okvirja: {g:?}"),
         }
     };
@@ -570,6 +571,6 @@ fn longer_honey_names_keep_their_height_by_narrowing_letters() {
     }
     // zelo dolgo ime se sme malo pomanjšati, a ostane blizu polne višine
     let (w, h) = heights("Pozno cvetlični med");
-    assert!(h > h0 * 0.8 && h < h0, "višina {h} od {h0}");
+    assert!(h > h0 * 0.8 && h <= h0 + 1e-9, "višina {h} od {h0}");
     assert!(w > w0, "dolgo ime je širše od kratkega: {w} / {w0}");
 }
