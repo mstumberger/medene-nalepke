@@ -1,0 +1,100 @@
+name = "Sivkina vejica 99 x 38 mm"
+description = "Topla bela s sivko na obeh koncih in vijoličnim imenom; za pole s 14 nalepkami"
+preview_kind = "Cvetlični med"
+theme = "cvetlicne"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 38.1
+corner_r = 1.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FCF9F3"
+stops = [
+  { offset = 0.0, color = "#FCF9F3" },
+  { offset = 1.0, color = "#F8F5EF" },
+]
+
+[[element]]
+type = "image"
+file = "slika:sivka-vejica"
+x = -41.0
+y = 0.0
+w = 9.0
+h = 31.0
+rotation = -5.0
+
+[element.style]
+flip_h = true
+
+[[element]]
+type = "image"
+file = "slika:sivka-vejica"
+x = 41.0
+y = 0.0
+w = 9.0
+h = 31.0
+rotation = 5.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -8.2
+max_width = 65.7
+runs = [
+  { text = "{vrsta}", font = "lora", weight = 700, size = 8.4, color = "#54408A" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -9.0
+y1 = -4.2
+x2 = 9.0
+y2 = -4.2
+stroke = "#8C74C4"
+stroke_width = 0.35
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 3.0
+max_width = 66.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.35, color = "#3A2F55" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.4, color = "#3A2F55" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 7.2
+max_width = 62.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.1, color = "#3A2F55" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 10.4
+max_width = 62.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.1, color = "#3A2F55" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "line"
+y = 13.6
+max_width = 62.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "source-sans-3", weight = 400, size = 2.1, color = "#3A2F55" },
+]

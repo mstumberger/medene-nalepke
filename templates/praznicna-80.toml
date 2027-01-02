@@ -61,7 +61,7 @@ place = "line"
 y = -1.2
 max_width = 52.0
 runs = [
-  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.5, color = "#F0C96B", tracking = 0.32 },
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 2.5, color = "#F5DB9C", tracking = 0.32 },
 ]
 
 [[element]]

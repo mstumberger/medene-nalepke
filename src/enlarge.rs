@@ -7,7 +7,7 @@
 use crate::config::TemplateEntry;
 use crate::model::Fields;
 use crate::output::rasterize;
-use crate::render::{render, Geom, Options, Rendered};
+use crate::render::{render, text_fit, Geom, Options, Rendered};
 use crate::rules::{check_label, grams, min_digit_height, Finding, Level, Topic};
 use crate::template::{Element, Place, Shape, Template, TextEl};
 use std::path::Path;
@@ -307,7 +307,10 @@ fn arrange(old: &Template, large: Template, f: &Fields, assets: Option<&Path>) -
 
 /// Vrstico na ravni ali okrogli nalepki omeji na `k` njene širine: črke se zožijo, višina ostane.
 fn narrow(t: &mut Template, i: usize, k: f64, f: &Fields, assets: Option<&Path>) -> bool {
-    let Some(Some(Geom::Box { w, .. })) = draw(t, f, assets).items.get(i).copied() else { return false };
+    if !matches!(draw(t, f, assets).items.get(i), Some(Some(Geom::Box { .. }))) {
+        return false;
+    }
+    let Some(w) = text_fit(t, i, &f.values_for(t)).map(|fit| fit.width) else { return false };
     if k >= 1.0 || !t.shape.is_centred() {
         return false;
     }

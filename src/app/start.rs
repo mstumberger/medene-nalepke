@@ -62,6 +62,18 @@ pub fn shape_text(shape: &Shape) -> String {
     }
 }
 
+/// Ali se vsaka beseda iskanja začne v imenu, opisu ali obliki dizajna. Končni samoglasnik iskane besede ne
+/// šteje, da »čebela« najde tudi »s čebelo« in »čebele«.
+fn described(d: &TemplateEntry, query: &str) -> bool {
+    let jar = if matches!(d.template.shape, Shape::Jar { .. }) { JAR_WORDS } else { "" };
+    let all = fold(&format!("{} {} {} {jar}", d.name, d.template.description, shape_text(&d.template.shape)));
+    let words: Vec<&str> = all.split(|c: char| !c.is_alphanumeric() && c != '.').filter(|w| !w.is_empty()).collect();
+    query.split_whitespace().all(|part| {
+        let stem = part.strip_suffix(['a', 'e', 'i', 'o', 'u']).filter(|s| s.chars().count() >= 3).unwrap_or(part);
+        words.iter().any(|w| w.starts_with(stem))
+    })
+}
+
 /// Male črke brez šumnikov, decimalna vejica kot pika.
 pub(crate) fn fold(s: &str) -> String {
     s.to_lowercase()
@@ -107,18 +119,21 @@ pub const FESTIVE: &[&str] = &[
     "darilo-okrogla", "praznicna-80", "porocna-80", "bozic-zvezda-80", "bozic-venec-76", "bozic-vas-99x68", "bozic-pentlja-90x135",
     "praznicni-trak-145x17", "novo-leto-80", "miklavz-99x93", "velika-noc-macice-99x68", "velika-noc-pirhi-88", "valentinova-80",
     "za-mamo-92x76", "rojstni-dan-95", "rojstvo-80", "poroka-evkaliptus-64x72", "jubilej-80", "hvala-99x57", "poslovno-darilo-192x62",
+    "dan-cebel-57",
 ];
 
-/// Najnovejši vgrajeni dizajni (ploščica »Nove«), vseh oblik, v istem vrstnem redu kot na koncu `BUILTIN`.
+/// Najnovejši vgrajeni dizajni (ploščica »Nove«): za kozarec »Slovenski med« in za pole, ki prej niso imele
+/// nobenega dizajna; v istem vrstnem redu kot na koncu `BUILTIN`.
 pub const NEWEST: &[&str] = &[
-    "jantarni-rob-99x57", "cetrtine-80", "amfora-crna-78", "cesnjeva-veja-69", "smrekova-ovalna-90x62",
-    "velike-crke-99x68", "polno-satje-80", "porcelan-95x53", "diagonala-80", "stevilcnica-80", "herbarij-arnika-99x68",
-    "amfora-lipa-78", "terakota-92x76", "pikcasta-66", "osmerokotnik-80", "obrazec-76", "lesorez-kos-99x93",
-    "retro-napis-95x53", "medeni-valovi-72", "stampiljka-kraft-64x72", "amfora-bela-78", "plastnice-85",
-    "razglednica-105x74", "ajdovo-polje-92x76", "crno-bela-63", "ovoj-satje-200x60", "zastavica-72",
-    "soncnicno-polje-90x135", "secesija-64x72", "amfora-kraft-78", "okno-v-poletje-80", "tanka-crta-99x42",
-    "velik-cvet-80", "matica-sepija-90x62", "velika-kolicina-69", "solski-zvezek-99x68", "crna-ovalna-95x53",
-    "amfora-pas-78", "polmesec-76", "amfora-travnik-78",
+    "akacijev-grozd-kozarec-92", "soncni-cvet-kozarec-92", "lipov-pas-kozarec-92", "kostanjev-list-kozarec-92",
+    "smrekov-rob-kozarec-92", "gozdno-satje-kozarec-92", "hojeva-noc-kozarec-92", "ajdova-noc-kozarec-92",
+    "pisani-travnik-kozarec-92", "akacijeva-cebela-kozarec-92", "kostanjeva-skorja-kozarec-92", "lipov-cvet-kozarec-92",
+    "gozdna-jasa-kozarec-92", "smrekova-silhueta-kozarec-92", "ajdova-pesem-kozarec-92", "hojev-storz-kozarec-92",
+    "akacijeva-crta-kozarec-79", "kostanjeva-vinjeta-kozarec-79", "gozdni-krog-kozarec-79", "ajdovo-cvetje-kozarec-79",
+    "cvetni-venec-kozarec-69", "lipov-listic-kozarec-69", "smrekov-vrh-kozarec-69", "hojeva-proga-kozarec-69",
+    "drobna-crta-64x38", "zlat-kot-64x38", "vrvica-kraft-64x47", "modri-rob-64x34", "gozdni-greben-99x38",
+    "sivkina-vejica-99x38", "crno-bela-vrstica-99x34", "babicin-karo-70x37", "poletno-sonce-70x42", "planinski-105x37",
+    "nocni-salon-105x42", "ljudski-ptici-60", "okence-51", "dan-cebel-57", "siroka-medena-95x34",
 ];
 
 /// Širina (pt), od katere gredo ploščice s filtri in preklop razvrščanja v isto vrsto.
@@ -354,19 +369,16 @@ pub fn gallery_order<'a>(
         .filter(|d| {
             let kind = if d.template.overprint.is_some() { " predtiskane nalepke" } else { "" };
             let named = query.is_empty() || fold(&format!("{}{kind}", d.name)).contains(&query);
-            // za kozarec: vsaka beseda v imenu ali med dodatnimi besedami oblike
-            let jar = || {
-                let all = fold(&format!("{} {JAR_WORDS}", d.name));
-                matches!(d.template.shape, Shape::Jar { .. }) && query.split_whitespace().all(|word| all.contains(word))
-            };
-            (named || jar()) && filter.matches_design(d)
+            (named || described(d, &query)) && filter.matches_design(d)
         })
         .collect();
     list.sort_by_cached_key(|d| {
         let used = if by_recent { recent.iter().position(|r| *r == d.id).unwrap_or(recent.len()) } else { 0 };
         // č za c, š za s, ž za z
         let name = d.name.to_lowercase().replace('č', "c~").replace('š', "s~").replace('ž', "z~");
-        (used, name, d.id.clone())
+        // zadetki v imenu so pred zadetki v opisu
+        let by_name = query.is_empty() || fold(&d.name).contains(&query);
+        (!by_name, used, name, d.id.clone())
     });
     list
 }
@@ -557,7 +569,7 @@ impl StartScreen {
                 let room = ui.available_width() - 20.0;
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     ui.add_space(14.0);
-                    theme::search(ui, &mut self.search, "Išči po imenu", room.min(300.0));
+                    theme::search(ui, &mut self.search, "Išči, npr. čebela", room.min(300.0));
                 });
             });
         });

@@ -188,7 +188,9 @@ fn transform_layer(t: &mut Template, idx: usize, g: &Geom, tr: Transform) {
             } else {
                 // prostor med stranicama amfore se ne poveča, zato velja narisana širina
                 if let (true, Geom::Arc { r, a0, a1, .. }) = (k != 1.0, *g) {
-                    te.fit_width = te.fit_width.max(room_for((a1 - a0) * r * k));
+                    // okvir se prilega črnilu; besedilo je zaradi praznega prostora ob črkah malo širše
+                    let side = te.runs.iter().map(|r| r.size).fold(0.0, f64::max) * 0.5;
+                    te.fit_width = te.fit_width.max(room_for((a1 - a0) * r * k + side));
                 }
                 // vzdolž loka amfore: premakne se le lega
                 let from = anchor(t, idx);

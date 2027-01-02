@@ -1,6 +1,7 @@
 //! Ročaji, premik, velikost in zasuk ene plasti.
 use super::*;
-use crate::render::text_fit;
+use crate::render::{self, text_fit};
+
 // ---------- ročaji ----------
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -298,6 +299,41 @@ pub fn typed_text_size(t: &mut Template, idx: usize, before: &TextEl, width: boo
     keep_text_size(t, idx, values);
 }
 
+/// Narisana širina in višina besedila `idx` (mm), od prve do zadnje in od najvišje do najnižje točke črk;
+/// pri besedilu v krogu vzdolž loka. `None`, če plast ni besedilo ali je prazna.
+pub fn text_size(t: &Template, idx: usize, values: &Values) -> Option<(f64, f64)> {
+    let l = t.elements.get(idx).filter(|l| matches!(l.el, Element::Text(_)))?;
+    let layer = Layer { visible: true, ..l.clone() };
+    let one = Template { name: String::new(), description: String::new(), shape: t.shape.clone(), overprint: None, elements: vec![layer], references: Vec::new() };
+    let geom = render::render(&one, values, &render::Options::default()).items.first().copied().flatten()?;
+    let size = match geom {
+        Geom::Box { w, h, .. } => (w, h),
+        Geom::Arc { height, under, .. } => (text_fit(t, idx, values)?.ink, height + under),
+        Geom::Whole => return None,
+    };
+    (size.0 > 0.0 && size.1 > 0.0).then_some(size)
+}
+
+/// Nastavi narisano širino ali višino besedila v mm. S `keep` se črke povečajo sorazmerno (spremeni se
+/// velikost pisave), sicer se raztegnejo samo v tej osi. Sidro besedila ostane na mestu.
+pub fn set_text_side(t: &mut Template, idx: usize, width: bool, mm: f64, keep: bool, values: &Values) {
+    let Some((w, h)) = text_size(t, idx, values).filter(|_| mm.is_finite() && mm > 0.0) else { return };
+    settle_text(t, idx, values);
+    let Element::Text(te) = &mut t.elements[idx].el else { return };
+    let side = if width { w } else { h };
+    let wider = match (keep, width) {
+        (true, _) => scale_text(te, mm / side),
+        (false, true) => stretch_by(&mut te.stretch_x, mm / side, side),
+        (false, false) => {
+            stretch_by(&mut te.stretch_y, mm / side, side);
+            1.0
+        }
+    };
+    te.wrap_width = r3(te.wrap_width * wider);
+    finish(&mut t.elements[idx]);
+    keep_text_size(t, idx, values);
+}
+
 /// Povleče ročaj za (dx, dy) mm na strani. `g` je lega plasti pred vlečenjem.
 /// Okvir: nasprotni ročaj ostane na mestu; čebelice se povečajo sorazmerno.
 /// Besedilo: ročaj na stranici raztegne črke samo po tej osi, vogal jih poveča sorazmerno
@@ -326,7 +362,7 @@ pub fn resize_layer(t: &mut Template, idx: usize, g: &Geom, handle: Handle, dx: 
             let v = frame.from_page(q.0, q.1);
             (*moved.0, *moved.1) = (r3(v.0), r3(v.1));
         }
-        (Element::Text(te), Geom::Arc { cx, cy, r, a0, a1, height, .. }) => {
+        (Element::Text(te), Geom::Arc { cx, cy, r, a0, a1, height, under, .. }) => {
             let mid = (a0 + a1) / 2.0;
             let turn = |a: f64| {
                 let p = (cx + r * a.sin() + dx, cy - r * a.cos() + dy);
@@ -365,7 +401,7 @@ pub fn resize_layer(t: &mut Template, idx: usize, g: &Geom, handle: Handle, dx: 
                     let p = (cx + rim * edge.sin() + dx, cy - rim * edge.cos() + dy);
                     let turn = normal_rad((p.0 - cx).atan2(cy - p.1) - edge);
                     let (to_along, to_up) = (along + turn * base, (p.0 - cx).hypot(p.1 - cy) - base);
-                    if along == 0.0 || up == 0.0 {
+                    if along == 0.0 {
                         return;
                     }
                     if keep_aspect {
@@ -374,7 +410,10 @@ pub fn resize_layer(t: &mut Template, idx: usize, g: &Geom, handle: Handle, dx: 
                     } else {
                         let k = stretch_by(&mut te.stretch_x, to_along / along, 2.0 * along.abs());
                         te.wrap_width = r3(te.wrap_width * k);
-                        stretch_by(&mut te.stretch_y, to_up / up, height);
+                        // na strani brez spodnjih delov črk je rob okvirja na osnovnici, zato tam šteje cela višina
+                        let side = height + under;
+                        let f = if up.abs() > side / 2.0 { to_up / up } else { 1.0 + (to_up - up) * sy.signum() * -1.0 / side };
+                        stretch_by(&mut te.stretch_y, f, side);
                     }
                 }
                 _ => return,
@@ -501,12 +540,14 @@ pub fn shown_scale(te: &TextEl, g: &Geom, values: &Values) -> f64 {
             xscale: te.stretch_x.0,
         })
         .collect();
+    // okvir se prilega črnilu, zato se z njim primerja črnilo
+    let (left, right) = text::bearings(&runs);
     let shown = match *g {
         Geom::Box { w, .. } => w,
         Geom::Arc { r, a0, a1, .. } => (a1 - a0) * r,
         Geom::Whole => return 1.0,
     };
-    let full = text::width(&runs);
+    let full = text::width(&runs) - left - right;
     if full <= 0.0 || shown <= 0.0 {
         return 1.0;
     }

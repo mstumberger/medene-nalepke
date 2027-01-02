@@ -1,0 +1,129 @@
+name = "Okence 51 x 51 mm"
+description = "Majhna kvadratna: čebela v šestkotnem okencu na medeni podlagi"
+preview_kind = "Med oljne ogrščice"
+theme = "cebele"
+
+[shape]
+kind = "rect"
+width = 51.0
+height = 51.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F7C948"
+stops = [
+  { offset = 0.0, color = "#F7C948" },
+  { offset = 1.0, color = "#F2BC30" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 7.6
+w = 46.0
+h = 31.0
+corner_r = 2.2
+fill = "#FFFBEE"
+
+[[element]]
+type = "path"
+x = 0.0
+y = -13.6
+w = 16.6277
+h = 19.2
+fill = "#FFFBEE"
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = -13.6
+w = 13.3368
+h = 15.4
+stroke = "#C98A10"
+stroke_width = 0.3
+points = [
+  { x = 0.0, y = -0.5 },
+  { x = 0.5, y = -0.25 },
+  { x = 0.5, y = 0.25 },
+  { x = 0.0, y = 0.5 },
+  { x = -0.5, y = 0.25 },
+  { x = -0.5, y = -0.25 },
+]
+
+[[element]]
+type = "image"
+file = "slika:cebela-od-zgoraj-lesorez#3B2207"
+x = 0.0
+y = -13.6
+w = 10.4
+h = 8.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = 1.6
+max_width = 41.7
+runs = [
+  { text = "{vrsta}", font = "quicksand", weight = 700, size = 6.14, color = "#8A4B00" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 8.6
+max_width = 42.0
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.35, color = "#3B2207" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.1, color = "#3B2207" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 12.6
+max_width = 41.5
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#3B2207" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 15.45
+max_width = 41.5
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#3B2207" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 18.3
+max_width = 41.5
+runs = [
+  { text = "{oznaka}: {ime}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#3B2207" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 21.15
+max_width = 41.5
+runs = [
+  { text = "{naslov}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#3B2207" },
+]

@@ -1,0 +1,109 @@
+name = "Vrvica na kraftu 64 x 47 mm"
+description = "Rjav papir s šivom ob robu in slamnatim panjem; za pole z 18 nalepkami"
+preview_kind = "Gozdni med"
+theme = "starinske"
+
+[shape]
+kind = "rect"
+width = 63.5
+height = 46.6
+corner_r = 1.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#CDA675"
+stops = [
+  { offset = 0.0, color = "#CDA675" },
+  { offset = 1.0, color = "#C39A66" },
+]
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 58.9
+h = 42.0
+stroke = "#2A1A0C"
+stroke_width = 0.35
+
+[element.style]
+dash = [1.6, 1.0]
+
+[[element]]
+type = "image"
+file = "slika:panj-kos-silhueta#2A1A0C"
+x = 0.0
+y = -15.6
+w = 10.0
+h = 7.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -4.6
+max_width = 53.7
+runs = [
+  { text = "{vrsta}", font = "special-elite", weight = 400, size = 7.0, color = "#2A1A0C" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = -25.0
+y1 = -0.9
+x2 = 25.0
+y2 = -0.9
+stroke = "#2A1A0C"
+stroke_width = 0.3
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.9
+max_width = 54.0
+runs = [
+  { text = "Neto količina: ", font = "archivo-narrow", weight = 400, size = 2.46, color = "#2A1A0C" },
+  { text = "{kolicina}", font = "archivo-narrow", weight = 700, size = 6.4, color = "#2A1A0C" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 10.3
+max_width = 53.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "archivo-narrow", weight = 400, size = 2.2, color = "#2A1A0C" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 13.25
+max_width = 53.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "archivo-narrow", weight = 400, size = 2.2, color = "#2A1A0C" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 16.2
+max_width = 53.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "archivo-narrow", weight = 400, size = 2.2, color = "#2A1A0C" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 19.15
+max_width = 53.0
+runs = [
+  { text = "{naslov}", font = "archivo-narrow", weight = 400, size = 2.2, color = "#2A1A0C" },
+]

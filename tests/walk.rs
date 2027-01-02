@@ -338,3 +338,34 @@ fn a_printer_setting_chosen_in_its_window_is_saved_and_printed() {
     let ui = ui.restart(&format!("podatki:{ROUND}"));
     assert_eq!(ui.cfg().printer_option(PRINTER, "ColorModel").as_deref(), Some("Gray"));
 }
+
+/// Dolgo ime tiskalnika ne sme razširiti levega stolpca: med njim in predogledom je sicer črn pas.
+#[test]
+fn a_long_printer_name_keeps_the_left_column_in_place() {
+    let left = |name: &'static str| {
+        let ui = Ui::new("tisk", move |c| {
+            c.template_id = ROUND.into();
+            c.printer = name.into();
+        });
+        assert_eq!(ui.cfg().printer, name);
+        let texts = ui.texts();
+        texts.iter().find(|(t, _)| t == "Tako bo videti natisnjena pola.").expect("napis nad predogledom").1.left()
+    };
+    assert_eq!(left("PISARNA-MFP-COLOR-WWMM-NADSTROPJE1"), left(PRINTER));
+}
+
+/// Na zaslonu za tisk je ob manjkajočem čebelarju gumb, ki odpre obrazec; po vpisu se lahko tiska.
+#[test]
+fn missing_beekeeper_is_entered_from_the_print_screen() {
+    let mut ui = Ui::new("tisk", |c| {
+        c.template_id = ROUND.into();
+        (c.fields.packer_name, c.fields.packer_address) = (String::new(), String::new());
+    });
+    assert!(ui.sees("Manjka ime čebelarja.") && !ui.sees("»Čebelarji«"));
+    ui.click("Vpiši čebelarja...");
+    ui.fill("npr. Janez Novak", "Ana Kovač");
+    ui.fill("npr. Glavna ulica 1, 1000 Ljubljana", "Glavna ulica 1, 1000 Ljubljana");
+    ui.click("Shrani");
+    assert_eq!(ui.cfg().fields.packer_name, "Ana Kovač");
+    assert!(!ui.sees("Manjka ime čebelarja.") && ui.sees("Pripravljeno"));
+}

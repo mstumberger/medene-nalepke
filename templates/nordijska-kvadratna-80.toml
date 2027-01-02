@@ -37,7 +37,7 @@ place = "line"
 y = 1.0
 max_width = 60.0
 runs = [
-  { text = "{podnaslov}", font = "barlow", weight = 600, size = 2.7, color = "#6F8A68", tracking = 0.42 },
+  { text = "{podnaslov}", font = "barlow", weight = 600, size = 2.7, color = "#5F7659", tracking = 0.42 },
 ]
 
 [[element]]
@@ -114,5 +114,5 @@ place = "line"
 y = 35.2
 max_width = 68.0
 runs = [
-  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.4, color = "#6F8A68", tracking = 0.0 },
+  { text = "{navodilo}", font = "barlow-condensed", weight = 500, size = 2.4, color = "#5F7659", tracking = 0.0 },
 ]

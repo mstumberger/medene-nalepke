@@ -61,15 +61,25 @@ fn every_offered_weight_is_a_real_one() {
 #[test]
 fn text_renders_in_every_face() {
     const SAMPLE: &str = "Gozdni med 450 g ČŠŽ čšž";
+    let mut wrong = Vec::new();
     for (family, weight, italic) in faces() {
         let r = run(&family, weight, italic, SAMPLE);
         let total = text::width(std::slice::from_ref(&r));
-        assert!(total > 40.0 && total < 250.0, "{family} {weight}: širina {total}");
-        assert!(text::place(&[r], total, |d| (d, 0.0, 0.0), None).contains("<path"), "{family} {weight}");
         let m = text::metrics(&family, weight, italic);
-        assert!(m.cap_height > 0.4 && m.cap_height < 1.0, "{family}: {m:?}");
-        assert!(m.x_height > 0.2 && m.ascender > 0.5 && m.descender >= 0.0 && m.ascender + m.descender < 2.0, "{family}: {m:?}");
+        let ok = total > 40.0
+            && total < 250.0
+            && text::place(&[r], total, |d| (d, 0.0, 0.0), None).contains("<path")
+            && m.cap_height > 0.4
+            && m.cap_height < 1.0
+            && m.x_height > 0.2
+            && m.ascender > 0.5
+            && m.descender >= 0.0
+            && m.ascender + m.descender < 2.0;
+        if !ok {
+            wrong.push(format!("{family} {weight}: širina {total:.0}, {m:?}"));
+        }
     }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 #[test]
@@ -90,14 +100,56 @@ fn every_built_in_family_has_one_category_licence_and_size_fits() {
         }
         for entry in fs::read_dir(&dir).unwrap() {
             let path = entry.unwrap().path();
-            if path.extension().is_some_and(|e| e == "ttf") {
+            if path.extension().is_some_and(|e| e == "ttf" || e == "gz") {
                 added += fs::metadata(&path).unwrap().len();
                 let file = format!("{name}/{}", path.file_name().unwrap().to_string_lossy());
                 assert!(provenance.contains(&file), "{file} ni na seznamu");
             }
         }
     }
-    assert!(added <= 12_000_000, "dodane pisave: {added} B");
+    // toliko večji je program za prenos
+    assert!(added <= 48_000_000, "dodane pisave: {added} B");
+}
+
+/// Stisnjene pisave so nespremenjene: razširjena datoteka ima vsoto, zapisano na seznamu virov.
+#[test]
+fn packed_fonts_match_their_recorded_checksums() {
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+    let provenance = fs::read_to_string(root().join("seznam-pisav/LICENSE")).unwrap();
+    let files: Vec<(&str, &str)> = provenance
+        .split("\n\n")
+        .filter_map(|entry| {
+            let field = |name: &str| entry.lines().find_map(|l| l.trim().strip_prefix(name));
+            Some((field("datoteka: ")?, field("SHA-256 (razširjena datoteka .ttf): ")?))
+        })
+        .collect();
+    assert!(files.len() > 300, "{}", files.len());
+    for (file, sum) in files {
+        let mut data = Vec::new();
+        flate2::read::GzDecoder::new(fs::File::open(root().join(file)).unwrap()).read_to_end(&mut data).unwrap();
+        let hex: String = Sha256::digest(&data).iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(hex, sum, "{file}");
+    }
+}
+
+/// Dizajn iz starejše različice z debelino, ki je takrat ni bilo, ostane videti enak.
+#[test]
+fn older_designs_keep_the_weight_they_were_drawn_with() {
+    for (family, weight, drawn) in [("source-sans-3", 600, 700), ("source-sans-3", 500, 400), ("bitter", 800, 700), ("playfair-display", 800, 700)] {
+        assert_eq!(fonts::find(family, weight, false).weight, drawn, "{family}");
+    }
+}
+
+#[test]
+fn groups_can_be_shown_alone() {
+    let all = list(&fonts::families(), "", &["lora".into()], &[]);
+    for (group, names) in fonts::CATEGORIES.iter() {
+        let shown = fontpicker::only(all.clone(), Some(group));
+        assert_eq!(shown.iter().map(|e| e.family.as_str()).collect::<Vec<_>>(), *names);
+    }
+    assert_eq!(fontpicker::only(all.clone(), Some("Nedavne")).len(), 1);
+    assert_eq!(fontpicker::only(all.clone(), None), all);
 }
 
 #[test]
@@ -113,9 +165,11 @@ fn names(families: &[FamilyInfo], query: &str) -> Vec<String> {
 #[test]
 fn search_ignores_case_and_diacritics_and_finds_categories() {
     let f = fonts::families();
-    assert_eq!(names(&f, "PLAYFAIR"), ["playfair-display"]);
+    assert_eq!(names(&f, "PLAYFAIR"), ["playfair-display", "playfair-display-sc"]);
+    assert_eq!(names(&f, "ibm plex mono"), ["ibm-plex-mono"]);
     assert_eq!(names(&f, "eb gar"), ["eb-garamond"]);
-    let hand = ["caveat", "kalam", "amatic-sc"];
+    let hand = fonts::CATEGORIES.iter().find(|c| c.0 == "Ročne").unwrap().1.clone();
+    assert!(hand.len() > 10 && hand.contains(&"caveat"));
     for query in ["ročne", "rocne", "ROČNE"] {
         assert_eq!(names(&f, query), hand, "{query}");
     }

@@ -7,6 +7,7 @@ pub mod clipart;
 pub mod config;
 pub mod data;
 pub mod enlarge;
+mod font_list;
 pub mod fonts;
 pub mod import;
 pub mod jar;

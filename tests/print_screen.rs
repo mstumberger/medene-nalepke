@@ -213,7 +213,8 @@ fn changing_the_sheet_keeps_slots_and_marks_incompatible_ones() {
     assert_eq!(state.slot(1).unwrap().design_id, OTHER);
     assert_eq!(state.blockers(), Vec::<String>::new());
 
-    assert_eq!(state.set_sheet("L7160"), 0);
+    // pola, za katero ni nobenega vgrajenega dizajna
+    assert_eq!(state.set_sheet("L7651"), 0);
     assert_eq!(state.filled_slots(), [0, 1], "vsebina ostane");
     let problems = state.slot_problems(0);
     assert!(problems.iter().any(|p| p.contains("ne gre na to polo")), "{problems:?}");
@@ -434,7 +435,7 @@ fn rectangular_design_gets_a_rectangular_sheet() {
     assert!(state.sheet().fits(&state.template().template.shape), "{}", state.sheet().id);
     let (fitting, all) = state.sheet_choices("l7160");
     assert!(fitting.iter().any(|s| s.id == "L7160") && all.len() >= fitting.len());
-    assert_eq!(state.design_list()[0], (id, None));
+    assert!(state.design_list().contains(&(id, None)));
 }
 
 #[test]

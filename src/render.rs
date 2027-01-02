@@ -36,8 +36,8 @@ pub enum Geom {
     /// Pravokotnik s središčem (cx, cy), zasukan za `rot_deg` v smeri urinega kazalca.
     Box { cx: f64, cy: f64, w: f64, h: f64, rot_deg: f64 },
     /// Besedilo na krogu. Kota a0 < a1 v radianih od vrha v smeri urinega kazalca, `r` = osnovnica.
-    /// Črke segajo za `height` navzven, pri `bottom` pa navznoter.
-    Arc { cx: f64, cy: f64, r: f64, a0: f64, a1: f64, height: f64, bottom: bool },
+    /// Črke segajo za `height` navzven in za `under` navznoter, pri `bottom` pa obratno.
+    Arc { cx: f64, cy: f64, r: f64, a0: f64, a1: f64, height: f64, under: f64, bottom: bool },
     /// Okras čez vso nalepko (ozadje, polje, pike, satovje, črte).
     Whole,
 }
@@ -518,16 +518,23 @@ impl Laid {
     fn runs(&self) -> impl Iterator<Item = &Run> {
         self.lines.iter().flat_map(|l| &l.runs)
     }
-    /// Mere največjega niza v mm: (nad osnovnico, pod njo, višina velikih črk).
-    fn heights(&self) -> (f64, f64, f64) {
-        let Some(r) = self.runs().max_by(|a, b| a.size.total_cmp(&b.size)) else { return (0.0, 0.0, 0.0) };
-        let m = text::metrics(&r.family, r.weight, r.italic);
-        let size = r.size * self.tall;
-        (m.ascender * size, m.descender * size, m.cap_height * size)
+    /// Črnilo vsake vrstice (mm). Okvir ni nikoli nižji od male črke x, da ga je pri vezaju ali piki
+    /// še mogoče prijeti; vrstica brez črnila ga nima.
+    fn inks(&self) -> impl Iterator<Item = (usize, &Line, text::Ink)> {
+        let least = self.runs().max_by(|a, b| a.size.total_cmp(&b.size)).map_or(0.0, |r| text::metrics(&r.family, r.weight, r.italic).x_height * r.size * self.tall);
+        self.lines.iter().enumerate().filter_map(move |(i, l)| {
+            let ink = text::ink(&l.runs, self.tall)?;
+            Some((i, l, text::Ink { top: ink.top.max(least), bottom: ink.bottom.min(0.0), ..ink }))
+        })
     }
-    /// Višina od prve do zadnje osnovnice.
-    fn drop(&self) -> f64 {
-        self.lh * self.lines.len().saturating_sub(1) as f64
+    /// Kako daleč od zadnje osnovnice sega črnilo besedila v krogu: (na stran vrha črk, na drugo stran).
+    fn band(&self, r: f64, bottom: bool) -> (f64, f64) {
+        let radius = |i: usize| if bottom { r + self.lh * i as f64 } else { (r - self.lh * i as f64).max(MIN_ARC_R) };
+        let last = radius(self.lines.len().saturating_sub(1));
+        self.inks().fold((0.0, 0.0), |(up, under): (f64, f64), (i, _, ink)| {
+            let base = if bottom { last - radius(i) } else { radius(i) - last };
+            (up.max(base + ink.top), under.max(-base - ink.bottom))
+        })
     }
 }
 
@@ -813,9 +820,14 @@ fn straight_text(te: &TextEl, l: &Laid, ax: f64, ay: f64, out: &mut String) -> G
         let (s, down) = (shift(line.width) + line.nudge, l.lh * i as f64);
         out.push_str(&text::place_tall(&line.runs, line.width, l.tall, |d| (ax + (d + s) * cs - down * sn, ay + (d + s) * sn + down * cs, rot), ol.as_ref()));
     }
-    let (up, down, _) = l.heights();
-    let (s, ly) = (shift(l.total) + l.nudge, (down - up) / 2.0 + l.drop() / 2.0);
-    Geom::Box { cx: ax + s * cs - ly * sn, cy: ay + s * sn + ly * cs, w: l.total, h: up + down + l.drop(), rot_deg: te.rotation }
+    // okvir se tesno prilega črkam, v oseh besedila
+    let frame = l.inks().map(|(i, line, ink)| {
+        let (start, base) = (shift(line.width) + line.nudge - line.width / 2.0, l.lh * i as f64);
+        (start + ink.left, start + ink.right, base - ink.top, base - ink.bottom)
+    });
+    let (x0, x1, y0, y1) = frame.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1), a.2.min(b.2), a.3.max(b.3))).unwrap_or_default();
+    let (s, ly) = ((x0 + x1) / 2.0, (y0 + y1) / 2.0);
+    Geom::Box { cx: ax + s * cs - ly * sn, cy: ay + s * sn + ly * cs, w: x1 - x0, h: y1 - y0, rot_deg: te.rotation }
 }
 
 /// Besedilo na krogu s središčem (acx, acy). `mid` = kot sredine besedila od vrha (rad).
@@ -837,8 +849,9 @@ fn circle_text(te: &TextEl, l: &Laid, (acx, acy): (f64, f64), mid: f64, bottom: 
         last = ri;
     }
     let c = if bottom { PI + mid } else { mid };
-    let height = l.heights().2 + (last - r).abs();
-    Geom::Arc { cx: acx, cy: acy, r: last, a0: c - half, a1: c + half, height, bottom }
+    let (height, under) = l.band(r, bottom);
+    let half = l.ink / 2.0 / r;
+    Geom::Arc { cx: acx, cy: acy, r: last, a0: c - half, a1: c + half, height, under, bottom }
 }
 
 fn outline_of(t: &TextEl) -> Option<Outline<'_>> {
@@ -1948,13 +1961,16 @@ fn amphora(t: &Template, g: &Amph, v: &Values, o: &Options) -> Rendered {
                         }, ol.as_ref()));
                         last = ri;
                     }
+                    let (height, under) = l.band(r, false);
+                    let half = l.ink / 2.0;
                     Geom::Arc {
                         cx: g.cx,
                         cy: g.cy,
                         r: last,
                         a0: (te.offset - half) / r,
                         a1: (te.offset + half) / r,
-                        height: l.heights().2 + (r - last),
+                        height,
+                        under,
                         bottom: false,
                     }
                 }

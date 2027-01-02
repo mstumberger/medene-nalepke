@@ -1,0 +1,156 @@
+name = "Gozdni greben 99 x 38 mm"
+description = "Jutranja megla in temen gozd na spodnjem robu; za pole s 14 nalepkami"
+preview_kind = "Hojev med"
+theme = "gozdne"
+
+[shape]
+kind = "rect"
+width = 99.1
+height = 38.1
+corner_r = 1.5
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F1F4E8"
+
+[element.style.gradient]
+angle = 90.0
+stops = [
+  { offset = 0.0, color = "#FBF6E4" },
+  { offset = 1.0, color = "#DCE8DC" },
+]
+
+[[element]]
+type = "path"
+x = 0.0
+y = 16.7752
+w = 103.1
+h = 8.5496
+fill = "#9DB8A3"
+points = [
+  { x = -0.5, y = -0.2428, hout = [-0.4667, -0.2438] },
+  { x = -0.4, y = -0.2979, hin = [-0.4333, -0.2649], hout = [-0.3667, -0.3309] },
+  { x = -0.3, y = -0.413, hin = [-0.3333, -0.375], hout = [-0.2667, -0.4511] },
+  { x = -0.2, y = -0.4942, hin = [-0.2333, -0.4821], hout = [-0.1667, -0.5062] },
+  { x = -0.1, y = -0.4751, hin = [-0.1333, -0.4989], hout = [-0.0667, -0.4513] },
+  { x = 0.0, y = -0.3714, hin = [-0.0333, -0.4116], hout = [0.0333, -0.3312] },
+  { x = 0.1, y = -0.2677, hin = [0.0667, -0.2915], hout = [0.1333, -0.2439] },
+  { x = 0.2, y = -0.2486, hin = [0.1667, -0.2366], hout = [0.2333, -0.2606] },
+  { x = 0.3, y = -0.3297, hin = [0.2667, -0.2917], hout = [0.3333, -0.3677] },
+  { x = 0.4, y = -0.4448, hin = [0.3667, -0.4118], hout = [0.4333, -0.4778] },
+  { x = 0.5, y = -0.5, hin = [0.4667, -0.499] },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "image"
+file = "slika:gozd-v-pasu#1E4636"
+x = 0.0
+y = 15.4
+w = 104.0
+h = 9.6
+
+[element.style]
+stretch = true
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 20.0
+w = 104.0
+h = 3.4
+fill = "#1E4636"
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -6.8
+x = -23.4
+max_width = 43.7
+runs = [
+  { text = "{vrsta}", font = "bitter", weight = 700, size = 6.51, color = "#1E4636" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 3.4
+x = -23.4
+max_width = 44.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.41, color = "#17332B" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 7.2, color = "#17332B" },
+]
+
+[[element]]
+type = "line_shape"
+x1 = 1.6
+y1 = -14.0
+x2 = 1.6
+y2 = 7.0
+stroke = "#1E4636"
+stroke_width = 0.25
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = -10.8
+x = 5.0
+align = "left"
+max_width = 40.5
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.15, color = "#17332B" },
+]
+
+[[element]]
+type = "text"
+id = "por"
+place = "line"
+y = -7.45
+x = 5.0
+align = "left"
+max_width = 40.5
+runs = [
+  { text = "Država porekla: {drzava}", font = "source-sans-3", weight = 400, size = 2.15, color = "#17332B" },
+]
+
+[[element]]
+type = "text"
+id = "lot"
+place = "line"
+y = -4.1
+x = 5.0
+align = "left"
+max_width = 40.5
+runs = [
+  { text = "{lot}", font = "source-sans-3", weight = 400, size = 2.15, color = "#17332B" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 0.15
+x = 5.0
+align = "left"
+max_width = 40.5
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.15, color = "#17332B" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 3.5
+x = 5.0
+align = "left"
+max_width = 40.5
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.15, color = "#17332B" },
+]

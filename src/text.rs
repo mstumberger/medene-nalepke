@@ -107,6 +107,34 @@ pub fn bearings(runs: &[Run]) -> (f64, f64) {
     (first.unwrap_or(0.0), last.unwrap_or(0.0))
 }
 
+/// Okvir črnila (mm): od začetka besedila v desno in od osnovnice navzgor; `None`, če črnila ni.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ink {
+    pub left: f64,
+    pub right: f64,
+    pub top: f64,
+    pub bottom: f64,
+}
+
+pub fn ink(runs: &[Run], tall: f64) -> Option<Ink> {
+    let mut out: Option<Ink> = None;
+    let mut pen = 0.0;
+    for r in runs {
+        let (glyphs, upm, font) = shape(r);
+        let k = r.size / upm;
+        let (kx, ky) = (k * r.xscale, k * tall);
+        for g in &glyphs {
+            if let Some(b) = font.face.glyph_bounding_box(GlyphId(g.id)) {
+                let (left, right) = (pen + (g.xo + f64::from(b.x_min)) * kx, pen + (g.xo + f64::from(b.x_max)) * kx);
+                let (top, bottom) = ((g.yo + f64::from(b.y_max)) * ky, (g.yo + f64::from(b.y_min)) * ky);
+                out = Some(out.map_or(Ink { left, right, top, bottom }, |o| Ink { left: o.left.min(left), right: o.right.max(right), top: o.top.max(top), bottom: o.bottom.min(bottom) }));
+            }
+            pen += g.adv * kx + r.tracking * r.size * r.xscale;
+        }
+    }
+    out
+}
+
 /// Vse velikosti pomnoži s `sc`.
 pub fn scaled(runs: &[Run], sc: f64) -> Vec<Run> {
     runs.iter()

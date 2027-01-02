@@ -6,7 +6,7 @@ use medene_nalepke::data::{csv, log, package, series};
 use medene_nalepke::model::{Date, Fields};
 use medene_nalepke::output::{self, Format};
 use medene_nalepke::sheet::{self, builtin_sheets, Calibration, LabelShape, SheetDef, SlotContent};
-use medene_nalepke::template::{blank, builtin, Element, Shape, Template};
+use medene_nalepke::template::{blank, builtin, Element, Shape, Template, BUILTIN};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -637,14 +637,14 @@ fn gallery_sorts_and_filters() {
     // vgrajene predtiskane nalepke so pravokotne
     let czs = ["ČZS cvetni prah", "ČZS likerji (liker, medica, žganje)", "ČZS mala (250 g)", "ČZS srednja (450 g)", "ČZS velika (900 g)"];
     // vgrajeni pravokotni dizajni po imenu; "Klasična pravokotna" je edini starejši
-    let before_czs = ["Akacijeva 99 x 93 mm", "Ana", "Božična zvezda 80 mm", "Čebelnjak 95 x 95 mm", "Čmrlj črno-bel 99 x 57 mm", "Črna z zlatom 80 mm", "Črni salon 64 x 72 mm", "Črno-rumeni plakat 99 x 139 mm", "Črtna za laserski tisk 99 x 57 mm"];
+    let before_czs = ["Akacijeva 99 x 93 mm", "Ana", "Babičin karo 70 x 37 mm", "Božična zvezda 80 mm", "Čebelnjak 95 x 95 mm", "Čmrlj črno-bel 99 x 57 mm", "Črna z zlatom 80 mm", "Črni salon 64 x 72 mm", "Črno-bela vrstica 99 x 34 mm", "Črno-rumeni plakat 99 x 139 mm", "Črtna za laserski tisk 99 x 57 mm"];
     let after_czs = [
-        "Deteljica 65 x 65 mm", "Diagonala 80 mm", "Dobrodošla 80 mm", "Gozdni pas okoli kozarca 192 x 62 mm", "Herbarij 99 x 68 mm", "Hvala 99 x 57 mm", "Jantarni rob 99 x 57 mm", "Klasična pravokotna", "Kmečka hiša 99 x 68 mm", "Kostanjeva 95 mm", "Kraft papir 99 x 68 mm", "Lekarna pri čebeli 64 x 72 mm", "Lekarniška pokončna 64 x 72 mm", "Lesorez s košem 99 x 93 mm", "Lipova 63,5 x 72 mm", "Ljudska z obrobo 95 mm", "Miklavževa 99 x 93 mm", "Modri stolpec 192 x 62 mm", "Nordijska kvadratna 80 mm", "Ovoj s satjem 200 x 60 mm", "Pastelni bloki 80 mm", "Plakat 99 x 139 mm", "Poročni lok 63,5 x 72 mm", "Poslovno darilo 192 x 62 mm", "Praznična zimska 80 mm", "Praznični trak čez pokrov 145 x 17 mm", "Prijazna čebelica 80 mm", "Razglednica 105 x 74 mm", "Retro sonce 80 mm", "Satje 65 mm", "Secesija 64 x 72 mm", "Sivkin vrt 64 x 72 mm", "Sladka kot ti 80 mm", "Sodobna bela 80 x 80 mm", "Strojepis na kraftu 99 x 57 mm", "Šolski zvezek 99 x 68 mm", "Štampiljka na kraftu 64 x 72 mm", "Tanka črta 99 x 42 mm", "Trak čez pokrov 145 x 17 mm", "Travniška 99 x 68 mm", "Tržnica 99 x 93 mm", "Velike črke 99 x 68 mm", "Velikonočne mačice 99 x 68 mm", "Vse najboljše 95 mm", "Zeleni trak čez pokrov 145 x 17 mm", "Zeliščarski list 99 x 68 mm", "Zimska vas 99 x 68 mm", "Zlati osmerokotnik 80 mm",
+        "Deteljica 65 x 65 mm", "Diagonala 80 mm", "Dobrodošla 80 mm", "Drobna črta 64 x 38 mm", "Gozdni greben 99 x 38 mm", "Gozdni pas okoli kozarca 192 x 62 mm", "Herbarij 99 x 68 mm", "Hvala 99 x 57 mm", "Jantarni rob 99 x 57 mm", "Klasična pravokotna", "Kmečka hiša 99 x 68 mm", "Kostanjeva 95 mm", "Kraft papir 99 x 68 mm", "Lekarna pri čebeli 64 x 72 mm", "Lekarniška pokončna 64 x 72 mm", "Lesorez s košem 99 x 93 mm", "Lipova 63,5 x 72 mm", "Ljudska z obrobo 95 mm", "Ljudski ptici 60 x 60 mm", "Miklavževa 99 x 93 mm", "Modri rob 64 x 34 mm", "Modri stolpec 192 x 62 mm", "Nočni salon 105 x 42 mm", "Nordijska kvadratna 80 mm", "Okence 51 x 51 mm", "Ovoj s satjem 200 x 60 mm", "Pastelni bloki 80 mm", "Plakat 99 x 139 mm", "Planinski med 105 x 37 mm", "Poletno sonce 70 x 42 mm", "Poročni lok 63,5 x 72 mm", "Poslovno darilo 192 x 62 mm", "Praznična zimska 80 mm", "Praznični trak čez pokrov 145 x 17 mm", "Prijazna čebelica 80 mm", "Razglednica 105 x 74 mm", "Retro sonce 80 mm", "Satje 65 mm", "Secesija 64 x 72 mm", "Sivkin vrt 64 x 72 mm", "Sivkina vejica 99 x 38 mm", "Sladka kot ti 80 mm", "Sodobna bela 80 x 80 mm", "Strojepis na kraftu 99 x 57 mm", "Šolski zvezek 99 x 68 mm", "Štampiljka na kraftu 64 x 72 mm", "Tanka črta 99 x 42 mm", "Trak čez pokrov 145 x 17 mm", "Travniška 99 x 68 mm", "Tržnica 99 x 93 mm", "Velike črke 99 x 68 mm", "Velikonočne mačice 99 x 68 mm", "Vrvica na kraftu 64 x 47 mm", "Vse najboljše 95 mm", "Zeleni trak čez pokrov 145 x 17 mm", "Zeliščarski list 99 x 68 mm", "Zimska vas 99 x 68 mm", "Zlat kot 64 x 38 mm", "Zlati osmerokotnik 80 mm",
     ];
     // za vsakim dizajnom s prevodom stoji isti dizajn brez njega; ti prevoda nimajo
     let single = ["Ana", "Dobrodošla 80 mm", "Praznični trak čez pokrov 145 x 17 mm", "Zeleni trak čez pokrov 145 x 17 mm", "Stara etiketa 95 x 53 mm"];
-    // najnovejši so vsak sam zase, s prevodom ali brez njega
-    let newest_names: Vec<String> = NEWEST.iter().map(|id| builtin(id).unwrap().name).collect();
+    // od okroglih naprej so dizajni vsak sam zase, s prevodom ali brez njega
+    let newest_names: Vec<String> = BUILTIN.iter().skip_while(|b| b.0 != "koncnica-rumena-80").map(|b| builtin(b.0).unwrap().name).collect();
     let alone = |n: &str| single.contains(&n) || newest_names.iter().any(|m| m == n);
     let pairs = |list: &[&str]| -> Vec<String> {
         let other = |n: &str| if n.starts_with("Dvojezična") { n.replace("Dvo", "Eno") } else { format!("{n}, brez prevoda") };
@@ -657,7 +657,7 @@ fn gallery_sorts_and_filters() {
     assert_eq!(names(ShapeFilter::Rect, "", &["zmaj", "zaba"], true), [&own[..], &before_czs[..], &czs[..], &after_czs[..]].concat());
     assert_eq!(names(ShapeFilter::All, "predtiskane", &[], false), czs);
     assert_eq!(names(ShapeFilter::Rect, "zab", &[], false), ["Žaba"]);
-    let ovals = ["Ajdovo polje 92 x 76 mm", "Butična slonokoščena 92 x 76 mm", "Cvetlična ovalna 92 x 76 mm", "Črna z zlatom ovalna 95 x 53 mm", "Dvojezična ovalna 95 x 53 mm", "Klasična ovalna", "Makov ples ovalna 90 x 135 mm", "Matica v sepiji 90 x 62 mm", "Modri porcelan 95 x 53 mm", "Praznična pentlja 90 x 135 mm", "Retro napis 95 x 53 mm", "Smrekova ovalna 90 x 62 mm", "Sončnično polje 90 x 135 mm", "Stara etiketa 95 x 53 mm", "Svečana ovalna 90 x 135 mm", "Terakota 92 x 76 mm", "Za mamo 92 x 76 mm"];
+    let ovals = ["Ajdovo polje 92 x 76 mm", "Butična slonokoščena 92 x 76 mm", "Cvetlična ovalna 92 x 76 mm", "Črna z zlatom ovalna 95 x 53 mm", "Dvojezična ovalna 95 x 53 mm", "Klasična ovalna", "Makov ples ovalna 90 x 135 mm", "Matica v sepiji 90 x 62 mm", "Modri porcelan 95 x 53 mm", "Praznična pentlja 90 x 135 mm", "Retro napis 95 x 53 mm", "Smrekova ovalna 90 x 62 mm", "Sončnično polje 90 x 135 mm", "Stara etiketa 95 x 53 mm", "Svečana ovalna 90 x 135 mm", "Široka medena ovalna 95 x 34 mm", "Terakota 92 x 76 mm", "Za mamo 92 x 76 mm"];
     assert_eq!(names(ShapeFilter::Ellipse, "", &[], false), pairs(&ovals));
     assert!(names(ShapeFilter::Ellipse, "zab", &[], false).is_empty());
     assert_eq!(names(ShapeFilter::All, "", &[], false).len(), all.len());
@@ -675,9 +675,9 @@ fn gallery_sorts_and_filters() {
     assert!(ShapeFilter::ALL.contains(&ShapeFilter::Festive));
     // »Nove«: najnovejši vgrajeni dizajni vseh oblik, brez lastnih
     let newest = gallery_order(&all, &[], "", ShapeFilter::Newest, false);
-    assert_eq!((newest.len(), NEWEST.len()), (40, 40));
+    assert_eq!((newest.len(), NEWEST.len()), (39, 39));
     assert!(newest.iter().all(|d| d.builtin && NEWEST.contains(&d.id.as_str())));
-    for shape in [ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Amphora] {
+    for shape in [ShapeFilter::Round, ShapeFilter::Rect, ShapeFilter::Ellipse, ShapeFilter::Jar] {
         assert!(newest.iter().any(|d| shape.matches(&d.template.shape)), "{shape:?}");
     }
     // »Okrogle«: vse nove okrogle so med njimi, drugih oblik ni
@@ -690,7 +690,7 @@ fn gallery_sorts_and_filters() {
     assert_eq!(english.len(), 83);
     let alone: Vec<_> = english.iter().filter(|d| !all.iter().any(|o| o.id == format!("{}-sl", d.id))).collect();
     assert_eq!(alone.len(), 16);
-    assert_eq!(alone.iter().filter(|d| NEWEST.contains(&d.id.as_str())).count(), 6);
+    assert!(alone.iter().all(|d| !NEWEST.contains(&d.id.as_str())));
     assert!(names(ShapeFilter::English, "zab", &[], false).is_empty());
     assert!(ShapeFilter::ALL.contains(&ShapeFilter::English));
 }
@@ -715,4 +715,23 @@ fn design_with_svg_logo_looks_the_same_after_import() {
     let id = package::import_design(&to.store(), text.as_bytes()).unwrap();
     let again = to.store().find_template(&id).unwrap().template;
     assert!(picture(&store, &t) == picture(&to.store(), &again));
+}
+
+/// Iskanje najde dizajn tudi po tem, kaj je na njem; zadetki v imenu so prvi.
+#[test]
+fn gallery_search_looks_at_the_description_and_shape() {
+    let tmp = Temp::new();
+    let all = tmp.store().templates();
+    let find = |q: &str| -> Vec<&str> { gallery_order(&all, &[], q, ShapeFilter::All, false).iter().map(|d| d.id.as_str()).collect() };
+    // v imenu ni besede »čebela«, v opisu je »s čebelo«
+    for q in ["čebela", "cebela", "ČEBELE"] {
+        assert!(find(q).contains(&"drobna-crta-64x38") && find(q).contains(&"diagonala-80"), "{q}: {:?}", find(q));
+    }
+    assert!(find("ovalna široka").contains(&"siroka-medena-95x34"));
+    let kraft = find("kraft");
+    let named = kraft.iter().position(|id| *id == "zig-kraft-storz-66").unwrap();
+    let described = kraft.iter().position(|id| !id.contains("kraft"));
+    assert!(described.is_none_or(|i| i > named), "{kraft:?}");
+    // vse besede morajo ustrezati, iščejo pa se začetki besed
+    assert!(find("čebela neobstoječa").is_empty() && find("raft 99").iter().all(|id| id.contains("kraft-99")));
 }

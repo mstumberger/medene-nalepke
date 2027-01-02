@@ -6,7 +6,7 @@ use medene_nalepke::fonts::CATEGORIES;
 use medene_nalepke::model::{english_for, Fields, HONEY_TYPES};
 use medene_nalepke::render::{render, Options};
 use medene_nalepke::sheet;
-use medene_nalepke::template::{builtin, preview_kind, theme, Element, Shape, Theme, BUILTIN};
+use medene_nalepke::template::{builtin, preview_kind, theme, Element, Shape, Template, Theme, BUILTIN};
 use medene_nalepke::{clipart, output, rules};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -40,7 +40,19 @@ const ROUND_ENGLISH: [&str; 10] = [
     "kozarec-modri-88", "hrib-gore-85", "deko-crna-80", "ptici-modra-76",
 ];
 
-/// Najnovejše nalepke z angleškim imenom medu; tudi te nimajo različice brez prevoda.
+/// Dizajni vseh oblik med okroglimi in zdajšnjimi najnovejšimi.
+const MIXED: [&str; 40] = [
+    "jantarni-rob-99x57", "cetrtine-80", "amfora-crna-78", "cesnjeva-veja-69", "smrekova-ovalna-90x62",
+    "velike-crke-99x68", "polno-satje-80", "porcelan-95x53", "diagonala-80", "stevilcnica-80", "herbarij-arnika-99x68",
+    "amfora-lipa-78", "terakota-92x76", "pikcasta-66", "osmerokotnik-80", "obrazec-76", "lesorez-kos-99x93",
+    "retro-napis-95x53", "medeni-valovi-72", "stampiljka-kraft-64x72", "amfora-bela-78", "plastnice-85",
+    "razglednica-105x74", "ajdovo-polje-92x76", "crno-bela-63", "ovoj-satje-200x60", "zastavica-72",
+    "soncnicno-polje-90x135", "secesija-64x72", "amfora-kraft-78", "okno-v-poletje-80", "tanka-crta-99x42",
+    "velik-cvet-80", "matica-sepija-90x62", "velika-kolicina-69", "solski-zvezek-99x68", "crna-ovalna-95x53",
+    "amfora-pas-78", "polmesec-76", "amfora-travnik-78",
+];
+
+/// Nalepke iz [`MIXED`] z angleškim imenom medu; tudi te nimajo različice brez prevoda.
 const NEW_ENGLISH: [&str; 6] = [
     "amfora-crna-78", "porcelan-95x53", "stevilcnica-80", "herbarij-arnika-99x68", "osmerokotnik-80", "polmesec-76",
 ];
@@ -62,14 +74,14 @@ fn earlier_round() -> impl Iterator<Item = &'static str> {
 
 /// Dizajni z novimi pisavami in slikami, okrogli za njimi in najnovejši.
 fn with_pictures() -> impl Iterator<Item = &'static str> {
-    PRO.into_iter().chain(earlier_round()).chain(NEWEST.iter().copied())
+    PRO.into_iter().chain(earlier_round()).chain(MIXED).chain(NEWEST.iter().copied())
 }
 
 #[test]
 fn earlier_designs_keep_their_place_and_new_ones_follow() {
     let first: Vec<&str> = BUILTIN.iter().map(|b| b.0).filter(|id| !id.ends_with("-sl")).take(EARLIER.len()).collect();
     assert_eq!(first, EARLIER);
-    assert_eq!((BUILTIN.len(), added().count()), (306, 297));
+    assert_eq!((BUILTIN.len(), added().count()), (321, 312));
     let ids: BTreeSet<&str> = BUILTIN.iter().map(|b| b.0).collect();
     let names: BTreeSet<String> = ids.iter().map(|id| builtin(id).unwrap().name).collect();
     assert_eq!((ids.len(), names.len()), (BUILTIN.len(), BUILTIN.len()), "oznake in imena so različni");
@@ -89,28 +101,116 @@ fn a_twin_without_english_stands_right_after_its_original() {
     assert_eq!(twins, 67);
 }
 
-/// »Nove« so natanko zadnji dizajni v seznamu: vse oblike, prevod ima le nekaj njih. Pred njimi stojijo
-/// okrogle nalepke.
+/// Vrstni red: okrogle, mešane, na koncu natanko »Nove«. Med mešanimi so vse oblike, prevod ima le nekaj njih.
 #[test]
-fn the_newest_designs_come_in_every_shape_and_few_carry_english() {
-    let last: Vec<&str> = BUILTIN[BUILTIN.len() - NEWEST.len()..].iter().map(|b| b.0).collect();
+fn groups_follow_each_other_and_few_carry_english() {
+    let ids: Vec<&str> = BUILTIN.iter().map(|b| b.0).collect();
+    let (rest, last) = ids.split_at(ids.len() - NEWEST.len());
     assert_eq!(last, NEWEST);
-    assert_eq!(NEWEST.len(), 40);
-    let count = |is: fn(&Shape) -> bool| NEWEST.iter().filter(|id| is(&builtin(id).unwrap().shape)).count();
-    let shapes = [
-        count(|s| matches!(s, Shape::Round { .. })),
-        count(|s| matches!(s, Shape::Rect { .. })),
-        count(|s| matches!(s, Shape::Ellipse { .. })),
-        count(|s| matches!(s, Shape::Amphora { .. })),
-    ];
-    assert_eq!(shapes, [14, 12, 8, 6]);
-    assert_eq!(BUILTIN[BUILTIN.len() - NEWEST.len() - 1].0, ROUND.1);
+    let (rest, mixed) = rest.split_at(rest.len() - MIXED.len());
+    assert_eq!(mixed, MIXED);
+    assert_eq!(*rest.last().unwrap(), ROUND.1);
+    let count = |list: &[&str], is: fn(&Shape) -> bool| list.iter().filter(|id| is(&builtin(id).unwrap().shape)).count();
+    let shapes = |list: &[&str]| {
+        [
+            count(list, |s| matches!(s, Shape::Round { .. })),
+            count(list, |s| matches!(s, Shape::Rect { .. })),
+            count(list, |s| matches!(s, Shape::Ellipse { .. })),
+            count(list, |s| matches!(s, Shape::Amphora { .. })),
+            count(list, |s| matches!(s, Shape::Jar { .. })),
+        ]
+    };
+    assert_eq!(shapes(&MIXED), [14, 12, 8, 6, 0]);
+    assert_eq!(shapes(NEWEST), [1, 13, 1, 0, 24]);
     assert_eq!(earlier_round().count(), 101);
     assert!(earlier_round().all(|id| matches!(builtin(id).unwrap().shape, Shape::Round { .. })));
-    let english: Vec<&str> = NEWEST.iter().copied().filter(|id| builtin(id).unwrap().has_english()).collect();
-    assert_eq!(english, NEW_ENGLISH);
-    let english: Vec<&str> = earlier_round().filter(|id| builtin(id).unwrap().has_english()).collect();
-    assert_eq!(english, ROUND_ENGLISH);
+    let english = |list: Vec<&'static str>| -> Vec<&str> { list.into_iter().filter(|id| builtin(id).unwrap().has_english()).collect() };
+    assert_eq!(english(MIXED.to_vec()), NEW_ENGLISH);
+    assert_eq!(english(earlier_round().collect()), ROUND_ENGLISH);
+    assert!(english(NEWEST.to_vec()).is_empty());
+}
+
+/// Pogoste pole, ki prej niso imele nobenega dizajna, ga zdaj imajo.
+#[test]
+fn common_office_sheets_have_a_ready_design() {
+    let sheets = sheet::builtin_sheets();
+    for code in ["L7160", "L7159", "L7161", "L7162", "L7163", "3474", "3652", "3484", "3653", "LP12/60SQ", "LP15/51SQ", "LP12/57R", "LP14/95OV"] {
+        let s = sheets.iter().find(|s| s.code == code).unwrap_or_else(|| panic!("ni pole {code}"));
+        assert!(BUILTIN.iter().any(|b| s.accepts(&builtin(b.0).unwrap())), "{code}: ni dizajna");
+    }
+}
+
+fn luminance(c: [u8; 3]) -> f64 {
+    let part = |v: u8| {
+        let v = f64::from(v) / 255.0;
+        if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * part(c[0]) + 0.7152 * part(c[1]) + 0.0722 * part(c[2])
+}
+
+fn hex(c: &str) -> [u8; 3] {
+    [1, 3, 5].map(|i| u8::from_str_radix(&c[i..i + 2], 16).unwrap())
+}
+
+/// Najslabši kontrast besedila dizajna: na mestih, kjer je polna barva besedila, se primerja s sliko istega
+/// dizajna brez besedila. Petina najslabših točk ne šteje (črta ali okras pod črko).
+fn weakest_text(id: &str) -> Option<(f64, String)> {
+    let t = builtin(id).unwrap();
+    let mut bare = t.clone();
+    bare.elements.retain(|l| !matches!(l.el, Element::Text(_)));
+    let picture = |t: &Template| {
+        let r = render(t, &Fields::reference().values_for(t), &Options::default());
+        output::rasterize(&r.svg(false), 8.0, true).unwrap()
+    };
+    let (with, without) = (picture(&t), picture(&bare));
+    let colours: BTreeSet<&str> = t
+        .elements
+        .iter()
+        .filter_map(|l| match &l.el {
+            // obrobljeno besedilo se od podlage loči z obrobo
+            Element::Text(te) if te.stroke.is_none() => Some(te.runs.iter().map(|r| r.color.as_str())),
+            _ => None,
+        })
+        .flatten()
+        .collect();
+    let mut found: Vec<(f64, String)> = Vec::new();
+    for colour in colours {
+        let ink = hex(colour);
+        let mut ratios: Vec<f64> = with
+            .pixels()
+            .iter()
+            .zip(without.pixels())
+            .filter(|(a, b)| a != b && [a.red(), a.green(), a.blue()].iter().zip(ink).all(|(x, y)| x.abs_diff(y) <= 2))
+            .map(|(_, b)| {
+                let (x, y) = (luminance(ink), luminance([b.red(), b.green(), b.blue()]));
+                (x.max(y) + 0.05) / (x.min(y) + 0.05)
+            })
+            .collect();
+        if ratios.len() >= 20 {
+            ratios.sort_by(f64::total_cmp);
+            found.push((ratios[ratios.len() / 5], colour.to_string()));
+        }
+    }
+    found.into_iter().min_by(|a, b| a.0.total_cmp(&b.0))
+}
+
+/// Besedilo se loči od podlage vsaj 4,5 : 1, enako kot besedilo v programu (`tests/theme.rs`).
+#[test]
+fn text_is_readable_on_its_background() {
+    let ids: Vec<&str> = BUILTIN.iter().map(|b| b.0).collect();
+    let wrong: Vec<String> = std::thread::scope(|scope| {
+        let work: Vec<_> = ids
+            .chunks(ids.len().div_ceil(4))
+            .map(|part| {
+                scope.spawn(move || {
+                    let weak = part.iter().filter_map(|id| weakest_text(id).filter(|w| w.0 < 4.5).map(|w| format!("{id}: {:.2} {}", w.0, w.1)));
+                    weak.collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        work.into_iter().flat_map(|w| w.join().unwrap()).collect()
+    });
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// Galerija kaže različne vrste medu: vsak vgrajeni dizajn ima svojo, z ustreznim prevodom, sosednja

@@ -1,0 +1,163 @@
+name = "Planinski med 105 x 37 mm"
+description = "Modre gore v plasteh pod svetlim nebom, podatki na beli desni; 16 na list"
+preview_kind = "Lipov med"
+theme = "gozdne"
+
+[shape]
+kind = "rect"
+width = 105.0
+height = 37.1
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FAFBF8"
+stops = [
+  { offset = 0.0, color = "#FAFBF8" },
+  { offset = 1.0, color = "#F8F9F6" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -28.0
+y = 0.0
+w = 53.0
+h = 41.2
+fill = "#DCEAF2"
+
+[[element]]
+type = "path"
+x = -28.0
+y = 4.8
+w = 53.0
+h = 31.6
+fill = "#A9C6D8"
+points = [
+  { x = -0.5, y = -0.0886 },
+  { x = -0.3396, y = -0.3418 },
+  { x = -0.2453, y = -0.1835 },
+  { x = -0.0566, y = -0.5 },
+  { x = 0.1132, y = -0.1994 },
+  { x = 0.2453, y = -0.3576 },
+  { x = 0.4151, y = -0.0886 },
+  { x = 0.5, y = -0.1835 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = -28.0
+y = 10.8
+w = 53.0
+h = 19.6
+fill = "#5F8CAB"
+points = [
+  { x = -0.5, y = -0.2449 },
+  { x = -0.3774, y = -0.398 },
+  { x = -0.1887, y = -0.0918 },
+  { x = 0.0189, y = -0.5 },
+  { x = 0.2264, y = -0.1173 },
+  { x = 0.3774, y = -0.3469 },
+  { x = 0.5, y = -0.1429 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "path"
+x = -28.0
+y = 14.6
+w = 53.0
+h = 12.0
+fill = "#1F4766"
+points = [
+  { x = -0.5, y = -0.1333 },
+  { x = -0.2642, y = -0.5 },
+  { x = 0.0, y = -0.1333 },
+  { x = 0.2642, y = -0.4667 },
+  { x = 0.5, y = -0.1333 },
+  { x = 0.5, y = 0.5 },
+  { x = -0.5, y = 0.5 },
+]
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-v-letu-silhueta#1F4766"
+x = -40.6
+y = -11.6
+w = 8.0
+h = 7.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -9.0
+x = 3.4
+align = "left"
+max_width = 44.7
+runs = [
+  { text = "{vrsta}", font = "work-sans", weight = 700, size = 6.33, color = "#1F4766" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = -0.6
+x = 3.4
+align = "left"
+max_width = 45.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.46, color = "#1D3550" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.8, color = "#1D3550" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 4.4
+x = 3.4
+align = "left"
+max_width = 45.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.2, color = "#1D3550" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 7.65
+x = 3.4
+align = "left"
+max_width = 45.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.2, color = "#1D3550" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 10.9
+x = 3.4
+align = "left"
+max_width = 45.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.2, color = "#1D3550" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 14.15
+x = 3.4
+align = "left"
+max_width = 45.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.2, color = "#1D3550" },
+]

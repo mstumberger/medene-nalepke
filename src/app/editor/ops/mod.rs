@@ -237,8 +237,7 @@ pub fn geom_outline(g: &Geom, pad: f64) -> Vec<(f64, f64)> {
 /// Notranji in zunanji polmer črk besedila v krogu (s spodnjimi deli črk).
 fn arc_band(g: &Geom) -> Option<(f64, f64)> {
     match *g {
-        Geom::Arc { r, height, bottom, .. } => {
-            let under = height * 0.3;
+        Geom::Arc { r, height, under, bottom, .. } => {
             Some(if bottom { ((r - height).max(0.0), r + under) } else { ((r - under).max(0.0), r + height) })
         }
         _ => None,

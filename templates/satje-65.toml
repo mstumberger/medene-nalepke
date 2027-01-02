@@ -63,7 +63,7 @@ place = "line"
 y = -6.6
 max_width = 46.0
 runs = [
-  { text = "{podnaslov}", font = "nunito", weight = 800, size = 2.3, color = "#C98612", tracking = 0.3 },
+  { text = "{podnaslov}", font = "nunito", weight = 800, size = 2.3, color = "#9A670E", tracking = 0.3 },
 ]
 
 [[element]]

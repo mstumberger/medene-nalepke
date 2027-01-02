@@ -67,7 +67,7 @@ x = -43.0
 max_width = 56.0
 align = "left"
 runs = [
-  { text = "{podnaslov}", font = "barlow", weight = 800, size = 4.0, color = "#B9361B", tracking = 0.2 },
+  { text = "{podnaslov}", font = "barlow", weight = 800, size = 4.0, color = "#8A2814", tracking = 0.2 },
 ]
 
 [[element]]

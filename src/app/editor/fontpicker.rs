@@ -26,6 +26,12 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("dancing-script", "lora"),
     ("bebas-neue", "archivo-narrow"),
     ("great-vibes", "eb-garamond"),
+    ("dm-serif-display", "dm-sans"),
+    ("cinzel", "spectral"),
+    ("instrument-serif", "figtree"),
+    ("anton", "roboto"),
+    ("parisienne", "open-sans"),
+    ("alegreya", "alegreya-sans"),
 ];
 const ROW: f32 = 62.0;
 const SAMPLE_HEIGHT: f64 = 36.0;
@@ -52,10 +58,18 @@ fn fold(text: &str) -> String {
         .collect()
 }
 
+/// Samo ena skupina; `None` = vse pisave.
+pub fn only(entries: Vec<Entry>, group: Option<&str>) -> Vec<Entry> {
+    match group {
+        Some(g) => entries.into_iter().filter(|e| e.group == g).collect(),
+        None => entries,
+    }
+}
+
 /// Seznam, kot ga pokaže izbirnik. Med iskanjem ni razdelkov z nedavnimi in priljubljenimi.
 pub fn list(families: &[FamilyInfo], query: &str, recent: &[String], favourites: &[String]) -> Vec<Entry> {
     let query = fold(query);
-    let known = |name: &&String| families.iter().any(|f| &f.name == *name);
+    let known = |name: &&String| fonts::is_built_in(name) || families.iter().any(|f| &f.name == *name);
     let mut out = Vec::new();
     let mut add = |group: &'static str, family: &str| {
         if query.is_empty() || fold(&ops::family_label(family)).contains(&query) || fold(group).contains(&query) {
@@ -66,11 +80,10 @@ pub fn list(families: &[FamilyInfo], query: &str, recent: &[String], favourites:
         recent.iter().filter(known).for_each(|f| add(RECENT, f));
         favourites.iter().filter(known).for_each(|f| add(FAVOURITES, f));
     }
-    for (group, names) in fonts::CATEGORIES {
+    for (group, names) in fonts::CATEGORIES.iter() {
         names.iter().for_each(|f| add(group, f));
     }
-    let built = |name: &str| fonts::CATEGORIES.iter().any(|(_, names)| names.contains(&name));
-    families.iter().filter(|f| !built(&f.name)).for_each(|f| add(IMPORTED, &f.name));
+    families.iter().filter(|f| !fonts::is_built_in(&f.name)).for_each(|f| add(IMPORTED, &f.name));
     out
 }
 
@@ -110,6 +123,8 @@ struct Open {
     layer: usize,
     run: usize,
     query: String,
+    /// prikazana skupina; `None` = vse
+    group: Option<&'static str>,
     sample: String,
     original: RunDef,
     /// dizajn, kot ga je pustil izbirnik; če ga spremeni kaj drugega, se izbirnik zapre
@@ -153,7 +168,7 @@ impl State {
         let sample: String = sample.lines().next().unwrap_or_default().trim().chars().take(40).collect();
         let cursor = Entry { group: "", family: original.font.clone() };
         let sample = if sample.is_empty() { DEFAULT_SAMPLE.to_string() } else { sample };
-        self.open = Some(Open { layer, run, query: String::new(), sample, original, expected: t, recorded: false, cursor, scroll: true, focus: true });
+        self.open = Some(Open { layer, run, query: String::new(), group: None, sample, original, expected: t, recorded: false, cursor, scroll: true, focus: true });
         ctx.request_repaint();
     }
 
@@ -222,7 +237,7 @@ impl State {
 
         let families = fonts::families();
         let open = self.open.as_mut()?;
-        let entries = list(&families, &open.query, &s.cfg.font_recent, &s.cfg.font_favorites);
+        let mut entries = only(list(&families, &open.query, &s.cfg.font_recent, &s.cfg.font_favorites), open.group);
         let at = entries.iter().position(|e| *e == open.cursor).or_else(|| {
             let mut same = entries.iter().enumerate().filter(|(_, e)| e.family == open.cursor.family);
             // ob odprtju vrstica v skupini, ne med nedavnimi
@@ -249,8 +264,18 @@ impl State {
         if std::mem::take(&mut open.focus) {
             search.request_focus();
         }
-        if search.changed() {
+        let mut groups = vec![(None, "Vse skupine")];
+        groups.extend([RECENT, FAVOURITES].into_iter().chain(fonts::CATEGORIES.iter().map(|c| c.0)).chain([IMPORTED]).map(|g| (Some(g), g)));
+        let shown = open.group.unwrap_or("Vse skupine");
+        let before = open.group;
+        theme::combo("skupina-pisav").width(ui.available_width()).height(420.0).selected_text(shown).show_ui(ui, |ui| {
+            for (group, name) in groups {
+                ui.selectable_value(&mut open.group, group, name);
+            }
+        });
+        if open.group != before || search.changed() {
             open.scroll = true;
+            entries = only(list(&families, &open.query, &s.cfg.font_recent, &s.cfg.font_favorites), open.group);
         }
         ui.label(theme::muted("Vzorčno besedilo"));
         ui.add(TextEdit::singleline(&mut open.sample).id(Id::new("vzorec-pisave")).desired_width(f32::INFINITY).margin(vec2(6.0, 5.0)));
@@ -274,7 +299,15 @@ impl State {
             self.samples.clear();
             self.drawn_for = (sample.clone(), ppp.to_bits());
         }
-        egui::ScrollArea::vertical().id_salt("seznam-pisav").auto_shrink([false, false]).drag_to_scroll(false).show(ui, |ui| {
+        // hitro listanje mimo mnogo pisav ne sme ustaviti okna: ostali vzorci pridejo v naslednji sliki
+        let started = std::time::Instant::now();
+        let mut rows = egui::ScrollArea::vertical().id_salt("seznam-pisav").auto_shrink([false, false]).drag_to_scroll(false);
+        if open.scroll && !entries.contains(&open.cursor) {
+            // izbrane pisave ni med prikazanimi: seznam se začne na vrhu
+            rows = rows.vertical_scroll_offset(0.0);
+            open.scroll = false;
+        }
+        rows.show(ui, |ui| {
             // prostor za drsnik
             ui.set_max_width(ui.available_width() - 10.0);
             ui.spacing_mut().item_spacing.y = 2.0;
@@ -289,7 +322,8 @@ impl State {
                 let label = ops::family_label(&e.family);
                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &label));
                 if open.scroll && *e == open.cursor {
-                    ui.scroll_to_rect(rect, Some(egui::Align::Center));
+                    // brez drsenja mimo vseh pisav
+                    ui.scroll_to_rect_animation(rect, Some(egui::Align::Center), egui::style::ScrollAnimation::none());
                     open.scroll = false;
                 }
                 let star_rect = Rect::from_min_size(pos2(rect.right() - 32.0, rect.top() + 2.0), vec2(30.0, 30.0));
@@ -305,7 +339,10 @@ impl State {
                     continue;
                 }
                 // vzorec se nariše šele, ko je vrstica vidna
-                let tex = self.samples.entry(e.family.clone()).or_insert_with(|| draw(ui.ctx(), &families, &e.family, &sample));
+                if !self.samples.contains_key(&e.family) && started.elapsed().as_millis() < 25 {
+                    self.samples.insert(e.family.clone(), draw(ui.ctx(), &families, &e.family, &sample));
+                }
+                let tex = self.samples.get(&e.family);
                 let p = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
                 let selected = e.family == current;
                 if selected || resp.hovered() {
@@ -315,17 +352,21 @@ impl State {
                     p.rect_stroke(rect, 6.0, egui::Stroke::new(2.0_f32, theme::ACCENT), egui::StrokeKind::Inside);
                 }
                 p.text(rect.min + vec2(8.0, 4.0), egui::Align2::LEFT_TOP, &label, egui::FontId::proportional(theme::HINT), theme::MUTED.get());
-                let size = tex.size_vec2() / ppp;
-                let place = Rect::from_min_size(pos2((rect.left() + 4.0).round(), (rect.top() + 23.0).round()), size);
-                // vzorec je bel in dobi barvo besedila, zato se vidi v svetlem in temnem videzu
-                p.image(tex.id(), place, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), theme::TEXT.get());
+                if let Some(tex) = tex {
+                    let size = tex.size_vec2() / ppp;
+                    let place = Rect::from_min_size(pos2((rect.left() + 4.0).round(), (rect.top() + 23.0).round()), size);
+                    // vzorec je bel in dobi barvo besedila, zato se vidi v svetlem in temnem videzu
+                    p.image(tex.id(), place, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), theme::TEXT.get());
+                } else {
+                    ui.ctx().request_repaint();
+                }
                 icons::paint(&p, star_rect.shrink(7.0), if favourite { Icon::StarFull } else { Icon::Star }, if favourite { theme::PRIMARY.get() } else { theme::MUTED.get() });
             }
             if entries.is_empty() {
-                theme::notice(ui, theme::Tone::Info, "Nobena pisava se ne ujema z iskanjem.");
+                theme::notice(ui, theme::Tone::Info, "V tej skupini ni pisave, ki bi se ujemala z iskanjem.");
             }
             ui.add_space(8.0);
-            import = ui.button("Uvozi pisavo...").on_hover_text("Doda pisavo iz datoteke.").clicked();
+            import = ui.button("Uvozi pisavo...").on_hover_text("Doda eno ali več pisav iz datotek TTF ali OTF.").clicked();
         });
 
         let mut fonts_changed = false;
@@ -337,8 +378,8 @@ impl State {
             open.cursor = e;
         }
         if import {
-            let dialog = rfd::FileDialog::new().set_title("Izberi pisavo").add_filter("Pisave", &["ttf", "otf"]);
-            if let Some(path) = dialog.pick_file() {
+            let dialog = rfd::FileDialog::new().set_title("Izberi pisave").add_filter("Pisave", &["ttf", "otf"]);
+            for path in dialog.pick_files().unwrap_or_default() {
                 match s.store.import_font(&path) {
                     Ok(info) => {
                         s.toast = Some(format!("Pisava »{}« je uvožena.", info.family));

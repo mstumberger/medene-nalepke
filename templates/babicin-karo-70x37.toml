@@ -1,0 +1,397 @@
+name = "Babičin karo 70 x 37 mm"
+description = "Rdeč kariran prt in bel listek s kozarcem; za pole s 24 nalepkami"
+preview_kind = "Med s satjem"
+theme = "ljudske"
+
+[shape]
+kind = "rect"
+width = 70.0
+height = 37.1
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#FFFFFF"
+stops = [
+  { offset = 0.0, color = "#FFFFFF" },
+  { offset = 1.0, color = "#FFFFFF" },
+]
+
+[[element]]
+type = "rect_shape"
+x = -36.0
+y = 0.0
+w = 3.0
+h = 41.2
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -30.0
+y = 0.0
+w = 3.0
+h = 41.2
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -24.0
+y = -16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -24.0
+y = 16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -18.0
+y = -16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -18.0
+y = 16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -12.0
+y = -16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -12.0
+y = 16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -6.0
+y = -16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -6.0
+y = 16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 6.0
+y = -16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 6.0
+y = 16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 12.0
+y = -16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 12.0
+y = 16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 18.0
+y = -16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 18.0
+y = 16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 24.0
+y = -16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 24.0
+y = 16.8
+w = 3.0
+h = 7.6
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 30.0
+y = 0.0
+w = 3.0
+h = 41.2
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 36.0
+y = 0.0
+w = 3.0
+h = 41.2
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = -18.0
+w = 74.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -33.0
+y = -12.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 33.0
+y = -12.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -33.0
+y = -6.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 33.0
+y = -6.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -33.0
+y = 0.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 33.0
+y = 0.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -33.0
+y = 6.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 33.0
+y = 6.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = -33.0
+y = 12.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 33.0
+y = 12.0
+w = 8.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 18.0
+w = 74.0
+h = 3.0
+layer_opacity = 0.45
+fill = "#CF3A34"
+
+[[element]]
+type = "rect_shape"
+x = 0.0
+y = 0.0
+w = 60.0
+h = 28.2
+corner_r = 2.0
+fill = "#FFFDF6"
+stroke = "#A9241F"
+stroke_width = 0.35
+
+[[element]]
+type = "image"
+file = "slika:kozarec-s-krpico"
+x = -23.6
+y = -7.0
+w = 7.6
+h = 11.0
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -6.8
+x = 3.6
+max_width = 44.4
+fit_r = 21.4
+runs = [
+  { text = "{vrsta}", font = "lobster", weight = 400, size = 7.0, color = "#A9241F" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 0.8
+x = 3.6
+max_width = 44.0
+runs = [
+  { text = "Neto količina: ", font = "barlow-condensed", weight = 500, size = 2.35, color = "#43201B" },
+  { text = "{kolicina}", font = "barlow-condensed", weight = 600, size = 6.0, color = "#43201B" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 5.2
+max_width = 55.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#43201B" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 7.8
+max_width = 55.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#43201B" },
+]
+
+[[element]]
+type = "text"
+id = "polnas"
+place = "line"
+y = 10.4
+max_width = 55.0
+runs = [
+  { text = "{oznaka}: {ime}, {naslov}", font = "barlow-condensed", weight = 500, size = 2.1, color = "#43201B" },
+]

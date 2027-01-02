@@ -123,7 +123,7 @@ impl FillScreen {
         // na tem zaslonu je gumb za čebelarja levo zgoraj
         let button = if s.cfg.profiles.is_empty() { "Vpiši čebelarja..." } else { "Uredi čebelarje..." };
         for finding in found.iter_mut().filter(|f| f.topic == Topic::Packer) {
-            finding.text = finding.text.replace("Vpiši ga pod »Čebelarji«.", &format!("Levo zgoraj klikni »{button}«."));
+            finding.text = finding.text.replace(rules::PACKER_FIX, &format!("Levo zgoraj klikni »{button}«."));
         }
         self.checked = Some((key, found));
     }

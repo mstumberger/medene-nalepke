@@ -6,7 +6,7 @@ use medene_nalepke::config::Store;
 use medene_nalepke::import;
 use medene_nalepke::model::Fields;
 use medene_nalepke::output;
-use medene_nalepke::render::{render, Geom, Options, Rendered};
+use medene_nalepke::render::{render, text_fit, Geom, Options, Rendered};
 use medene_nalepke::sheet::{sheet_svg, SheetDef};
 use medene_nalepke::template::{all_builtin, builtin, Align, Element, Layer, Place, RunDef, Shape, Stretch, Template, TextEl};
 use std::path::PathBuf;
@@ -59,7 +59,7 @@ impl Window {
         }
         let at = match w.geom() {
             Geom::Box { cx, cy, .. } => (cx, cy),
-            Geom::Arc { cx, cy, r, a0, a1, height, bottom } => {
+            Geom::Arc { cx, cy, r, a0, a1, height, bottom, .. } => {
                 let (a, r) = ((a0 + a1) / 2.0, if bottom { r - height / 2.0 } else { r + height / 2.0 });
                 (cx + r * a.sin(), cy - r * a.cos())
             }
@@ -147,8 +147,8 @@ fn corner(g: &Geom, h: Handle) -> (f64, f64) {
             let (x, y) = (sx * w / 2.0, sy * h / 2.0);
             (cx + x * c - y * s, cy + x * s + y * c)
         }
-        Geom::Arc { cx, cy, r, a0, a1, height, bottom } => {
-            let (inner, outer) = if bottom { (r - height, r + 0.3 * height) } else { (r - 0.3 * height, r + height) };
+        Geom::Arc { cx, cy, r, a0, a1, height, under, bottom } => {
+            let (inner, outer) = if bottom { (r - height, r + under) } else { (r - under, r + height) };
             let (r, a) = (if sy < 0.0 { outer } else { inner }, if sx < 0.0 { a0 } else { a1 });
             (cx + r * a.sin(), cy - r * a.cos())
         }
@@ -182,13 +182,13 @@ fn title() -> Window {
     w
 }
 
-/// Prej je bila največja širina tega napisa tetiva kroga (dobrih 40 mm), višina pa ob njej okrog 10 mm.
+/// Prej je bila največja širina tega napisa tetiva kroga (dobrih 40 mm), velike črke pa ob njej visoke okrog 5 mm.
 #[test]
 fn a_corner_makes_the_title_more_than_twice_as_large_as_the_old_limit() {
     let mut w = title();
     w.drag(Handle::SE, 100.0, 20.0, Modifiers::NONE);
     let (wide, high) = size(&w.geom());
-    assert!(wide > 2.0 * 41.6 && high > 2.0 * 7.2, "{wide} x {high}");
+    assert!(wide > 2.0 * 41.6 && high > 2.0 * 5.0, "{wide} x {high}");
 }
 
 #[track_caller]
@@ -241,7 +241,7 @@ fn side_handles_change_only_the_width_and_top_handles_only_the_height() {
     for h in EDGES {
         let (sx, sy) = h.sign();
         // daleč čez nekdanjo mejo in čez rob nalepke
-        for by in [25.0, 9.0, -3.0] {
+        for by in [25.0, 9.0, -2.0] {
             w.drag(h, sx * by, sy * by, Modifiers::NONE);
             let g = w.geom();
             let (wide, high) = size(&g);
@@ -330,7 +330,9 @@ fn an_automatically_condensed_text_is_resized_from_what_is_shown() {
         let te = TextEl { max_width: 20.0, no_condense: caps, runs: vec![run("Neto ", 3.0), run("Zelo dolgo besedilo", 6.0)], ..Default::default() };
         let mut w = Window::new(&plain(rect(), te), 1);
         let (w0, h0) = size(&w.geom());
-        close(w0, 20.0, 1e-6);
+        // okvir je malo ožji od prostora: praznega prostora ob črkah ne kaže
+        assert!(w0 < 20.0 && w0 > 19.5, "{w0}");
+        close(text_fit(w.t(), 1, &w.fields().values()).unwrap().width, 20.0, 1e-6);
         w.drag(Handle::E, 10.0, 0.0, Modifiers::NONE);
         close(size(&w.geom()).0, 30.0, MOUSE_MM);
         close(size(&w.geom()).1, h0, 0.01);
@@ -373,7 +375,7 @@ fn curved_text_grows_from_its_corners() {
     let edge = TextEl { place: Place::Arc, d: 20.0, margin: 26.0, runs: vec![run("Besedilo ob robu", 4.0)], ..Default::default() };
     for (shape, te) in [(round.clone(), circle(Place::ArcTop)), (round, circle(Place::ArcBottom)), (amphora, edge)] {
         let mut w = Window::new(&plain(shape, te), 1);
-        let Geom::Arc { cx, cy, r, a0, a1, height, bottom } = w.geom() else { panic!() };
+        let Geom::Arc { cx, cy, r, a0, a1, height, under, bottom } = w.geom() else { panic!() };
         for h in CORNERS {
             let (sx, sy) = h.sign();
             let p = corner(&w.geom(), h);
@@ -381,7 +383,7 @@ fn curved_text_grows_from_its_corners() {
             let k = 1.5;
             let half = k * (a1 - a0) / 2.0;
             let high = k * height;
-            let big = Geom::Arc { cx, cy, r, a0: (a0 + a1) / 2.0 - half, a1: (a0 + a1) / 2.0 + half, height: high, bottom };
+            let big = Geom::Arc { cx, cy, r, a0: (a0 + a1) / 2.0 - half, a1: (a0 + a1) / 2.0 + half, height: high, under: k * under, bottom };
             let q = corner(&big, h);
             w.drag(h, q.0 - p.0, q.1 - p.1, Modifiers::NONE);
             let g = w.geom();
@@ -405,7 +407,8 @@ fn text_never_vanishes_or_flips() {
             let (sx, sy) = h.sign();
             w.drag(h, -sx * 70.0, -sy * 40.0, m);
             let (wide, high) = size(&w.geom());
-            assert!(wide >= 0.45 && high >= 0.45, "{h:?}: {wide} x {high}");
+            // najmanjša pisava je 0,5 mm; velike črke so pri njej visoke 0,3 mm
+            assert!(wide >= 0.45 && high >= 0.3, "{h:?}: {wide} x {high}");
             let te = text(w.t(), w.idx);
             assert!(te.runs[0].size >= 0.5 && te.stretch_x.0 > 0.0 && te.stretch_y.0 > 0.0);
             w.undo();
@@ -450,7 +453,8 @@ fn long_names_still_fit_an_untouched_design_and_the_frame_the_user_made() {
     let mine = size(&w.geom()).0;
     assert!(mine > 46.0);
     let g = w.s.render_design(w.t(), &long(&w), "").items[w.idx].unwrap();
-    close(size(&g).0, mine, 0.01);
+    close(text_fit(w.t(), w.idx, &long(&w).values()).unwrap().width, text(w.t(), w.idx).fit_width, 0.01);
+    close(size(&g).0, mine, 0.5);
 
     // brez prilagajanja: vedno v nastavljeni velikosti
     let mut free = w.t().clone();
@@ -469,7 +473,7 @@ fn a_typed_size_or_width_is_drawn_as_typed() {
     let values = Fields::reference().values();
     let geom = |t: &Template| size(&render(t, &values, &Options::default()).items[1].unwrap());
     let (w0, h0) = geom(&t);
-    close(w0, 20.0, 1e-6);
+    close(text_fit(&t, 1, &values).unwrap().width, 20.0, 1e-6);
     let before = text(&t, 1).clone();
     let typed = |change: fn(&mut TextEl), width: bool| {
         let mut t = t.clone();
@@ -499,6 +503,48 @@ fn a_typed_size_or_width_is_drawn_as_typed() {
     let tall = typed(|te| te.stretch_y = Stretch(1.5), false);
     close(geom(&tall).0, w0, 0.01);
     close(geom(&tall).1, 1.5 * h0, 0.01);
+}
+
+/// Širina in višina, vpisani v mm, sta natanko to, kar se natisne; brez razmerja se druga mera ne premakne.
+#[test]
+fn typed_millimetres_are_the_printed_size() {
+    let values = Fields::reference().values();
+    let round = Shape::Round { diameter: 90.0, bleed: 3.0, inner_r: 0.0, open_deg: 0.0, low_r: 0.0 };
+    let line = |content: &str| TextEl { x: 2.0, y: 3.0, runs: vec![run(content, 5.0)], ..Default::default() };
+    let circle = TextEl { place: Place::ArcTop, r: 30.0, max_deg: 90.0, runs: vec![run("Gozdni med", 5.0)], ..Default::default() };
+    let tight = TextEl { max_width: 9.0, ..line("Predolgo ime medu") };
+    for te in [line("Gozdni med"), line("Prva\ndruga vrstica"), TextEl { rotation: 30.0, ..line("Med") }, circle, tight] {
+        let t = plain(round.clone(), te);
+        let (w, h) = ops::text_size(&t, 1, &values).unwrap();
+        let typed = |width: bool, mm: f64, keep: bool| {
+            let mut t = t.clone();
+            ops::set_text_side(&mut t, 1, width, mm, keep, &values);
+            (ops::text_size(&t, 1, &values).unwrap(), t)
+        };
+        let ((nw, nh), wide) = typed(true, 1.4 * w, false);
+        close(nw, 1.4 * w, 0.01);
+        close(nh, h, 0.01);
+        assert_eq!((text(&wide, 1).x, text(&wide, 1).y), (text(&t, 1).x, text(&t, 1).y), "sidro ostane");
+        let ((nw, nh), _) = typed(false, 0.6 * h, false);
+        close(nw, w, 0.01);
+        close(nh, 0.6 * h, 0.01);
+        let ((nw, nh), _) = typed(false, 1.5 * h, true);
+        close(nh, 1.5 * h, 0.01);
+        close(nw / w, 1.5, 0.005);
+    }
+    // na sliki je okvir res tako velik
+    let mut t = plain(round, line("Gozdni med"));
+    ops::set_text_side(&mut t, 1, true, 40.0, false, &values);
+    ops::set_text_side(&mut t, 1, false, 9.0, false, &values);
+    let [x0, y0, x1, y1] = ink(&render(&t, &values, &Options::default()).svg(false), 96.0);
+    close(x1 - x0, 40.0, 0.2);
+    close(y1 - y0, 9.0, 0.2);
+    // neveljaven vpis ne spremeni ničesar
+    let before = t.clone();
+    for bad in [f64::NAN, 0.0, -3.0] {
+        ops::set_text_side(&mut t, 1, true, bad, false, &values);
+    }
+    assert_eq!(t, before);
 }
 
 // ---------- zapis, pravila, tisk ----------
@@ -560,7 +606,7 @@ fn letters_and_pdf_match_the_stretched_frame() {
     close(b1, y1, 0.15);
     close(a0 + a1, x0 + x1, 0.25);
     let w = size(&r.items[1].unwrap()).0;
-    assert!(a1 - a0 < w && a1 - a0 > 0.85 * w, "{} {w}", a1 - a0);
+    close(a1 - a0, w, 0.2);
 
     // pola za tisk nosi iste krivulje
     let letters = r.body.lines().find(|l| l.contains("#112233")).unwrap();

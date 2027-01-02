@@ -1,5 +1,5 @@
 #!/bin/sh
 case "$1" in
-  -e) echo Lazni ;;
+  -e) echo Lazni; echo PISARNA-MFP-COLOR-WWMM-NADSTROPJE1 ;;
   -d) echo "system default destination: Lazni" ;;
 esac

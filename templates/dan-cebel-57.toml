@@ -1,0 +1,131 @@
+name = "Svetovni dan čebel 57 mm"
+description = "Za 20. maj: kranjska sivka med cvetjem in napis ob robu"
+preview_kind = "Cvetlični med"
+theme = "praznicne"
+
+[shape]
+kind = "round"
+diameter = 57.0
+bleed = 2.0
+
+[[element]]
+type = "background"
+color = "#F2B51D"
+stops = [
+  { offset = 0.0, color = "#F2B51D" },
+  { offset = 1.0, color = "#EFAE12" },
+]
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 26.6
+ry = 26.6
+fill = "#FFFDF2"
+
+[[element]]
+type = "ellipse_shape"
+x = 0.0
+y = 0.0
+rx = 26.4
+ry = 26.4
+stroke = "#2F5D2A"
+stroke_width = 0.35
+
+[[element]]
+type = "image"
+file = "slika:kranjska-sivka-od-zgoraj"
+x = 0.0
+y = -13.8
+w = 12.5
+h = 9.6
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = -10.6
+y = -11.6
+w = 4.0
+h = 5.4
+rotation = -16.0
+
+[[element]]
+type = "image"
+file = "slika:marjetica-bela"
+x = 10.6
+y = -11.6
+w = 4.0
+h = 5.4
+rotation = 16.0
+
+[[element]]
+type = "text"
+id = "priloznost"
+place = "arc_top"
+r = 22.0
+max_deg = 120.0
+runs = [
+  { text = "SVETOVNI DAN ČEBEL  ·  20. MAJ", font = "barlow-condensed", weight = 600, size = 2.7, color = "#2F5D2A", tracking = 0.08 },
+]
+
+[[element]]
+type = "text"
+id = "naslov"
+place = "line"
+y = -1.6
+max_width = 41.7
+runs = [
+  { text = "{vrsta}", font = "baloo-2", weight = 800, size = 6.45, color = "#8A4A00" },
+]
+
+[[element]]
+type = "text"
+id = "neto"
+place = "line"
+y = 5.4
+max_width = 42.0
+runs = [
+  { text = "Neto količina: ", font = "source-sans-3", weight = 400, size = 2.3, color = "#2B3A1A" },
+  { text = "{kolicina}", font = "source-sans-3", weight = 700, size = 6.38, color = "#2B3A1A" },
+]
+
+[[element]]
+type = "text"
+id = "rok"
+place = "line"
+y = 9.4
+max_width = 38.0
+runs = [
+  { text = "Uporabno najmanj do {rok}", font = "source-sans-3", weight = 400, size = 2.05, color = "#2B3A1A" },
+]
+
+[[element]]
+type = "text"
+id = "porlot"
+place = "line"
+y = 12.25
+max_width = 38.0
+runs = [
+  { text = "Država porekla: {drzava}   ·   {lot}", font = "source-sans-3", weight = 400, size = 2.05, color = "#2B3A1A" },
+]
+
+[[element]]
+type = "text"
+id = "pol"
+place = "line"
+y = 15.1
+max_width = 38.0
+runs = [
+  { text = "{oznaka}: {ime}", font = "source-sans-3", weight = 400, size = 2.05, color = "#2B3A1A" },
+]
+
+[[element]]
+type = "text"
+id = "nas"
+place = "line"
+y = 18.0
+max_width = 31.0
+runs = [
+  { text = "{naslov}", font = "source-sans-3", weight = 400, size = 2.05, color = "#2B3A1A" },
+]

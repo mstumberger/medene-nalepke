@@ -2245,6 +2245,7 @@ dependencies = [
  "ed25519-dalek",
  "eframe",
  "embed-resource",
+ "flate2",
  "hayro-svg",
  "pdf-writer",
  "qrcode",

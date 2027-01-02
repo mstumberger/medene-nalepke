@@ -65,6 +65,17 @@ fn fonts_db() -> Arc<fontdb::Database> {
     .clone()
 }
 
+/// Pisave za to risbo: stisnjene vgrajene se dodajo le, če jih risba omenja.
+fn fonts_for(text: &str) -> Arc<fontdb::Database> {
+    let named = fonts::packed_data_named_in(text);
+    let mut db = fonts_db();
+    if !named.is_empty() {
+        let own = Arc::make_mut(&mut db);
+        named.into_iter().for_each(|data| own.load_font_data(data));
+    }
+    db
+}
+
 /// Sliko iz `data:` sprejme le, če je res rastrska in razumno velika; vgnezden SVG odpade.
 fn raster(data: Arc<Vec<u8>>) -> Option<usvg::ImageKind> {
     let (kind, (w, h)) = match render::sniff_raster(&data)? {
@@ -79,7 +90,7 @@ fn raster(data: Arc<Vec<u8>>) -> Option<usvg::ImageKind> {
 pub fn parse(bytes: &[u8]) -> Result<Art, String> {
     let text = guard::check(bytes)?;
     let options = usvg::Options {
-        fontdb: fonts_db(),
+        fontdb: fonts_for(text.text),
         font_family: "Barlow".into(),
         image_href_resolver: usvg::ImageHrefResolver {
             resolve_data: Box::new(|_, data, _| raster(data)),

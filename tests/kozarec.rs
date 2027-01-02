@@ -374,7 +374,7 @@ fn long_name_stays_between_the_slanted_sides() {
         assert!(w <= room + 1e-6 && w > room - 1.0, "{y}: {w} {room}");
         assert!((cx - g.cx).abs() < 1.0);
         let fit = text_fit(&t, 0, &Fields::reference().values()).unwrap();
-        assert!(fit.condense < 1.0 && (fit.width - w).abs() < 1e-9);
+        assert!(fit.condense < 1.0 && (fit.width - room).abs() < 1e-6 && (fit.ink - w).abs() < 0.05, "{fit:?} {w}");
     }
     // širino, ki jo določi dizajn, program upošteva
     let mut own = text(long, 9.0, 0.0);

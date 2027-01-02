@@ -56,7 +56,7 @@ x = -44.5
 max_width = 54.0
 align = "left"
 runs = [
-  { text = "{podnaslov}", font = "courier-prime", weight = 400, size = 2.4, color = "#7F1F14", tracking = 0.1 },
+  { text = "{podnaslov}", font = "courier-prime", weight = 400, size = 2.4, color = "#60170F", tracking = 0.1 },
 ]
 
 [[element]]

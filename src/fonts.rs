@@ -1,6 +1,10 @@
-//! Pisave: vgrajene (OFL, prevedene v binarko z `include_bytes!`) in uvožene med delovanjem.
+//! Pisave: vgrajene (seznam in viri: `font_list`) in uvožene med delovanjem.
+use crate::font_list::{Family, File, GROUPS};
 use rustybuzz::ttf_parser;
-use std::sync::{OnceLock, PoisonError, RwLock, RwLockReadGuard};
+use std::collections::HashMap;
+use std::io::Read;
+use std::ops::Range;
+use std::sync::{LazyLock, OnceLock, PoisonError, RwLock, RwLockReadGuard};
 
 pub struct Font {
     pub family: &'static str,
@@ -9,156 +13,114 @@ pub struct Font {
     pub face: rustybuzz::Face<'static>,
 }
 
-macro_rules! font {
-    ($fam:literal, $w:literal, $it:literal, $path:literal) => {
-        ($fam, $w, $it, include_bytes!(concat!("../fonts/", $path)) as &'static [u8])
-    };
+/// Datoteka pisave; stisnjena se razširi šele, ko jo kdo prvič potrebuje, in ostane v pomnilniku.
+struct Source {
+    file: &'static File,
+    data: OnceLock<&'static [u8]>,
 }
 
-// spremenljive pisave: datoteka je v programu enkrat, čeprav ponuja več debelin
-static PLAYFAIR_DISPLAY: &[u8] = include_bytes!("../fonts/playfair-display/playfair-display-wght.ttf");
-static CORMORANT_GARAMOND: &[u8] = include_bytes!("../fonts/cormorant-garamond/cormorant-garamond-wght.ttf");
-static EB_GARAMOND: &[u8] = include_bytes!("../fonts/eb-garamond/eb-garamond-wght.ttf");
-static LORA: &[u8] = include_bytes!("../fonts/lora/lora-wght.ttf");
-static LIBRE_BASKERVILLE: &[u8] = include_bytes!("../fonts/libre-baskerville/libre-baskerville-wght.ttf");
-static BITTER: &[u8] = include_bytes!("../fonts/bitter/bitter-wght.ttf");
-static MONTSERRAT: &[u8] = include_bytes!("../fonts/montserrat/montserrat-wght.ttf");
-static RALEWAY: &[u8] = include_bytes!("../fonts/raleway/raleway-wght.ttf");
-static WORK_SANS: &[u8] = include_bytes!("../fonts/work-sans/work-sans-wght.ttf");
-static SOURCE_SANS_3: &[u8] = include_bytes!("../fonts/source-sans-3/source-sans-3-wght.ttf");
-static OSWALD: &[u8] = include_bytes!("../fonts/oswald/oswald-wght.ttf");
-static ROBOTO_CONDENSED: &[u8] = include_bytes!("../fonts/roboto-condensed/roboto-condensed-wght.ttf");
-static ARCHIVO_NARROW: &[u8] = include_bytes!("../fonts/archivo-narrow/archivo-narrow-wght.ttf");
-static DANCING_SCRIPT: &[u8] = include_bytes!("../fonts/dancing-script/dancing-script-wght.ttf");
-static CAVEAT: &[u8] = include_bytes!("../fonts/caveat/caveat-wght.ttf");
-static QUICKSAND: &[u8] = include_bytes!("../fonts/quicksand/quicksand-wght.ttf");
-static BALOO_2: &[u8] = include_bytes!("../fonts/baloo-2/baloo-2-wght.ttf");
+impl Source {
+    fn data(&self) -> &'static [u8] {
+        self.data.get_or_init(|| if self.file.packed { Box::leak(unpack(self.file).into_boxed_slice()) } else { self.file.data })
+    }
+}
 
-// `static`, ne `const`: sicer prevajalnik podatke pisav v program zapiše dvakrat
-static RAW: &[(&str, u16, bool, &[u8])] = &[
-    font!("barlow", 500, false, "barlow/barlow-500-normal.ttf"),
-    font!("barlow", 600, false, "barlow/barlow-600-normal.ttf"),
-    font!("barlow", 700, false, "barlow/barlow-700-normal.ttf"),
-    font!("barlow", 800, false, "barlow/barlow-800-normal.ttf"),
-    font!("barlow", 800, true, "barlow/barlow-800-italic.ttf"),
-    font!("barlow", 900, true, "barlow/barlow-900-italic.ttf"),
-    font!("barlow-condensed", 500, false, "barlow-condensed/barlow-condensed-500-normal.ttf"),
-    font!("barlow-condensed", 600, false, "barlow-condensed/barlow-condensed-600-normal.ttf"),
-    font!("nunito", 600, false, "nunito/nunito-600-normal.ttf"),
-    font!("nunito", 700, false, "nunito/nunito-700-normal.ttf"),
-    font!("nunito", 800, false, "nunito/nunito-800-normal.ttf"),
-    font!("nunito", 900, false, "nunito/nunito-900-normal.ttf"),
-    font!("rokkitt", 800, false, "rokkitt/rokkitt-800-normal.ttf"),
-    font!("rokkitt", 900, false, "rokkitt/rokkitt-900-normal.ttf"),
-    font!("jetbrains-mono", 500, false, "jetbrains-mono/jetbrains-mono-500-normal.ttf"),
-    font!("jetbrains-mono", 700, false, "jetbrains-mono/jetbrains-mono-700-normal.ttf"),
-    // dodane pisave; vir in licence: fonts/seznam-pisav/LICENSE
-    // datoteka »-wght« je spremenljiva pisava: ena datoteka, več debelin
-    ("playfair-display", 400, false, PLAYFAIR_DISPLAY),
-    ("playfair-display", 700, false, PLAYFAIR_DISPLAY),
-    ("playfair-display", 900, false, PLAYFAIR_DISPLAY),
-    ("cormorant-garamond", 500, false, CORMORANT_GARAMOND),
-    ("cormorant-garamond", 700, false, CORMORANT_GARAMOND),
-    ("eb-garamond", 400, false, EB_GARAMOND),
-    ("eb-garamond", 700, false, EB_GARAMOND),
-    ("lora", 400, false, LORA),
-    ("lora", 700, false, LORA),
-    ("libre-baskerville", 400, false, LIBRE_BASKERVILLE),
-    ("libre-baskerville", 700, false, LIBRE_BASKERVILLE),
-    font!("zilla-slab", 400, false, "zilla-slab/zilla-slab-400-normal.ttf"),
-    font!("zilla-slab", 700, false, "zilla-slab/zilla-slab-700-normal.ttf"),
-    ("bitter", 400, false, BITTER),
-    ("bitter", 700, false, BITTER),
-    ("bitter", 900, false, BITTER),
-    ("montserrat", 400, false, MONTSERRAT),
-    ("montserrat", 700, false, MONTSERRAT),
-    ("montserrat", 800, false, MONTSERRAT),
-    font!("poppins", 400, false, "poppins/poppins-400-normal.ttf"),
-    font!("poppins", 700, false, "poppins/poppins-700-normal.ttf"),
-    ("raleway", 400, false, RALEWAY),
-    ("raleway", 700, false, RALEWAY),
-    ("raleway", 800, false, RALEWAY),
-    ("work-sans", 400, false, WORK_SANS),
-    ("work-sans", 700, false, WORK_SANS),
-    ("source-sans-3", 400, false, SOURCE_SANS_3),
-    ("source-sans-3", 700, false, SOURCE_SANS_3),
-    ("oswald", 400, false, OSWALD),
-    ("oswald", 700, false, OSWALD),
-    ("roboto-condensed", 400, false, ROBOTO_CONDENSED),
-    ("roboto-condensed", 700, false, ROBOTO_CONDENSED),
-    ("archivo-narrow", 400, false, ARCHIVO_NARROW),
-    ("archivo-narrow", 700, false, ARCHIVO_NARROW),
-    font!("abril-fatface", 400, false, "abril-fatface/abril-fatface-400-normal.ttf"),
-    font!("bebas-neue", 400, false, "bebas-neue/bebas-neue-400-normal.ttf"),
-    font!("alfa-slab-one", 400, false, "alfa-slab-one/alfa-slab-one-400-normal.ttf"),
-    font!("lobster", 400, false, "lobster/lobster-400-normal.ttf"),
-    font!("righteous", 400, false, "righteous/righteous-400-normal.ttf"),
-    ("dancing-script", 400, false, DANCING_SCRIPT),
-    ("dancing-script", 700, false, DANCING_SCRIPT),
-    font!("great-vibes", 400, false, "great-vibes/great-vibes-400-normal.ttf"),
-    font!("pacifico", 400, false, "pacifico/pacifico-400-normal.ttf"),
-    font!("sacramento", 400, false, "sacramento/sacramento-400-normal.ttf"),
-    ("caveat", 400, false, CAVEAT),
-    ("caveat", 700, false, CAVEAT),
-    font!("kalam", 400, false, "kalam/kalam-400-normal.ttf"),
-    font!("kalam", 700, false, "kalam/kalam-700-normal.ttf"),
-    font!("amatic-sc", 400, false, "amatic-sc/amatic-sc-400-normal.ttf"),
-    font!("amatic-sc", 700, false, "amatic-sc/amatic-sc-700-normal.ttf"),
-    font!("special-elite", 400, false, "special-elite/special-elite-400-normal.ttf"),
-    font!("courier-prime", 400, false, "courier-prime/courier-prime-400-normal.ttf"),
-    font!("courier-prime", 700, false, "courier-prime/courier-prime-700-normal.ttf"),
-    font!("im-fell-english", 400, false, "im-fell-english/im-fell-english-400-normal.ttf"),
-    ("quicksand", 400, false, QUICKSAND),
-    ("quicksand", 700, false, QUICKSAND),
-    ("baloo-2", 400, false, BALOO_2),
-    ("baloo-2", 700, false, BALOO_2),
-    ("baloo-2", 800, false, BALOO_2),
-];
+fn unpack(file: &File) -> Vec<u8> {
+    let mut out = Vec::new();
+    flate2::read::GzDecoder::new(file.data).read_to_end(&mut out).expect("veljavna stisnjena pisava");
+    out
+}
 
-/// Skupine pisav za izbirnik, v tem vrstnem redu. Uvožene pisave imajo svojo skupino.
-pub const CATEGORIES: &[(&str, &[&str])] = &[
-    ("Serifne", &["rokkitt", "playfair-display", "cormorant-garamond", "eb-garamond", "lora", "libre-baskerville", "zilla-slab", "bitter"]),
-    ("Brez serifov", &["barlow", "montserrat", "poppins", "raleway", "work-sans", "source-sans-3", "jetbrains-mono"]),
-    ("Ozke", &["barlow-condensed", "oswald", "roboto-condensed", "archivo-narrow"]),
-    ("Naslovne", &["abril-fatface", "bebas-neue", "alfa-slab-one", "lobster", "righteous"]),
-    ("Pisane", &["dancing-script", "great-vibes", "pacifico", "sacramento"]),
-    ("Ročne", &["caveat", "kalam", "amatic-sc"]),
-    ("Starinske", &["special-elite", "courier-prime", "im-fell-english"]),
-    ("Zaobljene", &["nunito", "quicksand", "baloo-2"]),
-];
+/// En rez vgrajene pisave.
+struct Slot {
+    family: &'static str,
+    weight: u16,
+    italic: bool,
+    source: usize,
+    font: OnceLock<Font>,
+}
+
+struct Built {
+    sources: Vec<Source>,
+    slots: Vec<Slot>,
+    /// družina -> njeni rezi v `slots`
+    index: HashMap<&'static str, Range<usize>>,
+}
+
+impl Built {
+    fn font(&self, slot: &'static Slot) -> &'static Font {
+        slot.font.get_or_init(|| {
+            let mut face = rustybuzz::Face::from_slice(self.sources[slot.source].data(), 0).expect("veljavna pisava");
+            if face.is_variable() {
+                let tag = ttf_parser::Tag::from_bytes(b"wght");
+                face.set_variations(&[rustybuzz::Variation { tag, value: f32::from(slot.weight) }]);
+            }
+            Font { family: slot.family, weight: slot.weight, italic: slot.italic, face }
+        })
+    }
+
+    fn family(&'static self, name: &str) -> &'static [Slot] {
+        self.index.get(name).map_or(&[], |r| &self.slots[r.clone()])
+    }
+}
+
+fn listed() -> impl Iterator<Item = &'static Family> {
+    GROUPS.iter().flat_map(|g| g.1)
+}
+
+fn built() -> &'static Built {
+    static BUILT: OnceLock<Built> = OnceLock::new();
+    BUILT.get_or_init(|| {
+        let mut b = Built { sources: Vec::new(), slots: Vec::new(), index: HashMap::new() };
+        for f in listed() {
+            let start = b.slots.len();
+            for file in f.files {
+                let source = b.sources.len();
+                b.sources.push(Source { file, data: OnceLock::new() });
+                b.slots.extend(file.weights.iter().map(|&weight| Slot { family: f.name, weight, italic: file.italic, source, font: OnceLock::new() }));
+            }
+            b.index.insert(f.name, start..b.slots.len());
+        }
+        b
+    })
+}
+
+/// Skupine pisav za izbirnik in imena družin v njih.
+pub static CATEGORIES: LazyLock<Vec<(&'static str, Vec<&'static str>)>> =
+    LazyLock::new(|| GROUPS.iter().map(|(group, families)| (*group, families.iter().map(|f| f.name).collect())).collect());
+
+/// Ali je družina vgrajena v program.
+pub fn is_built_in(family: &str) -> bool {
+    built().index.contains_key(family)
+}
+
+/// Ime vgrajene družine za prikaz, npr. "IBM Plex Sans"; `None`, če ni vgrajena.
+pub fn label(family: &str) -> Option<&'static str> {
+    static LABELS: LazyLock<HashMap<&'static str, &'static str>> = LazyLock::new(|| listed().map(|f| (f.name, f.label)).collect());
+    LABELS.get(family).copied()
+}
 
 /// Surovi podatki pisave (za vmesnik).
 pub fn raw(family: &str, weight: u16) -> &'static [u8] {
-    RAW.iter()
-        .find(|f| f.0 == family && f.1 == weight)
-        .map(|f| f.3)
-        .expect("vgrajena pisava")
+    let slot = built().family(family).iter().find(|s| s.weight == weight).expect("vgrajena pisava");
+    built().sources[slot.source].data()
 }
 
-/// Podatki vseh vgrajenih in uvoženih pisav (za uvoz SVG).
+/// Uvoz SVG zna iz spremenljive pisave vzeti le privzeti rez (lahko je najtanjši): teh mu ne damo.
+fn fixed(data: &[u8]) -> bool {
+    ttf_parser::Face::parse(data, 0).is_ok_and(|f| !f.is_variable())
+}
+
+/// Podatki nestisnjenih vgrajenih in vseh uvoženih pisav (za uvoz SVG).
 pub(crate) fn all_data() -> Vec<&'static [u8]> {
-    let mut built: Vec<&'static [u8]> = RAW.iter().map(|f| f.3).collect();
-    // spremenljiva pisava je v seznamu večkrat, podatki pa so eni
-    built.dedup_by_key(|d| d.as_ptr());
-    // uvoz SVG zna iz spremenljive pisave vzeti le privzeti rez (lahko je najtanjši): teh mu ne damo
-    built.retain(|d| ttf_parser::Face::parse(d, 0).is_ok_and(|f| !f.is_variable()));
-    built.into_iter().chain(user().iter().map(|u| u.data)).collect()
+    let plain = listed().flat_map(|f| f.files).filter(|f| !f.packed).map(|f| f.data).filter(|d| fixed(d));
+    plain.chain(user().iter().map(|u| u.data)).collect()
 }
 
-fn all() -> &'static Vec<Font> {
-    static FONTS: OnceLock<Vec<Font>> = OnceLock::new();
-    FONTS.get_or_init(|| {
-        RAW.iter()
-            .map(|&(family, weight, italic, data)| {
-                let mut face = rustybuzz::Face::from_slice(data, 0).expect("veljavna pisava");
-                if face.is_variable() {
-                    let tag = ttf_parser::Tag::from_bytes(b"wght");
-                    face.set_variations(&[rustybuzz::Variation { tag, value: f32::from(weight) }]);
-                }
-                Font { family, weight, italic, face }
-            })
-            .collect()
-    })
+/// Podatki stisnjenih vgrajenih pisav, ki jih besedilo (SVG) omenja po imenu.
+pub(crate) fn packed_data_named_in(text: &str) -> Vec<Vec<u8>> {
+    let named = listed().filter(|f| text.contains(f.label));
+    named.flat_map(|f| f.files).filter(|f| f.packed).map(unpack).filter(|d| fixed(d)).collect()
 }
 
 /// Podatki o eni pisavi.
@@ -225,7 +187,7 @@ pub fn register(bytes: Vec<u8>) -> Result<FontInfo, String> {
             return Err(BAD.into());
         }
         let name = family_name(&face).ok_or("Pisava nima zapisanega imena, zato je ni mogoče uporabiti.")?;
-        let name = if RAW.iter().any(|f| f.0 == name) { format!("{name} (uvožena)") } else { name };
+        let name = if is_built_in(&name) { format!("{name} (uvožena)") } else { name };
         (name, face.weight().to_number().clamp(1, 1000), face.is_italic() || face.is_oblique())
     };
     let info = FontInfo { family: family.clone(), weight, italic };
@@ -249,32 +211,35 @@ pub fn register(bytes: Vec<u8>) -> Result<FontInfo, String> {
 
 /// Najprej vgrajene družine, nato uvožene po abecedi; rezi po debelini.
 pub fn families() -> Vec<FamilyInfo> {
-    fn add(out: &mut Vec<FamilyInfo>, f: &Font) {
-        match out.iter_mut().find(|x| x.name == f.family) {
+    static BUILT: LazyLock<Vec<FamilyInfo>> = LazyLock::new(|| {
+        let faces = |name: &str| {
+            let mut faces: Vec<_> = built().family(name).iter().map(|s| (s.weight, s.italic)).collect();
+            faces.sort();
+            faces
+        };
+        listed().map(|f| FamilyInfo { name: f.name.to_string(), faces: faces(f.name) }).collect()
+    });
+    let mut imported: Vec<FamilyInfo> = Vec::new();
+    for f in user().iter().map(|u| u.font) {
+        match imported.iter_mut().find(|x| x.name == f.family) {
             Some(x) => x.faces.push((f.weight, f.italic)),
-            None => out.push(FamilyInfo { name: f.family.to_string(), faces: vec![(f.weight, f.italic)] }),
+            None => imported.push(FamilyInfo { name: f.family.to_string(), faces: vec![(f.weight, f.italic)] }),
         }
     }
-    let (mut out, mut imported) = (Vec::new(), Vec::new());
-    all().iter().for_each(|f| add(&mut out, f));
-    user().iter().for_each(|u| add(&mut imported, u.font));
     imported.sort_by_cached_key(|f| f.name.to_lowercase());
+    imported.iter_mut().for_each(|f| f.faces.sort());
+    let mut out = BUILT.clone();
     out.extend(imported);
-    out.iter_mut().for_each(|f| f.faces.sort());
     out
 }
 
 /// Najbližja pisava: ista družina, če je mogoče isti nagib, najbližja debelina.
 /// Neznana družina pade na Barlow.
 pub fn find(family: &str, weight: u16, italic: bool) -> &'static Font {
-    fn best(fonts: impl Iterator<Item = &'static Font>, family: &str, weight: u16, italic: bool) -> Option<&'static Font> {
-        fonts.filter(|f| f.family == family).min_by_key(|f| {
-            let style = if f.italic == italic { 0 } else { 10_000 };
-            style + (f.weight as i32 - weight as i32).abs()
-        })
-    }
-    best(all().iter(), family, weight, italic)
-        .or_else(|| best(user().iter().map(|u| u.font), family, weight, italic))
-        .or_else(|| best(all().iter(), "barlow", weight, italic))
+    let far = |w: u16, i: bool| (i != italic, w.abs_diff(weight));
+    let of = |name: &str| built().family(name).iter().min_by_key(|s| far(s.weight, s.italic)).map(|s| built().font(s));
+    of(family)
+        .or_else(|| user().iter().map(|u| u.font).filter(|f| f.family == family).min_by_key(|f| far(f.weight, f.italic)))
+        .or_else(|| of("barlow"))
         .expect("vsaj ena pisava v družini")
 }
