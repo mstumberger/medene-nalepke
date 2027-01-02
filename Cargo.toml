@@ -15,6 +15,8 @@ path = "src/main.rs"
 
 [dependencies]
 rustybuzz = "0.20"
+# vgrajene pisave so stisnjene (isti paket že uporablja png)
+flate2 = "1"
 # "text": besedilo v uvoženem SVG postane obrisi (potrebuje pisave vgrajene in iz sistema)
 usvg = { version = "0.45", default-features = false, features = ["text", "system-fonts"] }
 resvg = { version = "0.45", default-features = false, features = ["raster-images"] }

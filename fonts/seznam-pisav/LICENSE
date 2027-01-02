@@ -1,4 +1,4 @@
-Seznam dodanih vgrajenih pisav (vir: uradna zbirka Google Fonts, datoteke nespremenjene).
+Seznam dodanih vgrajenih pisav (vir: uradna zbirka Google Fonts, datoteke nespremenjene; .gz so samo stisnjene).
 Besedilo licence je ob vsaki pisavi v njeni datoteki LICENSE.
 Prvotne pisave (Barlow, Barlow Condensed, Nunito, Rokkitt, JetBrains Mono) so pod SIL OFL 1.1.
 
@@ -260,3 +260,2551 @@ baloo-2
   vir: https://github.com/google/fonts/raw/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf
   licenca: SIL Open Font License 1.1
   SHA-256: d47a6852548059b1db49a1319d06d499d546c3fa2237cf9eee9c43c8abb025c2
+
+advent-pro
+  datoteka: advent-pro/advent-pro-wght.ttf.gz
+  različica: 3.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/adventpro/AdventPro%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b60ab2920b89bdc4b7dadfb282cadac6e03833e7a80844f9eac096359b2b9766
+
+albert-sans
+  datoteka: albert-sans/albert-sans-wght.ttf.gz
+  različica: 1.025
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/albertsans/AlbertSans%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8fe5d4cf5822d7096d4d17ad781c90f97c745ac13a22be619db74966fba45fda
+
+alegreya
+  datoteka: alegreya/alegreya-wght-italic.ttf.gz
+  različica: 2.009
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/alegreya/Alegreya-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): fa915eec76227935dc5fb678953c94b71287c360928013cfdb441dfe52f5a391
+
+alegreya
+  datoteka: alegreya/alegreya-wght.ttf.gz
+  različica: 2.009
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/alegreya/Alegreya%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ba5564634b93a8f8ba57b48cd4f1ae7417d2b4656fbac779028679b00de3cf12
+
+alegreya-sans
+  datoteka: alegreya-sans/alegreya-sans-400-italic.ttf.gz
+  različica: 2.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/alegreyasans/AlegreyaSans-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f49f6f2bdd84df850b25b0f8185d8a051e1d1eb2dd08e2f91b8c7b86d9a9e1a6
+
+alegreya-sans
+  datoteka: alegreya-sans/alegreya-sans-400-normal.ttf.gz
+  različica: 2.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/alegreyasans/AlegreyaSans-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8fab634196007afca839f1e5a6fb300976daff55d8528b590ef032f01b14ea10
+
+alegreya-sans
+  datoteka: alegreya-sans/alegreya-sans-700-italic.ttf.gz
+  različica: 2.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/alegreyasans/AlegreyaSans-BoldItalic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6a5550f0e4c3021e7e2e83ac4814e8c649a0fe20385489ce7609f00802097b4d
+
+alegreya-sans
+  datoteka: alegreya-sans/alegreya-sans-700-normal.ttf.gz
+  različica: 2.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/alegreyasans/AlegreyaSans-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a3055a1893759bdbd7504bb22abc583769e7974c49353176eac0b03792c9fb8e
+
+alegreya-sc
+  datoteka: alegreya-sc/alegreya-sc-400-normal.ttf.gz
+  različica: 2.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/alegreyasc/AlegreyaSC-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5c8fba800b848b851e308dfdfdc573b64135e498db41cbd0b6d78ba9d267d9a1
+
+alegreya-sc
+  datoteka: alegreya-sc/alegreya-sc-700-normal.ttf.gz
+  različica: 2.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/alegreyasc/AlegreyaSC-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3ef96cbf3be7b84d9dff9b1aa1e2ac40eec0cf323ccd0638395cdef9c5a91528
+
+aleo
+  datoteka: aleo/aleo-wght-italic.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/aleo/Aleo-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 9b4c074d9f3e662ef57bbef82efb7b1bb5f757d579c91c4c0b831319221d6f8c
+
+aleo
+  datoteka: aleo/aleo-wght.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/aleo/Aleo%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 62b6cb49b7b087b341f0307ea3bc871a9690d8947691206ab025d149b8f6ed6f
+
+alex-brush
+  datoteka: alex-brush/alex-brush-400-normal.ttf.gz
+  različica: 1.111
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/alexbrush/AlexBrush-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): df702038d8e27797230c77959c139eeea38cac0caf53e19ea5b513d3b0d3362d
+
+allison
+  datoteka: allison/allison-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/allison/Allison-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 990750bc970472808cef2fceaed3424c922e781aee99e57907a68a9932d3a066
+
+allura
+  datoteka: allura/allura-400-normal.ttf.gz
+  različica: 1.110
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/allura/Allura-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 9c142b2e515832c0dfc4ff8b8ea18f40314943bf937b72e2b23c4661bac14cc6
+
+amarante
+  datoteka: amarante/amarante-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/amarante/Amarante-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): de5eb7cc2b13632fe3f9fedbe4dc34571a76758cfb52b71fdace8fc4a7638a2f
+
+annie-use-your-telescope
+  datoteka: annie-use-your-telescope/annie-use-your-telescope-400-normal.ttf.gz
+  različica: 1.003 2001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/annieuseyourtelescope/AnnieUseYourTelescope-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 221b54062adb0df36d4b8f0d2f98aef4f827fc34b974cae2ce232a5e233149b9
+
+anton
+  datoteka: anton/anton-400-normal.ttf.gz
+  različica: 2.116
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/anton/Anton-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab
+
+anton-sc
+  datoteka: anton-sc/anton-sc-400-normal.ttf.gz
+  različica: 2.116
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/antonsc/AntonSC-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a38d04953f7a3878d947381081b2b80c673dec58404878702788a9c81a944bea
+
+antonio
+  datoteka: antonio/antonio-wght.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/antonio/Antonio%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 9e95a2258ecdf3e45c72c5bbea1c4cd350e8f7bebc87c9dba53b29b1890b8903
+
+archivo
+  datoteka: archivo/archivo-wght.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/archivo/Archivo%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053
+
+arizonia
+  datoteka: arizonia/arizonia-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/arizonia/Arizonia-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8df1c10bc15d0aba145d4599c25cafad83db686d2cefa42619f069b6f1bbce62
+
+asap
+  datoteka: asap/asap-wght.ttf.gz
+  različica: 3.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/asap/Asap%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 7bf29bcab72f7d00de600e964a3fc206620050d8448ddd976822378d0fe18028
+
+asap-condensed
+  datoteka: asap-condensed/asap-condensed-400-normal.ttf.gz
+  različica: 3.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/asapcondensed/AsapCondensed-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 297336aba664e16c2c6aadb64a66fb31d63f048eae3d22409492cd2f1b4cdda0
+
+asap-condensed
+  datoteka: asap-condensed/asap-condensed-700-normal.ttf.gz
+  različica: 3.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/asapcondensed/AsapCondensed-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0ed4b4f29a0abed3a5049270f28d8e11c797edc7c0270cc51495c0578622f82a
+
+audiowide
+  datoteka: audiowide/audiowide-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/audiowide/Audiowide-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c7c0f2b0f6fad8c623e31772ce79f94a4edb9321ffce9fce978ea892d20ae730
+
+average
+  datoteka: average/average-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/average/Average-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f9efcc21a222870178c86d2d47d3861a40284d25acd28657554f646f68902e34
+
+bad-script
+  datoteka: bad-script/bad-script-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/badscript/BadScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 40ec737eee65ec4efbc24ae636fa31d7d84d1ccca83ab54cd555edb72cb3eaf0
+
+baloo-paaji-2
+  datoteka: baloo-paaji-2/baloo-paaji-2-wght.ttf.gz
+  različica: 1.700
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/baloopaaji2/BalooPaaji2%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 44f70c760b100c3073e2e1287d4e1e745a96f4e4082e67236882ffa8c773652e
+
+bangers
+  datoteka: bangers/bangers-400-normal.ttf.gz
+  različica: 2.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bangers/Bangers-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824
+
+barlow-semi-condensed
+  datoteka: barlow-semi-condensed/barlow-semi-condensed-400-italic.ttf.gz
+  različica: 1.408
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/barlowsemicondensed/BarlowSemiCondensed-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6ce28204c8a48369f254055fccf1784fe10ec7fcc26f84a300d5165ddfc0cb0a
+
+barlow-semi-condensed
+  datoteka: barlow-semi-condensed/barlow-semi-condensed-400-normal.ttf.gz
+  različica: 1.408
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/barlowsemicondensed/BarlowSemiCondensed-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e8c7242f612b13d026e18a94b63b0fd079e91a3faf009d1b6981dbb5f16d1153
+
+barlow-semi-condensed
+  datoteka: barlow-semi-condensed/barlow-semi-condensed-700-italic.ttf.gz
+  različica: 1.408
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/barlowsemicondensed/BarlowSemiCondensed-BoldItalic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 65270ba022e056074b0b8f4a9e51a03b0df2e10d04700dcd0a792e524a87bced
+
+barlow-semi-condensed
+  datoteka: barlow-semi-condensed/barlow-semi-condensed-700-normal.ttf.gz
+  različica: 1.408
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/barlowsemicondensed/BarlowSemiCondensed-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5bd6757e459a110da81b44532f0f43058e2dab2401688abca84f2fdbde193cbb
+
+bellefair
+  datoteka: bellefair/bellefair-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bellefair/Bellefair-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5c0cd4d526e6dfcb189106af6b5e6ec99a54efb6d458dfd61626ce6dc0f03026
+
+belleza
+  datoteka: belleza/belleza-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/belleza/Belleza-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a88eb0fdf4e78687a40d3478e1c90d4d3079e8c0d7d3a2452488a3ba805bff1d
+
+benchnine
+  datoteka: benchnine/benchnine-400-normal.ttf.gz
+  različica: 1
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/benchnine/BenchNine-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): abc1e1dfcfcf8fecf322d85bd461f308a68d313ab2a82f4f192d9580a82bb0d7
+
+benchnine
+  datoteka: benchnine/benchnine-700-normal.ttf.gz
+  različica: 1
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/benchnine/BenchNine-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5d3c445184569f424ed6d434cad16bdda130c5a395f79e2674f447cd5495cb97
+
+berkshire-swash
+  datoteka: berkshire-swash/berkshire-swash-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/berkshireswash/BerkshireSwash-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f0c80837dc6f32b89b10894a7e39295db4a00ab697cada682a3f5942c342fe00
+
+bevan
+  datoteka: bevan/bevan-400-normal.ttf.gz
+  različica: 2.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bevan/Bevan-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8d16c0920330f1def84e342ce70626c27fbf179b4294e6391b19301ff5873469
+
+big-shoulders-display
+  datoteka: big-shoulders-display/big-shoulders-display-wght.ttf.gz
+  različica: 2.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bigshouldersdisplay/BigShouldersDisplay%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 60e208dc276a1c35fc5b62e94f9fb959c40c11783a9eb7548175c14b1fbeb720
+
+bigelow-rules
+  datoteka: bigelow-rules/bigelow-rules-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bigelowrules/BigelowRules-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b6cef7ba51c1fbca920b531a39ac2c348023b5b9e4d35d1bca43ec801eeb5fcb
+
+birthstone
+  datoteka: birthstone/birthstone-400-normal.ttf.gz
+  različica: 1.013
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/birthstone/Birthstone-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): cd04bb37f03d2e8caebaee2f26b09d3244bab7810fa348d8acb2e6a5228d8783
+
+black-ops-one
+  datoteka: black-ops-one/black-ops-one-400-normal.ttf.gz
+  različica: 1.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/blackopsone/BlackOpsOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 282a825b5f294377387e3969f765408157dbea8da0f5d0aae68c6bc704b145b3
+
+bodoni-moda
+  datoteka: bodoni-moda/bodoni-moda-wght-italic.ttf.gz
+  različica: 2.005
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bodonimoda/BodoniModa-Italic%5Bopsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): dfff1619f8f6871c6372f8855b67211f9a73b4e93d45aca868cd8f46a48622de
+
+bodoni-moda
+  datoteka: bodoni-moda/bodoni-moda-wght.ttf.gz
+  različica: 2.005
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bodonimoda/BodoniModa%5Bopsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 550f5e34ee0a828d7941b1fe9bc58b34e5260d3f33a61532e6d0a0114e79a5cf
+
+bonheur-royale
+  datoteka: bonheur-royale/bonheur-royale-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bonheurroyale/BonheurRoyale-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c37f2847c2d726e254762afe26354ed6d9b9ac88caa4c3473a89eef359fd2878
+
+bree-serif
+  datoteka: bree-serif/bree-serif-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/breeserif/BreeSerif-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): fd080582d70112ef479ba4ddd72407f9a4fcbcec4caa7d29de259b13eeb5f431
+
+bricolage-grotesque
+  datoteka: bricolage-grotesque/bricolage-grotesque-wght.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 413e7357809ddd12fd80a96a8a396de0e401638d4acd3cb3e37532f0472ac682
+
+brygada-1918
+  datoteka: brygada-1918/brygada-1918-wght.ttf.gz
+  različica: 3.006
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/brygada1918/Brygada1918%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 93a23e7c6de5e2c54410116abceed294a05b71aa03af52fbaa92c2cc79003d4d
+
+buenard
+  datoteka: buenard/buenard-wght.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/buenard/Buenard%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 275f9307353c7502ce7553cbd09ab7c80c73dd2da854728df18d796f9455beb9
+
+bungee
+  datoteka: bungee/bungee-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bungee/Bungee-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c4f5361ce120af3e6b9156d0bf379fa19cda2ea0cd18ac01fd99596c6bf66e3f
+
+bungee-inline
+  datoteka: bungee-inline/bungee-inline-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bungeeinline/BungeeInline-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5a07361627376971fa195e8500ec0fc5e0daf7df2f94ba8eb30d1b10ed7e0375
+
+bungee-shade
+  datoteka: bungee-shade/bungee-shade-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bungeeshade/BungeeShade-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 665c626082682b462f4e696308eafa7071c114da8f8ff3fb73a289c7ff7df482
+
+cabin
+  datoteka: cabin/cabin-wght-italic.ttf.gz
+  različica: 3.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cabin/Cabin-Italic%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f033cc4391bdcbb674169c997e3cafbf3417b1fd790a1d9bd31eafa0ca8afea4
+
+cabin
+  datoteka: cabin/cabin-wght.ttf.gz
+  različica: 3.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cabin/Cabin%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a16576e6cec01cf994c46838ed1c17ffdb62cf6da8430edfbcb011f57dd62457
+
+cabin-condensed
+  datoteka: cabin-condensed/cabin-condensed-400-normal.ttf.gz
+  različica: 2.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cabincondensed/CabinCondensed-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): d3ad2ca1872bc3a8664ba913314b2f85fef015d0a7cb3007a7ca6420b84e574d
+
+cabin-condensed
+  datoteka: cabin-condensed/cabin-condensed-700-normal.ttf.gz
+  različica: 2.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cabincondensed/CabinCondensed-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 55c7759cde62445fe60d36df812f83ad2f720929628040f2a036e1e8c6e48671
+
+calistoga
+  datoteka: calistoga/calistoga-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/calistoga/Calistoga-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 85a5accb2453368357d432fd0edf4701545cac7551946711c06085677fd1399f
+
+cantata-one
+  datoteka: cantata-one/cantata-one-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cantataone/CantataOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e12df35ae88a3e0898422110301e0b7ff4c54a4c129b92077ae7f456f45ba3db
+
+carattere
+  datoteka: carattere/carattere-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/carattere/Carattere-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2ee075b50a75aeaea0d976d916b535fbcd423a684e97fe8536fd8f9efe905ae6
+
+castoro
+  datoteka: castoro/castoro-wght-italic.ttf.gz
+  različica: 3.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/castoro/Castoro-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c1c0e8a708373f46285058a03594c67ccbf3af9c23c329957270153cdbb4b70a
+
+castoro
+  datoteka: castoro/castoro-wght.ttf.gz
+  različica: 3.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/castoro/Castoro%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0039f7e09796212bf682e48872d94d82f5a672a79f61c46b4f2d78717af494a7
+
+caveat-brush
+  datoteka: caveat-brush/caveat-brush-400-normal.ttf.gz
+  različica: 1.096
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/caveatbrush/CaveatBrush-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e565bd7bffd895ca64f8d1cb77c816b9b38d9c010246386a07c9648592f6f282
+
+charm
+  datoteka: charm/charm-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/charm/Charm-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): daae102e411243377016dbeb8cb9d53087d13074064fe79658afa966a9ac330e
+
+charm
+  datoteka: charm/charm-700-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/charm/Charm-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6e1fa92fda7ab74fcce8ed5d7a9de10a0fb43d777590e8ef9f6931da6e932481
+
+chonburi
+  datoteka: chonburi/chonburi-400-normal.ttf.gz
+  različica: 1.000g
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/chonburi/Chonburi-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): aa0dac4df08af10785ba1dc10121492227f8e4288f0a23d11dd1d1f5a7f6ebfa
+
+cinzel
+  datoteka: cinzel/cinzel-wght.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cinzel/Cinzel%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f4d83d34d1f6c741193e4acf4b3dff9531e5a67b6aa65228d00a7db72a4e0f34
+
+cinzel-decorative
+  datoteka: cinzel-decorative/cinzel-decorative-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cinzeldecorative/CinzelDecorative-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5b862be329103ad287a10f0a53e27a40e8cc519999253f1a0223e2dc330b10b8
+
+cinzel-decorative
+  datoteka: cinzel-decorative/cinzel-decorative-700-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cinzeldecorative/CinzelDecorative-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e854e68a388aa50d742a4415c1ae5c17a617ef7956c95a70021d0a4a44f20518
+
+clicker-script
+  datoteka: clicker-script/clicker-script-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/clickerscript/ClickerScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0221d4376fc0a25795a32d7e309798b6693b56f65c5851f92529043b230a9117
+
+comfortaa
+  datoteka: comfortaa/comfortaa-wght.ttf.gz
+  različica: 3.105
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/comfortaa/Comfortaa%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0fc3f45dc48b614db9c39181502544b37217ecbf8bee2fb35886992bc96c5bd3
+
+comforter
+  datoteka: comforter/comforter-400-normal.ttf.gz
+  različica: 1.013
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/comforter/Comforter-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2852da85b2fbfd37ccd87387f3578a251cb9a8814fbab22c4487f792936a2267
+
+comic-neue
+  datoteka: comic-neue/comic-neue-400-normal.ttf.gz
+  različica: 2.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/comicneue/ComicNeue-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a0ee5a37c8b27c4db0700137d928598b1e23b0089e1546a8961909176b779360
+
+comic-neue
+  datoteka: comic-neue/comic-neue-700-normal.ttf.gz
+  različica: 2.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/comicneue/ComicNeue-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3e7e5fccfd7e0788f317b43312151c1bd5cf058c9697a8d83eac3939050bd61e
+
+corinthia
+  datoteka: corinthia/corinthia-400-normal.ttf.gz
+  različica: 1.013
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/corinthia/Corinthia-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ee2adb172a41a52c5f6b7de6de5953bf8e9e6bdfa5bc641fdddbdf4c737fc98e
+
+corinthia
+  datoteka: corinthia/corinthia-700-normal.ttf.gz
+  različica: 1.013
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/corinthia/Corinthia-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 86c58bf8f6a7160f9914160fb3c8dfbf75d5b145dd0ab943a0b82913836516f9
+
+cormorant-upright
+  datoteka: cormorant-upright/cormorant-upright-400-normal.ttf.gz
+  različica: 3.302
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cormorantupright/CormorantUpright-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 69d6fea133a07cfdeae0e928141822317dc5a4521e568af32dc4edc7456bc1d5
+
+cormorant-upright
+  datoteka: cormorant-upright/cormorant-upright-700-normal.ttf.gz
+  različica: 3.302
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cormorantupright/CormorantUpright-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4b691441a35a78ec69490c046596f3b326235e3a3f88a56d3b288b4f2844aa6f
+
+courgette
+  datoteka: courgette/courgette-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/courgette/Courgette-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 099739d22e66ee2b80656bba63847f9ed419ad7e3969ba2c1d3c437c0d08f3e3
+
+coustard
+  datoteka: coustard/coustard-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/coustard/Coustard-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 71f251444fc70fc98adb011cdf8d8c64ecc7ae5d57fc04f59d8ebb1cfc16460c
+
+crete-round
+  datoteka: crete-round/crete-round-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/creteround/CreteRound-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2b06ee75c35806b9fab35e054fbb97af98fb6b2419c6105697351dc1a2b306c8
+
+crimson-pro
+  datoteka: crimson-pro/crimson-pro-wght-italic.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/crimsonpro/CrimsonPro-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a74dc11dcf2fbb1452064e42395a40a907ca630b49cff86012223785e52b2559
+
+crimson-pro
+  datoteka: crimson-pro/crimson-pro-wght.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/crimsonpro/CrimsonPro%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 16aa9fb7300a93637da51fac03a071b2ff08b6bbf65f99c794c25f040b58af6a
+
+crimson-text
+  datoteka: crimson-text/crimson-text-400-italic.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/crimsontext/CrimsonText-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4ed1699ac7c64e8b3d33f6bb8323c3d7206b0d7bacb9ee2d65c697e6014d29de
+
+crimson-text
+  datoteka: crimson-text/crimson-text-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/crimsontext/CrimsonText-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 48e6c5d5ad1d01599d374ecb817e15890d1feb3b8a3a88e527d44c90389e1f06
+
+crimson-text
+  datoteka: crimson-text/crimson-text-700-italic.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/crimsontext/CrimsonText-BoldItalic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 467013e913e46304760461c46661c994b2aa1769e3fbd31371026300315181b4
+
+crimson-text
+  datoteka: crimson-text/crimson-text-700-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/crimsontext/CrimsonText-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a3a0765fc5e8d0b49b540a23aefe0184887dd79f06a0bdf4db7035cea6befa93
+
+cutive
+  datoteka: cutive/cutive-400-normal.ttf.gz
+  različica: 1.110
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cutive/Cutive-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8f0eb3280328c0051bbe725ce9d68c9117484b769cf68dbacec4343ae92ee031
+
+cutive-mono
+  datoteka: cutive-mono/cutive-mono-400-normal.ttf.gz
+  različica: 1.110
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cutivemono/CutiveMono-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 96a36a00079058684982f61ee334323f8b501d7b68dcecd6049a4f9177e3a62c
+
+damion
+  datoteka: damion/damion-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/damion/Damion-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a51fd6c3c517feb9924b98139c2e902a7317caee52c22a2ec9682973969562bf
+
+didact-gothic
+  datoteka: didact-gothic/didact-gothic-400-normal.ttf.gz
+  različica: 2.101
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/didactgothic/DidactGothic-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b98f9e091b6337a86f4e0f69c94c31905e1e287782853f472e176b4e28d3f81f
+
+dm-sans
+  datoteka: dm-sans/dm-sans-wght-italic.ttf.gz
+  različica: 4.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/dmsans/DMSans-Italic%5Bopsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 22259c0cc8237221b80f44c76ba8d36e6bce3cda72779f5b2773643d499720ae
+
+dm-sans
+  datoteka: dm-sans/dm-sans-wght.ttf.gz
+  različica: 4.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d
+
+dm-serif-display
+  datoteka: dm-serif-display/dm-serif-display-400-italic.ttf.gz
+  različica: 5.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/dmserifdisplay/DMSerifDisplay-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): df74c0ac387baeaeb0fe4f2324e1668e6a3ed8c09cd9796fe162c71753e19e45
+
+dm-serif-display
+  datoteka: dm-serif-display/dm-serif-display-400-normal.ttf.gz
+  različica: 5.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616
+
+dm-serif-text
+  datoteka: dm-serif-text/dm-serif-text-400-italic.ttf.gz
+  različica: 5.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/dmseriftext/DMSerifText-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): d016b81df5cd7462188a0ba11dc343ce2897dffa39fb1fcff0fef0bb7684364e
+
+dm-serif-text
+  datoteka: dm-serif-text/dm-serif-text-400-normal.ttf.gz
+  različica: 5.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/dmseriftext/DMSerifText-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 94b5fa7bac0f406cb3149512037f37ea21b55cecd732c3fd3a076260441399cd
+
+domine
+  datoteka: domine/domine-wght.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/domine/Domine%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c63552cb60c658e90c1da3e83f9e7cf203562c39cdbf5a78ba9df62d8e7a1ed7
+
+dosis
+  datoteka: dosis/dosis-wght.ttf.gz
+  različica: 3.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/dosis/Dosis%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b2238eef0b3464904fed097ef274c704bc63d21407369b7d7a5be7b0821a0e82
+
+dynalight
+  datoteka: dynalight/dynalight-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/dynalight/Dynalight-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 360da5d767b48c849d06a608a4605d53c32a49fde127603aa83b096b6b43d0f1
+
+eagle-lake
+  datoteka: eagle-lake/eagle-lake-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/eaglelake/EagleLake-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 53a4e929c9ea3584f2432157fd549c7604e6be7e6c4b39873f34fae7f6823928
+
+encode-sans
+  datoteka: encode-sans/encode-sans-wght.ttf.gz
+  različica: 3.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/encodesans/EncodeSans%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 7735320abb63a1022d086c938872dae32754db733ecd4dcd402f2a445cbeb43f
+
+engagement
+  datoteka: engagement/engagement-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/engagement/Engagement-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0bfb666005c0f37e9c51265ca5dff812b2fc4929ed324f359caa92f80c25e01a
+
+enriqueta
+  datoteka: enriqueta/enriqueta-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/enriqueta/Enriqueta-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5e3aca4c6daf22188a92717b7ed53221519daa96b7f85117601ebf1890686716
+
+enriqueta
+  datoteka: enriqueta/enriqueta-700-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/enriqueta/Enriqueta-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): bb453797b5e353990c4569994754c2496640f427331c9f33b51414ed56777412
+
+ephesis
+  datoteka: ephesis/ephesis-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ephesis/Ephesis-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8fb4729a918f992a37ab45f1466783c78ea8caa77a7b0e69545322e1dbe9c5f9
+
+epilogue
+  datoteka: epilogue/epilogue-wght.ttf.gz
+  različica: 2.112
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/epilogue/Epilogue%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 012f651b45f47c10c7714cb7e3f2f7d9ccb7f235a2cc72c6b273ddc735705c67
+
+exo-2
+  datoteka: exo-2/exo-2-wght.ttf.gz
+  različica: 2.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/exo2/Exo2%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5
+
+fanwood-text
+  datoteka: fanwood-text/fanwood-text-400-normal.ttf.gz
+  različica: 1.101
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/fanwoodtext/FanwoodText-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 98aa9cbf5c5ece368501d188b1565ae3e7f6c9970ee3823769b8e67219dc33c2
+
+figtree
+  datoteka: figtree/figtree-wght-italic.ttf.gz
+  različica: 2.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/figtree/Figtree-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 94dec1f18b9275d69e8b4a91b6514bdc18199048347e1c36e1285b11b0b87653
+
+figtree
+  datoteka: figtree/figtree-wght.ttf.gz
+  različica: 2.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/figtree/Figtree%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714
+
+fira-sans
+  datoteka: fira-sans/fira-sans-400-normal.ttf.gz
+  različica: 4.203
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/firasans/FiraSans-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c29556a2719bf613ef3d5e070e40d903a8965d9c081beca1375dc1e6e0f93c23
+
+fira-sans
+  datoteka: fira-sans/fira-sans-700-normal.ttf.gz
+  različica: 4.203
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/firasans/FiraSans-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a4d8e149ecdd4874a0726eb0af894488b3b31c423d6b0017c8f415ed1b795b45
+
+fira-sans-condensed
+  datoteka: fira-sans-condensed/fira-sans-condensed-400-normal.ttf.gz
+  različica: 4.203
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/firasanscondensed/FiraSansCondensed-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c67609f14fc9d328442bfffcc31988b0f76e5575cf460fcc1f3dd8e4912fe257
+
+fira-sans-condensed
+  datoteka: fira-sans-condensed/fira-sans-condensed-700-normal.ttf.gz
+  različica: 4.203
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/firasanscondensed/FiraSansCondensed-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b9371052e58ec5b709153dd0fffc60b5205b4d3435cf957c2522705b31b0dbcc
+
+fjalla-one
+  datoteka: fjalla-one/fjalla-one-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/fjallaone/FjallaOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ce3b299625abe3c76f8acd235b57b3e07ac6ee2d550e106a4b4e4d60095ae2ba
+
+fondamento
+  datoteka: fondamento/fondamento-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/fondamento/Fondamento-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ee03a7ccb3b7cdf3cd095d0cc34f9e70c16b1779cbc7c466bf9077323a6ea764
+
+forum
+  datoteka: forum/forum-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/forum/Forum-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5c9fbe9c4ce76d0269f5088d921d57e58082fd9c28433eacb6de95baf938adf8
+
+fraunces
+  datoteka: fraunces/fraunces-wght-italic.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/fraunces/Fraunces-Italic%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b24448c43702fac4ee856781d461a0dfba8d8e594b6e8e190234b75fed2c0e01
+
+fraunces
+  datoteka: fraunces/fraunces-wght.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb
+
+gantari
+  datoteka: gantari/gantari-wght.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gantari/Gantari%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 16b83edd620efd401c7855ebb96694718c29f55f4198913dfad4791591796e71
+
+gelasio
+  datoteka: gelasio/gelasio-wght-italic.ttf.gz
+  različica: 1.008
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gelasio/Gelasio-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 52559e845a4d33514e5f93bb9ae7dbeae1894a53f2c565a15f18af40cd337c09
+
+gelasio
+  datoteka: gelasio/gelasio-wght.ttf.gz
+  različica: 1.008
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gelasio/Gelasio%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4daecea457258c9ebeb8bc99ed3fd24353618bfad3ea4b93fa0b5d0468fc04e4
+
+gilda-display
+  datoteka: gilda-display/gilda-display-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gildadisplay/GildaDisplay-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8ca5475692552cd4f149bcd00099c098453c39b8541f4abe2192f84ad17a7aa0
+
+glass-antiqua
+  datoteka: glass-antiqua/glass-antiqua-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/glassantiqua/GlassAntiqua-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): af93faedd95bd2ea55fd6f6ca62136933b641497693f15b19fc3642d54b5b44e
+
+gloock
+  datoteka: gloock/gloock-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gloock/Gloock-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c3a67e0212f7da01764796ae721cb9bab3e122d142354f97cf9c63fb763e6d77
+
+gloria-hallelujah
+  datoteka: gloria-hallelujah/gloria-hallelujah-400-normal.ttf.gz
+  različica: 1.004 2010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gloriahallelujah/GloriaHallelujah.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): eb59f2762ce8785a292bebb2af3b3e6aa21454913d791f5f25441d1d57ead9fc
+
+grand-hotel
+  datoteka: grand-hotel/grand-hotel-400-normal.ttf.gz
+  različica: 001.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/grandhotel/GrandHotel-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ec7ae65d49c936cb5ed32534ab74dbd40c56733de5145ac3aae9da362e02b50f
+
+grandstander
+  datoteka: grandstander/grandstander-wght.ttf.gz
+  različica: 1.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/grandstander/Grandstander%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): fbc7d1d934e6aa7842f7e8420cd833eca9eb123d61880075eec68751369e2f13
+
+grechen-fuemen
+  datoteka: grechen-fuemen/grechen-fuemen-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/grechenfuemen/GrechenFuemen-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0048d2ccb3f58ce8994804be5764e074771977f4add2f3dd12dfe9a658f1adc0
+
+grenze-gotisch
+  datoteka: grenze-gotisch/grenze-gotisch-wght.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/grenzegotisch/GrenzeGotisch%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 701b299d8dc002a2b4bea2ff0f1272c0e4081a2835914354804565c410d0c637
+
+hanken-grotesk
+  datoteka: hanken-grotesk/hanken-grotesk-wght.ttf.gz
+  različica: 3.013
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/hankengrotesk/HankenGrotesk%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 813b3f8fa0965405669a89b38e51bbefd95eef6b8e20d1cb2d8c10cce062662f
+
+holtwood-one-sc
+  datoteka: holtwood-one-sc/holtwood-one-sc-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/holtwoodonesc/HoltwoodOneSC-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 17c8ed01cc4557554749f9435798a7d18afbc97fd0c866405edd38a40470d96c
+
+hurricane
+  datoteka: hurricane/hurricane-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/hurricane/Hurricane-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5ea86b562ca5c2b1893c233367cde1aee0d677bb6d30af9c3f699c270880da13
+
+ibarra-real-nova
+  datoteka: ibarra-real-nova/ibarra-real-nova-wght.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibarrarealnova/IbarraRealNova%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c627ab48daf6544099014b4c5c7faa4e3b993ef5ec77709c89dd37efd4107ddd
+
+ibm-plex-mono
+  datoteka: ibm-plex-mono/ibm-plex-mono-400-normal.ttf.gz
+  različica: 2.3
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono/IBMPlexMono-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46
+
+ibm-plex-mono
+  datoteka: ibm-plex-mono/ibm-plex-mono-700-normal.ttf.gz
+  različica: 2.3
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono/IBMPlexMono-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ac27abd6450a64dd94467580a02fe6235156d5b92f2926ebbc8e7489df64e0be
+
+ibm-plex-sans
+  datoteka: ibm-plex-sans/ibm-plex-sans-wght-italic.ttf.gz
+  različica: 3.201
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexsans/IBMPlexSans-Italic%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0b94c5e981993764db32bf9c610ecc60cbd34ad77ec2f10ba03c64ab75124d8e
+
+ibm-plex-sans
+  datoteka: ibm-plex-sans/ibm-plex-sans-wght.ttf.gz
+  različica: 3.201
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexsans/IBMPlexSans%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3
+
+ibm-plex-sans-condensed
+  datoteka: ibm-plex-sans-condensed/ibm-plex-sans-condensed-400-normal.ttf.gz
+  različica: 1.3
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexsanscondensed/IBMPlexSansCondensed-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e7437c072eef2ef592ae6f2beb0000446287385907abb57ac1cf07bcbaa2aa33
+
+ibm-plex-sans-condensed
+  datoteka: ibm-plex-sans-condensed/ibm-plex-sans-condensed-700-normal.ttf.gz
+  različica: 1.3
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexsanscondensed/IBMPlexSansCondensed-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b65492d86cdd5cd9d43d2671b55d5d36fec36859fc8b08bc6aba78e441d6c849
+
+ibm-plex-serif
+  datoteka: ibm-plex-serif/ibm-plex-serif-400-italic.ttf.gz
+  različica: 2.6
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexserif/IBMPlexSerif-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4b75b38be4673527231f49c48818d090c913d5042dd5c747b525bf6185d29ecb
+
+ibm-plex-serif
+  datoteka: ibm-plex-serif/ibm-plex-serif-400-normal.ttf.gz
+  različica: 2.6
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexserif/IBMPlexSerif-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e882efa9c41949a528ac2369079ec5ef050c1c996bbd0bacce3c3326d44cf80d
+
+ibm-plex-serif
+  datoteka: ibm-plex-serif/ibm-plex-serif-700-italic.ttf.gz
+  različica: 2.6
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexserif/IBMPlexSerif-BoldItalic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2a32b76ac19c1942bf5942dbbd2a1566e5f1ae9833e421ebcf36d3522715e153
+
+ibm-plex-serif
+  datoteka: ibm-plex-serif/ibm-plex-serif-700-normal.ttf.gz
+  različica: 2.6
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexserif/IBMPlexSerif-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 534c02c295999dd86e770457ece1d43db0de9256dd98bf741426f63ae904209e
+
+im-fell-double-pica
+  datoteka: im-fell-double-pica/im-fell-double-pica-400-normal.ttf.gz
+  različica: 3.00
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/imfelldoublepica/IMFELLDoublePica-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 481afa82a0060b3649668fa629455caeea407864d4c1f6d815380866c504df07
+
+im-fell-dw-pica-sc
+  datoteka: im-fell-dw-pica-sc/im-fell-dw-pica-sc-400-normal.ttf.gz
+  različica: 3.00
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/imfelldwpicasc/IMFePIsc28P.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 7fc01c056b20956bf2e84375340a6274332b67f7845cbbb479fe0b90b41f845d
+
+im-fell-english-sc
+  datoteka: im-fell-english-sc/im-fell-english-sc-400-normal.ttf.gz
+  različica: 3.00
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/imfellenglishsc/IMFeENsc28P.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 102324fb5434bb5da7963533426b0ad44c85bbc9e7755067535c9d11464a176b
+
+imperial-script
+  datoteka: imperial-script/imperial-script-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/imperialscript/ImperialScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): fa040ae596cde82559c3bcf056ac216a94efa904b848382ab85740d38df4bab7
+
+inconsolata
+  datoteka: inconsolata/inconsolata-wght.ttf.gz
+  različica: 3.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inconsolata/Inconsolata%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb
+
+indie-flower
+  datoteka: indie-flower/indie-flower-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/indieflower/IndieFlower-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ccc94b22b156e9c5dfe50fd051f01b097600b252c24473e624bb43a143140a94
+
+ingrid-darling
+  datoteka: ingrid-darling/ingrid-darling-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ingriddarling/IngridDarling-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f08b43438d6dc7742a9c0434e7199e01272a2c1b2b135c9a886f6517c9e5ae4f
+
+instrument-sans
+  datoteka: instrument-sans/instrument-sans-wght.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1
+
+instrument-serif
+  datoteka: instrument-serif/instrument-serif-400-italic.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/instrumentserif/InstrumentSerif-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 08939b8bdf534afec24ae0ef5e03f948940cd9a8fe08e7fecbad040e62327385
+
+instrument-serif
+  datoteka: instrument-serif/instrument-serif-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/instrumentserif/InstrumentSerif-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 498efd461f6ddfcb7a111bf9a565709d2085d48201d501ead960d93e84ffbb88
+
+inter
+  datoteka: inter/inter-wght.ttf.gz
+  različica: 4.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031
+
+italianno
+  datoteka: italianno/italianno-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/italianno/Italianno-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f6ae96dea0da46c73370eb0575848ab0eda190315bdfda3f5b252bba3dc9173c
+
+jim-nightshade
+  datoteka: jim-nightshade/jim-nightshade-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/jimnightshade/JimNightshade-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ad49a9f652cb1d7ce711d7ccdfb5922e3961f871705e88fb0e5d033e0e707103
+
+josefin-sans
+  datoteka: josefin-sans/josefin-sans-wght-italic.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/josefinsans/JosefinSans-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c22b42ca690be7ea07d04415ac70b48603dff88e854738cba4bd87027b905ef1
+
+josefin-sans
+  datoteka: josefin-sans/josefin-sans-wght.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/josefinsans/JosefinSans%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 9255abdb5f393bc51e101abbd07a716a977fd3e15472b1b84b260f426a342bfd
+
+jost
+  datoteka: jost/jost-wght-italic.ttf.gz
+  različica: 3.710
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/jost/Jost-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 15a6f7e3e11f9e8e338a583a6fe03e8f6b1d9ce877efa3fe579282b6c1cb15fe
+
+jost
+  datoteka: jost/jost-wght.ttf.gz
+  različica: 3.710
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/jost/Jost%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6343b70971000b04c5d401c96ae08ce371086135e999d5e1e1413039c0213076
+
+judson
+  datoteka: judson/judson-400-normal.ttf.gz
+  različica: 20110429
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/judson/Judson-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 73790bf79197e5bbf24178df3841ff27fb2fca05dd1f17fc1046e4bbe16caf95
+
+judson
+  datoteka: judson/judson-700-normal.ttf.gz
+  različica: 20110429
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/judson/Judson-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 07e77390c353d7e4e69862b91e0a79f6774b19d1602b5f4a504ed15ef6f1023c
+
+julee
+  datoteka: julee/julee-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/julee/Julee-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 1a895f51fbe0e37f059b1c07030068a2ccbadef8f81970cd346b967bb0b57eb1
+
+just-another-hand
+  datoteka: just-another-hand/just-another-hand-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/justanotherhand/JustAnotherHand-Regular.ttf
+  licenca: Apache License 2.0
+  SHA-256 (razširjena datoteka .ttf): f1cd102ebacdb6388c879c9d481d63908ee0d5939a301415a78cdfdc752f79ea
+
+karla
+  datoteka: karla/karla-wght-italic.ttf.gz
+  različica: 2.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/karla/Karla-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 98c02551288197a43d9c7e62c105f4b6f283a57f0f06d623313ea32d5c701977
+
+karla
+  datoteka: karla/karla-wght.ttf.gz
+  različica: 2.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/karla/Karla%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ed3ca4cd9bdd899c543927c30bf5ff50706b24b3f2b7328e64b25f7d2a9d23dc
+
+kaushan-script
+  datoteka: kaushan-script/kaushan-script-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/kaushanscript/KaushanScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6d8d379d9bba98178bee476d68114c8f83812c18005ecccf679e70f60e03d8f6
+
+kelly-slab
+  datoteka: kelly-slab/kelly-slab-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/kellyslab/KellySlab-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): cbf98bddb534c52d2f1150aed233c53e5e3a7966b7be1ab860550c23f9930c27
+
+kodchasan
+  datoteka: kodchasan/kodchasan-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/kodchasan/Kodchasan-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 14c3507f90ad8a0f9de5ebb53997ec8111416a06983ab1d9d83a58427808f6f7
+
+kodchasan
+  datoteka: kodchasan/kodchasan-700-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/kodchasan/Kodchasan-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2cd93da17fb98eea83461cde3b4fd99f0bc33c7a3df7a5c8d668d64bd1c6f223
+
+kreon
+  datoteka: kreon/kreon-wght.ttf.gz
+  različica: 2.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/kreon/Kreon%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3fdb29ba16fe1907747c40b4706d3b8f91a9e95171609194bc10cbd16d982943
+
+krona-one
+  datoteka: krona-one/krona-one-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/kronaone/KronaOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 273463916f96a4707e697e3013d955cde8154b4e6d635a55132e7a12f276534c
+
+kumbh-sans
+  datoteka: kumbh-sans/kumbh-sans-wght.ttf.gz
+  različica: 1.005
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/kumbhsans/KumbhSans%5BYOPQ%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f29b8814e682a1524c1b6cad866700c844c287c2df1f6d362dcaec4cc75dadf9
+
+kurale
+  datoteka: kurale/kurale-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/kurale/Kurale-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6055aaca6870ca64210dd81fa47f8bb71595a9c8fbe570351ed45a15f1a0820d
+
+lato
+  datoteka: lato/lato-400-italic.ttf.gz
+  različica: 2.015
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/lato/Lato-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786
+
+lato
+  datoteka: lato/lato-400-normal.ttf.gz
+  različica: 2.015
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/lato/Lato-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251
+
+lato
+  datoteka: lato/lato-700-italic.ttf.gz
+  različica: 2.015
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/lato/Lato-BoldItalic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8
+
+lato
+  datoteka: lato/lato-700-normal.ttf.gz
+  različica: 2.015
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/lato/Lato-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1
+
+lavishly-yours
+  datoteka: lavishly-yours/lavishly-yours-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/lavishlyyours/LavishlyYours-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4a07a5002a4f852952818eebdcf008e48ea7d537541cc8ff7eb842088842313e
+
+league-gothic
+  datoteka: league-gothic/league-gothic-400-normal.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/leaguegothic/LeagueGothic%5Bwdth%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3b0e998c9a0034222394ffecdd383e6948259ad037b95555b139a217629ce1d0
+
+league-spartan
+  datoteka: league-spartan/league-spartan-wght.ttf.gz
+  različica: 2.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/leaguespartan/LeagueSpartan%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2dbb6290b39ab7c48a40b18f74ca59ef48a69a015c3ea0542703f0c6ce51d617
+
+lexend
+  datoteka: lexend/lexend-wght.ttf.gz
+  različica: 1.007
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/lexend/Lexend%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3add53e641fbc81da64da4bb254285e2831b52b029527bc0714e2b9610832ee6
+
+libre-bodoni
+  datoteka: libre-bodoni/libre-bodoni-wght-italic.ttf.gz
+  različica: 2.005
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/librebodoni/LibreBodoni-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6a9b0c88764dcf6c094653e3c28da045fcebca48734254afdcbfec46b9ab4fcd
+
+libre-bodoni
+  datoteka: libre-bodoni/libre-bodoni-wght.ttf.gz
+  različica: 2.005
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/librebodoni/LibreBodoni%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0d543665bd869819ffd7d46608804e245497ba835960832d44be89e561b0c717
+
+libre-caslon-display
+  datoteka: libre-caslon-display/libre-caslon-display-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/librecaslondisplay/LibreCaslonDisplay-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2340c497181e9446fcbb235e1c3780558dc62879ffe0ef47906d3f7f35cf5f35
+
+libre-caslon-text
+  datoteka: libre-caslon-text/libre-caslon-text-wght-italic.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/librecaslontext/LibreCaslonText-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 60ca1a3aade61c8c381800ca85b9b2f0fb341d89ebe065e12cd6ec2ee2e53e54
+
+libre-caslon-text
+  datoteka: libre-caslon-text/libre-caslon-text-wght.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/librecaslontext/LibreCaslonText%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c11809dbfd5445886293d89b32bfc2584075c80e77750cf1c284113e36b8b3f4
+
+libre-franklin
+  datoteka: libre-franklin/libre-franklin-wght-italic.ttf.gz
+  različica: 3.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/librefranklin/LibreFranklin-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b8d2f40203bd4d90fe3e805953d9b79d62a6486db756d984b0d8ef4435b367ba
+
+libre-franklin
+  datoteka: libre-franklin/libre-franklin-wght.ttf.gz
+  različica: 3.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/librefranklin/LibreFranklin%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2329f394b10ed1c71107df20fddc11e2bb1b68c1ecbb385f975b36fd64a971f8
+
+licorice
+  datoteka: licorice/licorice-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/licorice/Licorice-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c72d8cb2f56e6995b3682d8620e2d602bacf78b67121cdfbface9acc422750d8
+
+limelight
+  datoteka: limelight/limelight-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/limelight/Limelight-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f5bf8a9159adfc5b9c756c85d812a4fd1299b8916fefdf39ad4b24ade6d8d0cf
+
+livvic
+  datoteka: livvic/livvic-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/livvic/Livvic-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 778e7577cf8ed8f0a97eb657bbf4d4f05bc0c6e8eb0ac8458f25a0eaa6ca16e8
+
+livvic
+  datoteka: livvic/livvic-700-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/livvic/Livvic-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f2e3a5952c0fe465778a2eb93a8a4fd1f27fb6a9f8080f9aa2c7f085212dcf3f
+
+lovers-quarrel
+  datoteka: lovers-quarrel/lovers-quarrel-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/loversquarrel/LoversQuarrel-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a856cd5a36d050a6e7fb4b976143e6ddad8271bdeebfb2c2efec78ab0f8569b6
+
+luckiest-guy
+  datoteka: luckiest-guy/luckiest-guy-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/luckiestguy/LuckiestGuy-Regular.ttf
+  licenca: Apache License 2.0
+  SHA-256 (razširjena datoteka .ttf): cfbdd68a039f92df51cf3721506af6242e64594c6325fe0bedbeff3fe385d980
+
+luxurious-script
+  datoteka: luxurious-script/luxurious-script-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/luxuriousscript/LuxuriousScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): db1a118a34eb835f7960a09d8be472b65971d7798772842dc3cd37a8641491e9
+
+madimi-one
+  datoteka: madimi-one/madimi-one-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/madimione/MadimiOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e70355081d3f4eb1fb3d523c4b803a8977669f6ba7c2c14ecee88d2d19fec690
+
+mali
+  datoteka: mali/mali-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mali/Mali-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e3212f0f9be130743d32a4f174b7d79628daa5db0d72ca4c63c799ae465597bb
+
+mali
+  datoteka: mali/mali-700-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mali/Mali-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3e2f421036c3f91eb5ef34650a5cd2116c737a542147769437a9856a455d4462
+
+manrope
+  datoteka: manrope/manrope-wght.ttf.gz
+  različica: 4.505
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/manrope/Manrope%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6
+
+marcellus
+  datoteka: marcellus/marcellus-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/marcellus/Marcellus-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 1cf0cd10b17d35e852729962cc1ffaffed94514895972458345e2df34abb2f81
+
+marcellus-sc
+  datoteka: marcellus-sc/marcellus-sc-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/marcellussc/MarcellusSC-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 03044ab65228b0554c9a5c1e63df29d4e58a71857e212801aaf768dfd106bdf0
+
+marck-script
+  datoteka: marck-script/marck-script-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/marckscript/MarckScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 504de8cc6f919163bc9afb67b9bc208d258230c5e8d00cb82ec52474f9fafc3b
+
+marmelad
+  datoteka: marmelad/marmelad-400-normal.ttf.gz
+  različica: 1.110
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/marmelad/Marmelad-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): aadcea7a972d84294ab5399b99654506559d328e03169a2351854c7046b77fc6
+
+mate
+  datoteka: mate/mate-400-italic.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mate/Mate-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 52c32eaa806f093934883ee47df2cdb57fb000cbcb537c4982f45fb6decfc37f
+
+mate
+  datoteka: mate/mate-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mate/Mate-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 95480334bc38a94236f03cf1c8dec24ea5a906712a559598d40b322c61d14b43
+
+mate-sc
+  datoteka: mate-sc/mate-sc-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/matesc/MateSC-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 7aa5db42e899619bf2ecac412fc5668a3ea5d5cdc0af05cf95656c10fdfb50a0
+
+maven-pro
+  datoteka: maven-pro/maven-pro-wght.ttf.gz
+  različica: 2.103
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mavenpro/MavenPro%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): bc994ed80baaec6ea61d7cb631f49466a1deb29d4363138021a96931f9faae9a
+
+mclaren
+  datoteka: mclaren/mclaren-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mclaren/McLaren-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3164e0dbdaa761e9a6bc1dff3532a3b3f631b6f2137c09847b2a7514e4bdc4ef
+
+mea-culpa
+  datoteka: mea-culpa/mea-culpa-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/meaculpa/MeaCulpa-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c5a293151793820d25ff10844f1418170ae755fa61d0a126cefa1e9b82f21ce5
+
+medievalsharp
+  datoteka: medievalsharp/medievalsharp-400-normal.ttf.gz
+  različica: 1.0
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/medievalsharp/MedievalSharp.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 74cb2e6738bd7703adf120802f68fba0c9ddb9147a08e6847f1005b1e55df5a5
+
+merienda
+  datoteka: merienda/merienda-wght.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/merienda/Merienda%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a91e4d88a50b4f80c7b1f31fe46e376eb87b72247d2a216f5e5be1881340deea
+
+metamorphous
+  datoteka: metamorphous/metamorphous-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/metamorphous/Metamorphous-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 55939a5664e06807e87fa4af64f52039ead12f002dda8317393fdce2f7ff57fe
+
+michroma
+  datoteka: michroma/michroma-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/michroma/Michroma-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b62301163788bc5b7f8fcac0b74b184e34e1827e577b499ecb724da065098f87
+
+milonga
+  datoteka: milonga/milonga-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/milonga/Milonga-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 202ce337fad18b3d542af04e6dbd76a19b47c00c88d15b7555cef54e1818e383
+
+mitr
+  datoteka: mitr/mitr-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mitr/Mitr-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3763923ca8d860f9c06f483f663cd3d8d94e9ed8c2f35a7ce35bb6b13e1219fd
+
+mitr
+  datoteka: mitr/mitr-700-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mitr/Mitr-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 92349c05cd6a35549d0fb3e9b0d7d73059717e212cbda182ee28e5917150bc34
+
+mohave
+  datoteka: mohave/mohave-wght.ttf.gz
+  različica: 2.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mohave/Mohave%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 860d62875f0f3df923b30a3c2fe8123237ef4b5daaaf08a80594d6fe667fc0e3
+
+monoton
+  datoteka: monoton/monoton-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/monoton/Monoton-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 951c4cea65ffede784a7c9672feec5d329a7e1e12216c42d53ecf36c90d04dea
+
+montecarlo
+  datoteka: montecarlo/montecarlo-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/montecarlo/MonteCarlo-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 11d397212722b5ddd1e3190c3812139035e7acffb01da8ceaec96eaf985e12b5
+
+montserrat-alternates
+  datoteka: montserrat-alternates/montserrat-alternates-400-normal.ttf.gz
+  različica: 7.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/montserratalternates/MontserratAlternates-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3b7c563f2087888279fdb7c21cc57b073ba1931dbe413e1202485b46ebfb7ead
+
+montserrat-alternates
+  datoteka: montserrat-alternates/montserrat-alternates-700-normal.ttf.gz
+  različica: 7.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/montserratalternates/MontserratAlternates-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 98f35386bc203067407b20ff1f22eefd750c9ff3e637a6bfb36b2a2ef3b8fbb0
+
+mulish
+  datoteka: mulish/mulish-wght-italic.ttf.gz
+  različica: 3.603
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mulish/Mulish-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4f4d5f97b530500232d9d487101b8283840168dcfe7b8b9a285af65f0fa8aaab
+
+mulish
+  datoteka: mulish/mulish-wght.ttf.gz
+  različica: 3.603
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mulish/Mulish%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 00f1105796291a2fdda117a0fc7f25d8e68f8010cdbb34a411f60b3bd57717ac
+
+my-soul
+  datoteka: my-soul/my-soul-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mysoul/MySoul-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 28bcb050c1220145fd6aff6f6f13b1b8f4a9608388c0c34e4ff94452e5e6444f
+
+new-rocker
+  datoteka: new-rocker/new-rocker-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/newrocker/NewRocker-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 28a499ce5b8bcf0652f8b2e25135183eaddf0c3c8c3e251259b075c71d1ef14c
+
+newsreader
+  datoteka: newsreader/newsreader-wght.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/newsreader/Newsreader%5Bopsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1
+
+norican
+  datoteka: norican/norican-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/norican/Norican-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 71ee99002e70bb69f8f613bd29d646d6044aaf34612efcff689a11afa4291d04
+
+noticia-text
+  datoteka: noticia-text/noticia-text-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/noticiatext/NoticiaText-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3eb11339e5a6acd7ad8c6d0753b175be2b12f6c5105562d5c43b2dc800d688f8
+
+noticia-text
+  datoteka: noticia-text/noticia-text-700-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/noticiatext/NoticiaText-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a9b1c97d67f93d7ad523656b5343a5a806e4b15501a305326770003cd5548b5d
+
+nova-script
+  datoteka: nova-script/nova-script-400-normal.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/novascript/NovaScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 470a4b2ca317b49f8bfc21d2b8f70d506b2652643664e1c3898852e72122a28d
+
+nunito-sans
+  datoteka: nunito-sans/nunito-sans-wght.ttf.gz
+  različica: 3.101
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/nunitosans/NunitoSans%5BYTLC%2Copsz%2Cwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f934d7142fb4784bf828da485b7dcbd90c0c80d514e9d49a5da0ed3a1ae2491d
+
+old-standard-tt
+  datoteka: old-standard-tt/old-standard-tt-400-normal.ttf.gz
+  različica: 3.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/oldstandardtt/OldStandard-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 42717a1280b523a506ca2b0285cca380e77fe214b1f6e3d75a8b925005f19eac
+
+old-standard-tt
+  datoteka: old-standard-tt/old-standard-tt-700-normal.ttf.gz
+  različica: 3.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/oldstandardtt/OldStandard-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 7d831e9d799ad23ee98e889381a9db2a283b2dac7f228dd5c06071decb9c54db
+
+ole
+  datoteka: ole/ole-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ole/Ole-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6071527486096be714c64a8b04181f78556cba14a95f596323c0d3560e406e73
+
+onest
+  datoteka: onest/onest-wght.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/onest/Onest%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 966c5c29b4755da84b6854d5c21dd4eaa2420225d0e9874de602de176d4a9f31
+
+oooh-baby
+  datoteka: oooh-baby/oooh-baby-400-normal.ttf.gz
+  različica: 1.011
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ooohbaby/OoohBaby-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 904d1b79093da1ae4b7436ac2190ddf5048e3cb839b2dc0c0516d0f58a1c25ee
+
+open-sans
+  datoteka: open-sans/open-sans-wght-italic.ttf.gz
+  različica: 3.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/opensans/OpenSans-Italic%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): fe269381e992f32e135801740998544d6235061e37c93ec067ad2be3edd5b17b
+
+open-sans
+  datoteka: open-sans/open-sans-wght.ttf.gz
+  različica: 3.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/opensans/OpenSans%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 36643644f318a812aab2d2ed3bb98f8cf0872527f835fe9398d95fe6b9adb878
+
+outfit
+  datoteka: outfit/outfit-wght.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/outfit/Outfit%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade
+
+overpass
+  datoteka: overpass/overpass-wght.ttf.gz
+  različica: 4.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/overpass/Overpass%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 970717df17a7f9911dee45f60695d05bfa9d745fa0a11fc5c348371fa21f0073
+
+paprika
+  datoteka: paprika/paprika-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/paprika/Paprika-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a53bba54989b5401d61115332ad2554c3cc6b7ab82e02cb0bd1abc4d48ad63cb
+
+parisienne
+  datoteka: parisienne/parisienne-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/parisienne/Parisienne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): bc9ee17f022e20bc700797e5f557d14bfa43af0c98d9e6c9c5c1ca4ec7aacd57
+
+pathway-gothic-one
+  datoteka: pathway-gothic-one/pathway-gothic-one-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/pathwaygothicone/PathwayGothicOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0b2785c0bbd9c67667875d8d48eeeef9751bb814038747ba00f693b888dbbdf7
+
+patrick-hand
+  datoteka: patrick-hand/patrick-hand-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/patrickhand/PatrickHand-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc
+
+patrick-hand-sc
+  datoteka: patrick-hand-sc/patrick-hand-sc-400-normal.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/patrickhandsc/PatrickHandSC-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 83eff88cfa3c4e501e25f334c0a1a88eb4d4af1ea9d4c32900edf2fb178244dc
+
+paytone-one
+  datoteka: paytone-one/paytone-one-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/paytoneone/PaytoneOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 1c07073b0b578199b54c7866d55e2b631d285e8aa4bb4fbc08809d980cd49b14
+
+peralta
+  datoteka: peralta/peralta-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/peralta/Peralta-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2bbd48b64ff49ca19148bbc3d6d8595f0262d8cf39809f443528754295c56c2b
+
+petit-formal-script
+  datoteka: petit-formal-script/petit-formal-script-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/petitformalscript/PetitFormalScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 9b80a05170bac7f372b7e00bc762fe14bafd4abdeb013747b189f66525cffe89
+
+petrona
+  datoteka: petrona/petrona-wght.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/petrona/Petrona%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0ede77fbf726541cf93ece7b721a7b069f004cb413ab205f74963560015ab075
+
+pinyon-script
+  datoteka: pinyon-script/pinyon-script-400-normal.ttf.gz
+  različica: 1.008
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/pinyonscript/PinyonScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4aab130a6ed27f8b8117738c84a5602edf9300cdcc0651a9a65bf96f451ac29a
+
+pirata-one
+  datoteka: pirata-one/pirata-one-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/pirataone/PirataOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5347a2e155589ecf667d4b766613c8ee003edde9f83717fd24c09599a4b1ecc0
+
+playball
+  datoteka: playball/playball-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playball/Playball-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 130654dd192f4ccd1c4fa2dc516d03cca93dc8ecdaf30d458283e54dcaef8f40
+
+playfair-display-sc
+  datoteka: playfair-display-sc/playfair-display-sc-400-normal.ttf.gz
+  različica: 1.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playfairdisplaysc/PlayfairDisplaySC-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 55df09f0a49905a0f5e478597b5b3fc78acf0512ceb568504f3cdc4659662e47
+
+playfair-display-sc
+  datoteka: playfair-display-sc/playfair-display-sc-700-normal.ttf.gz
+  različica: 1.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playfairdisplaysc/PlayfairDisplaySC-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b58a968cfc9b4e96e6857a206e1b042dc3fdbe5dc31cd75825d864f80ac7e915
+
+plus-jakarta-sans
+  datoteka: plus-jakarta-sans/plus-jakarta-sans-wght.ttf.gz
+  različica: 2.071
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/plusjakartasans/PlusJakartaSans%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8
+
+poiret-one
+  datoteka: poiret-one/poiret-one-400-normal.ttf.gz
+  različica: 1.101
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/poiretone/PoiretOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 457f2d03263f58e5a6dbcc1b607b10dff6581e7cf9c4ebdf330ec3e6772a3558
+
+pt-sans
+  datoteka: pt-sans/pt-sans-400-italic.ttf.gz
+  različica: 2.003W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptsans/PT_Sans-Web-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5a90fe2d0cd798700935240580bdcc12c0ffc9102c0c7163b3418e13bc21debd
+
+pt-sans
+  datoteka: pt-sans/pt-sans-400-normal.ttf.gz
+  različica: 2.003W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptsans/PT_Sans-Web-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a
+
+pt-sans
+  datoteka: pt-sans/pt-sans-700-italic.ttf.gz
+  različica: 2.003W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptsans/PT_Sans-Web-BoldItalic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 81ac221cdd02bccfa679c74adb122478e9d092e65a722e31ca11469961483785
+
+pt-sans
+  datoteka: pt-sans/pt-sans-700-normal.ttf.gz
+  različica: 2.003W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptsans/PT_Sans-Web-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05
+
+pt-sans-narrow
+  datoteka: pt-sans-narrow/pt-sans-narrow-400-normal.ttf.gz
+  različica: 2.003W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptsansnarrow/PT_Sans-Narrow-Web-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4102edda03059163771869d258df54ac8563c408fa6e9ef75b2ddc85eabea6f4
+
+pt-sans-narrow
+  datoteka: pt-sans-narrow/pt-sans-narrow-700-normal.ttf.gz
+  različica: 2.003W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptsansnarrow/PT_Sans-Narrow-Web-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e69d83bcf5bd647892b4e2b22f5098dabd55c989413513197722fc156fb9f00e
+
+pt-serif
+  datoteka: pt-serif/pt-serif-400-italic.ttf.gz
+  različica: 1.000W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptserif/PT_Serif-Web-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f57e95ff9dc85691a3b2e193f2028db36f6663939a46c0fc4f286d618b80b7ce
+
+pt-serif
+  datoteka: pt-serif/pt-serif-400-normal.ttf.gz
+  različica: 1.000W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptserif/PT_Serif-Web-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a
+
+pt-serif
+  datoteka: pt-serif/pt-serif-700-italic.ttf.gz
+  različica: 1.000W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptserif/PT_Serif-Web-BoldItalic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f003788ba08981eb0988b3557a6f224a53dab49c20e283e8b74d5af3c466f8be
+
+pt-serif
+  datoteka: pt-serif/pt-serif-700-normal.ttf.gz
+  različica: 1.000W OFL
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptserif/PT_Serif-Web-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e
+
+public-sans
+  datoteka: public-sans/public-sans-wght.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/publicsans/PublicSans%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): d75a7dc1a27eb9e336d5b33f55489d2ecb5621bf694d5c43b2415bce2ca830a8
+
+purple-purse
+  datoteka: purple-purse/purple-purse-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/purplepurse/PurplePurse-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 9c5d7289f22bdb1ef20ae0c47fb896c00f8b35bbf9e114ad6fd2528485380deb
+
+quando
+  datoteka: quando/quando-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/quando/Quando-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 1c6bab1b4b3bf31a305d3866c3826e04237e8da9d9acfa84f49ab138394e8909
+
+questrial
+  datoteka: questrial/questrial-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/questrial/Questrial-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0ee7f2debabb13773fd38468b31820e11fca202a8f98c4d80b6ffcb796899b6f
+
+quintessential
+  datoteka: quintessential/quintessential-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/quintessential/Quintessential-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 73d192f10dbfc716214aae282afb93036f12415d16adc9d6d0e981f34d829d32
+
+qwigley
+  datoteka: qwigley/qwigley-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/qwigley/Qwigley-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6a018d872fa8ad613a71a48383b3f0f987a0e7cd305678ca3a7c87648e6cdbb2
+
+racing-sans-one
+  datoteka: racing-sans-one/racing-sans-one-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/racingsansone/RacingSansOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8b5cada83e3e4692f624f1b583a069b34e457e07a4210ceddbb1133b3383673e
+
+rammetto-one
+  datoteka: rammetto-one/rammetto-one-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/rammettoone/RammettoOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0063c5480f7868be5dd95dd668575643ff953199541dce65fe5a88310bd7733f
+
+ranchers
+  datoteka: ranchers/ranchers-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ranchers/Ranchers-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 19568aba8965664d1bc6f5a48c24d269c97501eed87af26b912f42b6e6f22adc
+
+red-hat-display
+  datoteka: red-hat-display/red-hat-display-wght.ttf.gz
+  različica: 1.030
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/redhatdisplay/RedHatDisplay%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 46c9d4c4a2415e7e72020b318f5cda2bcbc9018d78b1a67e480a76d8d6e4b379
+
+redressed
+  datoteka: redressed/redressed-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/redressed/Redressed-Regular.ttf
+  licenca: Apache License 2.0
+  SHA-256 (razširjena datoteka .ttf): e7063f1abd35c048ad22c5e52232d9503f3106376f3de7f38125c3a543ba6598
+
+reenie-beanie
+  datoteka: reenie-beanie/reenie-beanie-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/reeniebeanie/ReenieBeanie.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0ea608aa325bf9e11c9590cc0b63dcf7cd215e270784f1ebbe6fad4927b31ff8
+
+ribeye
+  datoteka: ribeye/ribeye-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ribeye/Ribeye-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c384b009dba7b9c973402427716ccf2a57dc5e44b30cfda45fc0ecc5cf238bcb
+
+ribeye-marrow
+  datoteka: ribeye-marrow/ribeye-marrow-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ribeyemarrow/RibeyeMarrow-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4b19d54b86a068bb5b8a060938d87d1e6028d566c8efb68fa9c7debaa19987d0
+
+roboto
+  datoteka: roboto/roboto-wght-italic.ttf.gz
+  različica: 3.015
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/roboto/Roboto-Italic%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 9725a847af6b460ffca162ae66d20dad48b01876137947180b42d7dcd7887182
+
+roboto
+  datoteka: roboto/roboto-wght.ttf.gz
+  različica: 3.015
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/roboto/Roboto%5Bwdth%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134
+
+roboto-mono
+  datoteka: roboto-mono/roboto-mono-wght.ttf.gz
+  različica: 3.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/robotomono/RobotoMono%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b
+
+roboto-slab
+  datoteka: roboto-slab/roboto-slab-wght.ttf.gz
+  različica: 2.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/robotoslab/RobotoSlab%5Bwght%5D.ttf
+  licenca: Apache License 2.0
+  SHA-256 (razširjena datoteka .ttf): 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+
+romanesco
+  datoteka: romanesco/romanesco-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/romanesco/Romanesco-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2af822e2e972a6552572667f73fee23adb4f146db97f89edfe6ad722d0c16076
+
+rosario
+  datoteka: rosario/rosario-wght.ttf.gz
+  različica: 1.201
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/rosario/Rosario%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ebeaaae45c8840f5054dc4bfca2101bed3d744b40368597cd6877980f21bfe48
+
+rubik
+  datoteka: rubik/rubik-wght.ttf.gz
+  različica: 2.300
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/rubik/Rubik%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88
+
+rubik-mono-one
+  datoteka: rubik-mono-one/rubik-mono-one-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/rubikmonoone/RubikMonoOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): b22624b6a36e543e942106edfccd198c50b57b65b924bfe02a6f0a5699429e6b
+
+ruda
+  datoteka: ruda/ruda-wght.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ruda/Ruda%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): acc6e412c74545f934bed8564f8650f113d46d220f0f3a94484e6a6558cb40f0
+
+ruslan-display
+  datoteka: ruslan-display/ruslan-display-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ruslandisplay/RuslanDisplay-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6fb5f4db06869e886ca5da3760c547c6d3ebec82aebd3678f314e99ae3347b09
+
+russo-one
+  datoteka: russo-one/russo-one-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/russoone/RussoOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): bc0abcc660bd8b7ad3000ecb2898a27c58a29a50f7ec81652fa12e75148d09df
+
+saira-condensed
+  datoteka: saira-condensed/saira-condensed-400-normal.ttf.gz
+  različica: 0.072
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sairacondensed/SairaCondensed-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8f26edd9f227794818b66f936037dc35bd22674b287087d5d19a93d554d9a6f6
+
+saira-condensed
+  datoteka: saira-condensed/saira-condensed-700-normal.ttf.gz
+  različica: 0.072
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sairacondensed/SairaCondensed-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 560297e4bccfb8c6e643095e716b5ea2ea9d7289801ddd79ab901698ffb0dee6
+
+saira-extra-condensed
+  datoteka: saira-extra-condensed/saira-extra-condensed-400-normal.ttf.gz
+  različica: 0.072
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sairaextracondensed/SairaExtraCondensed-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 5e9260f29b5ebaa3230df0937783a1b980d8f285fb4e982bd72e559ce990ec61
+
+saira-extra-condensed
+  datoteka: saira-extra-condensed/saira-extra-condensed-700-normal.ttf.gz
+  različica: 0.072
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sairaextracondensed/SairaExtraCondensed-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a185d0eb0320561d364273660ebbaa41d43a537ffb0c2308dbd70edb28911968
+
+saira-stencil-one
+  datoteka: saira-stencil-one/saira-stencil-one-400-normal.ttf.gz
+  različica: 1.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sairastencilone/SairaStencilOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 781496fdaf8e04cf6741b31025f6b4ba84f66021b097a8e0d85cbea2180cf223
+
+sancreek
+  datoteka: sancreek/sancreek-400-normal.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sancreek/Sancreek-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8f87c42f6e6ba97125cd975c3d7d48902fc227d805948e678d5293a300e3fe55
+
+sansita
+  datoteka: sansita/sansita-400-normal.ttf.gz
+  različica: 1.006
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sansita/Sansita-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 1b25171a67a8fb26972f8bdabe31ed3ccd37db4ea8f7d817fc37d572024208ad
+
+sansita
+  datoteka: sansita/sansita-700-normal.ttf.gz
+  različica: 1.006
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sansita/Sansita-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 03d70e42bdc01c1cfb43da0a54ddf21e6f768ddbbc7cbf86134bcdbc2a860174
+
+sansita-swashed
+  datoteka: sansita-swashed/sansita-swashed-wght.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sansitaswashed/SansitaSwashed%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): a6ff6619f22d01eb9582fb00a38052d7afba404ff5868be9bddf37e2888a1c6a
+
+schibsted-grotesk
+  datoteka: schibsted-grotesk/schibsted-grotesk-wght.ttf.gz
+  različica: 1.100
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/schibstedgrotesk/SchibstedGrotesk%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6ceeadf6be8e1fd7687011c7fa38ed0edd1abe967a0b73d97caec183552e823d
+
+send-flowers
+  datoteka: send-flowers/send-flowers-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sendflowers/SendFlowers-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4c667e639f9c8a37c3d46663be0885245c3b0fbc283138cfa5d83135f3386c91
+
+shrikhand
+  datoteka: shrikhand/shrikhand-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/shrikhand/Shrikhand-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8ba32f6d6a96fb8dbc92fc1acfbc4d2123d5348063d89b2c3dd784e7afcb81af
+
+sigmar-one
+  datoteka: sigmar-one/sigmar-one-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sigmarone/SigmarOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 0817eb698a5c4aac2c07bb84be1ead806494c489da468db23f5ffd9bcf3f0970
+
+signika
+  datoteka: signika/signika-wght.ttf.gz
+  različica: 2.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/signika/Signika%5BGRAD%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): fae0180ef82a6169d169854595377e1dfa3ab657c96995be8cbf128ffaf07820
+
+six-caps
+  datoteka: six-caps/six-caps-400-normal.ttf.gz
+  različica: 001.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sixcaps/SixCaps.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 7b54a46671722fb670647c9c3951e6e618b6a9d876fc5d9ae34dfd311628ae5a
+
+smokum
+  datoteka: smokum/smokum-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/smokum/Smokum-Regular.ttf
+  licenca: Apache License 2.0
+  SHA-256 (razširjena datoteka .ttf): dfb06e95e7b99724e2e508979bdd679c2a1a9c8413c7f6961656097fd38c9a63
+
+smooch-sans
+  datoteka: smooch-sans/smooch-sans-wght.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/smoochsans/SmoochSans%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 6d82f480d71365d9c6c4f96ad1f3cab44053ea3f0b63650b1e0e539d915aff49
+
+sofia-sans-condensed
+  datoteka: sofia-sans-condensed/sofia-sans-condensed-wght.ttf.gz
+  različica: 4.101
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasanscondensed/SofiaSansCondensed%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3282c4e1a09d14e91c5fdb10aadee93048d017fa00f857f43fdcc29c989221fd
+
+sofia-sans-extra-condensed
+  datoteka: sofia-sans-extra-condensed/sofia-sans-extra-condensed-wght.ttf.gz
+  različica: 4.101
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sofiasansextracondensed/SofiaSansExtraCondensed%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 69b42c883ad334def49b044fffa5391358f6b1a668259f18fdcdc0bfe854fc45
+
+sora
+  datoteka: sora/sora-wght.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sora/Sora%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 84ff7096ae3ec6c8be47d906d1a0ba4de7f2ce78c615275c77301964a316e16c
+
+sorts-mill-goudy
+  datoteka: sorts-mill-goudy/sorts-mill-goudy-400-normal.ttf.gz
+  različica: 003.101
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sortsmillgoudy/SortsMillGoudy-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 3a1fdc0d151b29c562ad3f3b7d7cabf007783ba4dc69444d3a98666bb614352d
+
+source-serif-4
+  datoteka: source-serif-4/source-serif-4-wght-italic.ttf.gz
+  različica: 4.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sourceserif4/SourceSerif4-Italic%5Bopsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 15fbc7e4679489a501998c3669272637a6646388ef7e4bd77eebb5bf967a1f42
+
+source-serif-4
+  datoteka: source-serif-4/source-serif-4-wght.ttf.gz
+  različica: 4.004
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sourceserif4/SourceSerif4%5Bopsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b
+
+space-grotesk
+  datoteka: space-grotesk/space-grotesk-wght.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72
+
+space-mono
+  datoteka: space-mono/space-mono-400-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spacemono/SpaceMono-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18
+
+space-mono
+  datoteka: space-mono/space-mono-700-normal.ttf.gz
+  različica: 1.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spacemono/SpaceMono-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59
+
+spectral
+  datoteka: spectral/spectral-400-italic.ttf.gz
+  različica: 2.005
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spectral/Spectral-Italic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 7ec97244259db4008c4b1224c7914e5371c797c0044af9d85c2d761ba0e5f787
+
+spectral
+  datoteka: spectral/spectral-400-normal.ttf.gz
+  različica: 2.005
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spectral/Spectral-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): c89021dc20720c8d0dcf40b0b2f6e00c13665fa8041717f581396f51b8c78f5d
+
+spectral
+  datoteka: spectral/spectral-700-italic.ttf.gz
+  različica: 2.005
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spectral/Spectral-BoldItalic.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 709fa4f2da9be216fd52125db2d6caa4f90150f48de1a453c9ecf91117ab49b6
+
+spectral
+  datoteka: spectral/spectral-700-normal.ttf.gz
+  različica: 2.005
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spectral/Spectral-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 70ddb1ec6ae3b0b8d0c79231f670de786978f19baeba2130757526e407aebf9b
+
+spicy-rice
+  datoteka: spicy-rice/spicy-rice-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spicyrice/SpicyRice-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f339f9b0b3d585974ec22a374d7e0938b429c229dc0f3b3b16f34c650ab08068
+
+square-peg
+  datoteka: square-peg/square-peg-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/squarepeg/SquarePeg-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): eec103268e16f1f348482687964e5c1545c9c5888052cb48d1aa8dc9f27a37fc
+
+staatliches
+  datoteka: staatliches/staatliches-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/staatliches/Staatliches-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 8395212aa4c6c3534bd39a745d956305ff080c3f3ed73ba61e4fbaae951e55cc
+
+stalemate
+  datoteka: stalemate/stalemate-400-normal.ttf.gz
+  različica: 001.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/stalemate/Stalemate-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 36b8c2f2777cfcca17815e63636f749b398062310c089e6c9fe2a65290c7e579
+
+stint-ultra-condensed
+  datoteka: stint-ultra-condensed/stint-ultra-condensed-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/stintultracondensed/StintUltraCondensed-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 1c32b77a50e960f9e88e29e1c65a0a15ffe277681ace0dbf207fafa7be23591e
+
+stoke
+  datoteka: stoke/stoke-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/stoke/Stoke-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): da50d1746c29010693ff20832aeb0caa94b3b0566443057341e6df3c715df8b2
+
+style-script
+  datoteka: style-script/style-script-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/stylescript/StyleScript-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4f285aa7b2e87de9ea8fc3d3a571cc428257c42ac77b5f786d99d9949ac4ed9a
+
+suse
+  datoteka: suse/suse-wght.ttf.gz
+  različica: 2.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/suse/SUSE%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 16bda691d6c69df476d8c4edd8cf2a342576d7236793548fc876e31e8ea24fd8
+
+syncopate
+  datoteka: syncopate/syncopate-400-normal.ttf.gz
+  različica: 1.001 2011
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/syncopate/Syncopate-Regular.ttf
+  licenca: Apache License 2.0
+  SHA-256 (razširjena datoteka .ttf): fcbb10798b80c981afabaa1055bde2ee29b283069b44cdfc68457e903a056ac1
+
+syncopate
+  datoteka: syncopate/syncopate-700-normal.ttf.gz
+  različica: 1.001 2011
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/syncopate/Syncopate-Bold.ttf
+  licenca: Apache License 2.0
+  SHA-256 (razširjena datoteka .ttf): c71f5a40a83115518443c13474e5132804f4a91ce26e26fd9718cd3814ad4b2e
+
+syne
+  datoteka: syne/syne-wght.ttf.gz
+  različica: 2.200
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/syne/Syne%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): ce5ac77142a65cab2248a1a2ebb740b1d4d9c20b52488877d3ff664d1356104a
+
+tapestry
+  datoteka: tapestry/tapestry-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/tapestry/Tapestry-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 1434a2e7ba36fb5266a8ef7889eb4e873b64b58007e89c00caf5802cabdfff6f
+
+teko
+  datoteka: teko/teko-wght.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/teko/Teko%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): d1321889f262bbbff632e7976349853399cd097b6f382d4b19790c915c13c1ae
+
+tenor-sans
+  datoteka: tenor-sans/tenor-sans-400-normal.ttf.gz
+  različica: 1.1
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/tenorsans/TenorSans-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 350c882fa9f19927ed108371691d393d5dc1c209edde8472cab8aa8013241366
+
+texturina
+  datoteka: texturina/texturina-wght.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/texturina/Texturina%5Bopsz%2Cwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 478a15d7145cf94565cfc1aeb33596aeb0118c7d86a84d061ddf46de3d7dfda3
+
+titan-one
+  datoteka: titan-one/titan-one-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/titanone/TitanOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 563ff6de179bbd44bcd7d2a6c448d6dc3bf935834237cf1250e506e65cd86ff1
+
+titillium-web
+  datoteka: titillium-web/titillium-web-400-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/titilliumweb/TitilliumWeb-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 7b6b4452c65cc8b8522e92e7d4d4c2e6d7675341ceafd041bb6bd30297517ea5
+
+titillium-web
+  datoteka: titillium-web/titillium-web-700-normal.ttf.gz
+  različica: 1.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/titilliumweb/TitilliumWeb-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e2e8e1812041e2c5868f1d03ac24994312052c5381cca2e80748f08cb7e13093
+
+trocchi
+  datoteka: trocchi/trocchi-400-normal.ttf.gz
+  različica: 1.101
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/trocchi/Trocchi-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): d2d81d30d99aaa2c234e1d7bb67ee2e9f27f108f8d2ebef1c89e0db623734b91
+
+trykker
+  datoteka: trykker/trykker-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/trykker/Trykker-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): bb5601709cfa4c0b28725afd45025afc79310738886d89ced9caa36164bd217a
+
+ubuntu
+  datoteka: ubuntu/ubuntu-400-normal.ttf.gz
+  različica: 0.83
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ufl/ubuntu/Ubuntu-Regular.ttf
+  licenca: Ubuntu Font Licence 1.0
+  SHA-256 (razširjena datoteka .ttf): 3128df86a31805618436d0ae5651ba4285d0c9de0a39057d025f64ee33bceb64
+
+ubuntu
+  datoteka: ubuntu/ubuntu-700-normal.ttf.gz
+  različica: 0.83
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ufl/ubuntu/Ubuntu-Bold.ttf
+  licenca: Ubuntu Font Licence 1.0
+  SHA-256 (razširjena datoteka .ttf): 679b5c1e09cab3156bb8ef529735f9382bf31ca7ac737382ab959297f8d82ad4
+
+ubuntu-condensed
+  datoteka: ubuntu-condensed/ubuntu-condensed-400-normal.ttf.gz
+  različica: 0.83
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ufl/ubuntucondensed/UbuntuCondensed-Regular.ttf
+  licenca: Ubuntu Font Licence 1.0
+  SHA-256 (razširjena datoteka .ttf): 6c1f68d2e85832feae9ea30d2a6c0ea71ea623e8ea342bf00a414f6493ccf720
+
+ultra
+  datoteka: ultra/ultra-400-normal.ttf.gz
+  različica: 1.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/ultra/Ultra-Regular.ttf
+  licenca: Apache License 2.0
+  SHA-256 (razširjena datoteka .ttf): 9ee63cffbc379e5d4eb5fed6a0b94b770da919497e5cba4a227a6393dae0939e
+
+uncial-antiqua
+  datoteka: uncial-antiqua/uncial-antiqua-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/uncialantiqua/UncialAntiqua-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 33a5128b59d1c95d4f3788164f4ab3a1196f0a982263cb2cd278c47418366766
+
+unna
+  datoteka: unna/unna-400-normal.ttf.gz
+  različica: 2.007
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/unna/Unna-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 94269efa448520c135ae1f994e0a711b214f5df4ce6b37f2d3ef10a7ccdb1700
+
+unna
+  datoteka: unna/unna-700-normal.ttf.gz
+  različica: 2.007
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/unna/Unna-Bold.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): d20dcc29cd2b5db18f6c782918f26ee9a6a8240a3850d7aa56fd9977024fc5b1
+
+updock
+  datoteka: updock/updock-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/updock/Updock-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 2b9138ac107e6b5831828474c5f9e773c2da3a762afb76841deb6ecf5fd99ef6
+
+varela-round
+  datoteka: varela-round/varela-round-400-normal.ttf.gz
+  različica: 3.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/varelaround/VarelaRound-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): e1e47eb66dbc2ddc106661338e712d9176c9e83c669a82fde155324823d03aa2
+
+vollkorn
+  datoteka: vollkorn/vollkorn-wght-italic.ttf.gz
+  različica: 5.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/vollkorn/Vollkorn-Italic%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): cd947ae49b5d46e812d8d09434fbe8ec452286cd5557ef6a762a3562e2c8d300
+
+vollkorn
+  datoteka: vollkorn/vollkorn-wght.ttf.gz
+  različica: 5.001
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/vollkorn/Vollkorn%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 4ebef434f76f80286204840354a84db79a0dc3c87deeeb791e015b70b2ade49d
+
+voltaire
+  datoteka: voltaire/voltaire-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/voltaire/Voltaire-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f46e955318c841722e8b7c9dfff1c9bccfe4c94ab69c00d7ea68c6f81d2e615e
+
+whisper
+  datoteka: whisper/whisper-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/whisper/Whisper-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): f1f415a0de888897ab638fe6a0547406ecc469901d26afd06af619ddb4c623ec
+
+windsong
+  datoteka: windsong/windsong-400-normal.ttf.gz
+  različica: 1.010
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/windsong/WindSong-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 44bea4f8cdb818e9df6eef5334c63915acb7f1877b239debb373277d16b0aac2
+
+yanone-kaffeesatz
+  datoteka: yanone-kaffeesatz/yanone-kaffeesatz-wght.ttf.gz
+  različica: 2.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/yanonekaffeesatz/YanoneKaffeesatz%5Bwght%5D.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 17e3bd546d57d2c41200866ac310bd76b8c59c44cd738f6ca402a285f45e97b8
+
+yellowtail
+  datoteka: yellowtail/yellowtail-400-normal.ttf.gz
+  različica: 001.002
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/yellowtail/Yellowtail-Regular.ttf
+  licenca: Apache License 2.0
+  SHA-256 (razširjena datoteka .ttf): 3e06841b13000975f3cc38aa84e326e601a4378a4c52d50b5e9fee3598c5d236
+
+yeseva-one
+  datoteka: yeseva-one/yeseva-one-400-normal.ttf.gz
+  različica: 2.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/yesevaone/YesevaOne-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 88362b33820f0011e163e67b1d570fecd442aa8c05eaac89d5162f9c40d9dac3
+
+yesteryear
+  datoteka: yesteryear/yesteryear-400-normal.ttf.gz
+  različica: 1.000
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/yesteryear/Yesteryear-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 17d1b2c57ec648ff9b13d2000bdd9b5c1c326ba14acff4597afe3a730d0a2c94
+
+young-serif
+  datoteka: young-serif/young-serif-400-normal.ttf.gz
+  različica: 3.003
+  vir: https://github.com/google/fonts/raw/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/youngserif/YoungSerif-Regular.ttf
+  licenca: SIL Open Font License 1.1
+  SHA-256 (razširjena datoteka .ttf): 42bb2602364b28569fdce5eeb6ab3d81cf8090ba81b211f1229ed69f33155523

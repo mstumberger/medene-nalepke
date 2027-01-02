@@ -530,6 +530,9 @@ pub fn face_name(weight: u16, italic: bool) -> String {
 
 /// "barlow-condensed" -> "Barlow Condensed"; imena uvoženih pisav ostanejo.
 pub fn family_label(name: &str) -> String {
+    if let Some(label) = crate::fonts::label(name) {
+        return label.to_string();
+    }
     if name.chars().any(|c| c.is_uppercase() || c == ' ') {
         return name.to_string();
     }

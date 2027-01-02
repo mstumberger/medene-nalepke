@@ -471,7 +471,7 @@ fn the_start_screen_opens_on_an_overview_and_a_group_shows_all_its_designs() {
     ui.click("Vse");
     assert_eq!(cards(&ui), 1 + 4 * 12);
     // iskanje v pregledu ne skrije zadetkov za »Pokaži vse«
-    ui.click("Išči po imenu");
+    ui.click("Išči, npr. čebela");
     ui.step(vec![Event::Text("sivk".into())]);
     ui.settle();
     let found = cards(&ui);
@@ -562,12 +562,13 @@ fn a_font_is_chosen_in_the_picker_and_undone() {
     let before = fonts(&ui);
     ui.click("GOZDNI MED");
     ui.click("Rokkitt");
-    assert!(ui.sees("Dobri pari") && ui.sees("Serifne"));
-    ui.click("Playfair Display");
-    assert_eq!(fonts(&ui).iter().filter(|f| *f == "playfair-display").count(), 1, "predogled na nalepki");
+    assert!(ui.sees("Dobri pari") && ui.sees("Vse skupine"));
+    // seznam se odpre pri trenutni pisavi, sosednje so vidne
+    ui.click("Roboto Slab");
+    assert_eq!(fonts(&ui).iter().filter(|f| *f == "roboto-slab").count(), 1, "predogled na nalepki");
     ui.click("Končano");
     assert!(!ui.sees("Dobri pari"));
-    assert_eq!(ui.cfg().font_recent, ["playfair-display"]);
+    assert_eq!(ui.cfg().font_recent, ["roboto-slab"]);
     key(&mut ui, egui::Key::Z, egui::Modifiers::COMMAND);
     assert_eq!(fonts(&ui), before);
 
@@ -578,6 +579,12 @@ fn a_font_is_chosen_in_the_picker_and_undone() {
     key(&mut ui, egui::Key::Escape, egui::Modifiers::NONE);
     assert_eq!(fonts(&ui), before);
     assert!(!ui.sees("Dobri pari") && ui.sees("Vsebina in slog"), "izbirnik zaprt, plast še izbrana");
+
+    // ena sama skupina
+    ui.click("Rokkitt");
+    ui.click("Vse skupine");
+    ui.click("Ozke");
+    assert!(ui.sees("Anton") && !ui.sees("Roboto Slab"));
 }
 
 /// Ploščica »Kozarci« je v vrsti s filtri in ne zmanjka je niti v ozkem oknu.
@@ -669,4 +676,16 @@ fn print_screen_asks_before_printing_without_mandatory_data() {
     assert!(ui.sees(TITLE) && ui.sees("Vseeno shrani PDF"));
     ui.click("Popravi");
     assert!(!ui.sees(TITLE) && ui.sees("Kaj naj piše na nalepki?") && ui.cfg().unchecked.is_empty());
+}
+
+/// V ozkem oknu od imena dizajna na vrhu ne ostanejo samo tri pike: takrat ga ni.
+#[test]
+fn design_name_in_the_header_is_readable_or_absent() {
+    let name = builtin(ROUND).unwrap().name;
+    let shown = |width: f32| {
+        let ui = Ui::sized(&format!("uredi:{ROUND}"), vec2(width, 800.0), |_| {});
+        ui.texts().iter().filter(|(t, r)| *t == name && r.bottom() < 64.0).map(|(_, r)| r.width()).collect::<Vec<_>>()
+    };
+    assert!(shown(1100.0).is_empty() && shown(1280.0).is_empty(), "{:?} {:?}", shown(1100.0), shown(1280.0));
+    assert!(shown(1700.0).iter().any(|w| *w > 90.0));
 }
